@@ -22940,17 +22940,17 @@
   "focused_workload": {
     "version": 1,
     "id": "cd7ee3dd58c641588111ab9901916c26",
-    "status": "active",
-    "phase": "source_reserved",
+    "status": "sealed",
+    "phase": "sealed",
     "started_at": "2026-11-28T20:23:39.597021Z",
-    "elapsed_seconds": 36.5657692,
+    "elapsed_seconds": 42.3616001,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-28T20:24:16.162232Z",
+    "checkpoint_at": "2026-11-28T20:24:21.958068Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -22975,7 +22975,10 @@
       "pr": null
     },
     "base_sha": "926d953b52eebde46f37618d826242cbefef11e1",
-    "reservation_deadline": "2026-11-28T20:53:39.596462Z"
+    "reservation_deadline": "2026-11-28T20:53:39.596462Z",
+    "error": "Source retrieval failed.",
+    "stop_reason": "provider_error",
+    "sealed_at": "2026-11-28T20:24:21.958084Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
