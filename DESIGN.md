@@ -184,7 +184,6 @@ Their main jobs are to find a topic, understand its scope, inspect the mechanism
 | Questions index             | Cross-vault question navigation               | `Vault/Home/Questions.md`, `Web/custom/components/questions-index.tsx` |
 | Site header and Explorer    | Global Quartz navigation                      | `Web/custom/components/`                                               |
 | Site footer and sharing     | Global Quartz links and per-page sharing      | `Web/custom/components/site-footer.tsx`                                |
-| Page reveal                 | First-paint readiness and entrance motion     | `Web/custom/components/`                                               |
 | StepTrace                   | Algorithm playback and interactive structures | `Web/custom/steptrace/`                                                |
 | Complexity chart            | Growth curves, plot, and legend               | `Web/custom/complexity/`                                               |
 

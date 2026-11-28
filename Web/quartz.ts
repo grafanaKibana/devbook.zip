@@ -9,7 +9,6 @@ import { GraphInteraction } from "./custom/components/graph-interaction"
 import { FloatingButtons } from "./custom/components/floating-buttons"
 import { NavScopeDropdown } from "./custom/components/nav-scope-dropdown"
 import { PageContribute } from "./custom/components/page-contribute"
-import { PageReveal } from "./custom/components/page-reveal"
 import { QuestionsIndex } from "./custom/components/questions-index"
 import { SiteFooter } from "./custom/components/site-footer"
 import { SiteHeader } from "./custom/components/site-header"
@@ -143,7 +142,6 @@ const steptrace = Steptrace()
 const complexity = Complexity()
 const excalidrawEnhance = ExcalidrawEnhance()
 const excalidrawExport = ExcalidrawExport()
-const pageReveal = PageReveal()
 const graphInteraction = GraphInteraction()
 layout.defaults.afterBody = [
   ...(layout.defaults.afterBody ?? []),
@@ -151,7 +149,6 @@ layout.defaults.afterBody = [
   complexity,
   excalidrawEnhance,
   excalidrawExport,
-  pageReveal,
   graphInteraction,
 ]
 for (const pageLayout of Object.values(layout.byPageType)) {
@@ -161,7 +158,6 @@ for (const pageLayout of Object.values(layout.byPageType)) {
     complexity,
     excalidrawEnhance,
     excalidrawExport,
-    pageReveal,
     graphInteraction,
   ]
 }
