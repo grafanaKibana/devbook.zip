@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Concurrency and Parallelism/ThreadPool"
 flashcard_uid: "fd7a2ebc"
 created: "2026-02-18T20:04:43.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.323Z"
 ---
 
@@ -135,12 +135,14 @@ var result = await _http.GetStringAsync(url);
 
 # Questions
 
+<!-- qard-id: 1e6cc256-37eb-4a9a-85b5-3b3a1b040936 -->
 > [!qard]- What is the .NET ThreadPool for?
 > The ThreadPool is a per-process set of reusable background worker threads that runs short pieces of queued work, such as Task Parallel Library tasks, timer callbacks and asynchronous I/O completions. Reusing threads avoids creating and destroying a thread for each small job, and the runtime adjusts the number of workers to optimize throughput.
 >
 >
 > [Microsoft: The managed thread pool](https://learn.microsoft.com/en-us/dotnet/standard/threading/the-managed-thread-pool)
 
+<!-- qard-id: 7583b089-14f2-4e79-b98d-963c16f000fa -->
 > [!qard]- Which work is a poor fit for .NET ThreadPool workers?
 > Pool threads are shared and interchangeable, so the pool does not suit work that holds a thread for a long time or needs control over the thread:
 >
@@ -156,6 +158,7 @@ var result = await _http.GetStringAsync(url);
 >
 > [Microsoft: Debug ThreadPool starvation](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/debug-threadpool-starvation) · [Microsoft: The managed thread pool](https://learn.microsoft.com/en-us/dotnet/standard/threading/the-managed-thread-pool)
 
+<!-- qard-id: 0023c4de-1043-44fd-b78e-b35b362d462e -->
 > [!qard]- How can synchronous blocking produce ThreadPool starvation?
 > Starvation can develop when workers block rather than execute useful work, often through `.Result`, `.Wait()`, or synchronous I/O on pool threads.
 >

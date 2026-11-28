@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Context Engineering/RAG/Retrieval"
 flashcard_uid: "6dc71082"
 created: "2026-02-27T12:56:16.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.490Z"
 ---
 
@@ -140,6 +140,7 @@ Hybrid retrieval with RRF and a conservative top-k, often 5–20, is a reasonabl
 
 # Questions
 
+<!-- qard-id: 21727a99-63fc-4ff1-a421-29bd3f122a0a -->
 > [!qard]- Why does hybrid retrieval combine keyword search and vector search?
 > Hybrid retrieval combines them because they fail in complementary ways. Keyword search matches the exact terms in a query, while vector search matches meaning even when the wording differs. Running both covers queries that either one alone would miss.
 >

@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Context Engineering/RAG/Evaluation/Evaluation Metrics"
 flashcard_uid: "a6155222"
 created: "2026-06-12T18:21:46.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.413Z"
 ---
 
@@ -109,6 +109,7 @@ Binary judgments often calibrate more reliably than broad numeric scales. Prompt
 
 # Questions
 
+<!-- qard-id: a9862456-20bc-420f-8364-9d882986a11c -->
 > [!qard]- How do Recall@k, Precision@k, HitRate@k, MRR and nDCG@k differ as retrieval metrics?
 > All five compare a ranked result list with labeled relevant documents, but each rewards something different: coverage, low noise, any success, an early first hit or a well-ordered ranking.
 >
@@ -145,6 +146,7 @@ Binary judgments often calibrate more reliably than broad numeric scales. Prompt
 > - [Rules of Machine Learning (Google)](https://developers.google.com/machine-learning/guides/rules-of-ml)
 > - [[Evaluation Metrics#Aggregate Metrics Mask Segment Regressions|Evaluation Metrics: Aggregate Metrics Mask Segment Regressions]]
 
+<!-- qard-id: 4a910c2a-46f2-4aa9-817f-0b862b7a0666 -->
 > [!qard]- When is a drop in a segment's retrieval metric actionable?
 > A segment drop is actionable when it matters to that segment's users and is too large to explain as sampling noise.
 >

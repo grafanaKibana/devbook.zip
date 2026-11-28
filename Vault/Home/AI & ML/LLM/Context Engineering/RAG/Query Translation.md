@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Context Engineering/RAG/Query Translation"
 flashcard_uid: "cffd0779"
 created: "2026-02-27T12:56:16.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.415Z"
 ---
 
@@ -171,6 +171,7 @@ Direct retrieval provides the control. Multi-query or RAG-Fusion earns its cost 
 > - [RAG-Fusion: a New Take on Retrieval-Augmented Generation (Rackauckas, 2024)](https://arxiv.org/html/2402.03367)
 > - [RAG solution design and evaluation guide (Azure Architecture Center)](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide)
 
+<!-- qard-id: 14860547-e3a2-475e-bc95-3156a7e2bf38 -->
 > [!qard]- How should a query-translation change be evaluated?
 > Query translation is evaluated by comparing translated retrieval with direct retrieval on the same labeled queries.
 >

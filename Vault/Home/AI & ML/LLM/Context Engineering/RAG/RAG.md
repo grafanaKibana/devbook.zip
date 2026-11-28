@@ -10,7 +10,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Context Engineering/RAG/RAG"
 flashcard_uid: "33e0a516"
 created: "2026-02-27T01:19:52.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-13T18:39:40.459Z"
 ---
 
@@ -71,6 +71,7 @@ The two techniques can work together. Fine-tuning can stabilize format or refusa
 
 # Questions
 
+<!-- qard-id: c928ef87-48db-45fe-bb10-49634acaf792 -->
 > [!qard]- What is retrieval-augmented generation (RAG)?
 > Retrieval-augmented generation (RAG) answers a request in two steps. It first retrieves relevant evidence from an external corpus, then gives that evidence to a language model, which generates an answer grounded in it. Knowledge therefore comes from the corpus at request time, not only from what the model learned in its weights.
 >

@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Fundamentals/Methods"
 flashcard_uid: "a3e803d0"
 created: "2026-02-15T16:27:13.000Z"
-modified: "2026-11-27T16:47:13.667Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.325Z"
 ---
 
@@ -225,6 +225,7 @@ By-value parameters and ordinary virtual dispatch are the default. By-reference 
 
 # Questions
 
+<!-- qard-id: 7a461332-b5a3-46b1-8439-990ba5e3ab10 -->
 > [!qard]- How do `ref`, `out`, and `in` parameters differ?
 > All three pass the argument by reference instead of copying its value. For `ref` and `out`, the parameter always aliases the caller's variable. For `in`, it aliases the caller's variable when the argument is a variable of the parameter's type. An `in` argument that is not a variable, or that needs a conversion, can instead be copied into a temporary, and the parameter then refers to that temporary. The three modifiers differ in which direction data may flow through the reference.
 >
@@ -263,6 +264,7 @@ By-value parameters and ordinary virtual dispatch are the default. By-reference 
 >
 > [Microsoft: method parameters](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/method-parameters)
 
+<!-- qard-id: 17d02c7f-679f-4536-8b39-344f951ff803 -->
 > [!qard]- When can an `in` parameter improve performance?
 > It can avoid copying a large readonly struct on a measured hot path. Conversions and non-variable arguments can still require temporaries, and readonly access to a mutable struct can trigger defensive copies. Indirection also has a cost, so a small value may be cheaper to pass by value.
 >
@@ -282,6 +284,7 @@ By-value parameters and ordinary virtual dispatch are the default. By-reference 
 >
 > [Microsoft: named and optional arguments](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments) · [C#: 12.6.2.3 Run-time evaluation of argument lists](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#12623-run-time-evaluation-of-argument-lists)
 
+<!-- qard-id: c832ed0c-7f7e-495d-8fd5-b3784a441452 -->
 > [!qard]- What does declaring a base-class method `virtual` commit that API to?
 > A virtual member is an extension point. Derived classes can replace its behavior, unless an override along the hierarchy is marked `sealed`, which stops classes below it from overriding the member again. Ordinary calls to the member on such an object run the most-derived override, including calls made from code inside the base class. An explicit call through `base` in a derived class is the exception: it runs the base class's implementation rather than the most-derived override. The base class can therefore no longer assume that its own implementation of that member is the one that runs.
 >
@@ -321,18 +324,23 @@ By-value parameters and ordinary virtual dispatch are the default. By-reference 
 >
 > [Microsoft: virtual keyword](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/virtual) · [Microsoft: new modifier](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/new-modifier)
 
+<!-- qard-id: ced515cb-a7a5-41ff-b040-ca5a7260a64e -->
 > [!qard]- Can overloads differ only by `object` versus `dynamic`, or by generic constraints?
 > No. Neither distinction gives these methods different signatures. `M(object value)` and `M(dynamic value)` collide, as do two `M<T>(T value)` declarations distinguished only by `where T : class` versus `where T : struct`. The compiler rejects the duplicate declarations before resolving any call. `dynamic` still changes binding of operations that use it; sharing this signature representation does not make its behavior identical to `object`. [C# specification: signatures and overloading](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/basic-concepts#76-signatures-and-overloading)
 
+<!-- qard-id: 3cb3021f-c0fe-4b2b-b0d9-785c09546069 -->
 > [!qard]- Which receiver type controls extension-method lookup?
 > The compile-time type controls lookup. With `Base value = new Derived()`, a method declared only on `Derived` is not found through `value`; an applicable extension for `Base` can be selected instead. An applicable instance method found by ordinary lookup takes precedence over an extension. Generic constraints determine whether an extension candidate is applicable, not whether runtime dispatch replaces it. [Microsoft: extension methods](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/extension-methods)
 
+<!-- qard-id: fb5d4f58-e4ce-47e2-b599-e9f77e8783d7 -->
 > [!qard]- How do type inference and argument conversions affect generic versus non-generic overload selection?
 > Type inference can make a generic parameter match the argument's compile-time type exactly, giving that candidate an identity conversion. A non-generic overload whose parameter is a base type instead needs a reference conversion, making it a worse match. The generic candidate does not win merely because its constraints are satisfied; constraints must hold for applicability, and otherwise-equivalent candidates have additional tie-breakers. An argument declared as `object` is considered as `object`, even when its runtime value is a string. [C# specification: overload resolution](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1264-overload-resolution)
 
+<!-- qard-id: 7fb7b0ab-b229-4539-b2f6-ca12604ab8fe -->
 > [!qard]- Why can adding an applicable derived overload change a call that previously used a base overload?
 > Method lookup can find an applicable declaration on the derived type and exclude base declarations before the better-function-member comparison. For a derived `Process(double)` and inherited `Process(int)`, `derived.Process(5)` can select the derived member using the implicit int-to-double conversion. This is a lookup rule, not virtual dispatch or a blanket rule that every same-named derived method excludes every base member. Public overload additions can therefore change source behavior when callers recompile. [C# specification: method invocations](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#128103-method-invocations)
 
+<!-- qard-id: 417d6005-9345-43f3-9e29-1ccaa215fdd6 -->
 > [!qard]- When does a returned `ref` let a caller change the original storage?
 > The caller must retain the alias with a `ref` local or another ref-aware operation. Ordinary assignment reads and copies the value instead:
 >

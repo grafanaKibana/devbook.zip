@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Context Engineering/RAG/Re-ranking"
 flashcard_uid: "16bb24ca"
 created: "2026-02-27T15:52:18.000Z"
-modified: "2026-11-19T20:57:20.066Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.490Z"
 ---
 
@@ -153,6 +153,7 @@ A pipeline without a reranker is the baseline, and its measured failures show wh
 
 # Questions
 
+<!-- qard-id: c695b8a3-c8f4-456f-a139-ec259b4e3e12 -->
 > [!qard]- Why does a RAG pipeline retrieve candidates first and then rerank them with a cross-encoder?
 > The two stages split the work between a fast scorer that can cover the whole corpus and a slower, finer-grained scorer that can only afford a short list. First-stage retrieval cheaply finds candidates across the corpus. A cross-encoder then rescores only those candidates; running it over every document would be far too slow.
 >

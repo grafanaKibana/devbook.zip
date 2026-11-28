@@ -10,7 +10,7 @@ qard-deck: "Programming"
 qard-topic: "NET/Runtime/Runtime"
 flashcard_uid: "7ed037a5"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-17T09:54:57.676Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.332Z"
 ---
 
@@ -36,6 +36,7 @@ return FolderStructureMap;
 >
 > [dotnet/runtime: Host components](https://github.com/dotnet/runtime/blob/main/docs/design/features/host-components.md) · [Microsoft: Managed execution process](https://learn.microsoft.com/en-us/dotnet/standard/managed-execution-process)
 
+<!-- qard-id: f781a025-b323-4e1d-9518-ce7a57d98d12 -->
 > [!qard]- Why can early .NET calls have more latency than steady-state calls?
 > Assembly loading, first-use code generation, and static initialization are performed as needed. The first call that reaches each mechanism pays its cost. That can happen during the first requests after deployment or scale-out, or later when a previously unused path is first exercised.
 >

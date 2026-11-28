@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "createdAt": 1795826124532,
+  "mastery": "Assets/Qard/Courses/AI & ML Mastery.md",
+  "course": "AI & ML",
+  "objective": "prompt-interface",
+  "title": "Specify instructions, inputs, constraints, and expected output as a versioned task interface, and set sampling and token-limit settings to fit the task",
+  "goal": "explain",
+  "questionPolicy": 1,
+  "promptFingerprint": "ec5039a2e6d3005579fe487449eea1ea93688b749854c36ece707c4dc0ecfeca",
+  "questions": [
+    {
+      "id": "c1",
+      "type": "mcq",
+      "objective": "prompt-interface",
+      "goal": "explain",
+      "source": {
+        "path": "Home/AI & ML/LLM/Prompt Engineering/Prompt Engineering.md",
+        "heading": "Questions"
+      },
+      "prompt": "A team uses a reasoning model to turn plain-English questions into SQL queries. On this endpoint, the model's hidden reasoning tokens count toward the same output-token cap as the visible SQL. The team has an evaluation set of representative questions with valid responses, and they now need to choose the output-token cap.\n\nWhich approach to setting the cap is correct, with the correct reason?",
+      "options": [
+        "Size the cap from the longest visible SQL query in the evaluation set plus headroom, because the visible query is the only output the cap needs to fit.",
+        "Size the cap from the largest total generated tokens (reasoning plus visible SQL) of valid responses on the evaluation set plus headroom, because generation stops at the cap whether or not the answer is finished.",
+        "Size the cap near the average total generated tokens on the evaluation set, because the model reads the cap and plans a shorter answer that fits inside it.",
+        "Size the cap near the average visible SQL length and lower the temperature, because less random sampling makes the model write shorter outputs that stay under the cap."
+      ],
+      "answer": 1,
+      "marks": 1,
+      "rubric": [
+        {
+          "point": "Selects the option that sizes the cap from measured total generated tokens (including hidden reasoning) of valid responses plus headroom, because the cap is a hard stop.",
+          "marks": 1
+        }
+      ],
+      "model": "**B.** The cap is a hard ceiling: generation stops when it is reached, and it cannot reliably make an answer shorter or complete. Because hidden reasoning shares the cap, the cap is sized from the measured total generated tokens of valid responses on the evaluation set, plus headroom. A cap based only on visible length, or on the average, would cut off longer valid answers."
+    }
+  ],
+  "answers": {},
+  "marks": {},
+  "status": "ready"
+}

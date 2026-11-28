@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Concurrency and Parallelism/Deadlocks"
 flashcard_uid: "f9642578"
 created: "2026-02-18T20:04:43.000Z"
-modified: "2026-11-17T09:54:57.676Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.367Z"
 ---
 
@@ -203,6 +203,7 @@ public async Task UpdateAsync()
 >
 > [Coffman, Elphick and Shoshani: System Deadlocks](https://doi.org/10.1145/356586.356588) · [Microsoft: Dynamic-link library best practices](https://learn.microsoft.com/en-us/windows/win32/Dlls/dynamic-link-library-best-practices)
 
+<!-- qard-id: 626e6a72-41a8-43aa-9bb1-1f03ffd5ff36 -->
 > [!qard]- How can lock-based deadlocks be prevented in .NET code?
 > Lock-based deadlocks are prevented by making a closed wait cycle impossible, or by ensuring that a thread does not wait forever while it holds locks.
 >

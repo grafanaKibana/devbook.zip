@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Safety/Hallucinations"
 flashcard_uid: "23b732e3"
 created: "2026-02-16T21:15:26.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.410Z"
 ---
 
@@ -89,6 +89,7 @@ For evidence-backed answers, retrieval and claim-to-context checks are the usual
 
 # Questions
 
+<!-- qard-id: 129f9b01-5c78-4beb-9e21-82a22126e453 -->
 > [!qard]- What is an LLM hallucination, and why does it happen?
 > An LLM hallucination is generated content that the available evidence does not support. It happens because a language model produces plausible continuations of text rather than checking each claim against reality, so fluent, confident output can carry unsupported claims.
 >

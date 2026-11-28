@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "createdAt": 1795815778166,
+  "mastery": "Assets/Qard/Courses/Programming Mastery.md",
+  "course": "Programming",
+  "objective": "text-semantics",
+  "title": "Predict string allocation and equality behavior and distinguish UTF-16 code units from user-perceived characters",
+  "goal": "explain",
+  "questionPolicy": 1,
+  "promptFingerprint": "ec5039a2e6d3005579fe487449eea1ea93688b749854c36ece707c4dc0ecfeca",
+  "questions": [
+    {
+      "id": "c1",
+      "type": "short",
+      "marks": 2,
+      "prompt": "Consider this C# code:\n\n```csharp\nstring name = \"ada\";\nname.ToUpper();\nConsole.WriteLine(name);\n```\n\nIt prints `ada`, not `ADA`, even though `ToUpper()` was called on `name`. Explain why.",
+      "rubric": [
+        {
+          "point": "States that strings are immutable, so `ToUpper()` cannot change the existing string object that `name` refers to.",
+          "marks": 1
+        },
+        {
+          "point": "States that `ToUpper()` returns a new string, and this code discards it because it does not assign it, so `name` still refers to the original `\"ada\"`.",
+          "marks": 1
+        }
+      ],
+      "model": "Strings are immutable, so `ToUpper()` can't change the `\"ada\"` object. It returns a new string `\"ADA\"`, and this code throws that result away because it never assigns it. `name` still refers to the original string. Writing `name = name.ToUpper();` would print `ADA`.",
+      "source": {
+        "path": "Home/Programming/NET/CSharp/Fundamentals/Types/Strings.md",
+        "heading": "Core Properties"
+      },
+      "objective": "text-semantics",
+      "goal": "explain"
+    },
+    {
+      "id": "c2",
+      "type": "mcq",
+      "marks": 1,
+      "prompt": "In .NET, `string s = \"\\U0001F389\";` holds one emoji, the party popper, at code point U+1F389. Code points above U+FFFF lie outside the Basic Multilingual Plane. `s.Length` returns 2. Which explanation is correct?",
+      "options": [
+        "`Length` counts UTF-8 bytes, and the runtime encodes this emoji in two bytes.",
+        "`Length` counts Unicode scalar values, and the emoji is a base symbol plus a modifier.",
+        "`Length` counts UTF-16 code units, and the emoji is stored as a surrogate pair.",
+        "`Length` counts grapheme clusters, and the runtime splits the emoji into two of them."
+      ],
+      "answer": 2,
+      "rubric": [
+        {
+          "point": "Chooses the option saying `Length` counts UTF-16 code units and the emoji is stored as a surrogate pair.",
+          "marks": 1
+        }
+      ],
+      "model": "C. A .NET string stores UTF-16 code units, and `Length` counts those `char` values. A code point above U+FFFF needs two code units, called a surrogate pair. `s[0]` therefore returns only half of the emoji.",
+      "source": {
+        "path": "Home/Programming/NET/CSharp/Fundamentals/Types/Strings.md",
+        "heading": "Encoding and Unicode"
+      },
+      "objective": "text-semantics",
+      "goal": "explain"
+    }
+  ],
+  "answers": {
+    "c1": {
+      "text": "ToUpper output should be assigned to name, it is not a void, but string method",
+      "confidence": "unsure"
+    },
+    "c2": {
+      "choice": 1,
+      "confidence": "guess"
+    }
+  },
+  "marks": {
+    "c2": {
+      "score": 0,
+      "awarded": [
+        false
+      ],
+      "annotations": [],
+      "mistake": "misconception",
+      "feedback": "The answer is “`Length` counts UTF-16 code units, and the emoji is stored as a surrogate pair.”."
+    },
+    "c1": {
+      "awarded": [
+        false,
+        false
+      ],
+      "annotations": [
+        {
+          "quote": "ToUpper output should be assigned to name",
+          "kind": "vague",
+          "note": "You correctly say the result must be assigned, but you don't say the code discards it or that `name` still refers to the original `\"ada\"`. This is a fix, not an explanation of why it prints `ada`."
+        },
+        {
+          "quote": "it is not a void, but string method",
+          "kind": "vague",
+          "note": "You note that `ToUpper()` returns a value. You don't say it returns a new string, which is the claim the rubric asks for."
+        },
+        {
+          "quote": "",
+          "kind": "missing",
+          "note": "You needed to say that strings are immutable, so `ToUpper()` cannot change the existing object `name` refers to."
+        }
+      ],
+      "mistake": "incomplete",
+      "feedback": "You gave the right fix, but the answer doesn't explain immutability or say that the new string is discarded, so no rubric point is met.",
+      "score": 0
+    }
+  },
+  "status": "marked",
+  "finishedAt": 1795826186764
+}

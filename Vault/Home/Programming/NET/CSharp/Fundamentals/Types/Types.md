@@ -11,7 +11,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Fundamentals/Types/Types"
 flashcard_uid: "a5c39ae2"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-27T16:47:13.667Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.329Z"
 ---
 
@@ -102,6 +102,7 @@ The direct `h.Counter.Inc()` call compiles, but it mutates the temporary value r
 >
 > Sources: [Microsoft Learn: Iteration statements](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/iteration-statements) · [Microsoft Learn: Value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types)
 
+<!-- qard-id: dcd60e87-bb29-49cf-af0f-d26ef48abfb9 -->
 > [!qard]- How can stored struct elements be updated rather than discarded copies?
 > The stored elements can be updated in two ways. The same read-modify-write-back approach applies to an ordinary struct-valued property:
 >
@@ -124,6 +125,7 @@ The direct `h.Counter.Inc()` call compiles, but it mutates the temporary value r
 >
 > Sources: [Microsoft Learn: Boxing and unboxing](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing)
 
+<!-- qard-id: bf1e2746-df7a-49b0-913e-d68d905155df -->
 > [!qard]- How can boxing be reduced on a measured hot path?
 > The conversion to object or an interface value must be removed from the actual call path.
 >
@@ -147,6 +149,7 @@ The direct `h.Counter.Inc()` call compiles, but it mutates the temporary value r
 >
 > Sources: [Microsoft Learn: Structure types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct) · [Microsoft Learn: Value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types) · [Microsoft Learn: Boxing and unboxing](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing) · [Microsoft Learn: Nullable value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/nullable-value-types)
 
+<!-- qard-id: af927579-7373-4eae-bc7a-7147bb85ba59 -->
 > [!qard]- What is a `record`, and what does it add to a class and to a struct in C#?
 > A record is a class or struct declared with `record`, for which the compiler generates equality that compares the data instead of the object's identity, plus other data conveniences that otherwise are written by hand. The generated comparison is not deep, because each member is compared with its own type's equality, so a `List<T>` member is compared by reference.
 >
@@ -175,6 +178,7 @@ The direct `h.Counter.Inc()` call compiles, but it mutates the temporary value r
 >
 > Sources: [Microsoft Learn: Records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft Learn: ValueType.Equals](https://learn.microsoft.com/en-us/dotnet/api/system.valuetype.equals) · [Microsoft Learn: ValueType.GetHashCode](https://learn.microsoft.com/en-us/dotnet/api/system.valuetype.gethashcode)
 
+<!-- qard-id: 548e10b7-4586-4ab5-9189-90777fffc9ce -->
 > [!qard]- Why can two anonymous objects compare unequal with `==` but match in `Intersect`?
 > Anonymous types synthesize value-based `Equals` and `GetHashCode`, but do not overload `==`, so that operator compares reference identity. Two separately created anonymous objects with the same property names, types, order, and values in the same assembly therefore compare unequal with `==` but equal with `Equals`. `Intersect` uses the default equality comparer, which uses their generated equality and hash rather than the `==` operator. Each property is compared with its own type's equality, not recursively by arbitrary object contents. [Microsoft: anonymous types](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/anonymous-types)
 

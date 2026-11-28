@@ -10,7 +10,7 @@ qard-deck: "Programming"
 qard-topic: "NET/NET"
 flashcard_uid: "f0f708ed"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.329Z"
 ---
 
@@ -43,6 +43,7 @@ return FolderStructureMap;
 >
 > Sources: [Microsoft Learn: Introduction to .NET](https://learn.microsoft.com/en-us/dotnet/core/introduction) · [Microsoft Learn: Common Language Runtime overview](https://learn.microsoft.com/en-us/dotnet/standard/clr)
 
+<!-- qard-id: 5bfdefd8-bc38-45eb-8d31-7f062fa1689d -->
 > [!qard]- Why does identifying the owning .NET layer help diagnose a symptom?
 > Each layer owns different behavior, so naming the owning layer turns a vague symptom into a testable hypothesis. A symptom can appear elsewhere from its cause: rising memory appears as GC activity even when application code keeps objects reachable; a slow HTTP request can come from the framework pipeline, synchronous application I/O, or generated machine code. The diagnosis follows the responsible mechanism rather than treating all of .NET as one component.
 >

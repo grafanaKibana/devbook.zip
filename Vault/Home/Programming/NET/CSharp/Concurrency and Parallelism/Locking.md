@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Concurrency and Parallelism/Locking"
 flashcard_uid: "15275eaf"
 created: "2026-07-14T20:57:52.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-15T06:00:17.802Z"
 ---
 
@@ -93,11 +93,13 @@ For short synchronous state changes inside one process, `lock` is the smallest c
 
 # Questions
 
+<!-- qard-id: 81d6a837-0458-4edc-8224-015d9abd06d9 -->
 > [!qard]- What is a race condition?
 > A race condition occurs when a result depends on the timing of concurrent accesses to shared state. A read-modify-write sequence such as `_count++` can let two threads read the same old value, then overwrite one another's updates. A run that happens to produce the expected result does not prove the code is race-free.
 >
 > [Microsoft: Managed threading best practices](https://learn.microsoft.com/en-us/dotnet/standard/threading/managed-threading-best-practices) · [Microsoft: `lock` statement](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/lock)
 
+<!-- qard-id: 7b5a8ba8-744f-4fed-8933-2da5cc00ca45 -->
 > [!qard]- How does `lock` prevent a lost-update race?
 > `lock` lets only one thread at a time run code protected by the same lock object, so protected updates cannot interleave.
 >
@@ -146,6 +148,7 @@ For short synchronous state changes inside one process, `lock` is the smallest c
 >
 > [Microsoft: `lock` statement](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/lock) · [Monitor.Enter](https://learn.microsoft.com/en-us/dotnet/api/system.threading.monitor.enter?view=net-10.0) · [SemaphoreSlim API](https://learn.microsoft.com/en-us/dotnet/api/system.threading.semaphoreslim?view=net-10.0)
 
+<!-- qard-id: 2c52cb39-2b7e-4ced-8d05-75f1872f2785 -->
 > [!qard]- When is `Interlocked` sufficient instead of `lock`?
 > `Interlocked` fits a supported atomic update to one shared location, such as incrementing a counter or exchanging a reference. Its read-modify-write operation cannot lose an update through interleaving:
 >

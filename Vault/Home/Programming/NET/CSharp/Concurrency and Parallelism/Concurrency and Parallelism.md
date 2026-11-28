@@ -10,7 +10,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Concurrency and Parallelism/Concurrency and Parallelism"
 flashcard_uid: "4b1835fe"
 created: "2026-02-18T20:04:43.000Z"
-modified: "2026-11-24T12:42:46.039Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.321Z"
 ---
 
@@ -145,6 +145,7 @@ A short synchronous critical section belongs behind a [[Home/Programming/NET/CSh
 >
 > [Microsoft: Asynchronous programming](https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/) · [Microsoft: Parallel programming in .NET](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/) · [Microsoft: Task-based asynchronous programming](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/task-based-asynchronous-programming)
 
+<!-- qard-id: 3bf659b3-17cf-4180-b64e-412fee53115f -->
 > [!qard]- What is the difference between CPU-bound and I/O-bound work?
 > Both terms say where an operation spends its time. CPU-bound work spends the time computing, so the processor is busy executing the method's own instructions throughout. I/O-bound work spends the time waiting for a reply from something outside the program, such as a disk, a database or a remote server, so the method has nothing to execute until the reply arrives.
 >

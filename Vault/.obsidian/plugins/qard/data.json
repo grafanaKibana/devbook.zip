@@ -337,24 +337,24 @@
     },
     "044cb1c8-912a-42fc-82d3-f9e2167680f6": {
       "cardId": "044cb1c8-912a-42fc-82d3-f9e2167680f6",
-      "lastReviewed": 1795466273339,
-      "due": 1795552673339,
-      "interval": 1,
+      "lastReviewed": 1795816324442,
+      "due": 1795816924442,
+      "interval": 0.006944444444444444,
       "ease": 2.5,
-      "reviewCount": 9,
-      "lapses": 4,
-      "lastRating": 4,
+      "reviewCount": 10,
+      "lapses": 5,
+      "lastRating": 1,
       "fsrs": {
-        "due": 1795552673339,
-        "stability": 0.72529301,
-        "difficulty": 9.85042888,
-        "elapsed_days": 0,
-        "scheduled_days": 1,
-        "reps": 9,
-        "lapses": 1,
+        "due": 1795816924442,
+        "stability": 0.29962201,
+        "difficulty": 9.93606536,
+        "elapsed_days": 4,
+        "scheduled_days": 0,
+        "reps": 10,
+        "lapses": 2,
         "learning_steps": 0,
-        "state": 2,
-        "last_review": 1795466273339,
+        "state": 3,
+        "last_review": 1795816324442,
         "version": 1,
         "source": "reviews"
       },
@@ -385,8 +385,8 @@
         "source": "reviews"
       },
       "flagsAt": 1795557753459,
-      "repairSince": 1795557753457,
-      "paused": true
+      "paused": true,
+      "repairSince": 1795557753457
     },
     "b115f4c1-4ffb-413c-917b-d5fcdb62cb05": {
       "cardId": "b115f4c1-4ffb-413c-917b-d5fcdb62cb05",
@@ -464,29 +464,31 @@
         "version": 1,
         "source": "reviews"
       },
-      "flagsAt": 1793950710214,
+      "flagsAt": 1795816470522,
+      "paused": true,
+      "needsFixing": true,
       "repairSince": 1793950709420
     },
     "d5bda60c-1799-4e4a-ab36-7624ae085e3a": {
       "cardId": "d5bda60c-1799-4e4a-ab36-7624ae085e3a",
-      "lastReviewed": 1795534410516,
-      "due": 1795534770516,
-      "interval": 0.004166666666666667,
+      "lastReviewed": 1795816510084,
+      "due": 1795816570084,
+      "interval": 0.0006944444444444445,
       "ease": 2.5,
-      "reviewCount": 6,
-      "lapses": 3,
-      "lastRating": 2,
+      "reviewCount": 9,
+      "lapses": 6,
+      "lastRating": 1,
       "fsrs": {
-        "due": 1795534770516,
-        "stability": 0.49737479,
-        "difficulty": 9.85599088,
+        "due": 1795816570084,
+        "stability": 0.03610589,
+        "difficulty": 9.97366311,
         "elapsed_days": 0,
         "scheduled_days": 0,
-        "reps": 6,
+        "reps": 9,
         "lapses": 0,
         "learning_steps": 0,
         "state": 1,
-        "last_review": 1795534410516,
+        "last_review": 1795816510084,
         "version": 1,
         "source": "reviews"
       },
@@ -598,24 +600,24 @@
     },
     "13e7573c-4ba4-4f2b-a316-4f2dcb52ccd6": {
       "cardId": "13e7573c-4ba4-4f2b-a316-4f2dcb52ccd6",
-      "lastReviewed": 1794304156341,
-      "due": 1794563356341,
-      "interval": 3,
+      "lastReviewed": 1795816211133,
+      "due": 1795816811133,
+      "interval": 0.006944444444444444,
       "ease": 2.5,
-      "reviewCount": 5,
-      "lapses": 2,
-      "lastRating": 2,
+      "reviewCount": 6,
+      "lapses": 3,
+      "lastRating": 1,
       "fsrs": {
-        "due": 1794563356341,
-        "stability": 4.49631429,
-        "difficulty": 9.26050479,
-        "elapsed_days": 6,
-        "scheduled_days": 3,
-        "reps": 5,
-        "lapses": 0,
+        "due": 1795816811133,
+        "stability": 1.03804957,
+        "difficulty": 9.74216132,
+        "elapsed_days": 17,
+        "scheduled_days": 0,
+        "reps": 6,
+        "lapses": 1,
         "learning_steps": 0,
-        "state": 2,
-        "last_review": 1794304156341,
+        "state": 3,
+        "last_review": 1795816211133,
         "version": 1,
         "source": "reviews"
       },
@@ -651,24 +653,24 @@
     },
     "b38ff0ad-a54f-4c82-ba97-6f472c68d084": {
       "cardId": "b38ff0ad-a54f-4c82-ba97-6f472c68d084",
-      "lastReviewed": 1795466366074,
-      "due": 1795552766074,
-      "interval": 1,
+      "lastReviewed": 1795816333616,
+      "due": 1795816933616,
+      "interval": 0.006944444444444444,
       "ease": 2.5,
-      "reviewCount": 8,
-      "lapses": 5,
-      "lastRating": 2,
+      "reviewCount": 9,
+      "lapses": 6,
+      "lastRating": 1,
       "fsrs": {
-        "due": 1795552766074,
-        "stability": 0.65983033,
-        "difficulty": 9.9234934,
-        "elapsed_days": 11,
-        "scheduled_days": 1,
-        "reps": 8,
-        "lapses": 1,
+        "due": 1795816933616,
+        "stability": 0.28105601,
+        "difficulty": 9.96008117,
+        "elapsed_days": 4,
+        "scheduled_days": 0,
+        "reps": 9,
+        "lapses": 2,
         "learning_steps": 0,
-        "state": 2,
-        "last_review": 1795466366074,
+        "state": 3,
+        "last_review": 1795816333616,
         "version": 1,
         "source": "reviews"
       },
@@ -723,8 +725,8 @@
         "source": "reviews"
       },
       "flagsAt": 1795613533544,
-      "repairSince": 1795613533543,
-      "paused": true
+      "paused": true,
+      "repairSince": 1795613533543
     },
     "52ff6f00-16ec-4741-9be4-2551798fc8ee": {
       "cardId": "52ff6f00-16ec-4741-9be4-2551798fc8ee",
@@ -782,24 +784,24 @@
     },
     "21176d6e-4394-438b-b511-e3f91affc308": {
       "cardId": "21176d6e-4394-438b-b511-e3f91affc308",
-      "lastReviewed": 1795466199321,
-      "due": 1795638999321,
-      "interval": 2,
+      "lastReviewed": 1795816507315,
+      "due": 1795817107315,
+      "interval": 0.006944444444444444,
       "ease": 2.5,
-      "reviewCount": 7,
-      "lapses": 2,
-      "lastRating": 4,
+      "reviewCount": 8,
+      "lapses": 3,
+      "lastRating": 1,
       "fsrs": {
-        "due": 1795638999321,
-        "stability": 1.75088865,
-        "difficulty": 9.48791007,
-        "elapsed_days": 0,
-        "scheduled_days": 2,
-        "reps": 7,
-        "lapses": 0,
+        "due": 1795817107315,
+        "stability": 0.51754602,
+        "difficulty": 9.81690789,
+        "elapsed_days": 4,
+        "scheduled_days": 0,
+        "reps": 8,
+        "lapses": 1,
         "learning_steps": 0,
-        "state": 2,
-        "last_review": 1795466199321,
+        "state": 3,
+        "last_review": 1795816507315,
         "version": 1,
         "source": "reviews"
       },
@@ -1060,8 +1062,8 @@
         "source": "reviews"
       },
       "flagsAt": 1795616184284,
-      "repairSince": 1795616184284,
-      "paused": true
+      "paused": true,
+      "repairSince": 1795616184284
     },
     "ddd8a30b-97ea-4f04-8025-704d1c3481ab": {
       "cardId": "ddd8a30b-97ea-4f04-8025-704d1c3481ab",
@@ -1090,24 +1092,24 @@
     },
     "fd0bb1da-7714-4709-b6a3-752467733b71": {
       "cardId": "fd0bb1da-7714-4709-b6a3-752467733b71",
-      "lastReviewed": 1794682465459,
-      "due": 1795546465459,
-      "interval": 10,
+      "lastReviewed": 1795816312563,
+      "due": 1795816912563,
+      "interval": 0.006944444444444444,
       "ease": 2.5,
-      "reviewCount": 1,
-      "lapses": 0,
-      "lastRating": 4,
+      "reviewCount": 2,
+      "lapses": 1,
+      "lastRating": 1,
       "fsrs": {
-        "due": 1795546465459,
-        "stability": 8.2956,
-        "difficulty": 1,
-        "elapsed_days": 0,
-        "scheduled_days": 10,
-        "reps": 1,
-        "lapses": 0,
+        "due": 1795816912563,
+        "stability": 1.47392752,
+        "difficulty": 7.02698957,
+        "elapsed_days": 13,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 1,
         "learning_steps": 0,
-        "state": 2,
-        "last_review": 1794682465459,
+        "state": 3,
+        "last_review": 1795816312563,
         "version": 1,
         "source": "reviews"
       },
@@ -1151,24 +1153,24 @@
     },
     "5e311685-41d1-44ae-baf9-516faaecaf4d": {
       "cardId": "5e311685-41d1-44ae-baf9-516faaecaf4d",
-      "lastReviewed": 1795466616400,
-      "due": 1795553016400,
-      "interval": 1,
+      "lastReviewed": 1795816435032,
+      "due": 1795817035032,
+      "interval": 0.006944444444444444,
       "ease": 2.5,
-      "reviewCount": 3,
-      "lapses": 2,
-      "lastRating": 4,
+      "reviewCount": 4,
+      "lapses": 3,
+      "lastRating": 1,
       "fsrs": {
-        "due": 1795553016400,
-        "stability": 0.29100917,
-        "difficulty": 8.39265542,
-        "elapsed_days": 0,
-        "scheduled_days": 1,
-        "reps": 3,
-        "lapses": 0,
+        "due": 1795817035032,
+        "stability": 0.1577766,
+        "difficulty": 9.45690513,
+        "elapsed_days": 4,
+        "scheduled_days": 0,
+        "reps": 4,
+        "lapses": 1,
         "learning_steps": 0,
-        "state": 2,
-        "last_review": 1795466616400,
+        "state": 3,
+        "last_review": 1795816435032,
         "version": 1,
         "source": "reviews"
       },
@@ -1319,6 +1321,86 @@
         "version": 1,
         "source": "reviews"
       }
+    },
+    "d55d729d-b5b8-4354-aa7b-e840c02b0e55": {
+      "cardId": "d55d729d-b5b8-4354-aa7b-e840c02b0e55",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "needsFixing": true,
+      "flagsAt": 1795831248230,
+      "paused": true
+    },
+    "bf142538-c2c8-49ae-a8d5-1b083e169104": {
+      "cardId": "bf142538-c2c8-49ae-a8d5-1b083e169104",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "needsFixing": true,
+      "flagsAt": 1795831313563,
+      "paused": true
+    },
+    "2ba4053d-0180-4c76-895f-5d1c1d3b988a": {
+      "cardId": "2ba4053d-0180-4c76-895f-5d1c1d3b988a",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "needsFixing": true,
+      "flagsAt": 1795831384583,
+      "paused": true
+    },
+    "c28d8736-4f09-48e3-9a55-a635b6e08875": {
+      "cardId": "c28d8736-4f09-48e3-9a55-a635b6e08875",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "needsFixing": true,
+      "flagsAt": 1795831401498,
+      "paused": true
+    },
+    "580c06ec-2d2c-4846-8f49-168573e97ae0": {
+      "cardId": "580c06ec-2d2c-4846-8f49-168573e97ae0",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "needsFixing": true,
+      "flagsAt": 1795831408822,
+      "paused": true
+    },
+    "eae4d15f-44e2-4fe2-bb4d-495806ec28d1": {
+      "cardId": "eae4d15f-44e2-4fe2-bb4d-495806ec28d1",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "needsFixing": true,
+      "flagsAt": 1795831420132,
+      "paused": true
+    },
+    "ee85524e-8de1-456c-8814-f0f6b88dc4bd": {
+      "cardId": "ee85524e-8de1-456c-8814-f0f6b88dc4bd",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "needsFixing": true,
+      "flagsAt": 1795831430871,
+      "paused": true
+    },
+    "4c2fb4ac-42d0-41fa-a56e-0c98344f7315": {
+      "cardId": "4c2fb4ac-42d0-41fa-a56e-0c98344f7315",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "needsFixing": true,
+      "flagsAt": 1795831436422,
+      "paused": true
     }
   },
   "history": [
@@ -2821,6 +2903,96 @@
       "scheduler": "fsrs",
       "desiredRetention": 0.9,
       "deck": "Programming"
+    },
+    {
+      "introduced": false,
+      "cardId": "13e7573c-4ba4-4f2b-a316-4f2dcb52ccd6",
+      "at": 1795816211133,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Programming"
+    },
+    {
+      "introduced": false,
+      "cardId": "d5bda60c-1799-4e4a-ab36-7624ae085e3a",
+      "at": 1795816280589,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Programming"
+    },
+    {
+      "introduced": false,
+      "cardId": "fd0bb1da-7714-4709-b6a3-752467733b71",
+      "at": 1795816312563,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Programming"
+    },
+    {
+      "introduced": false,
+      "cardId": "044cb1c8-912a-42fc-82d3-f9e2167680f6",
+      "at": 1795816324442,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Programming"
+    },
+    {
+      "introduced": false,
+      "cardId": "b38ff0ad-a54f-4c82-ba97-6f472c68d084",
+      "at": 1795816333616,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Programming"
+    },
+    {
+      "introduced": false,
+      "cardId": "5e311685-41d1-44ae-baf9-516faaecaf4d",
+      "at": 1795816435032,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Programming"
+    },
+    {
+      "introduced": false,
+      "cardId": "d5bda60c-1799-4e4a-ab36-7624ae085e3a",
+      "at": 1795816441250,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Programming"
+    },
+    {
+      "introduced": false,
+      "cardId": "21176d6e-4394-438b-b511-e3f91affc308",
+      "at": 1795816507315,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Programming"
+    },
+    {
+      "introduced": false,
+      "cardId": "d5bda60c-1799-4e4a-ab36-7624ae085e3a",
+      "at": 1795816510084,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Programming"
     }
   ],
   "links": {
@@ -2997,26 +3169,26 @@
       45183
     ],
     "check-write|claude-code|opus": [
-      92952,
-      79809,
-      40648,
-      42055,
       58867,
       72884,
       27687,
       59249,
-      30367
+      30367,
+      59070,
+      110231,
+      60107,
+      31909
     ],
     "check-mark|claude-code|sonnet": [
-      14621,
-      13567,
-      13844,
       10865,
       10768,
       11308,
       13925,
       10680,
-      11266
+      11266,
+      15175,
+      10627,
+      13739
     ],
     "probe|claude-code|sonnet": [
       140485,
@@ -4297,7 +4469,7 @@
         "output": 3409,
         "cacheRead": 273383,
         "cacheWrite": 137206,
-        "costUsd": 0.6376385999999999,
+        "costUsd": 0.637638,
         "costCalls": 4
       },
       "Writing checks|writer|claude-code|claude-opus-5-5": {
@@ -4306,7 +4478,7 @@
         "output": 4753,
         "cacheRead": 32205,
         "cacheWrite": 186283,
-        "costUsd": 1.5917970000000001,
+        "costUsd": 1.591797,
         "costCalls": 4
       },
       "Other|marker|codex|gpt-6.1-sol": {
@@ -4314,6 +4486,55 @@
         "input": 142013,
         "output": 1125,
         "cacheRead": 29312,
+        "cacheWrite": 0,
+        "costUsd": 0,
+        "costCalls": 0
+      }
+    },
+    "2026-11-27": {
+      "Writing checks|writer|claude-code|claude-opus-5-5": {
+        "calls": 3,
+        "input": 20,
+        "output": 10372,
+        "cacheRead": 223159,
+        "cacheWrite": 154892,
+        "costUsd": 1.491289,
+        "costCalls": 3
+      },
+      "Other|marker|codex|gpt-6.1-sol": {
+        "calls": 3,
+        "input": 135736,
+        "output": 1044,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "costUsd": 0,
+        "costCalls": 0
+      }
+    },
+    "2026-11-28": {
+      "Marking|tutor|claude-code|claude-sonnet-5-5": {
+        "calls": 3,
+        "input": 22,
+        "output": 2783,
+        "cacheRead": 297156,
+        "cacheWrite": 107173,
+        "costUsd": 0.5159974,
+        "costCalls": 3
+      },
+      "Writing checks|writer|claude-code|claude-opus-5-5": {
+        "calls": 3,
+        "input": 6,
+        "output": 4046,
+        "cacheRead": 21470,
+        "cacheWrite": 139283,
+        "costUsd": 1.199502,
+        "costCalls": 3
+      },
+      "Other|marker|codex|gpt-6.1-sol": {
+        "calls": 3,
+        "input": 107779,
+        "output": 1117,
+        "cacheRead": 28928,
         "cacheWrite": 0,
         "costUsd": 0,
         "costCalls": 0
@@ -4605,8 +4826,22 @@
       "checks|Software Architecture": 15.6
     },
     "2026-11-27": {
-      "browsing|": 10.8,
-      "browsing|Programming": 23.9
+      "browsing|": 158.8,
+      "browsing|Programming": 39,
+      "planning|": 49.7,
+      "cards|Programming": 550.9,
+      "cards|": 6.8
+    },
+    "2026-11-28": {
+      "browsing|": 52.5,
+      "planning|": 20.7,
+      "checks|AI & ML": 108.9,
+      "checks|Programming": 345.6,
+      "checks|Software Architecture": 57.1,
+      "tests|": 2.5,
+      "cards|Programming": 184.7,
+      "cards|": 4.4,
+      "cards|AI & ML": 45.1
     }
   },
   "statistics": {
@@ -4718,6 +4953,12 @@
         1,
         0,
         1
+      ],
+      "2026-11-27": [
+        9,
+        0,
+        0,
+        0
       ]
     },
     "cards": {
@@ -4836,7 +5077,7 @@
         3
       ],
       "044cb1c8-912a-42fc-82d3-f9e2167680f6": [
-        4,
+        5,
         2,
         1,
         2
@@ -4866,7 +5107,7 @@
         1
       ],
       "d5bda60c-1799-4e4a-ab36-7624ae085e3a": [
-        3,
+        6,
         3,
         0,
         0
@@ -4896,7 +5137,7 @@
         0
       ],
       "13e7573c-4ba4-4f2b-a316-4f2dcb52ccd6": [
-        2,
+        3,
         2,
         0,
         1
@@ -4908,7 +5149,7 @@
         0
       ],
       "b38ff0ad-a54f-4c82-ba97-6f472c68d084": [
-        5,
+        6,
         1,
         1,
         1
@@ -4938,7 +5179,7 @@
         1
       ],
       "21176d6e-4394-438b-b511-e3f91affc308": [
-        2,
+        3,
         3,
         1,
         1
@@ -5010,7 +5251,7 @@
         0
       ],
       "fd0bb1da-7714-4709-b6a3-752467733b71": [
-        0,
+        1,
         0,
         0,
         1
@@ -5022,7 +5263,7 @@
         0
       ],
       "5e311685-41d1-44ae-baf9-516faaecaf4d": [
-        2,
+        3,
         0,
         0,
         1
@@ -5348,7 +5589,11 @@
     "session:32ab7044-9178-4875-ab5e-dd66122bc59a",
     "session:7f8e8d08-4b63-4fae-95d9-1ec941746ad3",
     "session:9ea57ff1-396d-4add-9dd8-0d69863e29f0",
-    "session:7ce95f1d-389c-41ec-bcc5-b394e82d9f00"
+    "session:7ce95f1d-389c-41ec-bcc5-b394e82d9f00",
+    "session:e75115ae-be7d-4bc9-86ca-e1e73a1493d0",
+    "session:abdf9021-bdfa-441b-8237-d39a73dddb34",
+    "session:2f3f1eaf-b4bd-4872-b284-11f32e9244cb",
+    "session:ffb82491-3215-49cd-9575-28f612b4d8f9"
   ],
   "settingsAt": 1795560952335,
   "totals": {
@@ -5717,8 +5962,22 @@
           "checks|Software Architecture": 15.6
         },
         "2026-11-27": {
-          "browsing|": 10.8,
-          "browsing|Programming": 23.9
+          "browsing|": 158.8,
+          "browsing|Programming": 39,
+          "planning|": 49.7,
+          "cards|Programming": 550.9,
+          "cards|": 6.8
+        },
+        "2026-11-28": {
+          "browsing|": 52.5,
+          "planning|": 20.7,
+          "checks|AI & ML": 108.9,
+          "checks|Programming": 345.6,
+          "checks|Software Architecture": 57.1,
+          "tests|": 2.5,
+          "cards|Programming": 184.7,
+          "cards|": 4.4,
+          "cards|AI & ML": 45.1
         }
       },
       "usage": {
@@ -6965,6 +7224,55 @@
             "input": 142013,
             "output": 1125,
             "cacheRead": 29312,
+            "cacheWrite": 0,
+            "costUsd": 0,
+            "costCalls": 0
+          }
+        },
+        "2026-11-27": {
+          "Writing checks|writer|claude-code|claude-opus-5-5": {
+            "calls": 3,
+            "input": 20,
+            "output": 10372,
+            "cacheRead": 223159,
+            "cacheWrite": 154892,
+            "costUsd": 1.491289,
+            "costCalls": 3
+          },
+          "Other|marker|codex|gpt-6.1-sol": {
+            "calls": 3,
+            "input": 135736,
+            "output": 1044,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "costUsd": 0,
+            "costCalls": 0
+          }
+        },
+        "2026-11-28": {
+          "Marking|tutor|claude-code|claude-sonnet-5-5": {
+            "calls": 3,
+            "input": 22,
+            "output": 2783,
+            "cacheRead": 297156,
+            "cacheWrite": 107173,
+            "costUsd": 0.515997,
+            "costCalls": 3
+          },
+          "Writing checks|writer|claude-code|claude-opus-5-5": {
+            "calls": 3,
+            "input": 6,
+            "output": 4046,
+            "cacheRead": 21470,
+            "cacheWrite": 139283,
+            "costUsd": 1.199502,
+            "costCalls": 3
+          },
+          "Other|marker|codex|gpt-6.1-sol": {
+            "calls": 3,
+            "input": 107779,
+            "output": 1117,
+            "cacheRead": 28928,
             "cacheWrite": 0,
             "costUsd": 0,
             "costCalls": 0

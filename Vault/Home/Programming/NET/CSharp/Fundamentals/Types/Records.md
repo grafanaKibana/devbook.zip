@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Fundamentals/Types/Records"
 flashcard_uid: "c03985b0"
 created: "2026-02-18T19:18:52.000Z"
-modified: "2026-11-27T16:47:13.667Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.328Z"
 ---
 
@@ -342,6 +342,7 @@ public record Wrapper(List<int> Items);
 >
 > [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft: value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types) · [Microsoft: Dictionary<TKey,TValue>](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2?view=net-10.0) · [Microsoft: Object.GetHashCode](https://learn.microsoft.com/en-us/dotnet/api/system.object.gethashcode?view=net-10.0)
 
+<!-- qard-id: 4212b098-a9f6-4855-a1c6-a62bcc86fedb -->
 > [!qard]- How do a positional `record struct` and a positional `readonly record struct` differ, and why does the difference matter?
 > The plain `record struct` generates `get`/`set` positional properties, so `c.Lat = 51.5` compiles. The `readonly` form generates `get`/`init` properties and requires every instance field to be readonly, so the same assignment is a compile error and a changed value comes from `with`. Both are value types with the same generated equality, `ToString`, `Deconstruct`, and `with` support.
 >
@@ -354,6 +355,7 @@ public record Wrapper(List<int> Items);
 >
 > [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft: structure types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct)
 
+<!-- qard-id: 06384d1e-85e8-4401-8052-3f99d7fea3c6 -->
 > [!qard]- How does a positional record such as `record Person(string Name)` differ from a class with a C# 12 primary constructor such as `class Person(string name)`?
 > The record turns `Name` into a public init-only property and adds value equality (`Equals`, `GetHashCode`, `==`, `!=`), a `ToString` that prints member values, `Deconstruct`, and `with`. The class primary constructor only puts `name` in scope throughout the type body. It is not a property, not public, and remains assignable inside the type. The compiler stores it in a hidden field only when an instance member body references it; a parameter used only in field or property initializers needs no storage. Equality stays reference-based, and the class gets no `ToString` override, `Deconstruct`, or `with`.
 >

@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Concurrency and Parallelism/Async Await"
 flashcard_uid: "4a42db52"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-27T16:47:13.667Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.320Z"
 ---
 
@@ -182,6 +182,7 @@ A faulted `WhenAll` task records every failure in its `Exception` property, but 
 >
 > [Microsoft: `await` operator](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/await) · [Microsoft: ASP.NET Core best practices](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices?view=aspnetcore-10.0) · [Microsoft: Task-based asynchronous programming](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/task-based-asynchronous-programming)
 
+<!-- qard-id: 2161425f-ff24-4459-87b1-7af2105c18e9 -->
 > [!qard]- Why does asynchronous I/O need no thread while it waits?
 > No thread is needed because a thread only executes instructions, and while the reply is pending the method has none. The waiting is done by hardware and the operating system, so the thread is free for other work.
 >
@@ -196,6 +197,7 @@ A faulted `WhenAll` task records every failure in its `Exception` property, but 
 >
 > [Stephen Cleary: There Is No Thread](https://blog.stephencleary.com/2013/11/there-is-no-thread.html) · [.NET Blog: How Async/Await Really Works in C#](https://devblogs.microsoft.com/dotnet/how-async-await-really-works/)
 
+<!-- qard-id: 1bff12b0-13d2-4574-ad19-b2cd18bf637c -->
 > [!qard]- Which thread runs the code after an `await`?
 > Not necessarily the thread that started the method: there is no general rule that code returns to the original thread. If the awaited operation has already completed, the code continues synchronously on the same thread. Otherwise the continuation runs where the captured context sends it, which in a UI app is the UI thread, and with nothing captured it runs on a ThreadPool thread or inline on the thread that completed the operation.
 >
@@ -238,6 +240,7 @@ A faulted `WhenAll` task records every failure in its `Exception` property, but 
 >
 > [.NET Blog: ConfigureAwait FAQ](https://devblogs.microsoft.com/dotnet/configureawait-faq/) · [Microsoft: Synchronous wrappers for asynchronous methods](https://learn.microsoft.com/en-us/dotnet/standard/asynchronous-programming-patterns/synchronous-wrappers-for-asynchronous-methods) · [Microsoft: `Task<TResult>.Result`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1.result) · [Microsoft: ASP.NET Core best practices](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices?view=aspnetcore-10.0)
 
+<!-- qard-id: 7fc9543b-f418-4bfd-bb6f-f0293a0fee9b -->
 > [!qard]- How do exceptions from `await` and `Task.Result` differ?
 > `await` rethrows the exception the task recorded, so a `catch` for its specific type works. `Task.Result` throws an `AggregateException` that wraps it, so the original exception has to be read from `InnerExceptions`.
 >

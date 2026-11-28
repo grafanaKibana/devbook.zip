@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "createdAt": 1795826436896,
+  "mastery": "Assets/Qard/Courses/Programming Mastery.md",
+  "course": "Programming",
+  "objective": "iteration-contracts",
+  "title": "Trace enumeration, deferred iterator execution and enumerator disposal on normal exit or failure",
+  "goal": "explain",
+  "questionPolicy": 1,
+  "promptFingerprint": "ec5039a2e6d3005579fe487449eea1ea93688b749854c36ece707c4dc0ecfeca",
+  "questions": [
+    {
+      "id": "c1",
+      "type": "short",
+      "objective": "iteration-contracts",
+      "goal": "explain",
+      "source": {
+        "path": "Home/Programming/NET/CSharp/Fundamentals/Foreach.md",
+        "heading": "Iterators and Yield"
+      },
+      "prompt": "Consider this synchronous C# code:\n\n```csharp\nIEnumerable<int> Values()\n{\n    try\n    {\n        yield return 1;\n        yield return 2;\n    }\n    finally\n    {\n        Console.WriteLine(\"cleanup\");\n    }\n}\n\nforeach (var value in Values())\n{\n    Console.WriteLine(value);\n    break;\n}\nConsole.WriteLine(\"after loop\");\n```\n\nThe loop leaves with `break` while the iterator is paused at `yield return 1`. State whether `cleanup` is printed before `after loop`, and explain what makes the iterator's `finally` block run or not run.",
+      "marks": 2,
+      "rubric": [
+        {
+          "point": "Predicts that `cleanup` is printed, before `after loop` (output 1, cleanup, after loop).",
+          "marks": 1
+        },
+        {
+          "point": "Explains that `foreach` disposes the enumerator in its generated `finally` when the loop exits via `break`, and disposing the paused iterator runs its pending `finally` block.",
+          "marks": 1
+        }
+      ],
+      "model": "Yes, `cleanup` prints before `after loop`. `foreach` is lowered to a `try`/`finally` that disposes the enumerator however the loop exits, including `break`. Disposing an iterator paused inside the `try` runs its pending `finally`, so `cleanup` prints as the loop exits."
+    },
+    {
+      "id": "c2",
+      "type": "mcq",
+      "objective": "iteration-contracts",
+      "goal": "explain",
+      "source": {
+        "path": "Home/Programming/NET/CSharp/Fundamentals/Foreach.md",
+        "heading": "Iterators and Yield"
+      },
+      "prompt": "Using the same kind of iterator as below, a developer replaces `foreach` with a hand-written loop and stops early:\n\n```csharp\nIEnumerable<int> Values()\n{\n    try\n    {\n        yield return 1;\n        yield return 2;\n    }\n    finally\n    {\n        Console.WriteLine(\"cleanup\");\n    }\n}\n\nvar e = Values().GetEnumerator();\nif (e.MoveNext())\n    Console.WriteLine(e.Current);\n// e is never used again; no Dispose call and no using statement\n```\n\nWhich statement correctly describes and explains what happens to `cleanup`?",
+      "options": [
+        "`cleanup` prints as soon as `e` goes out of scope, because the iterator's state machine runs its `finally` from a finalizer when nothing references it.",
+        "`cleanup` prints right after `1`, because control leaves the `try` block at `yield return 1` and a `finally` runs whenever its `try` is exited.",
+        "`cleanup` does not print, because the paused iterator runs its pending `finally` only when the body finishes or the enumerator is disposed, and this code does neither.",
+        "`cleanup` prints when the program ends, because `GetEnumerator` registers the iterator's pending `finally` blocks with the runtime for guaranteed cleanup."
+      ],
+      "answer": 2,
+      "marks": 1,
+      "rubric": [
+        {
+          "point": "Chooses the option stating `cleanup` is not printed because only finishing the body or disposing the enumerator runs the pending `finally`, and the hand-written loop does neither.",
+          "marks": 1
+        }
+      ],
+      "model": "Option 3. `yield return` pauses the state machine without leaving the `try`, so the `finally` stays pending. Only reaching the end of the body or calling `Dispose` runs it. The hand-written loop skips the disposal that `foreach` adds, so `cleanup` never prints."
+    }
+  ],
+  "answers": {},
+  "marks": {},
+  "status": "ready"
+}

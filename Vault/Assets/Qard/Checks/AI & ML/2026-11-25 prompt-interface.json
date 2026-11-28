@@ -33,7 +33,35 @@
       "goal": "explain"
     }
   ],
-  "answers": {},
-  "marks": {},
-  "status": "ready"
+  "answers": {
+    "c1": {
+      "text": "AS said, the hidden reasoning tokens are using the budget, the solution would be use max tokens used as a cap",
+      "confidence": "sure"
+    }
+  },
+  "marks": {
+    "c1": {
+      "awarded": [
+        true,
+        false
+      ],
+      "annotations": [
+        {
+          "quote": "the hidden reasoning tokens are using the budget",
+          "kind": "correct",
+          "note": "You identified that hidden reasoning tokens consume the same cap. You didn't say that this can exhaust the 60 tokens before the visible label is finished or started, so generation stops early."
+        },
+        {
+          "quote": "use max tokens used as a cap",
+          "kind": "vague",
+          "note": "It's unclear what \"max tokens used\" means. You need to say the cap comes from measured total generated tokens, reasoning plus visible output, on a representative evaluation set, with headroom added."
+        }
+      ],
+      "mistake": "imprecise",
+      "feedback": "You correctly said hidden reasoning shares the cap, but your replacement basis is too vague to show the cap should come from measured total output on an evaluation set with headroom.",
+      "score": 1
+    }
+  },
+  "status": "marked",
+  "finishedAt": 1795826064345
 }

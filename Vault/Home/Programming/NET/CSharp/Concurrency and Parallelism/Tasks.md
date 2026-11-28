@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Concurrency and Parallelism/Tasks"
 flashcard_uid: "9dbbd8f8"
 created: "2026-02-18T20:04:43.000Z"
-modified: "2026-11-24T12:42:46.039Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.323Z"
 ---
 
@@ -195,6 +195,7 @@ Concurrency is bounded according to the scarce resource. `Parallel.ForEachAsync`
 >
 > [Microsoft: Task.WhenAll](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.whenall?view=net-10.0) · [Microsoft: Task-based asynchronous programming](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/task-based-asynchronous-programming)
 
+<!-- qard-id: 8798ea19-c5ef-4138-9cad-032f6a942a0b -->
 > [!qard]- How does `Task.WhenAll` report failures when several of its tasks fail?
 > The task returned by `Task.WhenAll` completes only after every supplied task has finished. If any of them faulted, it ends faulted, and its `Exception` holds an `AggregateException` with the failures from all faulted tasks. Awaiting it, however, rethrows only one of those exceptions.
 >
@@ -230,6 +231,7 @@ Concurrency is bounded according to the scarce resource. `Parallel.ForEachAsync`
 >
 > [Microsoft: ValueTask](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.valuetask?view=net-10.0)
 
+<!-- qard-id: 2e366a68-3c54-4ed5-9f25-41c8b0b42402 -->
 > [!qard]- Why must the task returned by `await Task.WhenAny(...)` usually be awaited again?
 > The first await obtains a completed input task, not that task's result. `WhenAny` itself completes successfully even when the selected task faulted or was canceled. Awaiting the selected task observes its result, failure, or cancellation:
 >
@@ -240,6 +242,7 @@ Concurrency is bounded according to the scarce resource. `Parallel.ForEachAsync`
 >
 > The other input tasks continue running unless separately canceled. A requested delay is not a guarantee of which continuation completes first. [Microsoft: Task.WhenAny](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.whenany?view=net-10.0)
 
+<!-- qard-id: 38fca191-ca9d-4e58-b2fa-c64a6ebe2498 -->
 > [!qard]- In what order does `Task.WhenAll<T>` return successful results?
 > Results follow the order of the supplied tasks, not their completion order. If the inputs are `first`, `second`, and `third`, element 0 is the result of `first` even if it finishes last. Completion-order processing needs a different composition, such as observing tasks from `WhenEach`; it must not reinterpret the `WhenAll` array as a completion log. [Microsoft: Task.WhenAll](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.whenall?view=net-10.0)
 
