@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- File-based scripts are only run, never published; AOT would pull in the SDK-pinned ILCompiler package. -->
+    <PublishAot>false</PublishAot>
+  </PropertyGroup>
+</Project>
