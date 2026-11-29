@@ -23057,9 +23057,9 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "validation_reserved",
+    "phase": "validation_completed",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 693.3702797,
+    "elapsed_seconds": 712.41865,
     "calls_reserved": 12,
     "responses_received": 12,
     "attempted_paths": [
@@ -25354,7 +25354,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:56:26.132440Z",
+    "checkpoint_at": "2026-11-29T20:56:45.180812Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
