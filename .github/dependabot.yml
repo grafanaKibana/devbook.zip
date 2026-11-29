@@ -1,23 +1,53 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
-
 version: 2
-updates:
-  - package-ecosystem: "npm" # See documentation for possible values
-    directory: "/Web" # Location of package manifests
-    target-branch: "stage"
+
+multi-ecosystem-groups:
+  all-dependencies:
     schedule:
-      interval: "weekly"
+      interval: weekly
+    target-branch: stage
     commit-message:
-      prefix: "maintenance"
+      prefix: maintenance
+
+updates:
+  - package-ecosystem: npm
+    directory: /Web
+    patterns:
+      - "*"
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+    multi-ecosystem-group: all-dependencies
     groups:
-      npm:
+      security:
+        applies-to: security-updates
         patterns:
           - "*"
-    ignore:
-      - dependency-name: "@sindresorhus/slugify"
-        # For slugify, ignore all updates.
-      - dependency-name: "@11ty/eleventy-plugin-rss"
-        versions: [ "^1.2.0" ]
+
+  - package-ecosystem: nuget
+    directories:
+      - /.scripts/DevBook.Tooling
+      - /.scripts/DevBook.Tooling.Tests
+      - /Platform/DevBook/DevBook.API
+      - /Platform/DevBook/DevBook.Data
+      - /Platform/DevBook/DevBook.Evaluations
+      - /Platform/DevBook/DevBook.Tests
+    patterns:
+      - "*"
+    multi-ecosystem-group: all-dependencies
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    patterns:
+      - "*"
+    multi-ecosystem-group: all-dependencies
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
