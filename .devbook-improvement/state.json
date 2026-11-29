@@ -24608,7 +24608,7 @@
   "focused_workload": {
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
-    "status": "sealed",
+    "status": "published",
     "phase": "sealed",
     "started_at": "2026-11-29T20:44:52.762687Z",
     "elapsed_seconds": 1289.596448099999,
