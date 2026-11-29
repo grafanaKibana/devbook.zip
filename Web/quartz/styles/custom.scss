@@ -477,6 +477,16 @@ body {
   font-size: 1.1rem;
 }
 
+// Quartz's SPA router injects this bar on every navigation and has no option to turn it off.
+.navigation-progress {
+  display: none;
+}
+
+// --site-topic is set by the nav scope selector for the selected topic.
+.site-header .page-title a {
+  color: var(--site-topic, var(--secondary));
+}
+
 .site-header-actions {
   display: flex;
   align-items: center;

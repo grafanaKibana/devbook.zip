@@ -4,7 +4,7 @@ tags: [FolderNote, MetricsIgnore]
 publish: true
 icon: home
 created: "2026-07-05T15:34:15.000Z"
-modified: "2026-11-25T15:57:50.505Z"
+modified: "2026-11-28T22:47:59.120Z"
 published: "2026-07-06T07:55:35.732Z"
 ---
 
@@ -93,6 +93,8 @@ return function TopicDashboard() {
         ...statsFor(dir),
       };
     });
+
+  const questions = pages.find((p) => p.$path === `${ROOT}/Questions.md`);
 
   // Balance complete rows in topic order: ten desktop cards form 3–4–3.
   // Intrinsic row heights let every title, summary, and progress footer fit.
@@ -193,6 +195,8 @@ return function TopicDashboard() {
 }
 .dc-progress-hero { --topic-rgb: 76, 128, 0; --card-accent: 76, 128, 0; --dc-radial-size: clamp(6.75rem, 24cqi, 8rem); overflow: hidden; container-type: inline-size; margin: 0 0 clamp(1rem, 2vw, 1.4rem); animation: db-card-in var(--dur-3, 220ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) backwards; }
 .theme-dark .dc-progress-hero, :root[saved-theme="dark"] .dc-progress-hero { --topic-rgb: 132, 204, 22; --card-accent: 132, 204, 22; }
+.dc-questions-card { grid-column: 1 / -1; --topic-rgb: 76, 128, 0; --card-accent: 76, 128, 0; }
+.theme-dark .dc-questions-card, :root[saved-theme="dark"] .dc-questions-card { --topic-rgb: 132, 204, 22; --card-accent: 132, 204, 22; }
 .dc-progress-hero:hover, .dc-progress-hero:focus-within { border-color: var(--background-modifier-border, var(--lightgray, #d8dee9)); background-color: var(--background-primary, var(--light, #ffffff)); box-shadow: none; transform: none; }
 .dc-progress-hero:hover::before, .dc-progress-hero:focus-within::before { opacity: 0.78; }
 .dc-progress-hero .db-card-body { display: grid; gap: clamp(1rem, 3cqi, 2rem); align-items: center; padding: clamp(1rem, 3cqi, 2rem); }
@@ -313,6 +317,18 @@ p.dc-progress-note { margin: 0.6rem 0 0; color: var(--text-muted, var(--darkgray
             <span class="db-card-hit"><dc.Link link={c.fn.$link} /></span>
           </div>
         ))}
+        {questions ? (
+          <div class="db-card dc-topic-card dc-questions-card">
+            <div class="db-card-body">
+              <div class="dc-topic-title">
+                <span class="dc-topic-chip" dangerouslySetInnerHTML={{ __html: icon(questions.value("icon")) }} />
+                <span class="db-card-title">{firstString(questions.value("title")) || questions.$name}</span>
+              </div>
+              <p class="dc-topic-summary">Interview and review questions grouped by topic, each linked to the note that explains the mechanism behind the answer.</p>
+            </div>
+            <span class="db-card-hit"><dc.Link link={questions.$link} /></span>
+          </div>
+        ) : null}
       </div>
     </div>
   );

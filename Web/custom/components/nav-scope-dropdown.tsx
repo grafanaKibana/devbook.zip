@@ -55,15 +55,12 @@ const firstPaintScript = `
 
   var root = document.documentElement;
   var releaseRequested = false;
-  var resolveReady;
-  var ready = new Promise(function (resolve) { resolveReady = resolve; });
   var timer = setTimeout(finish, 1000);
 
   function finish() {
     if (timer) clearTimeout(timer);
     timer = 0;
     root.removeAttribute("data-explorer-first-paint");
-    resolveReady();
   }
 
   function release() {
@@ -74,7 +71,7 @@ const firstPaintScript = `
   }
 
   root.setAttribute("data-explorer-first-paint", "pending");
-  window.__devbookExplorerFirstPaint = { release: release, ready: ready };
+  window.__devbookExplorerFirstPaint = { release: release };
 })();
 `
 
@@ -565,11 +562,14 @@ const script = `
     var name = scope.querySelector(".ns-name");
     var list = scope.querySelector(".ns-menu-list");
     var label = isAll ? "Home" : cur.name;
+    var rootStyle = document.documentElement.style;
     if (isAll) {
       scope.style.setProperty("--ns-topic", "var(--gray)");
+      rootStyle.removeProperty("--site-topic");
       if (chip) chip.innerHTML = svg("house", "ns-chip-svg");
     } else {
       scope.style.setProperty("--ns-topic", cur.color || "var(--secondary)");
+      rootStyle.setProperty("--site-topic", cur.color || "var(--secondary)");
       if (chip) chip.innerHTML = svg(cur.icon, "ns-chip-svg");
     }
     if (name) name.textContent = label;
