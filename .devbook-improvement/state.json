@@ -23057,15 +23057,16 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "selecting",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 458.20818870000005,
+    "elapsed_seconds": 463.9230236000001,
     "calls_reserved": 8,
     "responses_received": 8,
     "attempted_paths": [
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
       "Vault/Home/Programming/NET/Runtime/Garbage Collector.md",
-      "Vault/Home/Programming/NET/Runtime/Memory Leaks.md"
+      "Vault/Home/Programming/NET/Runtime/Memory Leaks.md",
+      "Vault/Home/Programming/NET/CSharp/Concurrency and Parallelism/Locking.md"
     ],
     "accepted_records": [
       {
@@ -25272,10 +25273,88 @@
             "prepared_at": "2026-11-29T20:48:55.363548Z"
           }
         }
+      },
+      {
+        "path": "Vault/Home/Programming/NET/CSharp/Concurrency and Parallelism/Locking.md",
+        "outcome": "no_worthwhile_changes",
+        "reason": "",
+        "result": {
+          "status": "no_worthwhile_changes",
+          "proposal": {
+            "version": 1,
+            "edits": [],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Programming/NET/CSharp/Concurrency and Parallelism/Locking.md",
+                "outcome": "keep",
+                "reason": "I read the whole note against the current text and Microsoft's lock-statement documentation. The Monitor.Enter(obj, ref lockTaken) lowering with try/finally is correct. The System.Threading.Lock EnterScope lowering is correct for C# 13 and .NET 9+. Monitor reentrancy and thread affinity are correct, as is the compiler rejecting await inside lock (CS1996). SemaphoreSlim is correctly described as having no owner and no reentrancy. The explanation order works: how lock lowers, the Lock type, then an example with a copy-out snapshot, per-mechanism pitfalls and a tradeoff comparison. The seven cards each test one gradeable task, give the answer first and match the note. They carry no known violations and keep their IDs. The only blemishes are two semicolons inside card answers and a slight repeat of the public-gate warning. Neither misleads, and fixing them would be cosmetic churn."
+              }
+            ],
+            "feedback": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "overall_reason": "The whole note was audited independently. Its technical claims are accurate, its explanation order is sound, and its cards are focused. The keep is justified.",
+            "notes": [
+              {
+                "path": "Vault/Home/Programming/NET/CSharp/Concurrency and Parallelism/Locking.md",
+                "verdict": "CLEAN",
+                "summary": "The note covers lock lowering to Monitor, the .NET 9 Lock type, reentrancy, the await restriction and the alternatives, with an example, pitfalls and a tradeoff comparison. The facts match the C# lock statement documentation, the order runs from mechanism to example to pitfalls to decision, and the cards are single-task and answer-first. The two semicolons in card answers are untouched, non-misleading polish and are not blocking.",
+                "page_type": "Concept: Programming/.NET note. Typed frontmatter, optional Questions and References present, no special-page rules apply.",
+                "current_text_evidence": [
+                  {
+                    "quote": "`lockTaken` records whether `Monitor.Enter` succeeded.",
+                    "line_start": 38,
+                    "reason": "Correctly explains why the finally block checks lockTaken, matching the documented Monitor.Enter(obj, ref lockTaken) lowering."
+                  },
+                  {
+                    "quote": "the statement uses `Lock.EnterScope()` and disposes its `ref struct` scope at the closing brace",
+                    "line_start": 42,
+                    "reason": "Accurate C# 13 / .NET 9 lowering for System.Threading.Lock, with the version condition stated."
+                  },
+                  {
+                    "quote": "Monitor ownership has thread affinity, while a continuation may resume on another thread. The compiler reports CS1996.",
+                    "line_start": 81,
+                    "reason": "States the correct mechanism and the compiler error for await inside lock, then names the alternative."
+                  },
+                  {
+                    "quote": "`Snapshot` copies the dictionary while protected, then returns data that callers can enumerate after the live lock has been released.",
+                    "line_start": 77,
+                    "reason": "The example demonstrates the copy-out technique and the explanation matches the code, and both reads and writes use the same gate."
+                  },
+                  {
+                    "quote": "A real process boundary justifies `Mutex`.",
+                    "line_start": 92,
+                    "reason": "The closing decision rule names the condition that changes the primitive choice, so the note gives engineering judgment as well as description."
+                  },
+                  {
+                    "quote": "> [!qard]- Why can’t a `lock` block contain `await`?",
+                    "line_start": 124,
+                    "reason": "Dependent behavior-and-why explanation kept as one card, with the mechanism, the consequence and the two alternatives. IDs are preserved."
+                  }
+                ],
+                "target_resolution": "JUSTIFIED UNCHANGED",
+                "split_suggestion": "No split: the topic is one coherent concept (lock and its monitor mechanics). Mutex, Semaphore and Deadlocks already have their own notes and are linked rather than duplicated.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "question_quality": "PASS",
+                  "identity_safety": "PASS",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "change_checks": []
+          },
+          "model_calls": 8
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:52:30.970348Z",
+    "checkpoint_at": "2026-11-29T20:52:36.685184Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
