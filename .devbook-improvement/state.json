@@ -23057,11 +23057,11 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 869.5568012,
+    "elapsed_seconds": 890.9243623,
     "calls_reserved": 15,
-    "responses_received": 14,
+    "responses_received": 15,
     "attempted_paths": [
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
       "Vault/Home/Programming/NET/Runtime/Garbage Collector.md",
@@ -26528,7 +26528,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:59:22.318965Z",
+    "checkpoint_at": "2026-11-29T20:59:43.686526Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -66478,12 +66478,60 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+          "expected_hash": "34ab4bf1dc6a177701d58f0ccd4edde0ad460b63a5f2ab708c37b541ea8739ed",
+          "before": "<!-- qard-id: cc291f60-5d05-495d-b196-75907eed9a6d -->\n> [!qard]- In what order does a multicast delegate invoke its methods?\n> Synchronously, one after another, in invocation-list order. That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)",
+          "after": "<!-- qard-id: cc291f60-5d05-495d-b196-75907eed9a6d -->\n> [!qard]- In what order does a multicast delegate invoke its methods?\n> Synchronously, one after another, in invocation-list order. That is the order in which the methods were combined, and a direct multicast invocation does not schedule them in parallel.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)",
+          "reason": "Remove a semicolon from the answer to follow the stored no-semicolons rule, keeping the same card and ID.",
+          "kind": "rewrite",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Methods run synchronously in invocation-list (combination) order",
+            "Not run in parallel"
+          ],
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates",
+              "claim": "Delegate invocation calls invocation-list entries synchronously in order.",
+              "version": "C# language specification (current Microsoft Learn)"
+            }
+          ],
+          "feedback_keys": [],
+          "problem": "The answer joins two clauses with a semicolon, against the stored Qard no-semicolons rule.",
+          "reader_benefit": "Cleaner answer with the same meaning."
+        },
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+          "expected_hash": "34ab4bf1dc6a177701d58f0ccd4edde0ad460b63a5f2ab708c37b541ea8739ed",
+          "before": "<!-- qard-id: f8eed78c-7f6b-4b4b-b1cf-03eb891d6f6a -->\n> [!qard]- Why do callbacks from a `for` loop often observe the loop variable's final value?\n> The callbacks capture one shared variable, not a snapshot of its value at each assignment. When they run after the loop, they read the same storage containing its final value. Declaring a local inside the loop body gives each iteration separate storage; capturing that local preserves the intended value. A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call, so those callbacks do not share the for-loop variable. This distinction does not depend on the C#5 change to foreach iteration variables. [C# specification: anonymous function expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1222-anonymous-function-expressions)",
+          "after": "<!-- qard-id: f8eed78c-7f6b-4b4b-b1cf-03eb891d6f6a -->\n> [!qard]- Why do callbacks from a `for` loop often observe the loop variable's final value?\n> The callbacks capture one shared variable, not a snapshot of its value at each assignment. When they run after the loop, they read the same storage, which by then holds the final value.\n>\n> Declaring a local inside the loop body gives each iteration separate storage, so capturing that local preserves the intended value.\n>\n> [C# specification: anonymous function expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1222-anonymous-function-expressions)",
+          "reason": "Remove the semicolon and the unrelated Select and foreach digressions, and put the source on its own line.",
+          "kind": "rewrite",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Closures capture the variable, not its value",
+            "Callbacks run later and read the final value",
+            "A per-iteration local gives separate storage"
+          ],
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1222-anonymous-function-expressions",
+              "claim": "Anonymous functions capture variables, not values.",
+              "version": "C# language specification (current Microsoft Learn)"
+            }
+          ],
+          "feedback_keys": [],
+          "problem": "The answer has a semicolon and ends with side remarks that distract from the for-loop cause.",
+          "reader_benefit": "A focused answer that is easier to read and recall."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
-          "outcome": "keep",
-          "reason": "I read the whole note and checked its claims against C# and .NET semantics. The definition and the closed, open and static delegate targets are correct. Multicast behavior is correct: handlers run in order, an exception stops the remaining handlers, only the last return value is exposed, and -= removes the last matching entry through Delegate.Remove. The Action, Func and Predicate descriptions are correct, and Predicate<T> is correctly kept as a distinct type from Func<T,bool>. The variance examples compile under reference-type conversion rules. The closure examples correctly show 3,3,3 and then 0,1,2 for the for-loop variable. The allocation section matches the language versions: static lambdas in C# 9, cached static method-group conversions in C# 11, and function pointers in C# 9. BeginInvoke and EndInvoke throwing PlatformNotSupportedException on modern .NET is correct. The cards each test one gradeable task and agree with the prose. The known_violations list is empty. The only remaining blemishes are a couple of semicolons inside card answers. Fixing them would mean replacing whole callouts with protected IDs, so the change is not worth the churn."
+          "outcome": "changed",
+          "reason": "The note body was audited and is accurate: multicast behavior, variance, closures, allocation versions and BeginInvoke on modern .NET. Two card answers had semicolons, and the closure card carried distracting asides. Both are rewritten in place with their IDs kept, so the answers are cleaner and the for-loop card stays focused."
         }
       ],
       "feedback": []
@@ -66498,8 +66546,10 @@
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-11-29T20:57:51.988351Z",
-    "blocked_review": {
+    "prepared_at": "2026-11-29T20:59:43.686508Z",
+    "review_repair_key": "d1f1883b303b8122e880b666c96b7535ab820ae97fe9110c1b63c2cbf6b2ee8a",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The keep leaves concrete violations of the stored no-semicolons Qard rule in card answers. It also leaves a muddled tail on the closure card. The author's reason for skipping them, that IDs would be at risk, is wrong, because a same-target rewrite keeps the IDs.",
       "notes": [
@@ -66570,68 +66620,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The keep leaves concrete violations of the stored no-semicolons Qard rule in card answers. It also leaves a muddled tail on the closure card. The author's reason for skipping them, that IDs would be at risk, is wrong, because a same-target rewrite keeps the IDs.",
-      "notes": [
-        {
-          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The prose and technical content are accurate and well ordered. Two card answers still break the stored no-semicolons rule, and the closure card ends with a confusing digression. These can be fixed by editing the answer text in place while keeping the qard-id comments.",
-          "page_type": "Concept note (C# delegates), with Qard cards and References.",
-          "current_text_evidence": [
-            {
-              "quote": "Three details matter at runtime:",
-              "line_start": 53,
-              "reason": "The note body is accurate: handlers run in order, an exception stops the rest, only the last return value is returned, and -= removes the last match. The explanation order is sound and the prose is repetition-light."
-            },
-            {
-              "quote": "That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.",
-              "line_start": 172,
-              "reason": "A semicolon joins two clauses in a Qard answer. This breaks the qard-polish rule no-semicolons, which the keep disposition itself acknowledges."
-            },
-            {
-              "quote": "gives each iteration separate storage; capturing that local preserves the intended value.",
-              "line_start": 199,
-              "reason": "A second semicolon violation. The card also ends with a Select(i => () => Use(i)) aside and a remark about the C#5 foreach change. Neither is needed for the for-loop question, and both make the answer harder to read on a first pass."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: delegates, multicast behavior, variance and closures form one coherent topic. Closures are already separately headed, and the note is not long enough to justify a separate page.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (qard-polish no-semicolons)",
-              "location": "Qard 'In what order does a multicast delegate invoke its methods?' (line 172) and Qard 'Why do callbacks from a `for` loop...' (line 199)",
-              "evidence": "\"combined; a direct multicast invocation\" and \"separate storage; capturing that local\"",
-              "effect": "Both are clear departures from a stored Qard rule in answers that are still live. The keep reason cites ID protection, but a same-target rewrite retains the existing qard-id and metadata, so that reason does not justify leaving the violations.",
-              "fix": "Rewrite both answers in place, keeping the qard-id comments. Join the clauses with 'so' or 'because', or split them into two sentences."
-            },
-            {
-              "severity": "Medium",
-              "dimension": "Clarity",
-              "location": "Qard 'Why do callbacks from a `for` loop...' (line 199)",
-              "evidence": "\"A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call... does not depend on the C#5 change to foreach iteration variables.\"",
-              "effect": "After the complete answer, the card adds an unrelated Select example and a version note about foreach. These distract from the for-loop cause, and the reader has to work out their relevance. The citation is also run inline into the paragraph.",
-              "fix": "Keep the shared-variable cause and the per-iteration local fix. Drop the Select and C#5 digressions, or reduce them to one short sentence. Put the source link on its own line."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "FAIL",
-            "question_quality": "PASS",
-            "identity_safety": "PASS",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "d1f1883b303b8122e880b666c96b7535ab820ae97fe9110c1b63c2cbf6b2ee8a",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
