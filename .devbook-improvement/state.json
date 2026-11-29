@@ -51062,11 +51062,13 @@
     "automatic_export": true,
     "prepared_source_version": 1,
     "prepared_at": "2026-11-29T21:04:25.208922Z",
-    "phase": "branch_updated",
-    "updated_at": "2026-11-29T21:07:04Z",
+    "phase": "pr_updated",
+    "updated_at": "2026-11-29T21:07:17Z",
     "evidence": {
       "commit_sha": "243398739cafb0d3f21a816376328a275fb540a0",
-      "branch_sha": "243398739cafb0d3f21a816376328a275fb540a0"
+      "branch_sha": "243398739cafb0d3f21a816376328a275fb540a0",
+      "pr_number": 262,
+      "created": true
     }
   },
   "export_operations": {
