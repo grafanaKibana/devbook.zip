@@ -22992,10 +22992,10 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "source_completed",
+    "phase": "review_reserved",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 265.73657670000006,
-    "calls_reserved": 5,
+    "elapsed_seconds": 272.273298,
+    "calls_reserved": 6,
     "responses_received": 5,
     "attempted_paths": [
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
@@ -23156,7 +23156,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:49:18.498735Z",
+    "checkpoint_at": "2026-11-29T20:49:25.035456Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -23184,7 +23184,7 @@
       "pr": null
     },
     "base_sha": "003dd56e79b1a5cc32b6f81cbc44248e9f3ee366",
-    "reservation_deadline": "2026-11-29T21:14:52.762156Z"
+    "reservation_deadline": "2026-11-29T21:04:24.694994Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
