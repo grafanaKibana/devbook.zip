@@ -23057,11 +23057,11 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 1124.6036734999996,
+    "elapsed_seconds": 1172.4467734999994,
     "calls_reserved": 19,
-    "responses_received": 18,
+    "responses_received": 19,
     "attempted_paths": [
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
       "Vault/Home/Programming/NET/Runtime/Garbage Collector.md",
@@ -28209,7 +28209,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T21:03:37.365841Z",
+    "checkpoint_at": "2026-11-29T21:04:25.208940Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -68544,12 +68544,189 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "expected_hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
+          "before": "// Positional — primary constructor, auto-generated properties and Deconstruct",
+          "after": "// Positional: primary constructor, auto-generated properties and Deconstruct",
+          "reason": "Removes a long dash from a code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Positional records generate properties and Deconstruct"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored text uses em dashes, which the stored no-long-dashes rule forbids.",
+          "reader_benefit": "Consistent punctuation with the same meaning."
+        },
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "expected_hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
+          "before": "// Nominal — explicit properties, no Deconstruct unless one is declared by hand",
+          "after": "// Nominal: explicit properties, no Deconstruct unless one is declared by hand",
+          "reason": "Removes a long dash from a code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Nominal records need hand-written Deconstruct"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored text uses em dashes, which the stored no-long-dashes rule forbids.",
+          "reader_benefit": "Consistent punctuation with the same meaning."
+        },
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "expected_hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
+          "before": "// True — value-based equality",
+          "after": "// True: value-based equality",
+          "reason": "Removes a long dash from a code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Equality is value-based"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored text uses em dashes, which the stored no-long-dashes rule forbids.",
+          "reader_benefit": "Consistent punctuation with the same meaning."
+        },
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "expected_hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
+          "before": "// False — different heap objects",
+          "after": "// False: different heap objects",
+          "reason": "Removes a long dash from a code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Records are distinct heap objects"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored text uses em dashes, which the stored no-long-dashes rule forbids.",
+          "reader_benefit": "Consistent punctuation with the same meaning."
+        },
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "expected_hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
+          "before": "// Allowed — record struct positional properties are mutable",
+          "after": "// Allowed: record struct positional properties are mutable",
+          "reason": "Removes a long dash from a code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Record struct positional properties are mutable"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored text uses em dashes, which the stored no-long-dashes rule forbids.",
+          "reader_benefit": "Consistent punctuation with the same meaning."
+        },
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "expected_hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
+          "before": "// red.R = 128;  // Compile error — init-only",
+          "after": "// red.R = 128;  // Compile error: init-only",
+          "reason": "Removes a long dash from a code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Readonly record struct properties are init-only"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored text uses em dashes, which the stored no-long-dashes rule forbids.",
+          "reader_benefit": "Consistent punctuation with the same meaning."
+        },
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "expected_hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
+          "before": "// UserDto.Validation.cs — generated or hand-written",
+          "after": "// UserDto.Validation.cs: generated or hand-written",
+          "reason": "Removes a long dash from a code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Partial record parts can be generated or handwritten"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored text uses em dashes, which the stored no-long-dashes rule forbids.",
+          "reader_benefit": "Consistent punctuation with the same meaning."
+        },
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "expected_hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
+          "before": "// 3 — same list instance",
+          "after": "// 3: same list instance",
+          "reason": "Removes a long dash from a code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "with copies the list reference"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored text uses em dashes, which the stored no-long-dashes rule forbids.",
+          "reader_benefit": "Consistent punctuation with the same meaning."
+        },
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "expected_hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
+          "before": "<!-- qard-id: 3a52f8c2-f1a4-4c9e-960f-6461e184a661 -->\n> [!qard]- If record equality is customized, why must `GetHashCode` stay consistent with it?\n> Hash-based collections such as `Dictionary<TKey,TValue>` and `HashSet<T>` use `GetHashCode` to decide where to look, and then call `Equals` only on entries with a matching hash code. Objects that are equal must therefore return the same hash code. Otherwise a lookup never reaches `Equals` for the matching entry.\n>\n> For example, suppose a custom `Equals` ignores an `UpdatedAt` property, but the generated `GetHashCode` still includes every field:\n>\n> 1. Record `a` is added to a `HashSet` under a hash code that includes `a.UpdatedAt`.\n> 2. Record `b` differs only in `UpdatedAt`, so `a.Equals(b)` is `true`, but `b`'s hash code is computed from a different `UpdatedAt`.\n> 3. A lookup for `b` searches by `b`'s hash code and never compares it with `a`. `Contains(b)` returns `false`, and `Add(b)` stores a second entry equal to the first, unless the two hash codes happen to collide.\n> \n> `GetHashCode` therefore must not depend on anything that can differ between two equal records, such as a property that `Equals` ignores. Hashing exactly the components that `Equals` compares is the usual choice. A coarser hash over a subset of them is also valid, because equal records agree on that subset; it only causes more collisions. The reverse is not required: unequal objects may share a hash code, which only costs extra `Equals` calls. For records, the compiler reports CS8851 when a record defines its own `Equals` but not `GetHashCode`.\n>\n> [Microsoft: Object.GetHashCode](https://learn.microsoft.com/en-us/dotnet/api/system.object.gethashcode?view=net-10.0) · [Microsoft: record declaration errors](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-messages/record-declaration-errors) · [Microsoft: define value equality](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/statements-expressions-operators/how-to-define-value-equality-for-a-type)",
+          "after": "<!-- qard-id: 3a52f8c2-f1a4-4c9e-960f-6461e184a661 -->\n> [!qard]- If record equality is customized, why must `GetHashCode` stay consistent with it?\n> Hash-based collections such as `Dictionary<TKey,TValue>` and `HashSet<T>` use `GetHashCode` to decide where to look, and then call `Equals` only on entries with a matching hash code. Objects that are equal must therefore return the same hash code. Otherwise a lookup never reaches `Equals` for the matching entry.\n>\n> For example, suppose a custom `Equals` ignores an `UpdatedAt` property, but the generated `GetHashCode` still includes every field:\n>\n> 1. Record `a` is added to a `HashSet` under a hash code that includes `a.UpdatedAt`.\n> 2. Record `b` differs only in `UpdatedAt`, so `a.Equals(b)` is `true`, but `b`'s hash code is computed from a different `UpdatedAt`.\n> 3. A lookup for `b` searches by `b`'s hash code and never compares it with `a`. `Contains(b)` returns `false`, and `Add(b)` stores a second entry equal to the first, unless the two hash codes happen to collide.\n> \n> `GetHashCode` therefore must not depend on anything that can differ between two equal records, such as a property that `Equals` ignores. Hashing exactly the components that `Equals` compares is the usual choice. A coarser hash over a subset of them is also valid, because equal records agree on that subset, and it only causes more collisions. The reverse is not required: unequal objects may share a hash code, which only costs extra `Equals` calls. For records, the compiler reports CS8851 when a record defines its own `Equals` but not `GetHashCode`.\n>\n> [Microsoft: Object.GetHashCode](https://learn.microsoft.com/en-us/dotnet/api/system.object.gethashcode?view=net-10.0) · [Microsoft: record declaration errors](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-messages/record-declaration-errors) · [Microsoft: define value equality](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/statements-expressions-operators/how-to-define-value-equality-for-a-type)",
+          "reason": "Replaces a clause-joining semicolon with a conjunction, keeping the technical content and ID.",
+          "kind": "rewrite",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Equal objects must return equal hash codes",
+            "Lookup uses hash code before Equals",
+            "Hash may be coarser but must not use data that Equals ignores"
+          ],
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/api/system.object.gethashcode?view=net-10.0",
+              "claim": "Equal objects must return the same hash code.",
+              "version": ".NET 10"
+            }
+          ],
+          "feedback_keys": [],
+          "problem": "The answer joins clauses with a semicolon, against the stored no-semicolons rule.",
+          "reader_benefit": "Smoother first read with identical meaning."
+        },
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "expected_hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
+          "before": "<!-- qard-id: 06384d1e-85e8-4401-8052-3f99d7fea3c6 -->\n> [!qard]- How does a positional record such as `record Person(string Name)` differ from a class with a C# 12 primary constructor such as `class Person(string name)`?\n> The record turns `Name` into a public init-only property and adds value equality (`Equals`, `GetHashCode`, `==`, `!=`), a `ToString` that prints member values, `Deconstruct`, and `with`. The class primary constructor only puts `name` in scope throughout the type body. It is not a property, not public, and remains assignable inside the type. The compiler stores it in a hidden field only when an instance member body references it; a parameter used only in field or property initializers needs no storage. Equality stays reference-based, and the class gets no `ToString` override, `Deconstruct`, or `with`.\n>\n> A class primary constructor is a construction shortcut for dependencies or initial state; a positional record is a data-carrier contract. Exposing the class's state still requires a declared property, such as `public string Name { get; } = name;`.\n>\n> [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft: primary constructors](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/instance-constructors#primary-constructors)",
+          "after": "<!-- qard-id: 06384d1e-85e8-4401-8052-3f99d7fea3c6 -->\n> [!qard]- How does a positional record such as `record Person(string Name)` differ from a class with a C# 12 primary constructor such as `class Person(string name)`?\n> The record turns `Name` into a public init-only property and adds value equality (`Equals`, `GetHashCode`, `==`, `!=`), a `ToString` that prints member values, `Deconstruct`, and `with`. The class primary constructor only puts `name` in scope throughout the type body. It is not a property, not public, and remains assignable inside the type. The compiler stores it in a hidden field only when an instance member body references it, so a parameter used only in field or property initializers needs no storage. Equality stays reference-based, and the class gets no `ToString` override, `Deconstruct`, or `with`.\n>\n> A class primary constructor is a construction shortcut for dependencies or initial state, while a positional record is a data-carrier contract. Exposing the class's state still requires a declared property, such as `public string Name { get; } = name;`.\n>\n> [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft: primary constructors](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/instance-constructors#primary-constructors)",
+          "reason": "Replaces two clause-joining semicolons with conjunctions, keeping the technical content and ID.",
+          "kind": "rewrite",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Record generates init property and value-based members",
+            "Class primary constructor parameter is only in scope, captured when used by members",
+            "Class gets no record members"
+          ],
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record",
+              "claim": "Positional records synthesize public init properties, equality, ToString, Deconstruct and with support.",
+              "version": "C# 12"
+            }
+          ],
+          "feedback_keys": [],
+          "problem": "The answer joins clauses with semicolons, against the stored no-semicolons rule.",
+          "reader_benefit": "Smoother first read with identical meaning."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
-          "outcome": "keep",
-          "reason": "I read the whole note against the C# record documentation. The synthesized members are right: equality uses EqualityContract for record classes, the copy constructor and clone method apply only to record classes, and record structs get get/set properties while readonly record structs get get/init. The variant sections, the modifier table, the inheritance rules, the C# 12 primary-constructor comparison and the required/validation section are accurate and in a sensible order. The pitfalls are tied to concrete examples. The cards each test one task, and their answers cover equality customization, GetHashCode consistency, dictionary-key risk, shallow with-copies and class-versus-struct choice. They match the note and need no correction. The known_violations list is empty. Edits would be cosmetic churn."
+          "outcome": "changed",
+          "reason": "The facts match the C# record documentation, so only punctuation changes. Em dashes in code comments are replaced with colons, and two Qard answers now join clauses with conjunctions instead of semicolons. Meaning, IDs and sources are unchanged, and the note now follows the stored no-long-dashes and no-semicolons rules."
         }
       ],
       "feedback": []
@@ -68564,8 +68741,10 @@
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-11-29T21:02:14.668567Z",
-    "blocked_review": {
+    "prepared_at": "2026-11-29T21:04:25.208922Z",
+    "review_repair_key": "14b8c06b301d73047105c70e3e8151d70b70ffda8190e609517ff457f628cd88",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "notes": [
         {
@@ -68636,68 +68815,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "notes": [
-        {
-          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The technical content is accurate and well ordered, but the note was kept unchanged while it still breaks two stored writing rules. Qard answers join clauses with semicolons, and em dashes appear in code comments. A small proofreading pass would fix both and keep every mechanism.",
-          "page_type": "Concept note. Typed frontmatter, optional Questions and References present, Qard cards with protected IDs.",
-          "current_text_evidence": [
-            {
-              "quote": "Records are C# types for models whose contents define equality.",
-              "line_start": 16,
-              "reason": "The opening states the operating idea quickly and is accurate."
-            },
-            {
-              "quote": "The copy-constructor and clone-method bullet applies only to record classes.",
-              "line_start": 40,
-              "reason": "The record class versus record struct boundary is stated correctly."
-            },
-            {
-              "quote": "// Positional — primary constructor, auto-generated properties and Deconstruct",
-              "line_start": 47,
-              "reason": "An em dash appears here and in several other code comments. The stored no-long-dashes rule forbids the character in authored text."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the note covers one coherent topic, records and their variants, and the sections depend on each other.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (qard-polish no-semicolons)",
-              "location": "Questions: the GetHashCode card (\"it only causes more collisions\") and the primary-constructor card (\"a parameter used only in field or property initializers needs no storage\", \"construction shortcut ...; a positional record is a data-carrier contract\")",
-              "evidence": "These answers join clauses with semicolons, for example \"equal records agree on that subset; it only causes more collisions\". The qard-polish store forbids semicolons joining clauses.",
-              "effect": "The text clearly departs from the applicable stored rule in Qard answers, and the answers read as stacked clauses on a tired first pass.",
-              "fix": "Split each semicolon into two sentences or join the clauses with because, so or while. Keep the Qard IDs and the technical content."
-            },
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (no-long-dashes)",
-              "location": "Code comments in Positional Vs Nominal Syntax, Record Class, Abstract Record, Record Struct, Readonly Record Struct, Partial Record and Pitfalls, such as \"// True — value-based equality\"",
-              "evidence": "Em dash characters are used in code comments throughout the note.",
-              "effect": "The text departs from the stored no-long-dashes rule.",
-              "fix": "Replace each em dash in comments with a colon or a comma."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "PASS",
-            "identity_safety": "PASS",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "overall_reason": "The keep disposition leaves concrete violations of the stored no-semicolons and no-long-dashes rules in the note and its Qard answers. The facts are sound, but a small proofreading pass is warranted.",
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "14b8c06b301d73047105c70e3e8151d70b70ffda8190e609517ff457f628cd88",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
