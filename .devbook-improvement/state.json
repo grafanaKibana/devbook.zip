@@ -22941,16 +22941,16 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "evaluating",
+    "phase": "author_reserved",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 31.910011500000003,
-    "calls_reserved": 0,
+    "elapsed_seconds": 37.5750451,
+    "calls_reserved": 1,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:45:24.672172Z",
+    "checkpoint_at": "2026-11-29T20:45:30.337205Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -22976,7 +22976,8 @@
       "review_process": "focused-whole-note-v1",
       "pr": null
     },
-    "base_sha": "003dd56e79b1a5cc32b6f81cbc44248e9f3ee366"
+    "base_sha": "003dd56e79b1a5cc32b6f81cbc44248e9f3ee366",
+    "reservation_deadline": "2026-11-29T21:00:29.959893Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
