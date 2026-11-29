@@ -23059,7 +23059,7 @@
     "status": "active",
     "phase": "review_completed",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 1077.6305700999997,
+    "elapsed_seconds": 1083.7923157999996,
     "calls_reserved": 18,
     "responses_received": 18,
     "attempted_paths": [
@@ -28209,7 +28209,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T21:02:50.392736Z",
+    "checkpoint_at": "2026-11-29T21:02:56.554482Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -53545,9 +53545,9 @@
         "topic_id": "programming-e6aba2bd",
         "notes": [
           {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
-            "content": "---\ntopic: [Programming]\nsubtopic: [NET]\nlevel: [\"4\"]\npriority: Medium\nstatus: In Progress\npublish: true\nqard-deck: \"Programming\"\nqard-topic: \"NET/CSharp/Fundamentals/Types/Delegates\"\nflashcard_uid: \"c751e8da\"\ncreated: \"2026-02-18T19:18:52.000Z\"\nmodified: \"2026-11-28T20:47:13.855Z\"\npublished: \"2026-07-08T13:14:17.327Z\"\n---\n\nA delegate is a C# type that describes a callable method signature. A delegate value pairs that signature with a method and, for a closed instance method, its target object. The value can then be stored, passed around, combined with other delegates, and invoked later.\n\nThis makes delegates the common mechanism behind callbacks, LINQ operators, strategy-style APIs, and events. Any static or instance method with a compatible signature can be assigned to the delegate type.\n\n```csharp\nstatic decimal StandardPrice(int q, decimal p) => q * p;\n\nPriceCalculator calc = StandardPrice;\nvar total = calc(3, 19.99m); // 59.97\n\npublic delegate decimal PriceCalculator(int quantity, decimal unitPrice);\n```\n\n# Built-in Generic Delegates\n\n- `Action<T...>`: returns `void`\n- `Func<T..., TResult>`: returns a value\n- `Predicate<T>`: returns `bool` for one input. Its signature matches `Func<T, bool>`, but it remains a different delegate type.\n\n```csharp\nFunc<int, int, int> add = (a, b) => a + b;\nAction<string> log = s => Console.WriteLine(s);\nPredicate<int> isEven = n => n % 2 == 0;\n```\n\n# Multicast Delegates\n\nA delegate can represent more than one method. `+=` combines invocation lists, `-=` removes an entry, and invoking the result calls its handlers in registration order.\n\n```csharp\nAction pipeline = () => Console.WriteLine(\"Step 1\");\npipeline += () => Console.WriteLine(\"Step 2\");\npipeline += () => Console.WriteLine(\"Step 3\");\n\npipeline();\n```\n\nThree details matter at runtime:\n\n- If one handler throws, later handlers are not invoked.\n- For non-`void` delegates, only the last handler's return value is returned.\n- `-=` removes the last matching handler from the invocation list.\n\n# Variance\n\nDelegate compatibility supports covariance for return values and contravariance for parameters:\n\n- **Covariance**: a method may return a more derived type.\n- **Contravariance**: a method may accept a less derived parameter type.\n\n```csharp\nFunc<Dog> dogFactory = () => new Dog();\nFunc<Animal> animalFactory = dogFactory; // covariance\n\nAction<Animal> inspectAnimal = a => Console.WriteLine(a.GetType().Name);\nAction<Dog> inspectDog = inspectAnimal;   // contravariance\n\nclass Animal { }\nclass Dog : Animal { }\n```\n\n# Anonymous Methods and Lambdas\n\nAnonymous methods (`delegate(...) { ... }`) and lambdas (`(...) => ...`) can be converted to delegate instances. Both forms may capture local variables.\n\n```csharp\nint threshold = 10;\nFunc<int, bool> greaterThanThreshold = x => x > threshold;\n```\n\nThe captured variable becomes shared closure state. It is not copied when the delegate is created.\n\n# Closures\n\nA closure holds variables captured from an outer scope by a lambda or anonymous method. Every delegate that closes over the same variable sees the same storage, including later updates.\n\n```csharp\nvar handlers = new List<Action>();\n\nfor (int i = 0; i < 3; i++)\n{\n    handlers.Add(() => Console.WriteLine(i));\n}\n\nhandlers.ForEach(h => h()); // 3, 3, 3\n```\n\nThe lambda captures the single `for` variable `i`, not its value during each iteration.\n\n```csharp\nvar handlers = new List<Action>();\n\nfor (int i = 0; i < 3; i++)\n{\n    int copy = i; // capture per-iteration value\n    handlers.Add(() => Console.WriteLine(copy));\n}\n\nhandlers.ForEach(h => h()); // 0, 1, 2\n```\n\nThe extra local gives each iteration separate storage. This is needed whenever later mutation of shared captured state would change the delegate's meaning, with `for` loop indices being the usual example.\n\n# Allocation, Captures, and Function Pointers\n\n- **Delegates are immutable.** `+=` and `-=` create a new multicast delegate with an updated invocation list through `Delegate.Combine` or `Delegate.Remove`. Frequent subscription changes on a hot path therefore allocate.\n- **A capturing lambda needs closure state.** A `static` lambda (C# 9) cannot capture locals, so the compiler rejects accidental captures and may reuse the delegate instance.\n- **Static method-group conversions can be cached by the compiler.** C# 11 added cached static method-group conversions, avoiding a fresh delegate allocation when the same conversion is evaluated repeatedly.\n- **`DynamicInvoke` uses late-bound invocation.** It performs runtime checks and can box arguments, so a typed call is preferable. For an instance method, a closed delegate binds its target instance, while an open delegate receives that instance as its first argument.\n- **Function pointers (`delegate*`, C# 9) remove the delegate object.** They fit narrow `unsafe` or interop paths where the calling convention and lifetime are controlled. They give up delegate safety and composition to get there.\n\n# Pitfalls\n\n- **One exception stops a multicast call.** Later handlers are skipped. Isolating handlers requires enumerating `GetInvocationList()` and invoking each one inside its own `try/catch`.\n- **A non-`void` multicast call exposes only the last return value.** Collecting every result requires enumerating the handlers, invoking each one separately and keeping each return value.\n- **Captured loop state can drift.** Closures capture variables rather than snapshots, so several handlers may observe the same final value. A per-iteration local creates the intended snapshot.\n- **The legacy asynchronous delegate pattern is unsupported on modern .NET.** Calling delegate `BeginInvoke` or `EndInvoke` throws `PlatformNotSupportedException`. `Task`-based APIs are the replacement.\n\n# Questions\n\n<!-- qard-id: c922b7d0-655f-4f50-89fd-bfc97950ccfa -->\n> [!qard]- What is a delegate?\n> A delegate is a type that represents references to methods with a particular signature. The delegate type fixes the parameter and return types. A delegate value packages a compatible method so it can be stored, passed and invoked later like any other value.\n>\n>\n> [Microsoft: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/delegates/) · [C# specification: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates) · [Microsoft: Delegate.CreateDelegate](https://learn.microsoft.com/en-us/dotnet/api/system.delegate.createdelegate?view=net-10.0)\n\n<!-- qard-id: efe959d4-fa3a-4dee-930f-5f32cc5cb402 -->\n> [!qard]- What state does a delegate value carry?\n> A delegate value carries:\n>\n> - **Method:** the method to call, which must be compatible with the delegate's signature.\n> - **Target (optional):** a delegate closed over an instance method also stores the object the method runs on. A delegate with no bound object, such as one created from an ordinary static method, has no target. Reflection through `Delegate.CreateDelegate` can also create open instance delegates, which receive the instance as an argument, and static delegates closed over their first argument.\n> - **Invocation list:** a delegate can combine several methods, for example with `+=`. Invoking it calls each in order.\n> \n> ```csharp\n> var tenPercent = new Discount(0.10m);\n> PriceCalculator calc = tenPercent.Apply; // closed instance delegate: method Apply, target tenPercent\n> decimal total = calc(3, 20m);            // runs tenPercent.Apply: 54.00\n> \n> public delegate decimal PriceCalculator(int quantity, decimal unitPrice);\n> \n> public sealed class Discount\n> {\n>     private readonly decimal _rate;\n>     public Discount(decimal rate) => _rate = rate;\n>     public decimal Apply(int quantity, decimal unitPrice) => quantity * unitPrice * (1 - _rate);\n> }\n> ```\n>\n> Delegate values are immutable: adding or removing a method produces a new delegate. Lambdas and method groups convert to delegate types, which is how callbacks, LINQ operators and events pass behavior around.\n>\n> [Microsoft: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/delegates/) · [C# specification: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates) · [Microsoft: Delegate.CreateDelegate](https://learn.microsoft.com/en-us/dotnet/api/system.delegate.createdelegate?view=net-10.0)\n\n<!-- qard-id: cc291f60-5d05-495d-b196-75907eed9a6d -->\n> [!qard]- In what order does a multicast delegate invoke its methods?\n> Synchronously, one after another, in invocation-list order. That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)\n\n<!-- qard-id: 24667332-c6cd-4aca-86df-c1d9bcb58b72 -->\n> [!qard]- Which return value does a non-void multicast delegate expose?\n> Only the last invoked method's return value. Earlier return values are discarded:\n>\n> ```csharp\n> Func<int> f = () => 1;\n> f += () => 2;\n> f += () => 3;\n> int result = f(); // 3\n> ```\n>\n> Collecting every return value requires enumerating GetInvocationList(), invoking each entry, and storing its result.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)\n\n<!-- qard-id: 376586be-bb48-455d-bfb8-af35379ceb76 -->\n> [!qard]- What happens when a method in a multicast delegate throws?\n> The exception propagates to the caller and the remaining invocation-list entries are skipped. One event subscriber can therefore stop later subscribers from running. Isolating failures requires invoking entries from GetInvocationList() separately inside their own try/catch blocks.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)\n\n<!-- qard-id: f8eed78c-7f6b-4b4b-b1cf-03eb891d6f6a -->\n> [!qard]- Why do callbacks from a `for` loop often observe the loop variable's final value?\n> The callbacks capture one shared variable, not a snapshot of its value at each assignment. When they run after the loop, they read the same storage containing its final value. Declaring a local inside the loop body gives each iteration separate storage; capturing that local preserves the intended value. A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call, so those callbacks do not share the for-loop variable. This distinction does not depend on the C#5 change to foreach iteration variables. [C# specification: anonymous function expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1222-anonymous-function-expressions)\n\n# References\n\n- [C# language specification: Delegates](https://learn.microsoft.com/dotnet/csharp/language-reference/language-specification/delegates)\n- [Migrating delegate BeginInvoke calls for .NET Core](https://devblogs.microsoft.com/dotnet/migrating-delegate-begininvoke-calls-for-net-core/)\n",
-            "hash": "34ab4bf1dc6a177701d58f0ccd4edde0ad460b63a5f2ab708c37b541ea8739ed",
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+            "content": "---\ntopic: [Programming]\nsubtopic: [NET]\nlevel: [\"4\"]\npriority: Medium\nstatus: In Progress\npublish: true\nqard-deck: \"Programming\"\nqard-topic: \"NET/CSharp/Fundamentals/Types/Records\"\nflashcard_uid: \"c03985b0\"\ncreated: \"2026-02-18T19:18:52.000Z\"\nmodified: \"2026-11-28T20:47:13.855Z\"\npublished: \"2026-07-08T13:14:17.328Z\"\n---\n\nRecords are C# types for models whose contents define equality. The compiler supplies value-based equality and a useful `ToString`. Positional records also get properties and deconstruction. A `with` expression creates a copy with selected members changed. This fits DTOs, messages, and other data that should compare by value instead of object identity.\n\n# Synthesized Members\n\n## What the Compiler Generates\n\nFor a positional record:\n\n```csharp\npublic record Person(string Name, int Age);\n```\n\nThe compiler produces:\n\n- A primary constructor with `Name` and `Age` parameters.\n- `init`-only properties `Name` and `Age` (for `record class`; `get`/`set` for `record struct`).\n- `Equals(Person)` and `Equals(object)` comparing the runtime type and each instance field, using each field type's own equality.\n- `GetHashCode()` combining the hashes of the same components.\n- `operator ==` and `operator !=` delegating to `Equals`.\n- `ToString()` returning `Person { Name = Alice, Age = 30 }`.\n- `Deconstruct(out string name, out int age)`.\n- A protected copy constructor and `<Clone>$` method powering `with` expressions.\n- A virtual `EqualityContract` property (for record classes) returning `typeof(T)`.\n\nThe copy-constructor and clone-method bullet applies only to record classes. Record structs use value copying for `with` expressions and do not synthesize that copy constructor or clone path.\n\nThese members can be customized, but equality and hashing must stay consistent. A member added to a record may affect synthesized equality through its backing field, while a computed property without storage does not become a new equality component.\n\n## Positional Vs Nominal Syntax\n\n```csharp\n// Positional — primary constructor, auto-generated properties and Deconstruct\npublic record Order(int Id, string Customer, decimal Total);\n\n// Nominal — explicit properties, no Deconstruct unless one is declared by hand\npublic record Order\n{\n    public int Id { get; init; }\n    public string Customer { get; init; } = string.Empty;\n    public decimal Total { get; init; }\n}\n```\n\nBoth forms get the record equality and formatting machinery. Positional syntax is compact and exposes constructor parameters as properties. Nominal syntax makes validation, custom accessors, and construction rules easier to see.\n\n## With-expressions\n\nA `with` expression copies a record and then applies the listed member initializers:\n\n```csharp\nvar p1 = new Person(\"Alice\", 30);\nvar p2 = p1 with { Age = 31 };\n\nConsole.WriteLine(p1); // Person { Name = Alice, Age = 30 }\nConsole.WriteLine(p2); // Person { Name = Alice, Age = 31 }\nConsole.WriteLine(ReferenceEquals(p1, p2)); // False\n```\n\nFor a record class, the compiler-generated clone operation invokes a copy constructor and preserves the runtime record type. A record struct is copied as a value. Both are shallow copies: referenced objects remain shared unless the copy logic replaces them.\n\n# Record Variants\n\n## Record Class (Default)\n\n`record` and `record class` declare a reference type with generated value equality.\n\n```csharp\nvar p1 = new Person(\"Alice\", 30);\nvar p2 = new Person(\"Alice\", 30);\nConsole.WriteLine(p1 == p2);                // True — value-based equality\nConsole.WriteLine(ReferenceEquals(p1, p2)); // False — different heap objects\n\npublic record Person(string Name, int Age);\n```\n\nPositional properties use `get`/`init` by default. That prevents later property assignment, but it does not make referenced objects immutable.\n\n## Abstract Record\n\nAn abstract record cannot be instantiated. It defines the shared state and behavior of a record hierarchy while leaving abstract members to derived records.\n\n```csharp\npublic abstract record Vehicle(string Make)\n{\n    public abstract decimal CalculateInsurance();\n}\n\npublic record Car(string Make, int Doors) : Vehicle(Make)\n{\n    public override decimal CalculateInsurance() => 500m * Doors;\n}\n\npublic record Truck(string Make, double PayloadTons) : Vehicle(Make)\n{\n    public override decimal CalculateInsurance() => 1000m * (decimal)PayloadTons;\n}\n\n// Vehicle v = new Vehicle(\"Toyota\");  // Compile error\n```\n\nThe `EqualityContract` in each derived record ensures that a `Car` and `Truck` with the same `Make` are never considered equal.\n\n## Sealed Record\n\nA sealed record closes the inheritance hierarchy. This is useful for leaf types whose equality contract should not acquire another derived shape.\n\n```csharp\npublic sealed record ApiKey(string Value, DateTime CreatedAt);\n// record DerivedKey(...) : ApiKey(...) { }  // Compile error\n```\n\n## Record Struct\n\nA record struct is a value type. Its positional properties use `get`/`set` by default, so the generated data carrier is mutable unless declared `readonly`.\n\n```csharp\npublic record struct Coord(double Lat, double Lon);\n\nvar c = new Coord(50.45, 30.52);\nc.Lat = 51.50;  // Allowed — record struct positional properties are mutable\n```\n\nA record struct fits when value-copy semantics and generated equality match the model. Storage follows the containing context: the value may be a local, live inline inside a heap object or array, or be boxed.\n\n## Readonly Record Struct\n\nA readonly record struct prevents mutation through its instance. Positional properties become `get`/`init`.\n\n```csharp\npublic readonly record struct Color(byte R, byte G, byte B);\n\nvar red = new Color(255, 0, 0);\n// red.R = 128;  // Compile error — init-only\nvar pink = red with { R = 255, G = 182, B = 193 };\n```\n\nThis is a strong default for a small value-like data carrier. It prevents accidental mutation, though referenced fields can still point to mutable heap objects and boxing can still allocate.\n\n## Partial Record\n\nA partial record can span files, which lets generated members and handwritten behavior share one type without sharing one source file.\n\n```csharp\n// UserDto.cs\npublic partial record UserDto(string Name, string Email);\n\n// UserDto.Validation.cs — generated or hand-written\npublic partial record UserDto\n{\n    public bool IsValid() => !string.IsNullOrWhiteSpace(Name) && Email.Contains('@');\n}\n```\n\n## Modifier Compatibility\n\n| Modifier combination | record class | record struct |\n|---|---|---|\n| `abstract` | Yes | No |\n| `sealed` | Yes | Implicit |\n| `static` | No | No |\n| `partial` | Yes | Yes |\n| `readonly` | N/A | Yes (`readonly record struct`) |\n| `ref` | No | No |\n\n# Record Inheritance\n\nOnly record classes support record inheritance, and their base class must also be a record class (apart from the implicit `object` base):\n\n```csharp\npublic record Entity(int Id);\npublic record Person(int Id, string Name) : Entity(Id);\npublic sealed record Employee(int Id, string Name, string Dept) : Person(Id, Name);\n```\n\nKey rules:\n\n- A record can only inherit from another record (not from a class).\n- A class cannot inherit from a record.\n- Each record in the hierarchy gets its own `EqualityContract` returning its own `typeof(T)`.\n- `with`-expressions preserve the runtime record type through the compiler-generated clone operation.\n- Positional parameters from the base must be forwarded in the derived constructor.\n\n# Records Vs C# 12 Primary Constructors\n\nC# 12 primary constructors make plain class and struct declarations look similar to positional records, but the generated surface is different:\n\n- `record Person(string Name)` → generates a **public `init` property** `Name`, plus value equality, `ToString`, `Deconstruct`, and `with`.\n- `class Person(string name)` → `name` remains in scope throughout the type body. The compiler synthesizes storage only when an instance member uses `name` and capture is required. It does **not** generate a record property, value equality, `ToString`, `Deconstruct`, or `with`.\n\nA record fits when value equality and data-carrier members are part of the contract. A primary constructor on a plain class or struct makes its parameters available throughout the type body without otherwise turning the type into a record.\n\n# `required` and Validation\n\n- Records combine with **`required`** to force initialization of a nominal property without a positional parameter: `public record User { public required string Email { get; init; } }`.\n- Validation can run in a property initializer that reads the positional parameter:\n\n  ```csharp\n  public record Email(string Value)\n  {\n      public string Value { get; } = string.IsNullOrWhiteSpace(Value)\n          ? throw new ArgumentException(\"Email required\") : Value;\n  }\n  ```\n\n- **System.Text.Json** binds JSON to a record's primary constructor by parameter name (`[JsonConstructor]` disambiguates when there are multiple constructors).\n\n# Pitfalls\n\n1. **Mutable record structs.** Positional properties on a record struct use setters. Mutation is easy to lose across value-copy boundaries, so `readonly record struct` is the safer starting point unless mutation is deliberate.\n\n2. **Runtime type participates in record-class equality.** Records from different points in a hierarchy do not compare equal merely because their shared properties match. `EqualityContract` prevents a base-shaped comparison from discarding derived state.\n\n3. **A reference member keeps its own equality semantics.** Two records holding separate `List<string>` instances compare unequal even when the lists contain the same strings, because `List<T>` uses reference equality. Element-wise comparison therefore requires either a collection with the required equality semantics or explicitly implemented record equality.\n\n4. **Shallow `with` copies.** Reference members are copied as references. Mutating a nested object through one record can therefore affect its copy:\n\n```csharp\nvar a = new Wrapper(new List<int> { 1, 2 });\nvar b = a with { };\nb.Items.Add(3);\nConsole.WriteLine(a.Items.Count); // 3 — same list instance\n\npublic record Wrapper(List<int> Items);\n```\n\n5. **Generated formatting is still work.** Record `ToString` calls synthesized `PrintMembers` code. It does not rely on reflection simply because the build is Debug. Formatting can still allocate and traverse members, so hot-path logging should avoid creating the string when the log level is disabled.\n\n# Questions\n\n<!-- qard-id: 40d90777-69d9-4746-901b-68d334cae949 -->\n> [!qard]- Does a `with` expression make a deep or a shallow copy of a record?\n> A `with` expression makes a shallow copy. It copies each field into the new record, and for a reference-type field that means copying the reference, not the object behind it. The original and the copy then share that object, so a change made to it through one record is visible through the other.\n>\n> ```csharp\n> var a = new Wrapper(new List<int> { 1, 2 });\n> var b = a with { };                    // copies the reference to the same list\n> b.Items.Add(3);\n> Console.WriteLine(a.Items.Count);      // 3\n>\n> var c = a with { Items = new List<int>(a.Items) };   // independent copy: its own list\n>\n> record Wrapper(List<int> Items);\n> ```\n>\n> [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record)\n\n<!-- qard-id: 13eb1fca-847d-4f86-8bf6-c4720c859178 -->\n> [!qard]- How can a record compare a collection member by its elements instead of by reference?\n> There are two ways: override the record's equality so it compares the collection's elements, or store the elements in a type whose own `Equals` compares elements. Generated record equality compares each field with that field type's equality, and `List<T>` compares references, so the default never looks at the elements.\n>\n> Overriding equality in the record replaces the generated `Equals(T?)` and keeps `GetHashCode` consistent with it:\n>\n> ```csharp\n> public sealed record Basket(string Owner, List<string> Items)\n> {\n>     public bool Equals(Basket? other) =>\n>         other is not null\n>         && Owner == other.Owner\n>         && Items.SequenceEqual(other.Items); // element-wise and order-sensitive\n> \n>     public override int GetHashCode()\n>     {\n>         var hash = new HashCode();\n>         hash.Add(Owner);\n>         foreach (var item in Items) hash.Add(item);\n>         return hash.ToHashCode();\n>     }\n> }\n> ```\n>\n> The generated `==` and `!=` call this `Equals`, so they also compare elements. `GetHashCode` hashes the same components that `Equals` compares, so records that compare equal produce equal hash codes, as hash-based collections require.\n>\n> Trade-offs:\n>\n> - **Cost:** `SequenceEqual` compares elements pairwise in order and stops at the first mismatch, so a comparison examines up to all n items, O(n), instead of comparing one reference. The `GetHashCode` shown always visits every item, so it is O(n).\n> - **Mutation:** this equality and hash read the list's current contents. If the list changes while the record is stored in a `HashSet<T>` or used as a dictionary key, the record's current hash can stop matching the hash the collection recorded, and its equality can change, so lookups become unreliable. A different hash and a failed lookup are both possible but not guaranteed, because different contents can produce the same hash code. This equality therefore fits collections that are not changed while the record serves as a key.\n> - **Immutability alone is not enough:** an immutable collection prevents such changes, but its type's own `Equals` still decides whether elements are compared.\n> \n> [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft: define value equality](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/statements-expressions-operators/how-to-define-value-equality-for-a-type) · [Microsoft: Object.GetHashCode](https://learn.microsoft.com/en-us/dotnet/api/system.object.gethashcode?view=net-10.0) · [Microsoft: Dictionary<TKey,TValue>](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2?view=net-10.0) · [.NET runtime: SequenceEqual source](https://github.com/dotnet/dotnet/blob/b0f34d51fccc69fd334253924abd8d6853fad7aa/src/runtime/src/libraries/System.Linq/src/System/Linq/SequenceEqual.cs)\n\n<!-- qard-id: 6ceafb8f-9a7c-4ebf-8ae5-7739e4e828aa -->\n> [!qard]- When is `record class` a better choice than `readonly record struct`?\n> A `record class` is the better choice when the value is large, needs inheritance, uses `null` as an ordinary 'no value' state, or is frequently handled as `object` or an interface. A `readonly record struct` fits small immutable values where avoiding a separate heap object matters more than those features. Both generate value equality and support `with`, so equality alone does not decide.\n>\n> | Aspect | `record class` | `readonly record struct` |\n> |---|---|---|\n> | Assignment and passing | Copies a reference, so the cost is the same however many fields the record has. | Copies every field, which is cheap for a few small fields and grows with the size of the value. |\n> | Storage | Each instance is a separate heap object that the garbage collector must track. | Stored inline in its variable, field or array element. Converting it to `object` or an interface boxes it into a heap copy. |\n> | Absence | A variable of the type can be `null`. | Needs `Nullable<T>` (`T?`) to represent a missing value. |\n> | Inheritance | Can derive from another record class, and equality accounts for the runtime type. | Cannot take part in inheritance: it neither derives from a record nor can be derived from. |\n>\n> When inheritance or `null` as absence decides the choice, no measurement is needed. When the justification rests on performance, the size at which copying outweighs allocation depends on the workload, so allocation and copy costs drive the decision only when measurement shows they matter.\n>\n> [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft: value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types) · [Microsoft: boxing](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing)\n\n<!-- qard-id: 3a52f8c2-f1a4-4c9e-960f-6461e184a661 -->\n> [!qard]- If record equality is customized, why must `GetHashCode` stay consistent with it?\n> Hash-based collections such as `Dictionary<TKey,TValue>` and `HashSet<T>` use `GetHashCode` to decide where to look, and then call `Equals` only on entries with a matching hash code. Objects that are equal must therefore return the same hash code. Otherwise a lookup never reaches `Equals` for the matching entry.\n>\n> For example, suppose a custom `Equals` ignores an `UpdatedAt` property, but the generated `GetHashCode` still includes every field:\n>\n> 1. Record `a` is added to a `HashSet` under a hash code that includes `a.UpdatedAt`.\n> 2. Record `b` differs only in `UpdatedAt`, so `a.Equals(b)` is `true`, but `b`'s hash code is computed from a different `UpdatedAt`.\n> 3. A lookup for `b` searches by `b`'s hash code and never compares it with `a`. `Contains(b)` returns `false`, and `Add(b)` stores a second entry equal to the first, unless the two hash codes happen to collide.\n> \n> `GetHashCode` therefore must not depend on anything that can differ between two equal records, such as a property that `Equals` ignores. Hashing exactly the components that `Equals` compares is the usual choice. A coarser hash over a subset of them is also valid, because equal records agree on that subset; it only causes more collisions. The reverse is not required: unequal objects may share a hash code, which only costs extra `Equals` calls. For records, the compiler reports CS8851 when a record defines its own `Equals` but not `GetHashCode`.\n>\n> [Microsoft: Object.GetHashCode](https://learn.microsoft.com/en-us/dotnet/api/system.object.gethashcode?view=net-10.0) · [Microsoft: record declaration errors](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-messages/record-declaration-errors) · [Microsoft: define value equality](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/statements-expressions-operators/how-to-define-value-equality-for-a-type)\n\n<!-- qard-id: 7c90c152-1919-4c74-84a3-c9cb621d3255 -->\n> [!qard]- Can a record struct be used safely as a `Dictionary` key, and what can make it unsafe?\n> Yes, as long as the equality and hash code the dictionary actually uses cannot change while the key is stored. That is either the key type's own equality or the `IEqualityComparer<TKey>` supplied to the dictionary. A dictionary stores its own copy of a struct key, so later assignments to the original variable do not affect the stored key. The risk comes from referenced objects: copying a struct copies references, not the objects they point to. Suppose the effective equality or a supplied comparer observes a referenced object's mutable state. Changing that object can make the key's current hash differ from the hash the dictionary recorded and can change its equality. The dictionary does not notice, so lookups for the entry can fail.\n>\n> ```csharp\n> var tag = new Tag { Name = \"a\" };\n> var map = new Dictionary<Key, string> { [new Key(1, tag)] = \"x\" };\n> \n> tag.Name = \"b\";                                       // changes state inside the stored key\n> map.ContainsKey(new Key(1, tag));                    // false unless the \"a\" and \"b\" key hashes collide\n> map.ContainsKey(new Key(1, new Tag { Name = \"a\" })); // false: Equals now sees \"b\"\n> \n> public record Tag { public string Name { get; set; } = \"\"; }\n> public readonly record struct Key(int Id, Tag Label);\n> ```\n>\n> `readonly` prevents reassigning the struct's own fields but does not freeze the objects they reference. A reference member compared by reference, such as a `List<T>` under the default comparer, stays stable when its contents change, because its identity does not. That holds only while the effective comparer also compares it by reference. A supplied comparer that compares the list's elements makes the key depend on mutable state again. A record struct key is therefore safe when every component that the effective equality and hash observe is immutable or compared by reference.\n>\n> [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft: value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types) · [Microsoft: Dictionary<TKey,TValue>](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2?view=net-10.0) · [Microsoft: Object.GetHashCode](https://learn.microsoft.com/en-us/dotnet/api/system.object.gethashcode?view=net-10.0)\n\n<!-- qard-id: 4212b098-a9f6-4855-a1c6-a62bcc86fedb -->\n> [!qard]- How do a positional `record struct` and a positional `readonly record struct` differ, and why does the difference matter?\n> The plain `record struct` generates `get`/`set` positional properties, so `c.Lat = 51.5` compiles. The `readonly` form generates `get`/`init` properties and requires every instance field to be readonly, so the same assignment is a compile error and a changed value comes from `with`. Both are value types with the same generated equality, `ToString`, `Deconstruct`, and `with` support.\n>\n> ```csharp\n> public record struct Coord(double Lat, double Lon);            // Lat { get; set; }\n> public readonly record struct FixedCoord(double Lat, double Lon); // Lat { get; init; }\n> ```\n>\n> The plain form is the outlier among positional records: a `record class` also gets init-only properties. A settable value type invites mutating a local copy taken from a property or method while the stored value stays unchanged. The `readonly` form also lets the compiler call any member through an `in` parameter or `readonly` field without a defensive copy; in the plain form only members declared `readonly` avoid it, including auto-property getters, which are implicitly readonly.\n>\n> [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft: structure types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct)\n\n<!-- qard-id: 06384d1e-85e8-4401-8052-3f99d7fea3c6 -->\n> [!qard]- How does a positional record such as `record Person(string Name)` differ from a class with a C# 12 primary constructor such as `class Person(string name)`?\n> The record turns `Name` into a public init-only property and adds value equality (`Equals`, `GetHashCode`, `==`, `!=`), a `ToString` that prints member values, `Deconstruct`, and `with`. The class primary constructor only puts `name` in scope throughout the type body. It is not a property, not public, and remains assignable inside the type. The compiler stores it in a hidden field only when an instance member body references it; a parameter used only in field or property initializers needs no storage. Equality stays reference-based, and the class gets no `ToString` override, `Deconstruct`, or `with`.\n>\n> A class primary constructor is a construction shortcut for dependencies or initial state; a positional record is a data-carrier contract. Exposing the class's state still requires a declared property, such as `public string Name { get; } = name;`.\n>\n> [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft: primary constructors](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/instance-constructors#primary-constructors)\n\n# References\n\n- [Records](https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/record)\n",
+            "hash": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1",
             "topic": "Programming",
             "violations": [],
             "needs_fixing_ids": [],
@@ -53566,140 +53566,140 @@
         "edits": [],
         "dispositions": [
           {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
             "outcome": "keep",
-            "reason": "I read the whole note and checked its claims against C# and .NET semantics. The definition and the closed, open and static delegate targets are correct. Multicast behavior is correct: handlers run in order, an exception stops the remaining handlers, only the last return value is exposed, and -= removes the last matching entry through Delegate.Remove. The Action, Func and Predicate descriptions are correct, and Predicate<T> is correctly kept as a distinct type from Func<T,bool>. The variance examples compile under reference-type conversion rules. The closure examples correctly show 3,3,3 and then 0,1,2 for the for-loop variable. The allocation section matches the language versions: static lambdas in C# 9, cached static method-group conversions in C# 11, and function pointers in C# 9. BeginInvoke and EndInvoke throwing PlatformNotSupportedException on modern .NET is correct. The cards each test one gradeable task and agree with the prose. The known_violations list is empty. The only remaining blemishes are a couple of semicolons inside card answers. Fixing them would mean replacing whole callouts with protected IDs, so the change is not worth the churn."
+            "reason": "I read the whole note against the C# record documentation. The synthesized members are right: equality uses EqualityContract for record classes, the copy constructor and clone method apply only to record classes, and record structs get get/set properties while readonly record structs get get/init. The variant sections, the modifier table, the inheritance rules, the C# 12 primary-constructor comparison and the required/validation section are accurate and in a sensible order. The pitfalls are tied to concrete examples. The cards each test one task, and their answers cover equality customization, GetHashCode consistency, dictionary-key risk, shallow with-copies and class-versus-struct choice. They match the note and need no correction. The known_violations list is empty. Edits would be cosmetic churn."
           }
         ],
         "feedback": []
       },
       "source_hashes": {
-        "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md": "34ab4bf1dc6a177701d58f0ccd4edde0ad460b63a5f2ab708c37b541ea8739ed"
+        "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md": "08a4d9560f9926f29af394f1caf714156565e9586fa663dbe76d019f9cb3edf1"
       },
       "feedback_keys": [],
       "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
       "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "repair_inputs": {
-        "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md": ""
+        "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md": ""
       },
       "prepared_source_version": 1,
-      "prepared_at": "2026-11-29T20:57:51.988351Z",
+      "prepared_at": "2026-11-29T21:02:14.668567Z",
       "completed_review": {
         "verdict": "CHANGES REQUIRED",
-        "overall_reason": "The keep leaves concrete violations of the stored no-semicolons Qard rule in card answers. It also leaves a muddled tail on the closure card. The author's reason for skipping them, that IDs would be at risk, is wrong, because a same-target rewrite keeps the IDs.",
         "notes": [
           {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
             "verdict": "CHANGES REQUIRED",
-            "summary": "The prose and technical content are accurate and well ordered. Two card answers still break the stored no-semicolons rule, and the closure card ends with a confusing digression. These can be fixed by editing the answer text in place while keeping the qard-id comments.",
-            "page_type": "Concept note (C# delegates), with Qard cards and References.",
+            "summary": "The technical content is accurate and well ordered, but the note was kept unchanged while it still breaks two stored writing rules. Qard answers join clauses with semicolons, and em dashes appear in code comments. A small proofreading pass would fix both and keep every mechanism.",
+            "page_type": "Concept note. Typed frontmatter, optional Questions and References present, Qard cards with protected IDs.",
             "current_text_evidence": [
               {
-                "quote": "Three details matter at runtime:",
-                "line_start": 53,
-                "reason": "The note body is accurate: handlers run in order, an exception stops the rest, only the last return value is returned, and -= removes the last match. The explanation order is sound and the prose is repetition-light."
+                "quote": "Records are C# types for models whose contents define equality.",
+                "line_start": 16,
+                "reason": "The opening states the operating idea quickly and is accurate."
               },
               {
-                "quote": "That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.",
-                "line_start": 172,
-                "reason": "A semicolon joins two clauses in a Qard answer. This breaks the qard-polish rule no-semicolons, which the keep disposition itself acknowledges."
+                "quote": "The copy-constructor and clone-method bullet applies only to record classes.",
+                "line_start": 40,
+                "reason": "The record class versus record struct boundary is stated correctly."
               },
               {
-                "quote": "gives each iteration separate storage; capturing that local preserves the intended value.",
-                "line_start": 199,
-                "reason": "A second semicolon violation. The card also ends with a Select(i => () => Use(i)) aside and a remark about the C#5 foreach change. Neither is needed for the for-loop question, and both make the answer harder to read on a first pass."
+                "quote": "// Positional — primary constructor, auto-generated properties and Deconstruct",
+                "line_start": 47,
+                "reason": "An em dash appears here and in several other code comments. The stored no-long-dashes rule forbids the character in authored text."
               }
             ],
             "target_resolution": "UNRESOLVED",
-            "split_suggestion": "No split: delegates, multicast behavior, variance and closures form one coherent topic. Closures are already separately headed, and the note is not long enough to justify a separate page.",
+            "split_suggestion": "No split: the note covers one coherent topic, records and their variants, and the sections depend on each other.",
             "findings": [
               {
                 "severity": "Medium",
                 "dimension": "Rules compliance (qard-polish no-semicolons)",
-                "location": "Qard 'In what order does a multicast delegate invoke its methods?' (line 172) and Qard 'Why do callbacks from a `for` loop...' (line 199)",
-                "evidence": "\"combined; a direct multicast invocation\" and \"separate storage; capturing that local\"",
-                "effect": "Both are clear departures from a stored Qard rule in answers that are still live. The keep reason cites ID protection, but a same-target rewrite retains the existing qard-id and metadata, so that reason does not justify leaving the violations.",
-                "fix": "Rewrite both answers in place, keeping the qard-id comments. Join the clauses with 'so' or 'because', or split them into two sentences."
+                "location": "Questions: the GetHashCode card (\"it only causes more collisions\") and the primary-constructor card (\"a parameter used only in field or property initializers needs no storage\", \"construction shortcut ...; a positional record is a data-carrier contract\")",
+                "evidence": "These answers join clauses with semicolons, for example \"equal records agree on that subset; it only causes more collisions\". The qard-polish store forbids semicolons joining clauses.",
+                "effect": "The text clearly departs from the applicable stored rule in Qard answers, and the answers read as stacked clauses on a tired first pass.",
+                "fix": "Split each semicolon into two sentences or join the clauses with because, so or while. Keep the Qard IDs and the technical content."
               },
               {
                 "severity": "Medium",
-                "dimension": "Clarity",
-                "location": "Qard 'Why do callbacks from a `for` loop...' (line 199)",
-                "evidence": "\"A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call... does not depend on the C#5 change to foreach iteration variables.\"",
-                "effect": "After the complete answer, the card adds an unrelated Select example and a version note about foreach. These distract from the for-loop cause, and the reader has to work out their relevance. The citation is also run inline into the paragraph.",
-                "fix": "Keep the shared-variable cause and the per-iteration local fix. Drop the Select and C#5 digressions, or reduce them to one short sentence. Put the source link on its own line."
+                "dimension": "Rules compliance (no-long-dashes)",
+                "location": "Code comments in Positional Vs Nominal Syntax, Record Class, Abstract Record, Record Struct, Readonly Record Struct, Partial Record and Pitfalls, such as \"// True — value-based equality\"",
+                "evidence": "Em dash characters are used in code comments throughout the note.",
+                "effect": "The text departs from the stored no-long-dashes rule.",
+                "fix": "Replace each em dash in comments with a colon or a comma."
               }
             ],
             "source_checks": [],
             "rejection_equivalence": [],
             "quality": {
               "accuracy": "PASS",
-              "clarity": "FAIL",
+              "clarity": "PASS",
               "question_quality": "PASS",
               "identity_safety": "PASS",
               "rules_compliance": "FAIL"
             }
           }
         ],
+        "overall_reason": "The keep disposition leaves concrete violations of the stored no-semicolons and no-long-dashes rules in the note and its Qard answers. The facts are sound, but a small proofreading pass is warranted.",
         "change_checks": []
       },
       "blocked_review": {
         "verdict": "CHANGES REQUIRED",
-        "overall_reason": "The keep leaves concrete violations of the stored no-semicolons Qard rule in card answers. It also leaves a muddled tail on the closure card. The author's reason for skipping them, that IDs would be at risk, is wrong, because a same-target rewrite keeps the IDs.",
         "notes": [
           {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
             "verdict": "CHANGES REQUIRED",
-            "summary": "The prose and technical content are accurate and well ordered. Two card answers still break the stored no-semicolons rule, and the closure card ends with a confusing digression. These can be fixed by editing the answer text in place while keeping the qard-id comments.",
-            "page_type": "Concept note (C# delegates), with Qard cards and References.",
+            "summary": "The technical content is accurate and well ordered, but the note was kept unchanged while it still breaks two stored writing rules. Qard answers join clauses with semicolons, and em dashes appear in code comments. A small proofreading pass would fix both and keep every mechanism.",
+            "page_type": "Concept note. Typed frontmatter, optional Questions and References present, Qard cards with protected IDs.",
             "current_text_evidence": [
               {
-                "quote": "Three details matter at runtime:",
-                "line_start": 53,
-                "reason": "The note body is accurate: handlers run in order, an exception stops the rest, only the last return value is returned, and -= removes the last match. The explanation order is sound and the prose is repetition-light."
+                "quote": "Records are C# types for models whose contents define equality.",
+                "line_start": 16,
+                "reason": "The opening states the operating idea quickly and is accurate."
               },
               {
-                "quote": "That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.",
-                "line_start": 172,
-                "reason": "A semicolon joins two clauses in a Qard answer. This breaks the qard-polish rule no-semicolons, which the keep disposition itself acknowledges."
+                "quote": "The copy-constructor and clone-method bullet applies only to record classes.",
+                "line_start": 40,
+                "reason": "The record class versus record struct boundary is stated correctly."
               },
               {
-                "quote": "gives each iteration separate storage; capturing that local preserves the intended value.",
-                "line_start": 199,
-                "reason": "A second semicolon violation. The card also ends with a Select(i => () => Use(i)) aside and a remark about the C#5 foreach change. Neither is needed for the for-loop question, and both make the answer harder to read on a first pass."
+                "quote": "// Positional — primary constructor, auto-generated properties and Deconstruct",
+                "line_start": 47,
+                "reason": "An em dash appears here and in several other code comments. The stored no-long-dashes rule forbids the character in authored text."
               }
             ],
             "target_resolution": "UNRESOLVED",
-            "split_suggestion": "No split: delegates, multicast behavior, variance and closures form one coherent topic. Closures are already separately headed, and the note is not long enough to justify a separate page.",
+            "split_suggestion": "No split: the note covers one coherent topic, records and their variants, and the sections depend on each other.",
             "findings": [
               {
                 "severity": "Medium",
                 "dimension": "Rules compliance (qard-polish no-semicolons)",
-                "location": "Qard 'In what order does a multicast delegate invoke its methods?' (line 172) and Qard 'Why do callbacks from a `for` loop...' (line 199)",
-                "evidence": "\"combined; a direct multicast invocation\" and \"separate storage; capturing that local\"",
-                "effect": "Both are clear departures from a stored Qard rule in answers that are still live. The keep reason cites ID protection, but a same-target rewrite retains the existing qard-id and metadata, so that reason does not justify leaving the violations.",
-                "fix": "Rewrite both answers in place, keeping the qard-id comments. Join the clauses with 'so' or 'because', or split them into two sentences."
+                "location": "Questions: the GetHashCode card (\"it only causes more collisions\") and the primary-constructor card (\"a parameter used only in field or property initializers needs no storage\", \"construction shortcut ...; a positional record is a data-carrier contract\")",
+                "evidence": "These answers join clauses with semicolons, for example \"equal records agree on that subset; it only causes more collisions\". The qard-polish store forbids semicolons joining clauses.",
+                "effect": "The text clearly departs from the applicable stored rule in Qard answers, and the answers read as stacked clauses on a tired first pass.",
+                "fix": "Split each semicolon into two sentences or join the clauses with because, so or while. Keep the Qard IDs and the technical content."
               },
               {
                 "severity": "Medium",
-                "dimension": "Clarity",
-                "location": "Qard 'Why do callbacks from a `for` loop...' (line 199)",
-                "evidence": "\"A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call... does not depend on the C#5 change to foreach iteration variables.\"",
-                "effect": "After the complete answer, the card adds an unrelated Select example and a version note about foreach. These distract from the for-loop cause, and the reader has to work out their relevance. The citation is also run inline into the paragraph.",
-                "fix": "Keep the shared-variable cause and the per-iteration local fix. Drop the Select and C#5 digressions, or reduce them to one short sentence. Put the source link on its own line."
+                "dimension": "Rules compliance (no-long-dashes)",
+                "location": "Code comments in Positional Vs Nominal Syntax, Record Class, Abstract Record, Record Struct, Readonly Record Struct, Partial Record and Pitfalls, such as \"// True — value-based equality\"",
+                "evidence": "Em dash characters are used in code comments throughout the note.",
+                "effect": "The text departs from the stored no-long-dashes rule.",
+                "fix": "Replace each em dash in comments with a colon or a comma."
               }
             ],
             "source_checks": [],
             "rejection_equivalence": [],
             "quality": {
               "accuracy": "PASS",
-              "clarity": "FAIL",
+              "clarity": "PASS",
               "question_quality": "PASS",
               "identity_safety": "PASS",
               "rules_compliance": "FAIL"
             }
           }
         ],
+        "overall_reason": "The keep disposition leaves concrete violations of the stored no-semicolons and no-long-dashes rules in the note and its Qard answers. The facts are sound, but a small proofreading pass is warranted.",
         "change_checks": []
       },
       "feedback_snapshot": []
@@ -66627,6 +66627,173 @@
         ]
       },
       "feedback_snapshot": []
+    },
+    "b238e78ad8c9540493e6d995905629b696e14ed209cbbad4bd207b5ff8d81246": {
+      "workload_id": "44f719d97c0f4718b6eab275f5319236",
+      "topic_id": "programming-e6aba2bd",
+      "batch": {
+        "topic": "Programming",
+        "topic_id": "programming-e6aba2bd",
+        "notes": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+            "content": "---\ntopic: [Programming]\nsubtopic: [NET]\nlevel: [\"4\"]\npriority: Medium\nstatus: In Progress\npublish: true\nqard-deck: \"Programming\"\nqard-topic: \"NET/CSharp/Fundamentals/Types/Delegates\"\nflashcard_uid: \"c751e8da\"\ncreated: \"2026-02-18T19:18:52.000Z\"\nmodified: \"2026-11-28T20:47:13.855Z\"\npublished: \"2026-07-08T13:14:17.327Z\"\n---\n\nA delegate is a C# type that describes a callable method signature. A delegate value pairs that signature with a method and, for a closed instance method, its target object. The value can then be stored, passed around, combined with other delegates, and invoked later.\n\nThis makes delegates the common mechanism behind callbacks, LINQ operators, strategy-style APIs, and events. Any static or instance method with a compatible signature can be assigned to the delegate type.\n\n```csharp\nstatic decimal StandardPrice(int q, decimal p) => q * p;\n\nPriceCalculator calc = StandardPrice;\nvar total = calc(3, 19.99m); // 59.97\n\npublic delegate decimal PriceCalculator(int quantity, decimal unitPrice);\n```\n\n# Built-in Generic Delegates\n\n- `Action<T...>`: returns `void`\n- `Func<T..., TResult>`: returns a value\n- `Predicate<T>`: returns `bool` for one input. Its signature matches `Func<T, bool>`, but it remains a different delegate type.\n\n```csharp\nFunc<int, int, int> add = (a, b) => a + b;\nAction<string> log = s => Console.WriteLine(s);\nPredicate<int> isEven = n => n % 2 == 0;\n```\n\n# Multicast Delegates\n\nA delegate can represent more than one method. `+=` combines invocation lists, `-=` removes an entry, and invoking the result calls its handlers in registration order.\n\n```csharp\nAction pipeline = () => Console.WriteLine(\"Step 1\");\npipeline += () => Console.WriteLine(\"Step 2\");\npipeline += () => Console.WriteLine(\"Step 3\");\n\npipeline();\n```\n\nThree details matter at runtime:\n\n- If one handler throws, later handlers are not invoked.\n- For non-`void` delegates, only the last handler's return value is returned.\n- `-=` removes the last matching handler from the invocation list.\n\n# Variance\n\nDelegate compatibility supports covariance for return values and contravariance for parameters:\n\n- **Covariance**: a method may return a more derived type.\n- **Contravariance**: a method may accept a less derived parameter type.\n\n```csharp\nFunc<Dog> dogFactory = () => new Dog();\nFunc<Animal> animalFactory = dogFactory; // covariance\n\nAction<Animal> inspectAnimal = a => Console.WriteLine(a.GetType().Name);\nAction<Dog> inspectDog = inspectAnimal;   // contravariance\n\nclass Animal { }\nclass Dog : Animal { }\n```\n\n# Anonymous Methods and Lambdas\n\nAnonymous methods (`delegate(...) { ... }`) and lambdas (`(...) => ...`) can be converted to delegate instances. Both forms may capture local variables.\n\n```csharp\nint threshold = 10;\nFunc<int, bool> greaterThanThreshold = x => x > threshold;\n```\n\nThe captured variable becomes shared closure state. It is not copied when the delegate is created.\n\n# Closures\n\nA closure holds variables captured from an outer scope by a lambda or anonymous method. Every delegate that closes over the same variable sees the same storage, including later updates.\n\n```csharp\nvar handlers = new List<Action>();\n\nfor (int i = 0; i < 3; i++)\n{\n    handlers.Add(() => Console.WriteLine(i));\n}\n\nhandlers.ForEach(h => h()); // 3, 3, 3\n```\n\nThe lambda captures the single `for` variable `i`, not its value during each iteration.\n\n```csharp\nvar handlers = new List<Action>();\n\nfor (int i = 0; i < 3; i++)\n{\n    int copy = i; // capture per-iteration value\n    handlers.Add(() => Console.WriteLine(copy));\n}\n\nhandlers.ForEach(h => h()); // 0, 1, 2\n```\n\nThe extra local gives each iteration separate storage. This is needed whenever later mutation of shared captured state would change the delegate's meaning, with `for` loop indices being the usual example.\n\n# Allocation, Captures, and Function Pointers\n\n- **Delegates are immutable.** `+=` and `-=` create a new multicast delegate with an updated invocation list through `Delegate.Combine` or `Delegate.Remove`. Frequent subscription changes on a hot path therefore allocate.\n- **A capturing lambda needs closure state.** A `static` lambda (C# 9) cannot capture locals, so the compiler rejects accidental captures and may reuse the delegate instance.\n- **Static method-group conversions can be cached by the compiler.** C# 11 added cached static method-group conversions, avoiding a fresh delegate allocation when the same conversion is evaluated repeatedly.\n- **`DynamicInvoke` uses late-bound invocation.** It performs runtime checks and can box arguments, so a typed call is preferable. For an instance method, a closed delegate binds its target instance, while an open delegate receives that instance as its first argument.\n- **Function pointers (`delegate*`, C# 9) remove the delegate object.** They fit narrow `unsafe` or interop paths where the calling convention and lifetime are controlled. They give up delegate safety and composition to get there.\n\n# Pitfalls\n\n- **One exception stops a multicast call.** Later handlers are skipped. Isolating handlers requires enumerating `GetInvocationList()` and invoking each one inside its own `try/catch`.\n- **A non-`void` multicast call exposes only the last return value.** Collecting every result requires enumerating the handlers, invoking each one separately and keeping each return value.\n- **Captured loop state can drift.** Closures capture variables rather than snapshots, so several handlers may observe the same final value. A per-iteration local creates the intended snapshot.\n- **The legacy asynchronous delegate pattern is unsupported on modern .NET.** Calling delegate `BeginInvoke` or `EndInvoke` throws `PlatformNotSupportedException`. `Task`-based APIs are the replacement.\n\n# Questions\n\n<!-- qard-id: c922b7d0-655f-4f50-89fd-bfc97950ccfa -->\n> [!qard]- What is a delegate?\n> A delegate is a type that represents references to methods with a particular signature. The delegate type fixes the parameter and return types. A delegate value packages a compatible method so it can be stored, passed and invoked later like any other value.\n>\n>\n> [Microsoft: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/delegates/) · [C# specification: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates) · [Microsoft: Delegate.CreateDelegate](https://learn.microsoft.com/en-us/dotnet/api/system.delegate.createdelegate?view=net-10.0)\n\n<!-- qard-id: efe959d4-fa3a-4dee-930f-5f32cc5cb402 -->\n> [!qard]- What state does a delegate value carry?\n> A delegate value carries:\n>\n> - **Method:** the method to call, which must be compatible with the delegate's signature.\n> - **Target (optional):** a delegate closed over an instance method also stores the object the method runs on. A delegate with no bound object, such as one created from an ordinary static method, has no target. Reflection through `Delegate.CreateDelegate` can also create open instance delegates, which receive the instance as an argument, and static delegates closed over their first argument.\n> - **Invocation list:** a delegate can combine several methods, for example with `+=`. Invoking it calls each in order.\n> \n> ```csharp\n> var tenPercent = new Discount(0.10m);\n> PriceCalculator calc = tenPercent.Apply; // closed instance delegate: method Apply, target tenPercent\n> decimal total = calc(3, 20m);            // runs tenPercent.Apply: 54.00\n> \n> public delegate decimal PriceCalculator(int quantity, decimal unitPrice);\n> \n> public sealed class Discount\n> {\n>     private readonly decimal _rate;\n>     public Discount(decimal rate) => _rate = rate;\n>     public decimal Apply(int quantity, decimal unitPrice) => quantity * unitPrice * (1 - _rate);\n> }\n> ```\n>\n> Delegate values are immutable: adding or removing a method produces a new delegate. Lambdas and method groups convert to delegate types, which is how callbacks, LINQ operators and events pass behavior around.\n>\n> [Microsoft: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/delegates/) · [C# specification: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates) · [Microsoft: Delegate.CreateDelegate](https://learn.microsoft.com/en-us/dotnet/api/system.delegate.createdelegate?view=net-10.0)\n\n<!-- qard-id: cc291f60-5d05-495d-b196-75907eed9a6d -->\n> [!qard]- In what order does a multicast delegate invoke its methods?\n> Synchronously, one after another, in invocation-list order. That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)\n\n<!-- qard-id: 24667332-c6cd-4aca-86df-c1d9bcb58b72 -->\n> [!qard]- Which return value does a non-void multicast delegate expose?\n> Only the last invoked method's return value. Earlier return values are discarded:\n>\n> ```csharp\n> Func<int> f = () => 1;\n> f += () => 2;\n> f += () => 3;\n> int result = f(); // 3\n> ```\n>\n> Collecting every return value requires enumerating GetInvocationList(), invoking each entry, and storing its result.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)\n\n<!-- qard-id: 376586be-bb48-455d-bfb8-af35379ceb76 -->\n> [!qard]- What happens when a method in a multicast delegate throws?\n> The exception propagates to the caller and the remaining invocation-list entries are skipped. One event subscriber can therefore stop later subscribers from running. Isolating failures requires invoking entries from GetInvocationList() separately inside their own try/catch blocks.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)\n\n<!-- qard-id: f8eed78c-7f6b-4b4b-b1cf-03eb891d6f6a -->\n> [!qard]- Why do callbacks from a `for` loop often observe the loop variable's final value?\n> The callbacks capture one shared variable, not a snapshot of its value at each assignment. When they run after the loop, they read the same storage containing its final value. Declaring a local inside the loop body gives each iteration separate storage; capturing that local preserves the intended value. A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call, so those callbacks do not share the for-loop variable. This distinction does not depend on the C#5 change to foreach iteration variables. [C# specification: anonymous function expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1222-anonymous-function-expressions)\n\n# References\n\n- [C# language specification: Delegates](https://learn.microsoft.com/dotnet/csharp/language-reference/language-specification/delegates)\n- [Migrating delegate BeginInvoke calls for .NET Core](https://devblogs.microsoft.com/dotnet/migrating-delegate-begininvoke-calls-for-net-core/)\n",
+            "hash": "34ab4bf1dc6a177701d58f0ccd4edde0ad460b63a5f2ab708c37b541ea8739ed",
+            "topic": "Programming",
+            "violations": [],
+            "needs_fixing_ids": [],
+            "repair_input_hash": "",
+            "selection_reason": "new"
+          }
+        ],
+        "feedback": [],
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "review_process": "focused-whole-note-v1",
+        "pr": null
+      },
+      "proposal": {
+        "version": 1,
+        "edits": [],
+        "dispositions": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+            "outcome": "keep",
+            "reason": "I read the whole note and checked its claims against C# and .NET semantics. The definition and the closed, open and static delegate targets are correct. Multicast behavior is correct: handlers run in order, an exception stops the remaining handlers, only the last return value is exposed, and -= removes the last matching entry through Delegate.Remove. The Action, Func and Predicate descriptions are correct, and Predicate<T> is correctly kept as a distinct type from Func<T,bool>. The variance examples compile under reference-type conversion rules. The closure examples correctly show 3,3,3 and then 0,1,2 for the for-loop variable. The allocation section matches the language versions: static lambdas in C# 9, cached static method-group conversions in C# 11, and function pointers in C# 9. BeginInvoke and EndInvoke throwing PlatformNotSupportedException on modern .NET is correct. The cards each test one gradeable task and agree with the prose. The known_violations list is empty. The only remaining blemishes are a couple of semicolons inside card answers. Fixing them would mean replacing whole callouts with protected IDs, so the change is not worth the churn."
+          }
+        ],
+        "feedback": []
+      },
+      "source_hashes": {
+        "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md": "34ab4bf1dc6a177701d58f0ccd4edde0ad460b63a5f2ab708c37b541ea8739ed"
+      },
+      "feedback_keys": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "repair_inputs": {
+        "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md": ""
+      },
+      "prepared_source_version": 1,
+      "prepared_at": "2026-11-29T20:57:51.988351Z",
+      "completed_review": {
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The keep leaves concrete violations of the stored no-semicolons Qard rule in card answers. It also leaves a muddled tail on the closure card. The author's reason for skipping them, that IDs would be at risk, is wrong, because a same-target rewrite keeps the IDs.",
+        "notes": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The prose and technical content are accurate and well ordered. Two card answers still break the stored no-semicolons rule, and the closure card ends with a confusing digression. These can be fixed by editing the answer text in place while keeping the qard-id comments.",
+            "page_type": "Concept note (C# delegates), with Qard cards and References.",
+            "current_text_evidence": [
+              {
+                "quote": "Three details matter at runtime:",
+                "line_start": 53,
+                "reason": "The note body is accurate: handlers run in order, an exception stops the rest, only the last return value is returned, and -= removes the last match. The explanation order is sound and the prose is repetition-light."
+              },
+              {
+                "quote": "That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.",
+                "line_start": 172,
+                "reason": "A semicolon joins two clauses in a Qard answer. This breaks the qard-polish rule no-semicolons, which the keep disposition itself acknowledges."
+              },
+              {
+                "quote": "gives each iteration separate storage; capturing that local preserves the intended value.",
+                "line_start": 199,
+                "reason": "A second semicolon violation. The card also ends with a Select(i => () => Use(i)) aside and a remark about the C#5 foreach change. Neither is needed for the for-loop question, and both make the answer harder to read on a first pass."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: delegates, multicast behavior, variance and closures form one coherent topic. Closures are already separately headed, and the note is not long enough to justify a separate page.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance (qard-polish no-semicolons)",
+                "location": "Qard 'In what order does a multicast delegate invoke its methods?' (line 172) and Qard 'Why do callbacks from a `for` loop...' (line 199)",
+                "evidence": "\"combined; a direct multicast invocation\" and \"separate storage; capturing that local\"",
+                "effect": "Both are clear departures from a stored Qard rule in answers that are still live. The keep reason cites ID protection, but a same-target rewrite retains the existing qard-id and metadata, so that reason does not justify leaving the violations.",
+                "fix": "Rewrite both answers in place, keeping the qard-id comments. Join the clauses with 'so' or 'because', or split them into two sentences."
+              },
+              {
+                "severity": "Medium",
+                "dimension": "Clarity",
+                "location": "Qard 'Why do callbacks from a `for` loop...' (line 199)",
+                "evidence": "\"A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call... does not depend on the C#5 change to foreach iteration variables.\"",
+                "effect": "After the complete answer, the card adds an unrelated Select example and a version note about foreach. These distract from the for-loop cause, and the reader has to work out their relevance. The citation is also run inline into the paragraph.",
+                "fix": "Keep the shared-variable cause and the per-iteration local fix. Drop the Select and C#5 digressions, or reduce them to one short sentence. Put the source link on its own line."
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "FAIL",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "change_checks": []
+      },
+      "blocked_review": {
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The keep leaves concrete violations of the stored no-semicolons Qard rule in card answers. It also leaves a muddled tail on the closure card. The author's reason for skipping them, that IDs would be at risk, is wrong, because a same-target rewrite keeps the IDs.",
+        "notes": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The prose and technical content are accurate and well ordered. Two card answers still break the stored no-semicolons rule, and the closure card ends with a confusing digression. These can be fixed by editing the answer text in place while keeping the qard-id comments.",
+            "page_type": "Concept note (C# delegates), with Qard cards and References.",
+            "current_text_evidence": [
+              {
+                "quote": "Three details matter at runtime:",
+                "line_start": 53,
+                "reason": "The note body is accurate: handlers run in order, an exception stops the rest, only the last return value is returned, and -= removes the last match. The explanation order is sound and the prose is repetition-light."
+              },
+              {
+                "quote": "That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.",
+                "line_start": 172,
+                "reason": "A semicolon joins two clauses in a Qard answer. This breaks the qard-polish rule no-semicolons, which the keep disposition itself acknowledges."
+              },
+              {
+                "quote": "gives each iteration separate storage; capturing that local preserves the intended value.",
+                "line_start": 199,
+                "reason": "A second semicolon violation. The card also ends with a Select(i => () => Use(i)) aside and a remark about the C#5 foreach change. Neither is needed for the for-loop question, and both make the answer harder to read on a first pass."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: delegates, multicast behavior, variance and closures form one coherent topic. Closures are already separately headed, and the note is not long enough to justify a separate page.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance (qard-polish no-semicolons)",
+                "location": "Qard 'In what order does a multicast delegate invoke its methods?' (line 172) and Qard 'Why do callbacks from a `for` loop...' (line 199)",
+                "evidence": "\"combined; a direct multicast invocation\" and \"separate storage; capturing that local\"",
+                "effect": "Both are clear departures from a stored Qard rule in answers that are still live. The keep reason cites ID protection, but a same-target rewrite retains the existing qard-id and metadata, so that reason does not justify leaving the violations.",
+                "fix": "Rewrite both answers in place, keeping the qard-id comments. Join the clauses with 'so' or 'because', or split them into two sentences."
+              },
+              {
+                "severity": "Medium",
+                "dimension": "Clarity",
+                "location": "Qard 'Why do callbacks from a `for` loop...' (line 199)",
+                "evidence": "\"A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call... does not depend on the C#5 change to foreach iteration variables.\"",
+                "effect": "After the complete answer, the card adds an unrelated Select example and a version note about foreach. These distract from the for-loop cause, and the reader has to work out their relevance. The citation is also run inline into the paragraph.",
+                "fix": "Keep the shared-variable cause and the per-iteration local fix. Drop the Select and C#5 digressions, or reduce them to one short sentence. Put the source link on its own line."
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "FAIL",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "change_checks": []
+      },
+      "feedback_snapshot": []
     }
   },
   "completed_review_holds": {
@@ -68397,7 +68564,7 @@
     },
     "prepared_source_version": 1,
     "prepared_at": "2026-11-29T21:02:14.668567Z",
-    "completed_review": {
+    "blocked_review": {
       "verdict": "CHANGES REQUIRED",
       "notes": [
         {
@@ -68455,6 +68622,80 @@
       ],
       "overall_reason": "The keep disposition leaves concrete violations of the stored no-semicolons and no-long-dashes rules in the note and its Qard answers. The facts are sound, but a small proofreading pass is warranted.",
       "change_checks": []
-    }
+    },
+    "repair_previous_proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "outcome": "keep",
+          "reason": "I read the whole note against the C# record documentation. The synthesized members are right: equality uses EqualityContract for record classes, the copy constructor and clone method apply only to record classes, and record structs get get/set properties while readonly record structs get get/init. The variant sections, the modifier table, the inheritance rules, the C# 12 primary-constructor comparison and the required/validation section are accurate and in a sensible order. The pitfalls are tied to concrete examples. The cards each test one task, and their answers cover equality customization, GetHashCode consistency, dictionary-key risk, shallow with-copies and class-versus-struct choice. They match the note and need no correction. The known_violations list is empty. Edits would be cosmetic churn."
+        }
+      ],
+      "feedback": []
+    },
+    "repair_review": {
+      "verdict": "CHANGES REQUIRED",
+      "notes": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The technical content is accurate and well ordered, but the note was kept unchanged while it still breaks two stored writing rules. Qard answers join clauses with semicolons, and em dashes appear in code comments. A small proofreading pass would fix both and keep every mechanism.",
+          "page_type": "Concept note. Typed frontmatter, optional Questions and References present, Qard cards with protected IDs.",
+          "current_text_evidence": [
+            {
+              "quote": "Records are C# types for models whose contents define equality.",
+              "line_start": 16,
+              "reason": "The opening states the operating idea quickly and is accurate."
+            },
+            {
+              "quote": "The copy-constructor and clone-method bullet applies only to record classes.",
+              "line_start": 40,
+              "reason": "The record class versus record struct boundary is stated correctly."
+            },
+            {
+              "quote": "// Positional — primary constructor, auto-generated properties and Deconstruct",
+              "line_start": 47,
+              "reason": "An em dash appears here and in several other code comments. The stored no-long-dashes rule forbids the character in authored text."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the note covers one coherent topic, records and their variants, and the sections depend on each other.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (qard-polish no-semicolons)",
+              "location": "Questions: the GetHashCode card (\"it only causes more collisions\") and the primary-constructor card (\"a parameter used only in field or property initializers needs no storage\", \"construction shortcut ...; a positional record is a data-carrier contract\")",
+              "evidence": "These answers join clauses with semicolons, for example \"equal records agree on that subset; it only causes more collisions\". The qard-polish store forbids semicolons joining clauses.",
+              "effect": "The text clearly departs from the applicable stored rule in Qard answers, and the answers read as stacked clauses on a tired first pass.",
+              "fix": "Split each semicolon into two sentences or join the clauses with because, so or while. Keep the Qard IDs and the technical content."
+            },
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (no-long-dashes)",
+              "location": "Code comments in Positional Vs Nominal Syntax, Record Class, Abstract Record, Record Struct, Readonly Record Struct, Partial Record and Pitfalls, such as \"// True — value-based equality\"",
+              "evidence": "Em dash characters are used in code comments throughout the note.",
+              "effect": "The text departs from the stored no-long-dashes rule.",
+              "fix": "Replace each em dash in comments with a colon or a comma."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "overall_reason": "The keep disposition leaves concrete violations of the stored no-semicolons and no-long-dashes rules in the note and its Qard answers. The facts are sound, but a small proofreading pass is warranted.",
+      "change_checks": []
+    },
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "review_repair_key": "14b8c06b301d73047105c70e3e8151d70b70ffda8190e609517ff457f628cd88",
+    "author_repair_pending": true
   }
 }
