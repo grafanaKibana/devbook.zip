@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Model Selection and Routing"
 flashcard_uid: "776eda2e"
 created: "2026-06-11T07:39:53.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.410Z"
 ---
 
@@ -128,6 +128,7 @@ Versions should be pinned where the provider allows it. A model change behind an
 >
 > Sources: [FrugalGPT (Chen et al.)](https://arxiv.org/abs/2305.05176) · [Microsoft Foundry Model Router](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/model-router?view=foundry) · [OpenAI evals](https://developers.openai.com/api/docs/guides/evals)
 
+<!-- qard-id: 306ac558-b02e-443d-bb74-2d714f96ab20 -->
 > [!qard]- How can classifier routing and cascading be combined?
 > **Combining them:** the classifier chooses the starting model, and a cascade gate checks that model's output. Requests predicted to be hard go straight to the stronger model. Requests predicted to be easy start on the cheaper model with the gate behind it. The gate then catches some misroutes that classifier routing alone would serve unnoticed.
 >

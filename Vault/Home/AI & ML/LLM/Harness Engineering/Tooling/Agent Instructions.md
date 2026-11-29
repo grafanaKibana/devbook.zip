@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Harness Engineering/Tooling/Agent Instructions"
 flashcard_uid: "fef75b53"
 created: "2026-08-16T07:07:41.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-08-20T20:41:15.495Z"
 ---
 
@@ -84,6 +84,7 @@ A long architecture essay is a poor substitute. It consumes context, hides the f
 >
 > Source: [GitHub Copilot CLI custom instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions)
 
+<!-- qard-id: fdb1340e-8066-4fa5-b449-c5ea5e2ac28b -->
 > [!qard]- What must be checked before relying on path-specific agent instructions?
 > Before relying on path-specific instruction files, the selected agent's documented rules for loading, precedence and conflict handling must be checked, because those rules are tool-specific.
 >

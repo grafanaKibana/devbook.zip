@@ -1,10 +1,7 @@
 ---
-topic:
-  - AI & ML
-subtopic:
-  - LLM
-level:
-  - "2"
+topic: [AI & ML]
+subtopic: [LLM]
+level: ["2"]
 priority: High
 status: Established
 publish: true
@@ -12,7 +9,7 @@ qard-deck: AI & ML
 qard-topic: LLM/Context Engineering/RAG/Chunking
 flashcard_uid: 6bf1b415
 created: 2026-02-27T12:56:16.000Z
-modified: "2026-11-19T18:51:19.159Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: 2026-07-08T13:14:17.484Z
 ---
 
@@ -191,6 +188,7 @@ The ratings describe typical tendencies, not guaranteed results. A strategy's pr
 > - [Chunk large documents for vector search (Azure AI Search)](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents)
 > - [[Chunking#How to Choose a Strategy|Chunking: How to Choose a Strategy]]
 
+<!-- qard-id: c36510c0-5057-48db-a84b-d57d570c2cea -->
 > [!qard]- How does chunk size affect retrieval quality in RAG?
 > Chunk size trades match precision against completeness. A large chunk keeps related statements together but matches a query less sharply, and a small chunk matches precisely but can leave out the neighboring text that changes its meaning.
 >
@@ -202,6 +200,7 @@ The ratings describe typical tendencies, not guaranteed results. A strategy's pr
 > - [Chunk large documents for vector search (Azure AI Search)](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents)
 > - [[Chunking#Practical Baselines|Chunking: Practical Baselines]]
 
+<!-- qard-id: 7b3e9f62-a913-44d8-b183-b9d19895395f -->
 > [!qard]- What does chunk overlap do, and what does it cost?
 > Overlap repeats the end of one chunk at the start of the next, so a statement that a boundary would cut is likely to appear whole in one of the two chunks. The cost is duplicated text in the index.
 >

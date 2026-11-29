@@ -6,6 +6,7 @@ configuration:
   enablePopovers: false
   prefetch: "off"
   publishAssets: all
+  fonts: false
   links:
     markdownLinkResolution: shortest
   drafts:
@@ -67,17 +68,18 @@ plugins:
       # (Vault/.obsidian/plugins/obsidian-style-settings/data.json), including
       # the ones that currently match the plugin defaults.
       styles:
-        size: default
-        personality: underline
+        size: compact
+        personality: rail
         overflow: scroll
         palette: primary
         alignment: equal-width
         underlineThickness: 3
         gap: 8
+        radiusMode: auto
         radius: 4
         nestedStyle: flat
         motion:
-          speed: 300
+          speed: 160
     order: 10
   - source: github:quartz-community/syntax-highlighting
     enabled: true
@@ -94,6 +96,7 @@ plugins:
       enableCheckbox: true
       preset: strict
       strictLineBreaks: true
+      blockWrappers: false
     order: 40
   - source: github:quartz-community/github-flavored-markdown
     enabled: true
@@ -112,8 +115,6 @@ plugins:
     options:
       renderEngine: katex
     order: 80
-  - source: github:quartz-community/fonts
-    enabled: false
   - source: github:quartz-community/explicit-publish
     enabled: true
   - source: github:quartz-community/alias-redirects
@@ -152,8 +153,8 @@ plugins:
         focusOnHover: true
       globalGraph:
         showTags: false
-        enableRadial: false
-        linkDistance: 20
+        enableRadial: true
+        linkDistance: 30
     layout:
       position: right
       priority: 10
@@ -180,8 +181,7 @@ plugins:
     enabled: true
     # Registered for SiteHeader; quartz.ts removes its manifest placement.
   - source: github:quartz-community/darkmode
-    enabled: true
-    # Registered for SiteHeader; quartz.ts removes its manifest placement.
+    enabled: false # SiteHeader owns Auto, Light and Dark.
   - source: github:quartz-community/reader-mode
     enabled: true
     # Registered for SiteHeader; quartz.ts removes its manifest placement.
@@ -200,6 +200,7 @@ plugins:
     options:
       links:
         About: /about
+        Changelog: /changelog
         Email: mailto:reshetnik.nikita@gmail.com
         LinkedIn: https://www.linkedin.com/in/nikitareshetnik/
         GitHub: https://github.com/grafanaKibana

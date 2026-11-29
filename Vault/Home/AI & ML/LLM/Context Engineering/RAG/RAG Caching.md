@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Context Engineering/RAG/RAG Caching"
 flashcard_uid: "e2208d57"
 created: "2026-09-29T12:13:16.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-09-21T08:43:52.494Z"
 ---
 
@@ -130,6 +130,7 @@ Fast-changing evidence may justify caching embeddings and retrieval results with
 
 # Questions
 
+<!-- qard-id: 75cbad28-6b52-4a4e-8904-047266ce6edd -->
 > [!qard]- What must a RAG retrieval-cache key include to keep cache hits correct?
 > The key must include every input that can change the ranked candidate list, so that changing any of them produces a different key. A retrieval cache stores document IDs and scores. If a result-affecting input is missing from the key, a hit returns a list computed under different conditions.
 >
@@ -164,6 +165,7 @@ Fast-changing evidence may justify caching embeddings and retrieval results with
 > - [Cache-Aside pattern (Azure Architecture Center)](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside)
 > - [[RAG Caching#Flow|RAG Caching: Flow]]
 
+<!-- qard-id: dec512ab-964c-45f6-a238-cb1943b8b241 -->
 > [!qard]- When is a RAG cache hit safe to reuse?
 > A hit is safe only when three conditions hold: the key or a validation check covers every input that could change that stage's result, the caller is currently allowed to see the value, and the entry is fresh enough for its sources.
 >

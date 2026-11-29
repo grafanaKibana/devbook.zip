@@ -10,7 +10,7 @@ qard-deck: "Programming"
 qard-topic: "NET/Runtime/Memory Leaks"
 flashcard_uid: "e5a2c1b5"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-17T09:54:57.676Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.373Z"
 ---
 
@@ -385,6 +385,7 @@ The governing rule is ownership, not syntax. Each subscription, cache entry, tim
 >
 > [Microsoft: Fundamentals of garbage collection](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals) · [Microsoft: Debug a memory leak in .NET](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/debug-memory-leak) · [Microsoft: Implement a Dispose method](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-dispose)
 
+<!-- qard-id: d55d729d-b5b8-4354-aa7b-e840c02b0e55 -->
 > [!qard]- How can a suspected memory leak in a running .NET application be diagnosed?
 > Diagnosis first confirms a sustained growth trend, then follows the kind of memory that is growing until evidence explains why it is retained. For managed memory, that evidence is the reference path from a GC root to objects that are no longer needed.
 >
@@ -486,6 +487,7 @@ The governing rule is ownership, not syntax. Each subscription, cache entry, tim
 >
 > [Microsoft: Implement a Dispose method](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-dispose) · [Microsoft: Finalizers](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/finalizers)
 
+<!-- qard-id: bf142538-c2c8-49ae-a8d5-1b083e169104 -->
 > [!qard]- What must code assume about an array returned by `ArrayPool<T>.Rent`?
 > It may be larger than the requested length and may contain data from a previous use. Only the requested or actual-data region belongs to the operation's logical contents; array capacity is not a data-length marker. Code initializes values before reading them, returns the array to its pool when finished, and stops using it after return. A later rental need not return the same array. Returning with an appropriate clearing policy avoids retaining references or exposing old sensitive data to later renters; `clearArray` is false by default. [Microsoft: ArrayPool.Rent](https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.rent?view=net-10.0) · [Microsoft: ArrayPool.Return](https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.return?view=net-10.0)
 

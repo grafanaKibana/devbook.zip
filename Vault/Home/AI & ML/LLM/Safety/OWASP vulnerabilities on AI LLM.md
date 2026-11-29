@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Safety/OWASP vulnerabilities on AI LLM"
 flashcard_uid: "c24fd7d3"
 created: "2026-02-15T15:01:57.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.411Z"
 ---
 
@@ -144,6 +144,7 @@ Privilege separation is the baseline because it limits harm even when the model 
 
 # Questions
 
+<!-- qard-id: 336a1262-928b-4c00-b76e-776537d39606 -->
 > [!qard]- How do direct and indirect prompt injection enter an LLM's context?
 > Prompt injection is input that changes a language model's behavior or output in a way the application did not intend. Direct and indirect injection differ in where that input enters the model's context.
 >
@@ -181,6 +182,7 @@ Privilege separation is the baseline because it limits harm even when the model 
 >
 > [OWASP LLM07:2025 System Prompt Leakage](https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/) · [OWASP LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)
 
+<!-- qard-id: ff914459-5a6f-41c3-8fba-6c3b04bc35ec -->
 > [!qard]- Why can't system-prompt instructions enforce authorization?
 > The model follows prompt instructions only probabilistically, so those instructions cannot reliably decide what a caller is allowed to do.
 >

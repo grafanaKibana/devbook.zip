@@ -10,7 +10,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Agents/Agents"
 flashcard_uid: "ef9c99bb"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.403Z"
 ---
 
@@ -107,6 +107,7 @@ Memory systems usually repeat three operations: `record → recall → consolida
 >
 > [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) · [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)
 
+<!-- qard-id: f6a67188-4d13-48df-b393-da35198dd063 -->
 > [!qard]- Which controls contain error propagation during an autonomous agent run?
 > Several design controls contain the risk that an earlier mistake becomes the premise for later actions:
 >

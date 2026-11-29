@@ -10,7 +10,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/LLM"
 flashcard_uid: "1eb55a0b"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-17T09:54:57.676Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.410Z"
 ---
 
@@ -149,6 +149,7 @@ The DeepSeek-V3 report describes routed experts, shared experts, and an auxiliar
 
 # Questions
 
+<!-- qard-id: 6cbc78cb-5e2f-4932-a5c8-ddcc445ca6db -->
 > [!qard]- How do encoder-only, encoder-decoder, and decoder-only transformers differ?
 > The three families differ in which transformer stacks they use, and therefore in how attention sees the input and what the model produces. Encoder-only models build contextual representations of an input. Decoder-only models generate a continuation one token at a time. Encoder-decoder models read a source sequence and generate a separate target sequence.
 >
@@ -175,6 +176,7 @@ The DeepSeek-V3 report describes routed experts, shared experts, and an auxiliar
 >
 > Source: [OpenAI: Optimizing LLM accuracy](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy)
 
+<!-- qard-id: 16a855a1-888c-4394-aa9d-d4d430eab158 -->
 > [!qard]- How does a sparse mixture-of-experts model work, and what does sparse activation actually save?
 > A sparse mixture-of-experts (MoE) model replaces some dense feed-forward layers with several expert networks and a learned router. Each token is processed by only a few selected experts. Compared with evaluating every expert on every token, this saves feed-forward arithmetic, so total parameter capacity can grow while per-token computation stays roughly constant. It does not shrink the parameter footprint: every expert still has to be stored and placed in device memory, and the rest of the transformer still runs for every token.
 >

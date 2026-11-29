@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Fundamentals/Types/Classes"
 flashcard_uid: "0928b940"
 created: "2026-02-18T19:18:52.000Z"
-modified: "2026-11-17T09:54:57.676Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.327Z"
 ---
 
@@ -264,6 +264,7 @@ With neither type initialized previously, a first `new Derived()` from unrelated
 >
 > [Microsoft: abstract](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract) · [Microsoft: interface](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface) · [C# specification: classes](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes)
 
+<!-- qard-id: a599d649-f1ea-41e8-b3e9-74adffb2cf46 -->
 > [!qard]- When is an abstract class a better fit than an interface with default members?
 > An abstract class fits when derived types genuinely share instance state, construction rules, or protected extension points. The shared implementation then needs the same per-object data and initialization discipline.
 >
@@ -285,6 +286,7 @@ With neither type initialized previously, a first `new Derived()` from unrelated
 > [!qard]- A `sealed override` stops further overriding. Can a derived class use `new` to hide it, and what happens at runtime?
 > Yes. `new` can declare a separate hidden member, but it does not reopen the sealed virtual slot. A call through the derived type can select the hidden member by compile-time lookup; a call through the base type still dispatches to the sealed override. [Microsoft: class types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes)
 
+<!-- qard-id: dc5225f5-6f7f-4702-b359-546fbad0cd6d -->
 > [!qard]- How does a `partial` type let a source generator add code to a handwritten class?
 > All declarations of a type marked `partial` are parts of a single type, and at compile time the compiler combines every part into one type. A source generator adds a new source file to the compilation containing another `partial` declaration of the class. The members, interfaces and attributes in that generated part become part of the handwritten class, while the handwritten file stays unchanged.
 >
@@ -325,12 +327,7 @@ With neither type initialized previously, a first `new Derived()` from unrelated
 >
 > [Microsoft: partial members](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/partial-member) · [C# specification: classes (partial methods)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes)
 
-<!-- qard-id: f4c9ae99-2c35-4108-8f4f-199349060aeb -->
-> [!qard]- When a class does not overload `==`, why do separately created instances with equal fields compare unequal?
-> For a class, `==` without an overload compares references: it is `true` only when both operands refer to the same object. Two separately created instances are two objects, so they compare unequal even when every field matches. `Equals(object)` compares references in the same way only when neither the class nor any of its base classes overrides it, so the implementation inherited from `Object` applies; the absence of an `==` overload alone does not guarantee this.
->
-> [Microsoft: define value equality](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/statements-expressions-operators/how-to-define-value-equality-for-a-type) · [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record)
-
+<!-- qard-id: 1fcd2cc4-ab44-4e0b-af8a-0164eae52f34 -->
 > [!qard]- How can a conventional class implement value equality?
 > Value equality is added by deciding which fields make two instances equal and applying that rule consistently:
 >
@@ -342,15 +339,19 @@ With neither type initialized previously, a first `new Derived()` from unrelated
 >
 > [Microsoft: define value equality](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/statements-expressions-operators/how-to-define-value-equality-for-a-type) · [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record)
 
+<!-- qard-id: 6aa13b38-bf01-4962-96f6-9e7ead60461a -->
 > [!qard]- Why can a static field initializer read a later field's default value?
 > Static fields receive their default values before the explicit initializers run. Those initializers then run in textual order within the type. With `static int first = second; static int second = 10;`, initializing `first` reads the current 0 in `second`; the later assignment to `second` does not recompute `first`. Cross-type initialization dependencies can expose similarly incomplete state, so initialization should not depend on a later assignment already having happened. [C# specification: field initialization](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes#1556-static-field-initialization)
 
+<!-- qard-id: c18fb77e-bfc5-4724-8476-bec610e1a37a -->
 > [!qard]- Why can a derived instance field initializer run before the base constructor body?
 > For a constructor that invokes a base constructor, C# executes the derived instance field initializers before that base constructor invocation. The base constructor body still finishes before the derived body starts. Initializer execution and constructor-body execution are therefore different parts of the sequence. Constructor chaining and separate static initialization must also be considered when tracing a particular program; there is no single unconditional order for every hierarchy. [C# specification: instance constructors](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes#1511-instance-constructors)
 
+<!-- qard-id: d3ff325f-3fea-4020-a214-0c4ec981b38e -->
 > [!qard]- Why is a default interface member unavailable through the implementing class's own member lookup?
 > A default interface implementation supplies behavior for calls through that interface; it does not add an ordinary inherited member to the class. If `IWorker` defines `Run()` and `Worker : IWorker` defines none, `((IWorker)worker).Run()` can use the default while `worker.Run()` does not compile. A public `Worker.Run()` would become callable through the class; an explicit `IWorker.Run()` implementation would still require interface access. [Microsoft: interfaces](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces)
 
+<!-- qard-id: ae9ea31b-0332-4597-bc71-73d6107825f2 -->
 > [!qard]- Which default implementation runs when a derived interface reimplements a base interface member?
 > The most-specific applicable implementation runs. If `IDerived : IBase` explicitly supplies `void IBase.Run()`, an object implementing `IDerived` uses that implementation even when called through an `IBase` reference. Two unrelated interfaces that each declare their own `Run` are separate interface members, not one inherited class method. Class member lookup and interface dispatch are different questions. [C# specification: interfaces](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/interfaces)
 

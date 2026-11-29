@@ -9,19 +9,19 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Concurrency and Parallelism/Async Await"
 flashcard_uid: "4a42db52"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-17T09:54:57.676Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.320Z"
 ---
 
 `async` and `await` let .NET code wait for I/O without holding a thread idle. While a network or database operation is in flight, the worker can return to the pool and run something else. UI applications stay responsive, and servers can keep many requests in progress without assigning a thread to every wait.
 
-Asynchronous I/O reduces the threads tied up in waiting; it does not make the I/O itself faster or remove limits imposed by CPU work, connection pools or downstream services.
+Asynchronous I/O reduces the threads tied up in waiting, but it does not make the I/O itself faster or remove limits imposed by CPU work, connection pools or downstream services.
 
 The useful mental model is simple: **async does not mean "run on another thread."** During a true asynchronous I/O wait, no thread is executing the method. Completion makes its continuation runnable later.
 
 # How the State Machine Works
 
-The C# compiler lowers an `async` method into a state-machine type. For ordinary `async Task` methods, Roslyn commonly emits a struct; async iterators use a reference type that also serves enumerable and enumerator roles. Each suspension point becomes a state transition. At compile time, this code:
+The C# compiler lowers an `async` method into a state-machine type. For ordinary `async Task` methods, Roslyn commonly emits a struct, while async iterators use a reference type that also serves enumerable and enumerator roles. Each suspension point becomes a state transition. At compile time, this code:
 
 ```csharp
 public async Task<string> FetchAsync(string url)
@@ -35,7 +35,7 @@ The compiler emits a state machine with fields for local state such as `url` and
 
 **What happens at each `await`:**
 
-1. The method runs synchronously until it hits an incomplete awaitable.
+1. The method runs synchronously on the caller's thread until it hits the first incomplete awaitable.
 2. The awaiter reports whether the operation has already completed. If it has, execution continues without yielding.
 3. If not done, a continuation is registered on the awaitable and the method returns an incomplete `Task` to its caller.
 4. When the I/O completes, the continuation fires and `MoveNext()` resumes from the saved state.
@@ -51,7 +51,7 @@ By default, `await` asks to resume through the current `SynchronizationContext`,
 `ConfigureAwait(false)` says the continuation does not require resumption through the captured context or scheduler. It does not promise a thread switch: an already-completed await may continue synchronously, and another continuation may run on the thread that completes the operation.
 
 ```csharp
-// Library code — no UI or request context needed
+// Library code: no UI or request context needed
 var data = await _repo.GetAsync(id).ConfigureAwait(false);
 ```
 
@@ -68,7 +68,7 @@ These mechanisms carry different things across an await:
 
 .NET 8 added `ConfigureAwait(ConfigureAwaitOptions)` for cases that need more than the Boolean choice:
 
-- `ContinueOnCapturedContext` — the equivalent of the old `true`.
+- `ContinueOnCapturedContext` is the equivalent of the old `true`.
 - For a non-generic `Task`, `SuppressThrowing` observes completion without propagating the task's fault or cancellation. It is deliberately narrow and should not become a way to hide failures.
 - `ForceYielding` schedules the continuation even when the task has already completed, which can break synchronous reentrancy.
 
@@ -110,7 +110,7 @@ public async IAsyncEnumerable<Order> StreamOrdersAsync(
     } while (cursor is not null);
 }
 
-// Consumer — pulls one item at a time, never materializing the full set
+// Consumer: pulls one item at a time, never materializing the full set
 await foreach (var order in StreamOrdersAsync(ct).WithCancellation(ct).ConfigureAwait(false))
 {
     Process(order);
@@ -125,7 +125,7 @@ await foreach (var order in StreamOrdersAsync(ct).WithCancellation(ct).Configure
 Calling `.Result` or `.Wait()` under a single-threaded `SynchronizationContext` can deadlock. The caller occupies the context thread while the continuation waits to get back onto it.
 
 ```csharp
-// DEADLOCK in UI or legacy ASP.NET — never do this
+// DEADLOCK in UI or legacy ASP.NET: never do this
 var result = GetDataAsync().Result;
 ```
 
@@ -135,7 +135,7 @@ The fix belongs at the boundary that blocks: awaiting there instead of blocking 
 Calling an async method without awaiting it drops the caller's handle to completion. A later fault sits on the returned `Task` with no local code to observe or report it.
 
 ```csharp
-// Exception is lost — the task is never observed
+// Exception is lost: the task is never observed
 _ = SendEmailAsync(user);
 ```
 
@@ -152,12 +152,12 @@ public async void OnButtonClick(object sender, EventArgs e) { ... }
 Fix: `async Task` replaces `async void` everywhere except event handlers.
 
 **Unnecessary `Task.Run` wrapping**
-Wrapping already-async I/O in `Task.Run` adds a ThreadPool scheduling hop without making the I/O more asynchronous. The worker can return once the I/O has been initiated; it need not stay occupied for the whole wait.
+Wrapping already-async I/O in `Task.Run` adds a ThreadPool scheduling hop without making the I/O more asynchronous. The worker can return once the I/O has been initiated, and it need not stay occupied for the whole wait.
 
 A `Task.Run` wrapper around synchronous blocking I/O still occupies a ThreadPool worker for the whole wait.
 
 ```csharp
-// Pointless — GetAsync is already async
+// Pointless: GetAsync is already async
 var result = await Task.Run(() => _http.GetAsync(url));
 ```
 
@@ -170,41 +170,77 @@ A faulted `WhenAll` task records every failure in its `Exception` property, but 
 
 <!-- qard-id: 1cd27d60-d7eb-47c8-9be5-3d6e78be5028 -->
 > [!qard]- How do asynchronous waiting and multithreading differ?
-> Asynchronous waiting is about not occupying a thread while an operation is pending; multithreading is about running work on more than one thread. An `async` method does not create a thread by itself.
+> Asynchronous waiting is about not occupying a thread while an operation is pending. Multithreading is about running work on more than one thread. An `async` method does not create a thread by itself.
 >
 > | Aspect | Asynchronous waiting | Multithreading |
 > |---|---|---|
 > | What it addresses | Time spent waiting for I/O or another pending operation. | Executing several pieces of work on separate threads. |
-> | Thread use | While true asynchronous I/O is pending, the method is suspended and no thread runs it. A thread is needed again only when completion makes the continuation runnable. | Each piece of work occupies its thread while it runs. The threads run in parallel only when enough processors are available; otherwise the scheduler interleaves them. |
+> | Thread use | While true asynchronous I/O is pending, the method is suspended and no thread runs it. A thread is needed again only when completion makes the continuation runnable. | Each piece of work occupies its thread while it runs. The threads run in parallel only when enough processors are available, and otherwise the scheduler interleaves them. |
 > | CPU-bound work | No gain by itself, because computation still needs a thread to execute. | Several pieces of CPU-bound work can make progress at the same time when processors allow. |
 >
 > The two ideas are independent: asynchronous code can wait without extra threads, and multithreaded code can still block its threads while waiting.
 >
 > [Microsoft: `await` operator](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/await) · [Microsoft: ASP.NET Core best practices](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices?view=aspnetcore-10.0) · [Microsoft: Task-based asynchronous programming](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/task-based-asynchronous-programming)
 
+<!-- qard-id: 2161425f-ff24-4459-87b1-7af2105c18e9 -->
+> [!qard]- Why does asynchronous I/O need no thread while it waits?
+> No thread is needed because a thread only executes instructions, and while the reply is pending the method has none. The waiting is done by hardware and the operating system, so the thread is free for other work.
+>
+> For an awaited database query:
+>
+> 1. The method asks the operating system to send the query, gets an incomplete task back and returns, which frees the thread.
+> 2. The database does the work, and the operating system keeps only a small record of the pending request, not a thread.
+> 3. When the reply arrives, the network card signals the operating system, which notifies .NET.
+> 4. A thread, usually from the ThreadPool, runs the rest of the method.
+>
+> This holds only for truly asynchronous APIs: a synchronous call such as `File.ReadAllText` blocks its thread for the whole wait, even inside `Task.Run`.
+>
+> [Stephen Cleary: There Is No Thread](https://blog.stephencleary.com/2013/11/there-is-no-thread.html) · [.NET Blog: How Async/Await Really Works in C#](https://devblogs.microsoft.com/dotnet/how-async-await-really-works/)
+
+<!-- qard-id: 1bff12b0-13d2-4574-ad19-b2cd18bf637c -->
+> [!qard]- Which thread runs the code after an `await`?
+> Not necessarily the thread that started the method: there is no general rule that code returns to the original thread. If the awaited operation has already completed, the code continues synchronously on the same thread. Otherwise the continuation runs where the captured context sends it, which in a UI app is the UI thread, and with nothing captured it runs on a ThreadPool thread or inline on the thread that completed the operation.
+>
+> An `async` method starts on its caller's thread and is not queued to the pool. At an incomplete `await`, the method returns to its caller, and the rest of the method (the continuation) is scheduled when the operation completes. The `await` fixes the target when it suspends, in this order:
+>
+> 1. **A current `SynchronizationContext`:** the continuation is posted to that context. WPF and WinForms install one that queues work to the UI thread.
+> 2. **A non-default current `TaskScheduler`:** the continuation is scheduled on that scheduler.
+> 3. **Neither:** a ThreadPool thread or the completing thread. This is normal in ASP.NET Core, in console apps and inside `Task.Run`, and `ConfigureAwait(false)` selects it regardless of context.
+>
+> Because the thread can change across an `await`, `[ThreadStatic]` data does not carry across it, and because monitor ownership belongs to a thread, the compiler rejects `await` inside a `lock` block.
+>
+> [Microsoft: `await` operator](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/await) · [.NET Blog: ConfigureAwait FAQ](https://devblogs.microsoft.com/dotnet/configureawait-faq/)
+
 <!-- qard-id: d15b1902-c519-4853-98ac-4cc2da428172 -->
 > [!qard]- Why can `Task.Result` deadlock, and how does `await` help?
-> `Task.Result` blocks the calling thread until the task completes, so it deadlocks when the task needs that same thread in order to complete, as under a single-threaded `SynchronizationContext` such as a UI thread. `await` returns the thread to the caller instead of blocking, so the thread is free to run the queued continuation and the task completes.
+> `Task.Result` can deadlock because it blocks the calling thread until the task finishes, and the rest of the async method may have to run on that same thread. That is the case on a UI thread, because the rest of a method after an `await` is queued back to it through the `SynchronizationContext`. The thread then waits for the task, and the task waits for the thread. `await` does not block, so the thread is free to run the rest of the method and the task finishes.
 >
 > ```csharp
-> // Called on the UI thread
-> var text = LoadAsync().Result;      // UI thread blocks until LoadAsync completes
+> // UI app, called on the UI thread
+> var text = LoadAsync().Result;      // 2. blocks the UI thread until LoadAsync finishes
 >
 > async Task<string> LoadAsync()
 > {
->     var raw = await ReadAsync();    // incomplete: the rest is queued back to the UI thread
->     return raw.Trim();              // can run only on the UI thread, which is blocked
+>     var raw = await ReadAsync();    // 1. not finished yet, so the rest will be queued to the UI thread
+>     return raw.Trim();              // 3. never runs, because the UI thread is blocked in step 2
 > }
 > ```
 >
-> `LoadAsync` cannot complete until its last line runs on the UI thread, and the UI thread cannot run it until `LoadAsync` completes. Each waits for the other.
+> ASP.NET Core has no such context, so the rest of the method runs on any ThreadPool thread and `.Result` does not deadlock. `.Result` still keeps the request's thread blocked for the whole wait, and under load the blocked requests can use up the pool, so the queued rest of each method has no thread to run on. That is thread pool starvation: the API stops responding, which looks like a deadlock. With `await`, the thread goes back to the pool during the wait.
 >
-> With `await LoadAsync()`, the UI thread goes back to its message loop and runs the queued line.
+> ```csharp
+> [HttpGet]
+> // ASP.NET Core Web API, blocking: no deadlock, but the thread is held for the whole wait
+> public string Get() => _service.LoadAsync().Result;
 >
-> Without a single-threaded context, as in ASP.NET Core or a console app, the queued line runs on a ThreadPool thread, so `Task.Result` does not deadlock there. It still holds one thread idle for the whole wait.
+> [HttpGet]
+> // Fixed: the thread returns to the pool during the wait
+> public async Task<string> Get() => await _service.LoadAsync();
+> ```
 >
-> [Microsoft: `await` operator](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/await) · [Microsoft: Synchronous wrappers for asynchronous methods](https://learn.microsoft.com/en-us/dotnet/standard/asynchronous-programming-patterns/synchronous-wrappers-for-asynchronous-methods) · [Microsoft: `Task<TResult>.Result`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1.result)
+> [.NET Blog: ConfigureAwait FAQ](https://devblogs.microsoft.com/dotnet/configureawait-faq/) · [Microsoft: Synchronous wrappers for asynchronous methods](https://learn.microsoft.com/en-us/dotnet/standard/asynchronous-programming-patterns/synchronous-wrappers-for-asynchronous-methods) · [Microsoft: `Task<TResult>.Result`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1.result) · [Microsoft: ASP.NET Core best practices](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices?view=aspnetcore-10.0)
 
+<!-- qard-id: 7fc9543b-f418-4bfd-bb6f-f0293a0fee9b -->
 > [!qard]- How do exceptions from `await` and `Task.Result` differ?
 > `await` rethrows the exception the task recorded, so a `catch` for its specific type works. `Task.Result` throws an `AggregateException` that wraps it, so the original exception has to be read from `InnerExceptions`.
 >
@@ -213,73 +249,50 @@ A faulted `WhenAll` task records every failure in its `Exception` property, but 
 > [Microsoft: `await` operator](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/await) · [Microsoft: Task-based asynchronous programming](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/task-based-asynchronous-programming)
 
 <!-- qard-id: 52ff6f00-16ec-4741-9be4-2551798fc8ee -->
-> [!qard]- What does `ConfigureAwait(false)` change?
-> `ConfigureAwait(false)` tells an `await` that its continuation need not resume through the captured `SynchronizationContext` or non-default `TaskScheduler`. By default, an incomplete await resumes through that context, which in a UI app means the UI thread; with `false`, the continuation can run on a ThreadPool thread or on the thread that completed the operation.
+> [!qard]- What does `ConfigureAwait(false)` do to an async method?
+> `ConfigureAwait(false)` changes where the rest of a method runs after an `await`. By default the `await` reads `SynchronizationContext.Current` when it suspends and queues the rest to that context. The context is not a thread but an object that decides where queued work runs, and a UI app's context queues work to the UI thread. `ConfigureAwait(false)` skips the context, so the rest runs on a ThreadPool thread. ASP.NET Core has no context, so the rest already runs on a pool thread and the call changes nothing there.
 >
-> - It does not force a thread switch: an already-completed task continues synchronously in the original context.
-> - It does not stop `ExecutionContext` flow, so `AsyncLocal<T>` values still arrive.
-> - It does not reliably fix blocking on async work, because every `await` on the path would need it.
->
-> [Microsoft: Task.ConfigureAwait](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.configureawait?view=net-10.0) · [.NET Blog: ConfigureAwait FAQ](https://devblogs.microsoft.com/dotnet/configureawait-faq/)
-
-> [!qard]- When is `ConfigureAwait(false)` useful?
-> It fits reusable libraries, which should not depend on or queue back to the caller's context. UI code keeps the default when code after the `await` touches controls. ASP.NET Core normally has no custom `SynchronizationContext`, so the setting changes little there.
+> A reusable library is the usual place for `ConfigureAwait(false)`, because the library does not know its caller and does not need the caller's context after an `await`. Every `await` in the library needs the call, because it applies only to the `await` it is written on.
 >
 > [Microsoft: Task.ConfigureAwait](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.configureawait?view=net-10.0) · [.NET Blog: ConfigureAwait FAQ](https://devblogs.microsoft.com/dotnet/configureawait-faq/)
 
 <!-- qard-id: 21176d6e-4394-438b-b511-e3f91affc308 -->
 > [!qard]- When is `Task.Run` useful?
-> When code calls slow synchronous CPU work that has no async version, such as hashing byte arrays already in memory. `SHA256.HashData` is plain synchronous code, so calling it, even inside an `async` method, keeps the calling thread busy until it finishes. `Task.Run` moves that work to a ThreadPool thread, so starting one task per chunk lets several CPU jobs run in parallel:
+> `Task.Run` runs the given code on a ThreadPool thread instead of the current thread. That is useful for a long calculation in two cases: keeping the calculation off the UI thread, and running several calculations at once on separate cores.
+>
+> The UI thread is the one thread that redraws the window and handles clicks, so the app freezes while that thread calculates. `await` alone cannot prevent the freeze, because `await` gives a thread back only while the code waits for something else to finish, such as a network reply. A calculation has no such wait, because the processor is executing its code the whole time.
 >
 > ```csharp
-> var hashes = await Task.WhenAll(chunks.Select(c => Task.Run(() => SHA256.HashData(c))));
+> // Click handler on the UI thread. Resize only computes pixels of a photo already in memory.
+>
+> // Direct call: the UI thread does the resizing
+> preview.Image = Resize(photo);
+>
+> // Task.Run: a pool thread does the resizing, so the UI thread stays free
+> preview.Image = await Task.Run(() => Resize(photo));
 > ```
 >
-> With 4 similar-sized jobs and 4 free cores, this takes roughly the time of one job instead of four.
+> Several `Task.Run` calls awaited with `Task.WhenAll` run on separate cores, so 4 similar calculations on 4 free cores take about the time of one.
 >
-> `Task.Run` does not improve a genuine asynchronous I/O wait: that wait already holds no thread. An async method may still do expensive synchronous work before its first incomplete `await`; moving that work to a pool thread can keep a UI responsive. Awaiting a single `Task.Run` inside an ASP.NET Core request adds scheduling without reducing worker-thread use, because the request already runs on a pool thread.
+> `Task.Run` does not help in two cases:
+>
+> - **An awaited I/O call:** `await` already gave the thread back for the wait, so no busy thread is left to replace.
+> - **A single `Task.Run` inside an ASP.NET Core request:** the request code already runs on a pool thread, so `Task.Run` only swaps one pool thread for another.
 >
 > [Microsoft: Task-based asynchronous programming](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/task-based-asynchronous-programming) · [Microsoft: ASP.NET Core best practices](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices?view=aspnetcore-10.0)
 
 <!-- qard-id: 4d37a597-f69e-4d9f-840b-4ec77e3aa513 -->
 > [!qard]- Why can't the caller catch exceptions from an `async void` method?
-> The code generated for an `async void` method catches exceptions that escape its body. Instead of throwing them back to the caller, it schedules a separate callback that throws the exception. The caller’s `try`/`catch` covers the original call, not this separate execution path.
->
-> That callback is posted through the `SynchronizationContext` captured when the method starts. This is the framework’s way to queue work, such as onto a UI thread. If no context was captured, the callback runs on a ThreadPool thread. This routing also applies before the first `await`. The method returns no `Task` that the caller could await to observe the failure.
->
-> **This will not catch the exception:**
+> The caller cannot catch the exception because an `async void` method returns nothing that could carry the exception back. An `async Task` method stores the exception in the returned task, and the caller's `await` rethrows it inside the caller's `try`/`catch`. An `async void` method has no task, so the exception is thrown somewhere else. It goes to the `SynchronizationContext` that was current when the method started, or to a ThreadPool thread when there is none, as in ASP.NET Core. Nothing catches the exception there, so the process normally crashes. The same happens when the exception is thrown before the first `await`. The rule is `async Task` everywhere except event handlers, and an `async void` handler keeps its `try`/`catch` inside the method body.
 >
 > ```csharp
-> try
-> {
->     Handler();
-> }
-> catch (InvalidOperationException)
-> {
->     Console.WriteLine("Caught");
-> }
+> try { Handler(); }                        // returns with no Task to await
+> catch (InvalidOperationException) { }     // never runs
 >
 > async void Handler()
 > {
->     await Task.FromException(new InvalidOperationException());
-> }
-> ```
->
-> **This will catch the exception inside the handler:**
->
-> ```csharp
-> Handler();
->
-> async void Handler()
-> {
->     try
->     {
->         await Task.FromException(new InvalidOperationException());
->     }
->     catch (InvalidOperationException)
->     {
->         Console.WriteLine("Caught");
->     }
+>     await Task.Delay(100);
+>     throw new InvalidOperationException();   // only a try/catch in here catches it
 > }
 > ```
 >

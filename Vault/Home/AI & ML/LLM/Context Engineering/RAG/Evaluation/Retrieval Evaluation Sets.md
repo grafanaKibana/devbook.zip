@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Context Engineering/RAG/Evaluation/Retrieval Evaluation Sets"
 flashcard_uid: "476f3199"
 created: "2026-06-12T18:21:46.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.486Z"
 ---
 
@@ -80,6 +80,7 @@ The structure fits retrieval metrics directly: a query goes in, and the source c
 > - [Context Recall (Ragas)](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/)
 > - [[Retrieval Evaluation Sets#When One Query Has Several Relevant Chunks|Retrieval Evaluation Sets: When One Query Has Several Relevant Chunks]]
 
+<!-- qard-id: 38d46ab0-7f8f-41c6-a8e7-b53332c5ee1a -->
 > [!qard]- Which cutoff should a retrieval evaluation measure?
 > The cutoff must match what each pipeline stage actually passes on.
 >

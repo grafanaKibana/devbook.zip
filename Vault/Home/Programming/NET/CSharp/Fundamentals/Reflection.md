@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Fundamentals/Reflection"
 flashcard_uid: "a67836fc"
 created: "2026-02-15T16:27:13.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.326Z"
 ---
 
@@ -108,6 +108,7 @@ var ctor = Expression.Lambda<Func<Jobs>>(Expression.New(typeof(Jobs))).Compile()
 
 # Questions
 
+<!-- qard-id: 3dacdc84-5560-4bb6-8c60-a789a7e171cf -->
 > [!qard]- What is reflection in .NET?
 > Reflection is the ability of running code to inspect .NET metadata, such as assemblies, types, members and attributes, and to use that metadata to create objects or call members that the calling code does not name at compile time.
 >
@@ -118,6 +119,7 @@ var ctor = Expression.Lambda<Func<Jobs>>(Expression.New(typeof(Jobs))).Compile()
 >
 > [Microsoft: reflection overview](https://learn.microsoft.com/en-us/dotnet/fundamentals/reflection/overview) · [Microsoft: attributes and reflection](https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/reflection-and-attributes/)
 
+<!-- qard-id: 8c9bc516-2918-4e0b-bee4-6b7476a7dc7a -->
 > [!qard]- When is runtime reflection useful?
 > It is useful for reading custom attributes, examining and instantiating types from an assembly, such as plug-ins that implement a known interface, and late binding to members selected at runtime.
 >
@@ -161,6 +163,7 @@ var ctor = Expression.Lambda<Func<Jobs>>(Expression.New(typeof(Jobs))).Compile()
 >
 > [Microsoft: reflection overview](https://learn.microsoft.com/en-us/dotnet/fundamentals/reflection/overview) · [Microsoft: attributes and reflection](https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/reflection-and-attributes/) · [Microsoft: source generators overview](https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/source-generators-overview) · [Microsoft: prepare libraries for trimming](https://learn.microsoft.com/en-us/dotnet/core/deploying/trimming/prepare-libraries-for-trimming) · [C# specification: function member invocation](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1266-function-member-invocation)
 
+<!-- qard-id: d7649a70-2f07-4c99-822d-f3e25c55c008 -->
 > [!qard]- Why can name-only `GetMethod` throw before `Invoke` is reached?
 > More than one matching overload can make lookup throw `AmbiguousMatchException`. The arguments that would later be passed to `Invoke` do not select a `MethodInfo` retroactively. Lookup supplies the intended parameter types as well as visibility and instance/static flags:
 >

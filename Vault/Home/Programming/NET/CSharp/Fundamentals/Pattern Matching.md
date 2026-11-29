@@ -8,7 +8,7 @@ publish: true
 qard-deck: "Programming"
 qard-topic: "NET/CSharp/Fundamentals/Pattern Matching"
 created: "2026-11-02T09:03:54.806Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-11-02T09:04:02.378Z"
 ---
 
@@ -55,11 +55,13 @@ A switch expression needs a matching arm at run time. A missing case can produce
 
 # Questions
 
+<!-- qard-id: 2e510058-2e85-40f5-9127-fbca2682a406 -->
 > [!qard]- Why does a circle with radius 5 select `Circle` after skipping `Circle { Radius: > 10 }`?
 > A switch expression selects the first arm whose complete pattern matches. The first arm requires both the Circle runtime type and a radius greater than 10. A radius of 5 fails that property condition, then satisfies the broader Circle type pattern. The broad arm must follow the specialized arm; putting it first makes the specialized arm unreachable.
 >
 > [Microsoft: pattern matching](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/patterns)
 
+<!-- qard-id: c0bd818b-4018-4fb5-90ac-384222e66b7b -->
 > [!qard]- What sequence shape does the list pattern `[var first, var second]` require?
 > Exactly two elements, which are bound to first and second. The pattern checks length as well as the individual element patterns. It can match an array or span with the required indexable shape, but not an arbitrary IEnumerable merely because it can enumerate two values. A slice pattern such as `[var first, ..]` admits any remaining number of elements.
 >

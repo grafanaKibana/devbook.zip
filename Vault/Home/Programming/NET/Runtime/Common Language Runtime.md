@@ -10,7 +10,7 @@ qard-deck: "Programming"
 qard-topic: "NET/Runtime/Common Language Runtime"
 flashcard_uid: "e98a40ab"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.331Z"
 ---
 
@@ -128,6 +128,7 @@ Managed exception dispatch uses two logical passes. The search pass walks frames
 >
 > [Microsoft: Native interoperability ABI support](https://learn.microsoft.com/en-us/dotnet/standard/native-interop/abi-support) · [Microsoft: SafeHandle class](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.safehandle)
 
+<!-- qard-id: eec826e1-19c9-4034-a0a3-a83d1c7220b8 -->
 > [!qard]- Why does interop require explicit resource lifetime management?
 > Interop needs careful lifetime management because the GC manages only one side of the boundary:
 >
@@ -153,6 +154,7 @@ Managed exception dispatch uses two logical passes. The search pass walks frames
 >
 > [Microsoft: .NET application publishing overview](https://learn.microsoft.com/en-us/dotnet/core/deploying/) · [Microsoft: Native AOT deployment](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)
 
+<!-- qard-id: cd229f62-77cc-4c83-b786-c41d604a793e -->
 > [!qard]- When do JIT, ReadyToRun, and Native AOT each fit?
 > JIT is the flexible default, especially when an app loads code dynamically or generates code at run time. ReadyToRun reduces startup compilation without giving up the JIT. Native AOT fits startup- and footprint-sensitive deployments whose code and dependencies work with AOT and trimming. ReadyToRun trades larger assemblies for less startup compilation, while Native AOT trades runtime flexibility for startup and footprint benefits, so the choice rests on measured startup and footprint needs and on the runtime features the app requires. Native AOT is not a universal upgrade.
 >

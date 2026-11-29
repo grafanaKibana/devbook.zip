@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Embeddings"
 flashcard_uid: "485a25d5"
 created: "2026-02-27T12:56:16.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.406Z"
 ---
 
@@ -131,6 +131,7 @@ The simplest model that establishes a credible recall baseline is the right star
 >
 > [Embeddings guide (OpenAI)](https://developers.openai.com/api/docs/guides/embeddings) · [Matryoshka Representation Learning (arXiv)](https://arxiv.org/abs/2205.13147)
 
+<!-- qard-id: ad01702c-5ab2-488f-aa3b-5305dcb158b8 -->
 > [!qard]- How should a shorter embedding dimension be validated?
 > Fewer embedding dimensions can lower retrieval quality on a particular corpus.
 >

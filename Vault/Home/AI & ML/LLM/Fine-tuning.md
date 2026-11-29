@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Fine-tuning"
 flashcard_uid: "b36582e5"
 created: "2026-06-11T07:39:53.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.409Z"
 ---
 
@@ -146,6 +146,7 @@ During training, validation loss and early stopping detect memorization, but shi
 
 # Questions
 
+<!-- qard-id: cb740609-858e-46b9-9751-26d9d8cc7a5c -->
 > [!qard]- What is LoRA, and why is it cheaper than full fine-tuning?
 > LoRA (Low-Rank Adaptation) fine-tunes a pretrained model by freezing its weights and training only a small low-rank update for selected layers. Because the trainable part is a tiny fraction of the model, training needs gradients and optimizer state only for that update, and the result is a small adapter instead of a full model copy.
 >

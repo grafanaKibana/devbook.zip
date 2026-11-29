@@ -11,7 +11,7 @@ qard-deck: "AI & ML"
 qard-topic: "Machine Learning/Types/Types"
 flashcard_uid: "d3a3edaf"
 created: "2026-02-19T22:34:10.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.496Z"
 ---
 
@@ -94,6 +94,7 @@ Reinforcement learning is the narrow branch. It needs an environment or simulato
 
 # Questions
 
+<!-- qard-id: 580c06ec-2d2c-4846-8f49-168573e97ae0 -->
 > [!qard]- What is the difference between supervised and unsupervised learning?
 > Supervised learning trains on inputs paired with known targets and learns to predict those targets. Unsupervised learning trains on inputs without targets. It finds structure defined by a chosen objective, such as groups of similar examples.
 >

@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Fundamentals/Exception Handling"
 flashcard_uid: "6e5f7fa4"
 created: "2026-02-15T16:27:13.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:14:17.324Z"
 ---
 
@@ -126,6 +126,7 @@ Unhandled exceptions need an application boundary that records the failure and c
 
 # Questions
 
+<!-- qard-id: 827330c4-9776-487e-8e55-1fbc24dbb5a2 -->
 > [!qard]- When should a .NET method throw an exception instead of returning a failure result?
 > A method throws when it cannot deliver what it promises and callers are not expected to branch on that outcome in normal flow. It returns a failure result when the outcome is common and expected, so callers routinely check it.
 >

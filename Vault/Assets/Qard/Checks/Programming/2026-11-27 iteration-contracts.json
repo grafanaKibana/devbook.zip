@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "createdAt": 1795815829346,
+  "mastery": "Assets/Qard/Courses/Programming Mastery.md",
+  "course": "Programming",
+  "objective": "iteration-contracts",
+  "title": "Trace enumeration, deferred iterator execution and enumerator disposal on normal exit or failure",
+  "goal": "explain",
+  "questionPolicy": 1,
+  "promptFingerprint": "ec5039a2e6d3005579fe487449eea1ea93688b749854c36ece707c4dc0ecfeca",
+  "questions": [
+    {
+      "id": "c1",
+      "type": "short",
+      "objective": "iteration-contracts",
+      "goal": "explain",
+      "source": {
+        "path": "Home/Programming/NET/CSharp/Fundamentals/Foreach.md",
+        "heading": "Iterators and Yield"
+      },
+      "prompt": "This synchronous C# iterator opens a resource with a `using` declaration:\n\n```csharp\nIEnumerable<string> ReadNames()\n{\n    using var reader = new StreamReader(\"names.txt\");\n    yield return reader.ReadLine()!;\n    yield return reader.ReadLine()!;\n}\n\nforeach (var name in ReadNames())\n{\n    throw new InvalidOperationException(\"bad name\");\n}\n```\n\nThe loop body throws while it handles the first name, so the iterator is paused at its first `yield return`. Is `reader` disposed before the exception leaves the `foreach`? Explain the mechanism that decides this.",
+      "marks": 2,
+      "rubric": [
+        {
+          "point": "States that `reader` is disposed before the exception propagates out of the loop.",
+          "marks": 1
+        },
+        {
+          "point": "Explains the mechanism: `foreach` puts its loop in a `try`/`finally` that disposes the enumerator, even when there is an exception, and disposing the iterator's enumerator runs its pending `finally`. The `using` declaration counts as that `finally`, so it disposes `reader`.",
+          "marks": 1
+        }
+      ],
+      "model": "Yes. `foreach` lowers to a `try`/`finally` that disposes the enumerator, even when the body throws. Disposing a paused iterator's enumerator runs its pending `finally` blocks. The `using` declaration compiles to one, so `reader.Dispose()` runs before the exception leaves the loop."
+    },
+    {
+      "id": "c2",
+      "type": "mcq",
+      "objective": "iteration-contracts",
+      "goal": "explain",
+      "source": {
+        "path": "Home/Programming/NET/CSharp/Fundamentals/Foreach.md",
+        "heading": "Iterators and Yield"
+      },
+      "prompt": "This synchronous C# iterator is meant to reject a `null` path:\n\n```csharp\npublic static IEnumerable<string> Lines(string path)\n{\n    if (path is null) throw new ArgumentNullException(nameof(path));\n    foreach (var line in File.ReadLines(path))\n        yield return line;\n}\n```\n\nRight now, `Lines(null)` does not throw when it is called. The exception only appears later, once something enumerates the result. Which change makes the call `Lines(null)` itself throw, and why does it work?",
+      "marks": 1,
+      "options": [
+        "Return `IEnumerator<string>` instead of `IEnumerable<string>`, because an iterator that returns an enumerator runs its body when the method is called.",
+        "Make `Lines` a non-iterator method that checks `path` and then returns a private iterator, because a method without `yield` runs its body when it is called.",
+        "Call `GetEnumerator()` on the result straight away, because getting the enumerator runs the iterator body up to its first `yield return`.",
+        "Replace `File.ReadLines(path)` with `File.ReadAllLines(path)`, because an eager source makes the iterator run its body when the method is called."
+      ],
+      "answer": 1,
+      "rubric": [
+        {
+          "point": "Chooses the non-iterator wrapper: it validates immediately and returns a private iterator, because only an iterator's body is deferred until `MoveNext()`.",
+          "marks": 1
+        }
+      ],
+      "model": "**Use a non-iterator wrapper that checks `path` and then returns a private iterator.** The compiler turns any method that contains `yield` into a state machine, and its body only runs when `MoveNext()` is called. The wrapper has no `yield`, so it runs normally and throws at the call."
+    }
+  ],
+  "answers": {
+    "c1": {
+      "text": "The reader is disposed since reader using using, which calls dispose after block end which happens after finaly block that is triggered after throw",
+      "confidence": "sure"
+    },
+    "c2": {
+      "choice": 1,
+      "confidence": "sure"
+    }
+  },
+  "marks": {
+    "c2": {
+      "score": 1,
+      "awarded": [
+        true
+      ],
+      "annotations": [],
+      "mistake": "none",
+      "feedback": "Correct."
+    },
+    "c1": {
+      "awarded": [
+        true,
+        false
+      ],
+      "annotations": [
+        {
+          "quote": "The reader is disposed",
+          "kind": "correct",
+          "note": "You correctly state that `reader` is disposed, and that happens before the exception leaves the loop."
+        },
+        {
+          "quote": "which happens after finaly block that is triggered after throw",
+          "kind": "wrong",
+          "note": "The disposal is not triggered by a `finally` block that runs after the throw in the iterator. `foreach` has its own `try`/`finally` that disposes the enumerator when the body throws, and that disposal runs the iterator's pending `finally`."
+        },
+        {
+          "quote": "",
+          "kind": "missing",
+          "note": "You needed to name `foreach`'s `try`/`finally` that disposes the enumerator, and say that disposing the paused iterator runs the `using` as its pending `finally`."
+        }
+      ],
+      "mistake": "incomplete",
+      "feedback": "The prediction is right, but the explanation omits `foreach` disposing the enumerator and the paused iterator running its pending `finally`.",
+      "score": 1
+    }
+  },
+  "status": "marked",
+  "finishedAt": 1795826404944
+}

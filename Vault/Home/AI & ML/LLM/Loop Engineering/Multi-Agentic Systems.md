@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Loop Engineering/Multi-Agentic Systems"
 flashcard_uid: "743a064f"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-28T20:47:13.855Z"
 published: "2026-07-08T13:28:37.405Z"
 ---
 
@@ -150,6 +150,7 @@ Multi-agent architecture should solve a measured limit in the current system. If
 >
 > Source: [Anthropic: How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)
 
+<!-- qard-id: a10ec756-2fba-41d8-9e3d-ea0d5f0e1d12 -->
 > [!qard]- When one agent hands work to another, how much prior context should the receiving agent get?
 > The receiving agent should get the context its assignment needs, not automatically everything that came before. More history preserves detail but dilutes focus and exposes more data. Less history keeps focus but can drop an edge case the next agent needed.
 >

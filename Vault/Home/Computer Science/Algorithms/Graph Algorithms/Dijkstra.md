@@ -6,7 +6,7 @@ priority: Medium
 status: In Progress
 publish: true
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-29T18:25:01.714Z"
 published: "2026-07-08T13:14:17.333Z"
 ---
 
@@ -19,6 +19,7 @@ The commit order makes settle-once correct. Each vertex becomes settled when its
 %% tab: Visualization %%
 
 %% tabs %%
+%% config: personality=underline %%
 
 %% tab: Midtown map %%
 
