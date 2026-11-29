@@ -232,6 +232,23 @@
   border-radius: calc(var(--steptrace-array-radius) - var(--_stroke-hair));
 }
 
+/* Canonical cell state, shared by every segmented value strip. A role tints the
+   cell and leaves its value in ink; the cell the step acts on adds a ring in the
+   same role. Status never recolours the glyph, underlines it, or pins a corner
+   badge. Families only bind --_cell-tone, --_cell-ring and, for context, --_cell-ink. */
+.steptrace .steptrace__pcell,
+.steptrace .steptrace__cell,
+.steptrace .steptrace__prefix-text-cell {
+  --steptrace-array-outline: var(--_cell-ring, transparent);
+  background-color: color-mix(in srgb, var(--_cell-tone, transparent) 16%, transparent);
+  color: var(--_cell-ink, var(--_text));
+  font-weight: var(--_weight-strong);
+  transition:
+    background-color var(--_tween) ease,
+    outline-color var(--_tween) ease,
+    color var(--_tween) ease;
+}
+
 /* Bordered shells are opaque, so the page dot grid never shows through. */
 .steptrace
   :where(
@@ -607,21 +624,17 @@ tspan.steptrace__sep {
 }
 /* Inline SVG strings retain geometry only. Existing semantic containers own
    which icon is present; shared Sass owns their paint and stroke shape. */
-.steptrace .steptrace__bm-icon svg,
 .steptrace .steptrace__heap-swatch--rejected svg,
 .steptrace .steptrace__probe svg,
-.steptrace .steptrace__stack-sequence-icon svg,
 .steptrace .steptrace__btqueen svg {
   fill: none;
   stroke: currentColor;
 }
-.steptrace .steptrace__bm-icon svg,
 .steptrace .steptrace__heap-swatch--rejected svg {
   stroke-width: 2.8;
   stroke-linecap: round;
 }
-.steptrace .steptrace__probe svg,
-.steptrace .steptrace__stack-sequence-icon svg {
+.steptrace .steptrace__probe svg {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -881,22 +894,6 @@ tspan.steptrace__sep {
   block-size: 0.9rem !important;
 }
 
-.steptrace__row-success {
-  position: absolute;
-  /* steptrace-exception: row-success-position | category=geometry | rationale=centers the success marker on its row | evidence=.omx/evidence/steptrace-design-system-refactor/visual/candidate/g005-candidate-k/summary.json */
-  inset-block-start: 50%;
-  inset-inline-end: var(--_space-3);
-  display: none !important;
-  inline-size: 0.8rem !important;
-  block-size: 0.8rem !important;
-  transform: translateY(-50%);
-}
-.steptrace__coin-attempt {
-  position: relative;
-}
-.steptrace__coin-attempt[data-state="best"] .steptrace__row-success {
-  display: inline-block !important;
-}
 .steptrace__insight-label {
   display: block;
   margin-bottom: var(--_space-1);

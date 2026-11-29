@@ -107,6 +107,7 @@ import { skewHeap } from "./skew-heap"
 import { topologicalSort } from "./topological-sort"
 import { topKElements } from "./top-k-elements"
 import { stronglyConnectedComponents } from "./strongly-connected-components"
+import { dagCheck } from "./dag-check"
 import { trie } from "./trie"
 import { twoPointers } from "./two-pointers"
 import { twoHeaps } from "./two-heaps"
@@ -164,6 +165,7 @@ export const builtInAlgorithms = [
   kruskal,
   maximumFlow,
   stronglyConnectedComponents,
+  dagCheck,
   familyAdapter(bubbleSort, legacyArraySortFamily),
   cocktailShakerSort,
   gnomeSort,

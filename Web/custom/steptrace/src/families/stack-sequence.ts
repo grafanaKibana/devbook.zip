@@ -1,4 +1,4 @@
-import { el, ICON, makeArrayStrip, makeLegend, setTextParts, statusEl } from "../render"
+import { el, makeArrayStrip, makeLegend, setTextParts, statusEl } from "../render"
 import type { MountHandle, StepTraceView, VisualFamily, WatchRow } from "../types"
 import { createStructureShell, onEnter } from "./interactive-structure"
 
@@ -266,10 +266,7 @@ export function makeStackSequenceView(
   const scanCells = scan.cells.map((cell, index) => {
     cell.setAttribute("role", "listitem")
     const answer = el("span", "steptrace__stack-sequence-answer")
-    const icon = el("span", "steptrace__stack-sequence-icon")
-    icon.innerHTML = ICON.search
-    icon.setAttribute("aria-hidden", "true")
-    cell.append(answer, icon)
+    cell.append(answer)
     return { cell, answer }
   })
   scanSection.append(scanLabel, scan.wrap)
@@ -279,7 +276,8 @@ export function makeStackSequenceView(
   stackLabel.textContent = "MONOTONIC STACK"
   const stack = el("div", "steptrace__stack-sequence-stack")
   stack.setAttribute("role", "list")
-  const stackCells = first.array.map(() => {
+  const depth = Math.max(1, ...frames.map((frame) => frame.stack.length))
+  const stackCells = Array.from({ length: depth }, () => {
     const cell = el("div", "steptrace__stack-sequence-stack-cell")
     cell.setAttribute("role", "listitem")
     cell.setAttribute("aria-hidden", "true")

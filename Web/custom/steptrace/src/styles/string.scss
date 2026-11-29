@@ -32,10 +32,6 @@
   justify-content: center;
   border-right: var(--_stroke-hair) solid var(--_divider);
   font: var(--_weight-strong) var(--_type-xl) var(--_font-mono);
-  color: var(--_text);
-  transition:
-    background var(--_tween) ease,
-    color var(--_dur-move) ease;
 }
 /* pattern cells are pinned to the measured width of one text cell (--_cw) so the
    slide stays aligned even as the responsive text strip changes cell size */
@@ -47,40 +43,18 @@
   border-right: 0;
 }
 .steptrace__cell[data-state="window"] {
-  background: color-mix(in srgb, var(--_accent) 15%, transparent);
+  --_cell-tone: var(--_accent);
 }
-.steptrace__cell[data-state="match"] {
-  background: color-mix(in srgb, var(--_green) 22%, transparent);
-  color: var(--_strong-fill-text);
-  font-weight: var(--_weight-strong);
-  box-shadow: inset 0 -3px 0 var(--_green);
+.steptrace__cell:is([data-state="match"], [data-state="found"]) {
+  --_cell-tone: var(--_green);
 }
 .steptrace__cell[data-state="mismatch"] {
-  background: color-mix(in srgb, var(--_red) 22%, transparent);
-  box-shadow: inset 0 0 0 2px var(--_red);
+  --_cell-tone: var(--_red);
+  --_cell-ring: var(--_red);
 }
 .steptrace__cell[data-state="probe"] {
-  background: color-mix(in srgb, var(--_blue) 18%, transparent);
-  box-shadow: inset 0 0 0 2px var(--_blue);
-}
-.steptrace__cell[data-state="found"] {
-  background: color-mix(in srgb, var(--_green) 22%, transparent);
-  color: var(--_strong-fill-text);
-}
-.steptrace__match:not(.steptrace__z) .steptrace__cell[data-state="found"] {
-  box-shadow: inset 0 -3px 0 var(--_green);
-}
-.steptrace__cell-success {
-  position: absolute;
-  inset-block-start: var(--_space-1);
-  inset-inline-end: var(--_space-1);
-  display: none !important;
-  inline-size: 0.78rem !important;
-  block-size: 0.78rem !important;
-  pointer-events: none;
-}
-.steptrace__cell[data-state="found"] > .steptrace__cell-success {
-  display: block !important;
+  --_cell-tone: var(--_blue);
+  --_cell-ring: var(--_blue);
 }
 
 /* Full Boyer-Moore reuses canonical string strips inside one measured viewport;
@@ -121,33 +95,8 @@
   border-end-end-radius: calc(var(--_string-radius) - var(--_stroke-hair));
 }
 .steptrace__bm .steptrace__cell[data-state="suffix"] {
-  color: var(--_violet);
-  background: color-mix(in srgb, var(--_violet) 13%, transparent);
-  box-shadow: inset 0 -3px 0 var(--_violet);
+  --_cell-tone: var(--_violet);
 }
-.steptrace__bm-compare-icon {
-  position: absolute;
-  inset-block-start: var(--_space-1);
-  inset-inline-end: var(--_space-1);
-  inline-size: 0.78rem;
-  block-size: 0.78rem;
-  pointer-events: none;
-}
-.steptrace__bm-icon {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-}
-.steptrace__bm-icon svg {
-  inline-size: 100%;
-  block-size: 100%;
-}
-.steptrace__bm-cell[data-state="mismatch"] .steptrace__bm-icon--mismatch {
-  opacity: 1;
-}
-
 /* Z-array profile: three canonical string rails share one responsive board and
    fall back to one synchronized horizontal viewport below readable width. */
 .steptrace__z {
@@ -269,25 +218,17 @@
   font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
   color: var(--_strong-fill-text);
 }
-.steptrace__z-cell[data-box="1"]:not([data-state="probe"]):not([data-state="match"]):not(
-    [data-state="mismatch"]
-  ) {
-  background: color-mix(in srgb, var(--_violet) 9%, transparent);
+.steptrace__z-cell[data-box="1"]:not([data-state]),
+.steptrace__z-cell[data-box="1"][data-state=""] {
+  --_cell-tone: var(--_violet);
 }
 .steptrace__z-cell[data-state="copy-source"] {
-  color: var(--_strong-fill-text);
-  font-weight: var(--_weight-strong);
-  background: color-mix(in srgb, var(--_amber) 18%, transparent);
-  box-shadow: inset 0 0 0 2px var(--_amber);
+  --_cell-tone: var(--_amber);
+  --_cell-ring: var(--_amber);
 }
 .steptrace__z-cell[data-state="copy-target"] {
-  color: var(--_violet);
-  font-weight: var(--_weight-strong);
-  background: color-mix(in srgb, var(--_violet) 10%, transparent);
-  box-shadow: inset 0 0 0 2px var(--_violet);
-}
-.steptrace__z .steptrace__cell[data-state="match"] {
-  box-shadow: inset 0 -2px 0 var(--_green);
+  --_cell-tone: var(--_violet);
+  --_cell-ring: var(--_violet);
 }
 .steptrace__z-cursor,
 .steptrace__z-bracket {
@@ -302,7 +243,7 @@
 .steptrace__z-cursor {
   inset-block: 0;
   inline-size: var(--_cw, 34px);
-  border-block-end: 2px solid var(--_blue);
+  border: var(--_stroke-emphasis) solid var(--_blue);
   opacity: 0;
 }
 .steptrace__z-cursor[data-visible="1"] {

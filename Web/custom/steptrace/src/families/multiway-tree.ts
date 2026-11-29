@@ -1,5 +1,4 @@
 import type { MountHandle, StepTraceConfig } from "../types"
-import { successMarker } from "../render"
 import { createStructureShell, onEnter } from "./interactive-structure"
 
 export interface MultiwayTreeConfig {
@@ -304,7 +303,6 @@ export function mountMultiwayTree(
   const renderedNodes: Array<{ group: SVGElement; nodeId: string }> = []
   const renderedKeys: Array<{
     cell: SVGElement
-    marker: SVGElement
     nodeId: string
     key: number | null
   }> = []
@@ -481,13 +479,8 @@ export function mountMultiwayTree(
             text.setAttribute("text-anchor", "middle")
             text.setAttribute("dominant-baseline", "central")
             text.textContent = key == null ? "·" : String(key)
-            const marker = successMarker("steptrace__multiway-tree-success")
-            marker.setAttribute("x", String(index * CELL_WIDTH + CELL_WIDTH - CELL_INSET - 12))
-            marker.setAttribute("y", String(CELL_INSET + 1))
-            marker.setAttribute("width", "11")
-            marker.setAttribute("height", "11")
-            group.append(cell, text, marker)
-            renderedKeys.push({ cell, marker, nodeId: node.id, key })
+            group.append(cell, text)
+            renderedKeys.push({ cell, nodeId: node.id, key })
           })
           const id = svgEl("text", "steptrace__multiway-tree-id")
           id.setAttribute("x", "-4")
@@ -508,10 +501,9 @@ export function mountMultiwayTree(
       group.dataset.path = state.path.has(nodeId) ? "1" : "0"
       group.dataset.affected = state.affected.has(nodeId) ? "1" : "0"
     }
-    for (const { cell, marker, nodeId, key } of renderedKeys) {
+    for (const { cell, nodeId, key } of renderedKeys) {
       const found = key != null && state.found.has(`${nodeId}:${key}`)
       cell.dataset.state = found ? "found" : key === state.special ? "special" : "neutral"
-      marker.dataset.state = found ? "found" : "neutral"
     }
     svg.setAttribute(
       "aria-label",

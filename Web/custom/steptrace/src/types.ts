@@ -101,6 +101,7 @@ export interface StepTraceConfig extends Partial<Omit<AlgorithmInput, "algorithm
   days?: number
   blockSize?: number
   variant?: string
+  cycle?: boolean
   range?: [number, number]
   k?: number
   capacity?: number
@@ -447,6 +448,12 @@ export type GraphStateDetail =
       path: readonly string[]
       candidates: readonly string[]
       rejected: readonly string[]
+    }
+  | {
+      kind: "acyclic-dfs"
+      stack: readonly string[]
+      order: readonly string[]
+      backEdge: readonly [string, string] | null
     }
   | {
       kind: "residual-flow"

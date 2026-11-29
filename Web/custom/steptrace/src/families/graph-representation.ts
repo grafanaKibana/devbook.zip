@@ -1,5 +1,10 @@
 import { adjacency, normalizeGraph } from "../graph"
-import { GRAPH_NODE_RADIUS_PX, observeFixedSvgNodes, trimGraphEdge } from "../graph-node"
+import {
+  GRAPH_NODE_RADIUS_PX,
+  observeFixedSvgNodes,
+  setGraphNodeLabel,
+  trimGraphEdge,
+} from "../graph-node"
 import { el } from "../render"
 import type { MountHandle } from "../types"
 import { createStructureShell } from "./interactive-structure"
@@ -110,7 +115,7 @@ export function mountGraphRepresentation(root: HTMLElement): MountHandle {
     })
     const circle = svgElement("circle", { r: GRAPH_NODE_RADIUS_PX })
     const label = svgElement("text")
-    label.textContent = vertex
+    setGraphNodeLabel(label, vertex)
     node.append(circle, label)
     nodeLayer.append(node)
     topologyNodes.set(vertex, node)

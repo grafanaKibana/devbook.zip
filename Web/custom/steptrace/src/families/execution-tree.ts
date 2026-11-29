@@ -130,19 +130,6 @@ export function parseBranchAndBoundConfig(config: StepTraceConfig): ExecutionTre
   return { profile: "branch-and-bound" }
 }
 
-const stateLabels: Record<ExecutionTreeState, string> = {
-  call: "call",
-  split: "split",
-  base: "base",
-  return: "return",
-  combine: "combine",
-  store: "stored",
-  cache: "cached",
-  incumbent: "incumbent",
-  infeasible: "infeasible",
-  prune: "pruned",
-}
-
 function frameModel(frame: ExecutionTreeFrame) {
   return {
     phase: frame.phase,
@@ -181,7 +168,6 @@ export const executionTreeCardMetrics = {
 export const executionTreeViewDescriptor: ExecutionTreeViewDescriptor = {
   ariaLabel: "Execution tree",
   ...executionTreeCardMetrics,
-  stateLabels,
   legend: [
     { state: "split", label: "Split Subproblem" },
     { state: "base", label: "Base Case" },
@@ -231,7 +217,6 @@ export const mergeSortTreeViewDescriptor: ExecutionTreeViewDescriptor = {
 export const memoizationTreeViewDescriptor: ExecutionTreeViewDescriptor = {
   ariaLabel: "Memoization call tree",
   ...executionTreeCardMetrics,
-  stateLabels,
   legend: [
     { state: "split", label: "Expand New State" },
     { state: "base", label: "Base Result" },
@@ -277,7 +262,6 @@ export const memoizationTreeViewDescriptor: ExecutionTreeViewDescriptor = {
 export const dynamicProgrammingTreeViewDescriptor: ExecutionTreeViewDescriptor = {
   ariaLabel: "Top-down dynamic-programming recursion tree",
   ...executionTreeCardMetrics,
-  stateLabels,
   legend: [
     { state: "split", label: "Expand Uncached State" },
     { state: "base", label: "Base Case" },
@@ -323,10 +307,10 @@ export const dynamicProgrammingTreeViewDescriptor: ExecutionTreeViewDescriptor =
 export const branchAndBoundTreeViewDescriptor: ExecutionTreeViewDescriptor = {
   ariaLabel: "Branch and bound knapsack decision tree",
   ...executionTreeCardMetrics,
+  nodeWidth: 156,
   stableStage: true,
   preserveDetail: true,
-  showStateBadge: true,
-  stateLabels,
+  detailCells: true,
   legend: [
     { state: "split", label: "Expand Decision" },
     { state: "incumbent", label: "New Incumbent" },

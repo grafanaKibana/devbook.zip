@@ -85,19 +85,6 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--_green) 65%, transparent);
 }
 
-.steptrace .steptrace__linked-node-result {
-  position: absolute;
-  /* steptrace-exception: linked-result-badge-offset | category=geometry | rationale=anchors the result badge outside the node corner | evidence=.omx/evidence/steptrace-design-system-refactor/visual/candidate/g005-candidate-k/summary.json */
-  inset: -0.3rem -0.3rem auto auto;
-  inline-size: 1rem;
-  block-size: 1rem;
-  display: none;
-}
-
-.steptrace .steptrace__linked-node[data-entry="true"] .steptrace__linked-node-result {
-  display: grid;
-}
-
 .steptrace .steptrace__linked-pointer {
   /* steptrace-exception: linked-pointer-position | category=geometry | rationale=maps pointer coordinates into the linked board | evidence=.omx/evidence/steptrace-design-system-refactor/visual/candidate/g005-candidate-k/summary.json | properties=inset-inline-start,inset-block-start */
   position: absolute;

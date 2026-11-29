@@ -109,7 +109,11 @@
   stroke: var(--_green);
 }
 
+/* Terminal keys take the automaton's accepting-state double ring. */
 .steptrace__prefix-terminal {
+  fill: none;
+  stroke: var(--_green);
+  stroke-width: var(--_stroke-emphasis);
   opacity: 0;
   transition: opacity var(--_dur-settle) var(--_spring-soft);
 }

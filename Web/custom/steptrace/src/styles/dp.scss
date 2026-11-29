@@ -132,31 +132,6 @@
   border-top: var(--_stroke-hair) solid var(--_matrix-border-color) !important;
 }
 
-.steptrace .steptrace__dp:not(.steptrace__dp--guided) td::after {
-  position: absolute;
-  top: 0.125rem;
-  right: 0.1875rem;
-  color: currentColor;
-  font: var(--_weight-strong) var(--_type-small) / var(--_leading-solid) var(--_font-mono);
-}
-
-.steptrace .steptrace__dp:not(.steptrace__dp--guided) td[data-state="dep"]::after {
-  content: "↖";
-}
-
-.steptrace .steptrace__dp:not(.steptrace__dp--guided) td[data-state="cur"]::after {
-  content: "■";
-}
-
-.steptrace .steptrace__dp-path-marker {
-  position: absolute;
-  z-index: 2;
-  top: 0.125rem;
-  right: 0.1875rem;
-  inline-size: 0.875rem;
-  block-size: 0.875rem;
-}
-
 .steptrace .steptrace__dp th {
   padding: var(--_space-2) var(--_space-3) !important;
   color: var(--_context-text);
@@ -365,11 +340,13 @@
 .steptrace .steptrace__dp:not(.steptrace__dp--guided) td[data-state="cur"] {
   background: color-mix(in srgb, var(--_blue) 20%, var(--_matrix-cell));
   color: var(--_strong-fill-text);
+  box-shadow: inset 0 0 0 var(--_stroke-emphasis) var(--_blue);
 }
 
 .steptrace .steptrace__dp:not(.steptrace__dp--guided) td[data-state="path"] {
   background: color-mix(in srgb, var(--_green) 22%, var(--_matrix-cell));
   color: var(--_strong-fill-text);
+  box-shadow: inset 0 0 0 var(--_stroke-emphasis) var(--_green);
 }
 
 .steptrace .steptrace__matrix-footer > tr > td {

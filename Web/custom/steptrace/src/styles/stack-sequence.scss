@@ -36,13 +36,6 @@
   flex-direction: column;
   gap: var(--_space-0);
   padding: var(--_space-2) var(--_space-0) var(--_space-1);
-  outline: 2px solid transparent;
-  outline-offset: -2px;
-  transition:
-    background var(--_dur-quick) ease,
-    color var(--_dur-quick) ease,
-    opacity var(--_dur-quick) ease,
-    outline-color var(--_dur-quick) ease;
 }
 
 .steptrace .steptrace__stack-sequence-answer {
@@ -54,92 +47,65 @@
   white-space: nowrap;
 }
 
-.steptrace .steptrace__stack-sequence-icon {
-  position: absolute;
-  inset: var(--_space-1) var(--_space-1) auto auto;
-  inline-size: 0.62rem;
-  block-size: 0.62rem;
-  color: var(--_blue);
-  opacity: 0;
-}
-
-.steptrace .steptrace__stack-sequence-icon svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-.steptrace .steptrace__stack-sequence-scan .steptrace__pcell[data-state="scan"] {
-  color: var(--_blue);
-  background: color-mix(in srgb, var(--_blue) 14%, var(--_surface));
-  outline-color: var(--_blue);
-}
-
 .steptrace
   .steptrace__stack-sequence-scan
-  .steptrace__pcell[data-state="scan"]
-  .steptrace__stack-sequence-icon {
-  opacity: 1;
+  .steptrace__pcell:is([data-state="scan"], [data-state="popped"]) {
+  --_cell-tone: var(--_blue);
+  --_cell-ring: var(--_blue);
 }
 
 .steptrace .steptrace__stack-sequence-scan .steptrace__pcell[data-state="retained"] {
-  background: color-mix(in srgb, var(--_amber) 12%, var(--_surface));
+  --_cell-tone: var(--_amber);
 }
 
 .steptrace .steptrace__stack-sequence-scan .steptrace__pcell[data-state="resolved"] {
-  background: color-mix(in srgb, var(--_green) 10%, var(--_surface));
+  --_cell-tone: var(--_green);
 }
 
 .steptrace .steptrace__stack-sequence-scan .steptrace__pcell[data-state="popped"] {
-  background: color-mix(in srgb, var(--_blue) 10%, var(--_surface));
-  outline-color: var(--_blue);
   animation: steptrace-stack-sequence-pop var(--_dur-move) var(--_spring-snappy) both;
 }
 
 .steptrace .steptrace__stack-sequence-stack {
   inline-size: clamp(10rem, 44cqi, 14rem);
-  min-block-size: 11rem;
-  max-block-size: 16rem;
   justify-self: center;
   align-self: end;
   display: flex;
   flex-direction: column-reverse;
-  justify-content: flex-start;
-  /* steptrace-exception: stack-cell-gap | category=responsive | rationale=scales stacked-cell separation with container width | evidence=.omx/evidence/steptrace-design-system-refactor/visual/candidate/g005-candidate-k/summary.json */
-  gap: clamp(var(--_space-1), 0.6cqi, var(--_space-2));
+  gap: var(--_space-2);
 }
 
 .steptrace .steptrace__stack-sequence-stack-cell {
-  flex: 1 1 0;
+  block-size: 2.25rem;
   min-inline-size: 0;
-  min-block-size: 1.25rem;
-  max-block-size: 1.8rem;
-  padding: var(--_space-2) var(--_space-2);
+  padding-inline: var(--_space-3);
   border: var(--_stroke-hair) solid transparent;
-  border-radius: var(--_radius-sm);
-  display: grid;
-  place-items: center;
+  border-radius: var(--_chrome-radius);
+  outline: var(--_stroke-emphasis) solid transparent;
+  outline-offset: calc(-1 * var(--_stroke-emphasis));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--_space-2);
   color: var(--_text);
-  background: transparent;
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
-  text-align: center;
+  font: var(--_weight-strong) var(--_type-sm)/var(--_leading-solid) var(--_font-mono);
   opacity: 0;
   transform: translateY(0.35rem);
   transition:
     opacity var(--_dur-quick) ease,
     transform var(--_dur-move) var(--_spring-soft),
-    background var(--_dur-quick) ease;
+    outline-color var(--_dur-quick) ease;
 }
 
 .steptrace .steptrace__stack-sequence-stack-cell[data-visible="1"] {
   border-color: var(--_amber);
-  background: color-mix(in srgb, var(--_amber) 14%, var(--_surface));
+  background: color-mix(in srgb, var(--_amber) 16%, transparent);
   opacity: 1;
   transform: none;
 }
 
 .steptrace .steptrace__stack-sequence-stack-cell[data-top="1"] {
-  background: color-mix(in srgb, var(--_amber) 22%, var(--_surface));
+  outline-color: var(--_amber);
 }
 
 .steptrace .steptrace__stack-sequence-swatch--scan {
@@ -167,7 +133,6 @@
 
   .steptrace .steptrace__stack-sequence-stack-cell {
     padding-inline: var(--_space-1);
-    font-size: var(--_type-xs);
   }
 }
 

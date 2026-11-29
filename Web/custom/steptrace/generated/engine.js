@@ -61,6 +61,13 @@
       }
     };
   }
+  function setGraphNodeLabel(label, text) {
+    label.textContent = text;
+    label.style.setProperty(
+      "--_glyphs",
+      String(Math.max(1, Array.from(text).length))
+    );
+  }
 
   // custom/steptrace/src/motion.ts
   var SPRINGS = {
@@ -612,29 +619,25 @@
     );
     const root = el("section", "steptrace__boundary");
     root.setAttribute("aria-label", descriptor.ariaLabel);
-    const domain = el("div", "steptrace__boundary-domain");
+    const domain = el("section", "steptrace__boundary-section");
     const domainHead = el("div", "steptrace__boundary-section-head");
-    const domainLabel = el("span", "steptrace__boundary-section-label");
+    const domainLabel = el("span", "steptrace__rail-label");
     const domainRange = el("span", "steptrace__boundary-section-value");
     domainLabel.textContent = descriptor.rangeLabel;
     domainHead.append(domainLabel, domainRange);
-    const tickList = el("div", "steptrace__boundary-ticks");
-    tickList.style.setProperty("--steptrace-boundary-ticks", String(ticks.length));
-    tickList.setAttribute("role", "list");
-    const tickNodes = ticks.map((value) => {
-      const tick = el("div", "steptrace__boundary-tick");
+    const strip = makeArrayStrip(ticks);
+    strip.wrap.classList.add("steptrace__boundary-strip");
+    strip.wrap.setAttribute("role", "list");
+    const tickNodes = ticks.map((value, index) => {
+      const tick = strip.cells[index];
       tick.setAttribute("role", "listitem");
       tick.dataset.value = String(value);
-      const label = el("span", "steptrace__boundary-tick-label");
-      label.textContent = String(value);
-      tick.append(label, successMarker("steptrace__boundary-answer-marker"));
-      tickList.append(tick);
       return { value, tick };
     });
-    domain.append(domainHead, tickList);
-    const evaluation = el("div", "steptrace__boundary-evaluation");
+    domain.append(domainHead, strip.wrap);
+    const evaluation = el("section", "steptrace__boundary-section");
     const evaluationHead = el("div", "steptrace__boundary-section-head");
-    const evaluationLabel = el("span", "steptrace__boundary-section-label");
+    const evaluationLabel = el("span", "steptrace__rail-label");
     const verdict = el("span", "steptrace__boundary-verdict");
     evaluationLabel.textContent = descriptor.evaluationLabel;
     evaluationHead.append(evaluationLabel, verdict);
@@ -764,7 +767,7 @@
       const c = el("div", "steptrace__cell");
       const value = el("span", "steptrace__cell-value");
       value.textContent = text[k];
-      c.append(value, successMarker("steptrace__cell-success"));
+      c.append(value);
       textRow.append(c);
       tcells.push(c);
     }
@@ -830,13 +833,7 @@
       );
       const value = el("span", "steptrace__bm-char");
       value.textContent = character;
-      const cue = el("span", "steptrace__bm-compare-icon");
-      cue.setAttribute("aria-hidden", "true");
-      const mismatchIcon = el("span", "steptrace__bm-icon steptrace__bm-icon--mismatch");
-      mismatchIcon.innerHTML = ICON.x;
-      mismatchIcon.setAttribute("aria-hidden", "true");
-      cue.append(mismatchIcon);
-      cell.append(value, cue, successMarker("steptrace__cell-success"));
+      cell.append(value);
       return cell;
     };
     const patternRow = el("div", "steptrace__cells steptrace__cells--pat steptrace__bm-pattern");
@@ -978,7 +975,7 @@
       const cell = el("div", "steptrace__cell steptrace__z-cell steptrace__z-cell--value");
       const value = el("span", "steptrace__z-value-text");
       value.textContent = "·";
-      cell.append(value, successMarker("steptrace__cell-success"));
+      cell.append(value);
       zRow.append(cell);
       zCells.push(cell);
       zValueTexts.push(value);
@@ -1166,12 +1163,12 @@
         j: "var(--_violet)"
       };
       const p = frame.pointers || {};
-      const rows = ptrNames.map((name) => {
-        const idx = p[name];
+      const rows = ptrNames.map((name2) => {
+        const idx = p[name2];
         return {
-          k: name,
+          k: name2,
           v: idx != null ? `[${idx}] = ${frame.array[idx]}` : "—",
-          sw: color[name.toLowerCase()] || "var(--_muted)"
+          sw: color[name2.toLowerCase()] || "var(--_muted)"
         };
       });
       if (!sliding) return rows;
@@ -1306,7 +1303,7 @@
         const value = el("span", "steptrace__amount-value");
         label.textContent = `${amount}¢`;
         value.textContent = "—";
-        cell.append(label, value, successMarker("steptrace__dp-story-success"));
+        cell.append(label, value);
         amountBoard.append(cell);
         amountCells.push({ cell, value, amount });
       }
@@ -1332,8 +1329,7 @@
       legendItems.map(([state, label]) => ({
         state,
         label,
-        swatchClass: "steptrace__swatch steptrace__dp-story-swatch",
-        marker: state === "best" ? successMarker() : void 0
+        swatchClass: "steptrace__swatch steptrace__dp-story-swatch"
       })),
       "Dynamic-programming state legend"
     );
@@ -1360,7 +1356,6 @@
         const value = el("span", "steptrace__coin-attempt-value");
         label.textContent = attempt.label;
         value.textContent = attempt.value;
-        value.append(successMarker("steptrace__row-success"));
         row.append(label, value);
         attempts.append(row);
       }
@@ -1531,7 +1526,7 @@
         const stored = el("span", "steptrace__warehouse-cell-stored");
         place.textContent = row === 0 && column === 0 ? "START" : row === first.costs.length - 1 && column === first.costs[row].length - 1 ? "GOAL" : `R${row + 1}C${column + 1}`;
         cost.textContent = `cost ${first.costs[row][column]}`;
-        cell.append(place, cost, stored, successMarker("steptrace__dp-story-success"));
+        cell.append(place, cost, stored);
         tableRow.append(cell);
         rowCells.push({ cell, stored });
       }
@@ -1572,8 +1567,7 @@
       legendItems.map(([state, label]) => ({
         state,
         label,
-        swatchClass: "steptrace__swatch steptrace__dp-story-swatch",
-        marker: state === "best" ? successMarker() : void 0
+        swatchClass: "steptrace__swatch steptrace__dp-story-swatch"
       })),
       "Dynamic-programming state legend"
     );
@@ -1743,14 +1737,11 @@
           const target = makeMatrixRoleBadge(roleDescriptor(roleLegend, "target"));
           markers.append(operandA, operandB, target);
           td.append(value, markers);
-          rowCells.push({ td, value, target, pathMarker: null });
+          rowCells.push({ td, value, target });
         } else {
           const value = el("span", "steptrace__dp-value");
-          const pathMarker = el("span", "steptrace__dp-path-marker");
-          pathMarker.append(successMarker());
-          pathMarker.hidden = true;
-          td.append(value, pathMarker);
-          rowCells.push({ td, value, target: null, pathMarker });
+          td.append(value);
+          rowCells.push({ td, value, target: null });
         }
         tr.append(td);
       }
@@ -1766,7 +1757,7 @@
         label: descriptor.label,
         swatchClass: "steptrace__matrix-role-badge",
         role: descriptor.role,
-        marker: descriptor.badge === "success" ? successMarker() : document.createTextNode(descriptor.badge)
+        marker: descriptor.badge === "success" ? void 0 : document.createTextNode(descriptor.badge)
       })),
       "Matrix role legend",
       "steptrace__matrix-role-legend"
@@ -1785,12 +1776,11 @@
       }
       for (let r = 0; r < R; r++) {
         for (let c = 0; c < C; c++) {
-          const { td, value, target, pathMarker } = cellEls[r][c];
+          const { td, value, target } = cellEls[r][c];
           const v = frame.grid[r][c];
           value.textContent = semantics.formatValue(v);
           const state = semantics.stateForCell(frame, r, c);
           td.dataset.state = state;
-          if (pathMarker) pathMarker.hidden = state !== "path";
           td.dataset.roles = (semantics.rolesForCell?.(frame, r, c) || []).join(" ");
           const decision = semantics.decisionForCell?.(frame, r, c) || "";
           if (decision) td.dataset.decision = decision;
@@ -1852,7 +1842,7 @@
       id.setAttribute("y", String(BASE));
       id.setAttribute("text-anchor", "middle");
       id.setAttribute("dominant-baseline", "central");
-      id.textContent = String(i);
+      setGraphNodeLabel(id, String(i));
       g.append(back, circle, id);
       svg.append(g);
       nodeEls.push({ g, circle });
@@ -2012,7 +2002,7 @@
         const glyph = el("div", "steptrace__btqueen");
         glyph.innerHTML = ICON.chessQueen;
         glyph.setAttribute("aria-hidden", "true");
-        cell.append(glyph, successMarker("steptrace__bt-success"));
+        cell.append(glyph);
         board.append(cell);
         rowCells.push(cell);
       }
@@ -2256,8 +2246,7 @@
         {
           label: "Solution",
           state: "combine",
-          swatchClass: "steptrace__swatch steptrace__rtswatch",
-          marker: successMarker()
+          swatchClass: "steptrace__swatch steptrace__rtswatch"
         }
       ],
       "Decision tree state legend",
@@ -2423,15 +2412,15 @@
         elements.group.dataset.returnSource = returning ? "true" : "false";
         elements.group.dataset.collapsed = visible && !onPath && !onSolution && !returning && node2.id !== activeNode2 ? "true" : "false";
         elements.group.dataset.state = node2.kind === "prune" ? "prune" : returning ? "return" : node2.kind === "solution" ? "combine" : node2.kind === "decision" ? "split" : "compute";
-        if (!visible) elements.label.textContent = "";
-        else if (node2.kind === "root") elements.label.textContent = "R";
-        else if (node2.kind === "decision") elements.label.textContent = String(node2.column);
-        else if (node2.kind === "solution") elements.label.textContent = "S";
+        if (!visible) setGraphNodeLabel(elements.label, "");
+        else if (node2.kind === "root") setGraphNodeLabel(elements.label, "R");
+        else if (node2.kind === "decision") setGraphNodeLabel(elements.label, String(node2.column));
+        else if (node2.kind === "solution") setGraphNodeLabel(elements.label, "S");
         else {
           const seenAttempts = node2.attempts.filter(
             (attempt) => attempt.frameIndex <= frameIndex
           ).length;
-          elements.label.textContent = `×${seenAttempts}`;
+          setGraphNodeLabel(elements.label, `×${seenAttempts}`);
         }
       }
       for (const edge of edgeElements) {
@@ -2635,14 +2624,13 @@
       const label = document.createElementNS(SVGNS, "text");
       const detail = document.createElementNS(SVGNS, "text");
       const result = document.createElementNS(SVGNS, "text");
-      const badge = document.createElementNS(SVGNS, "text");
-      const divider = descriptor.tieredCards ? document.createElementNS(SVGNS, "line") : null;
-      const valueTier = descriptor.tieredCards ? document.createElementNS(SVGNS, "g") : null;
+      const tiered = descriptor.tieredCards || descriptor.detailCells;
+      const divider = tiered ? document.createElementNS(SVGNS, "line") : null;
+      const valueTier = tiered ? document.createElementNS(SVGNS, "g") : null;
       const valueCells = [];
       label.setAttribute("class", "steptrace__rtlabel");
       detail.setAttribute("class", "steptrace__rtdetail");
       result.setAttribute("class", "steptrace__rtval");
-      badge.setAttribute("class", "steptrace__rtbadge");
       for (const element of [label, detail, result]) element.setAttribute("text-anchor", "middle");
       const [primaryLine, secondaryLine] = descriptor.nodeLines(node2);
       label.textContent = primaryLine;
@@ -2651,30 +2639,40 @@
         label.setAttribute("y", "0");
         label.setAttribute("dominant-baseline", "central");
         result.setAttribute("y", String(halfHeight + 9));
-      } else if (descriptor.tieredCards) {
-        label.setAttribute("y", "13");
+      } else if (tiered) {
+        const valuesOnTop = Boolean(descriptor.tieredCards);
+        const split = valuesOnTop ? 6 : -2;
+        const cellTop = valuesOnTop ? -halfHeight + 1 : split;
+        const cellBottom = valuesOnTop ? split : halfHeight - 1;
+        label.setAttribute(
+          "y",
+          String(valuesOnTop ? (split + halfHeight) / 2 : (-halfHeight + split) / 2)
+        );
         label.setAttribute("dominant-baseline", "central");
         divider?.setAttribute("class", "steptrace__rtdivider");
         divider?.setAttribute("x1", String(-halfWidth + 1));
         divider?.setAttribute("x2", String(halfWidth - 1));
-        divider?.setAttribute("y1", "6");
-        divider?.setAttribute("y2", "6");
+        divider?.setAttribute("y1", String(split));
+        divider?.setAttribute("y2", String(split));
         valueTier?.setAttribute("class", "steptrace__rtarray");
-        const tier = tieredArrayCells(node2.values, width);
+        const tier = tieredArrayCells(
+          valuesOnTop ? node2.values : String(secondaryLine || "").split(" "),
+          width
+        );
         for (const x of tier.separators) {
           const separator = document.createElementNS(SVGNS, "line");
           separator.setAttribute("class", "steptrace__rtcell-separator");
           separator.setAttribute("x1", String(x));
           separator.setAttribute("x2", String(x));
-          separator.setAttribute("y1", String(-halfHeight + 1));
-          separator.setAttribute("y2", "6");
+          separator.setAttribute("y1", String(cellTop));
+          separator.setAttribute("y2", String(cellBottom));
           valueTier?.append(separator);
         }
         for (const cell of tier.cells) {
           const value = document.createElementNS(SVGNS, "text");
           value.setAttribute("class", "steptrace__rtcell-value");
           value.setAttribute("x", String(cell.x));
-          value.setAttribute("y", "-7");
+          value.setAttribute("y", String((cellTop + cellBottom) / 2));
           value.setAttribute("text-anchor", "middle");
           value.setAttribute("dominant-baseline", "central");
           value.textContent = String(cell.value);
@@ -2682,19 +2680,15 @@
           valueCells.push(value);
         }
       } else {
-        label.setAttribute("y", descriptor.showStateBadge ? "-11" : "-5");
-        detail.setAttribute("y", descriptor.showStateBadge ? "3" : "10");
-        if (descriptor.showStateBadge) {
-          badge.setAttribute("y", "17");
-          badge.setAttribute("text-anchor", "middle");
-        }
+        label.setAttribute("y", "-5");
+        detail.setAttribute("y", "10");
       }
       group.append(ring, surface);
       if (divider) group.append(divider);
       if (valueTier) group.append(valueTier);
       group.append(label);
-      if (!descriptor.tieredCards) group.append(detail);
-      group.append(result, badge);
+      if (!tiered) group.append(detail);
+      group.append(result);
       treeLayer.append(group);
       nodeElements[node2.id] = {
         group,
@@ -2702,7 +2696,6 @@
         surface,
         detail,
         result,
-        badge,
         secondaryLine,
         valueCells
       };
@@ -2743,7 +2736,7 @@
       if (!descriptor.responsiveLayout || !Number.isFinite(availableWidth) || availableWidth <= 0 || typeof matchMedia !== "function" || !matchMedia("(max-width: 560px)").matches)
         return desktopLayout;
       const width = Math.max(280, Math.floor(availableWidth));
-      const gap = descriptor.showStateBadge ? 4 : 8;
+      const gap = descriptor.detailCells ? 4 : 8;
       const fittedWidth = Math.floor((width - 24 - gap * (maxTierSize - 1)) / maxTierSize);
       const compactWidth = Math.max(36, Math.min(descriptor.nodeWidth, fittedWidth));
       return tierLayout(width, compactWidth, gap);
@@ -2821,10 +2814,8 @@
             );
           }
           elements.result.textContent = "";
-          elements.badge.textContent = descriptor.showStateBadge ? descriptor.stateLabels[state] || "" : "";
         } else {
           elements.result.textContent = resultText ? `→ ${resultText}` : "";
-          elements.badge.textContent = descriptor.stateLabels[state] || "";
         }
       }
       for (const edge of edgeElements) {
@@ -2854,7 +2845,6 @@
     nodeWidth: 32,
     nodeHeight: 32,
     minSvgWidth: 320,
-    stateLabels: {},
     legend: [
       { state: "compute", label: "Compute" },
       { state: "miss", label: "Store (Miss)" },
@@ -2962,24 +2952,15 @@
       id.setAttribute("y", p.y);
       id.setAttribute("text-anchor", "middle");
       id.setAttribute("dominant-baseline", "central");
-      id.textContent = n.id;
+      setGraphNodeLabel(id, n.id);
       const dist = document.createElementNS(SVGNS, "text");
       dist.setAttribute("class", "steptrace__d");
       dist.setAttribute("x", p.x);
       dist.setAttribute("y", String(p.y - GRAPH_NODE_RADIUS_PX - 5));
       dist.setAttribute("text-anchor", "middle");
-      const mark = document.createElementNS(SVGNS, "svg");
-      mark.setAttribute("class", "steptrace__nmark");
-      mark.setAttribute("x", String(p.x - 6));
-      mark.setAttribute("y", String(p.y + GRAPH_NODE_RADIUS_PX + 5));
-      mark.setAttribute("width", "12");
-      mark.setAttribute("height", "12");
-      mark.setAttribute("viewBox", "0 0 24 24");
-      mark.setAttribute("aria-hidden", "true");
-      mark.innerHTML = '<rect data-state-icon="current" x="6" y="6" width="12" height="12" rx="2"/><path data-state-icon="frontier" d="m12 3 9 9-9 9-9-9Z"/>';
-      g.append(back, circle, id, dist, mark);
+      g.append(back, circle, id, dist);
       svg.append(g);
-      nodeEls[n.id] = { g, dist, mark };
+      nodeEls[n.id] = { g, dist };
     }
     const legend = makeLegend(
       [
@@ -3021,7 +3002,6 @@
         if (frontier.has(n.id)) state = "frontier";
         if (frame.current === n.id) state = "current";
         ne.g.dataset.state = state;
-        ne.mark.dataset.state = state;
         const d = frame.dist[n.id];
         ne.dist.textContent = d == null ? "" : `d:${d}`;
       }
@@ -3972,9 +3952,9 @@
       return null;
     return restoreOperationFocus(controls, trigger, label);
   }
-  function createStructureShell(root, id, label, ariaLabel, family11 = "contiguous-storage", stageClass = "steptrace__contiguous") {
+  function createStructureShell(root, id, label, ariaLabel, family12 = "contiguous-storage", stageClass = "steptrace__contiguous") {
     root.classList.add("steptrace", "steptrace--structure");
-    root.dataset.visualFamily = family11;
+    root.dataset.visualFamily = family12;
     root.dataset.structure = id;
     root.setAttribute("role", "group");
     root.setAttribute("aria-label", ariaLabel);
@@ -3987,9 +3967,9 @@
     kind.textContent = "data structure";
     const separator = el("span", "steptrace__crumb-sep");
     separator.textContent = "›";
-    const name = el("span", "steptrace__crumb-algo");
-    name.textContent = label;
-    crumb.append(el("span", "steptrace__crumb-dot"), kind, separator, name);
+    const name2 = el("span", "steptrace__crumb-algo");
+    name2.textContent = label;
+    crumb.append(el("span", "steptrace__crumb-dot"), kind, separator, name2);
     const counter = el("div", "steptrace__counter");
     head.append(crumb, counter);
     const body = el("div", "steptrace__body steptrace__structure-body");
@@ -4899,12 +4879,9 @@
           const meta2 = svgEl("text", "steptrace__binary-tree-meta");
           meta2.setAttribute("text-anchor", "middle");
           meta2.setAttribute("y", "22");
-          const badge2 = successMarker("steptrace__binary-tree-success");
-          badge2.setAttribute("x", "7");
-          badge2.setAttribute("y", "-22");
-          badge2.setAttribute("width", "12");
-          badge2.setAttribute("height", "12");
-          group2.append(circle, value2, meta2, badge2);
+          const badge2 = svgEl("circle", "steptrace__binary-tree-success");
+          badge2.setAttribute("r", String(GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX));
+          group2.append(badge2, circle, value2, meta2);
           nodeLayer.append(group2);
           view = { group: group2, value: value2, meta: meta2, badge: badge2 };
           nodeViews.set(entry.node.key, view);
@@ -4921,7 +4898,7 @@
           "aria-label",
           kind === "avl-tree" ? `Key ${entry.node.key}, height ${entry.node.height}, balance factor ${balanceFactor(entry.node)}` : kind === "red-black-tree" ? `Key ${entry.node.key}, ${entry.node.color}` : `Key ${entry.node.key}${metadata ? `, ${metadata}` : ""}`
         );
-        value.textContent = String(entry.node.key);
+        setGraphNodeLabel(value, String(entry.node.key));
         meta.textContent = metadata;
         badge.dataset.visible = state.success === entry.node.key ? "1" : "0";
         return { element: group, point: { x: entry.x, y: entry.y } };
@@ -5701,6 +5678,8 @@
       }
       case "residual-flow":
         return `Maximum flow ${frame.detail.totalFlow}.`;
+      case "acyclic-dfs":
+        return frame.detail.backEdge ? `Back edge ${frame.detail.backEdge.join("→")} closes a cycle, so no topological order exists.` : `Acyclic. Order ${frame.detail.order.join(" → ")}.`;
     }
   }
   function formatDistance(value) {
@@ -5832,6 +5811,13 @@
           ["Flow", "closed"],
           ["Cut", "goal"]
         ];
+      case "acyclic-dfs":
+        return [
+          ["Current", "current"],
+          ["On Stack", "open"],
+          ["Finished", "closed"],
+          ["Back Edge", "rejected"]
+        ];
     }
   }
   function graphStateGroups(detail) {
@@ -5933,7 +5919,7 @@
           r: nodeRadius
         });
         const label = svgElement("text", { class: "steptrace__gs-node-label", x: 0, y: 0 });
-        label.textContent = node2.label;
+        setGraphNodeLabel(label, node2.label);
         group.append(title, halo, circle, label);
         if (node2.tagSide) {
           const offset = NODE_TAG_OFFSETS[node2.tagSide];
@@ -6163,6 +6149,22 @@
               sw: "var(--_violet)"
             },
             { k: "flow", v: String(frame.detail.totalFlow), sw: "var(--_green)" }
+          );
+          break;
+        case "acyclic-dfs":
+          rows.push(
+            { k: "stack", v: frame.detail.stack.join(" → ") || "empty", sw: "var(--_amber)" },
+            {
+              k: "order",
+              v: frame.detail.order.join(", ") || "—",
+              sw: "var(--_green)",
+              hint: "Reverse finish order: every cell appears before the cells it feeds."
+            },
+            {
+              k: "cycle",
+              v: frame.detail.backEdge ? frame.detail.backEdge.join("→") : "none",
+              sw: "var(--_red)"
+            }
           );
           break;
         case "heuristic-search":
@@ -6635,7 +6637,9 @@
       const group = document.createElementNS(SVGNS2, "g");
       const circle = document.createElementNS(SVGNS2, "circle");
       const label = document.createElementNS(SVGNS2, "text");
-      const terminal = successMarker("steptrace__prefix-terminal");
+      const terminal = document.createElementNS(SVGNS2, "circle");
+      terminal.setAttribute("class", "steptrace__prefix-terminal");
+      terminal.setAttribute("r", "22");
       group.setAttribute("class", "steptrace__prefix-node");
       group.setAttribute("transform", `translate(${node2.x} ${node2.y})`);
       group.setAttribute("aria-hidden", "true");
@@ -6643,13 +6647,8 @@
       circle.setAttribute("r", "18");
       label.setAttribute("text-anchor", "middle");
       label.setAttribute("dominant-baseline", "central");
-      label.setAttribute("dy", "0.04em");
-      label.textContent = node2.label;
-      terminal.setAttribute("x", "10");
-      terminal.setAttribute("y", "-22");
-      terminal.setAttribute("width", "13.2");
-      terminal.setAttribute("height", "13.2");
-      group.append(circle, label, terminal);
+      setGraphNodeLabel(label, node2.label);
+      group.append(terminal, circle, label);
       svg.append(group);
       nodeElements.set(node2.id, { group, terminal });
     }
@@ -6674,8 +6673,7 @@
         {
           state: "terminal",
           label: "Terminal Key",
-          swatchClass: "steptrace__swatch steptrace__prefix-swatch",
-          marker: successMarker()
+          swatchClass: "steptrace__swatch steptrace__prefix-swatch"
         }
       ],
       "Prefix character state legend"
@@ -7039,7 +7037,6 @@
     const Y0 = 34;
     const Y1 = 266;
     const YC = (Y0 + Y1) / 2;
-    const STAG = 8;
     const ids = rawNodes.map((node2) => String(node2.id));
     const idSet = new Set(ids);
     const edges5 = (rawEdges || []).map((edge) => ({ from: String(edge.from), to: String(edge.to) })).filter((edge) => idSet.has(edge.from) && idSet.has(edge.to));
@@ -7127,11 +7124,12 @@
     }
     const coordinates = /* @__PURE__ */ new Map();
     const layerCount = layers.length;
+    const rows = Math.max(...layers.map((current) => current.length));
+    const pitch = rows > 1 ? (Y1 - Y0) / (rows - 1) : 0;
     layers.forEach((current, layerIndex) => {
       const x = layerCount === 1 ? (X0 + X1) / 2 : X0 + layerIndex * (X1 - X0) / (layerCount - 1);
-      const offset = layerIndex % 2 * STAG;
       current.forEach((id, index) => {
-        const y = current.length === 1 ? YC : Y0 + offset + index * (Y1 - Y0) / (current.length - 1);
+        const y = YC + (index - (current.length - 1) / 2) * pitch;
         coordinates.set(id, { x: Math.round(x), y: Math.round(y) });
       });
     });
@@ -8104,11 +8102,11 @@
       this.formula = null;
       this._push("init", message);
     }
-    set(r, c, val, deps, message, formula = null) {
+    set(r, c, val, deps, message, formula2 = null) {
       this.cur = [r, c];
       this.deps = (deps || []).map((d) => d.slice());
       this.grid[r][c] = val;
-      this.formula = formula;
+      this.formula = formula2;
       this._push("compute", message);
     }
     markPath(cells, message) {
@@ -8516,9 +8514,9 @@
       this._push("tree", message);
     }
     /** Enter a new phase: "memo" re-runs the SAME tree, so wipe reveal + counters. */
-    phase(name, message) {
-      this._phase = name;
-      if (name === "memo") {
+    phase(name2, message) {
+      this._phase = name2;
+      if (name2 === "memo") {
         this._vis = /* @__PURE__ */ new Set();
         this._state = {};
         this._vals = {};
@@ -9330,13 +9328,8 @@
               text.setAttribute("text-anchor", "middle");
               text.setAttribute("dominant-baseline", "central");
               text.textContent = key4 == null ? "·" : String(key4);
-              const marker2 = successMarker("steptrace__multiway-tree-success");
-              marker2.setAttribute("x", String(index * CELL_WIDTH + CELL_WIDTH - CELL_INSET - 12));
-              marker2.setAttribute("y", String(CELL_INSET + 1));
-              marker2.setAttribute("width", "11");
-              marker2.setAttribute("height", "11");
-              group.append(cell, text, marker2);
-              renderedKeys.push({ cell, marker: marker2, nodeId: node2.id, key: key4 });
+              group.append(cell, text);
+              renderedKeys.push({ cell, nodeId: node2.id, key: key4 });
             });
             const id = svgEl2("text", "steptrace__multiway-tree-id");
             id.setAttribute("x", "-4");
@@ -9356,10 +9349,9 @@
         group.dataset.path = state.path.has(nodeId) ? "1" : "0";
         group.dataset.affected = state.affected.has(nodeId) ? "1" : "0";
       }
-      for (const { cell, marker: marker2, nodeId, key: key4 } of renderedKeys) {
+      for (const { cell, nodeId, key: key4 } of renderedKeys) {
         const found = key4 != null && state.found.has(`${nodeId}:${key4}`);
         cell.dataset.state = found ? "found" : key4 === state.special ? "special" : "neutral";
-        marker2.dataset.state = found ? "found" : "neutral";
       }
       svg.setAttribute(
         "aria-label",
@@ -9927,7 +9919,7 @@
         lock(false);
       });
     }
-    function run7(plan) {
+    function run8(plan) {
       if (motionTimer != null || activeAnimations.length) return;
       calculation.textContent = plan.calculation;
       tokenInline.textContent = content === "map" ? `${plan.key}:${plan.value || "?"}` : String(plan.key);
@@ -10281,7 +10273,7 @@
       const key4 = suppliedPutKey();
       if (key4 == null) return;
       const value = content === "map" ? suppliedPutValue() : "";
-      run7(putPlan(key4, value));
+      run8(putPlan(key4, value));
     }
     function onSearch(removeEntry = false) {
       const key4 = content === "map" ? suppliedKey(true) : (() => {
@@ -10290,7 +10282,7 @@
         return generated;
       })();
       if (key4 == null) return;
-      run7(
+      run8(
         config.strategy === "closed-addressing" ? closedSearch(key4, removeEntry) : config.strategy === "open-addressing" ? openSearch(key4, removeEntry) : bucketSearch(key4, removeEntry)
       );
     }
@@ -10410,7 +10402,7 @@
       paint();
       lock(false);
     }
-    function run7(kind) {
+    function run8(kind) {
       if (timer != null) return;
       const value = suppliedValue();
       const positions = bloomPositions(value);
@@ -10455,10 +10447,10 @@
       shell.status.textContent = "Bloom filter reset.";
       paint();
     }
-    shell.listen(add, "click", () => run7("add"));
-    shell.listen(query, "click", () => run7("query"));
+    shell.listen(add, "click", () => run8("add"));
+    shell.listen(query, "click", () => run8("query"));
     shell.listen(reset, "click", onReset);
-    onEnter(shell, valueInput, () => run7("add"));
+    onEnter(shell, valueInput, () => run8("add"));
     shell.status.textContent = "Fixed 10-bit Bloom filter ready.";
     paint();
     const base = shell.finish();
@@ -10712,7 +10704,7 @@
         );
         nodes5.forEach(({ group, value, tag }, index) => {
           const entry = entries[index];
-          value.textContent = entry ? String(entry.value) : "";
+          setGraphNodeLabel(value, entry ? String(entry.value) : "");
           group.dataset.visible = entry ? "1" : "0";
           if (!entry) group.dataset.state = "empty";
           else if (index === 0) group.dataset.state = "weakest";
@@ -10884,7 +10876,7 @@
       nodes5.forEach(({ group, value, rootTag }, index) => {
         const entry = frame.heap[index];
         const visible = entry != null;
-        value.textContent = visible ? String(entry.value) : "";
+        setGraphNodeLabel(value, visible ? String(entry.value) : "");
         group.dataset.visible = visible ? "1" : "0";
         group.setAttribute("aria-hidden", visible ? "false" : "true");
         rootTag.dataset.visible = index === 0 && visible ? "1" : "0";
@@ -11025,7 +11017,7 @@
         const value = svgEl4("text", "steptrace__id");
         value.setAttribute("text-anchor", "middle");
         value.setAttribute("dominant-baseline", "central");
-        value.textContent = String(values[index]);
+        setGraphNodeLabel(value, String(values[index]));
         group.append(circle, value);
         svg.append(group);
         return { group, position };
@@ -11203,7 +11195,7 @@
       const value = svgEl4("text", "steptrace__id");
       value.setAttribute("text-anchor", "middle");
       value.setAttribute("dominant-baseline", "central");
-      value.textContent = String(node2.key);
+      setGraphNodeLabel(value, String(node2.key));
       group.append(circle, value);
       const detail = options.meta?.(node2);
       if (detail) {
@@ -11990,10 +11982,10 @@
 
   // custom/steptrace/src/algorithms/boruvka.ts
   var nodes = [
-    { id: "A", label: "A", x: 110, y: 80 },
-    { id: "B", label: "B", x: 260, y: 55 },
-    { id: "C", label: "C", x: 360, y: 190 },
-    { id: "D", label: "D", x: 510, y: 120 }
+    { id: "A", label: "A", x: 100, y: 125 },
+    { id: "B", label: "B", x: 310, y: 40 },
+    { id: "C", label: "C", x: 310, y: 210 },
+    { id: "D", label: "D", x: 520, y: 125 }
   ];
   var edges = [
     { from: "A", to: "B", weight: 1, label: "1" },
@@ -12136,18 +12128,6 @@
       throw new Error("steptrace: branch-and-bound uses one fixed knapsack trace and takes no input.");
     return { profile: "branch-and-bound" };
   }
-  var stateLabels = {
-    call: "call",
-    split: "split",
-    base: "base",
-    return: "return",
-    combine: "combine",
-    store: "stored",
-    cache: "cached",
-    incumbent: "incumbent",
-    infeasible: "infeasible",
-    prune: "pruned"
-  };
   function frameModel(frame) {
     return {
       phase: frame.phase,
@@ -12180,7 +12160,6 @@
   var executionTreeViewDescriptor = {
     ariaLabel: "Execution tree",
     ...executionTreeCardMetrics,
-    stateLabels,
     legend: [
       { state: "split", label: "Split Subproblem" },
       { state: "base", label: "Base Case" },
@@ -12228,7 +12207,6 @@
   var memoizationTreeViewDescriptor = {
     ariaLabel: "Memoization call tree",
     ...executionTreeCardMetrics,
-    stateLabels,
     legend: [
       { state: "split", label: "Expand New State" },
       { state: "base", label: "Base Result" },
@@ -12273,7 +12251,6 @@
   var dynamicProgrammingTreeViewDescriptor = {
     ariaLabel: "Top-down dynamic-programming recursion tree",
     ...executionTreeCardMetrics,
-    stateLabels,
     legend: [
       { state: "split", label: "Expand Uncached State" },
       { state: "base", label: "Base Case" },
@@ -12318,10 +12295,10 @@
   var branchAndBoundTreeViewDescriptor = {
     ariaLabel: "Branch and bound knapsack decision tree",
     ...executionTreeCardMetrics,
+    nodeWidth: 156,
     stableStage: true,
     preserveDetail: true,
-    showStateBadge: true,
-    stateLabels,
+    detailCells: true,
     legend: [
       { state: "split", label: "Expand Decision" },
       { state: "incumbent", label: "New Incumbent" },
@@ -15366,10 +15343,10 @@
   var optimalWarehousePath = gridPathProblem.optimalPath.map((cell) => cell.slice());
   var coinAmounts = coinChangeProblem.amounts;
   var availableCoins = coinChangeProblem.coins;
-  function storyAlgorithm(id, label, parse8, run7) {
-    return { id, kind: "dp", family: dpStoryFamily, meta: { label }, parse: parse8, run: run7 };
+  function storyAlgorithm(id, label, parse9, run8) {
+    return { id, kind: "dp", family: dpStoryFamily, meta: { label }, parse: parse9, run: run8 };
   }
-  function treeAlgorithm(id, label, profile, run7) {
+  function treeAlgorithm(id, label, profile, run8) {
     return {
       id,
       kind: "rectree",
@@ -15379,17 +15356,17 @@
         if (config.variant !== void 0) throw new Error(`steptrace: ${id} does not take a variant.`);
         return { profile };
       },
-      run: run7
+      run: run8
     };
   }
-  function tableAlgorithm(id, label, profile, run7) {
+  function tableAlgorithm(id, label, profile, run8) {
     return {
       id,
       kind: "dp",
       family: dpProblemTableFamily,
       meta: { label },
       parse: dpTableConfig(profile),
-      run: run7
+      run: run8
     };
   }
   var coinChangeGreedy = storyAlgorithm(
@@ -16211,14 +16188,14 @@
           if (row < 3) dependencies.push([row + 1, column]);
           const dependencyValues = dependencies.map(([depRow, depColumn]) => best[depRow][depColumn]);
           const tileCost = gridPathProblem.costs[row][column];
-          const formula = dependencies.length ? `${tileCost} + min(${dependencyValues.join(", ")}) = ${best[row][column]}` : "goal = 0";
+          const formula2 = dependencies.length ? `${tileCost} + min(${dependencyValues.join(", ")}) = ${best[row][column]}` : "goal = 0";
           ops.set(
             row,
             column,
             String(best[row][column]),
             dependencies,
             dependencies.length ? "Read the already-solved right and down neighbours, then store the cheaper route." : "The dispatch door is the base tile with no remaining travel cost.",
-            formula
+            formula2
           );
         }
       }
@@ -17223,9 +17200,6 @@
         item.style.setProperty("--_linked-y", String(position.y));
         item.dataset.node = node2.id;
         item.textContent = node2.id;
-        const result = el("span", "steptrace__linked-node-result");
-        result.append(successMarker());
-        item.append(result);
         canvas.append(item);
         return [node2.id, item];
       })
@@ -17982,7 +17956,7 @@
       });
       const circle = svgElement2("circle", { r: GRAPH_NODE_RADIUS_PX });
       const label = svgElement2("text");
-      label.textContent = vertex;
+      setGraphNodeLabel(label, vertex);
       node2.append(circle, label);
       nodeLayer.append(node2);
       topologyNodes.set(vertex, node2);
@@ -19787,10 +19761,7 @@
     const scanCells = scan.cells.map((cell, index) => {
       cell.setAttribute("role", "listitem");
       const answer = el("span", "steptrace__stack-sequence-answer");
-      const icon = el("span", "steptrace__stack-sequence-icon");
-      icon.innerHTML = ICON.search;
-      icon.setAttribute("aria-hidden", "true");
-      cell.append(answer, icon);
+      cell.append(answer);
       return { cell, answer };
     });
     scanSection.append(scanLabel, scan.wrap);
@@ -19799,7 +19770,8 @@
     stackLabel.textContent = "MONOTONIC STACK";
     const stack2 = el("div", "steptrace__stack-sequence-stack");
     stack2.setAttribute("role", "list");
-    const stackCells = first.array.map(() => {
+    const depth = Math.max(1, ...frames.map((frame) => frame.stack.length));
+    const stackCells = Array.from({ length: depth }, () => {
       const cell = el("div", "steptrace__stack-sequence-stack-cell");
       cell.setAttribute("role", "listitem");
       cell.setAttribute("aria-hidden", "true");
@@ -21139,6 +21111,191 @@
     run: run6
   };
 
+  // custom/steptrace/src/algorithms/dag-check.ts
+  var NAMES = {
+    P: "price",
+    Q: "quantity",
+    S: "subtotal",
+    X: "tax",
+    D: "discount",
+    T: "total"
+  };
+  var ROOTS = ["P", "Q", "D"];
+  var formula = (from, to) => ({
+    from,
+    to,
+    weight: 1,
+    directed: true,
+    showDirection: true
+  });
+  var name = (id) => `${id} (${NAMES[id]})`;
+  var Recorder11 = class {
+    constructor(config) {
+      __publicField(this, "config", config);
+      __publicField(this, "frames", []);
+    }
+    record(type, stack2, finished, edge, backEdge, message) {
+      const current = stack2.at(-1) ?? null;
+      const done = new Set(finished);
+      const nodeState = {};
+      for (const { id } of this.config.nodes)
+        nodeState[id] = id === current ? "active" : stack2.includes(id) ? "frontier" : done.has(id) ? "closed" : "neutral";
+      const edgeState = {};
+      for (const { from, to } of this.config.edges)
+        edgeState[`${from}|${to}`] = backEdge?.[0] === from && backEdge[1] === to ? "rejected" : edge?.[0] === from && edge[1] === to ? "active" : done.has(from) && done.has(to) ? "accepted" : "neutral";
+      this.frames.push({
+        type,
+        ...type === "enter" && stack2.length === 1 ? { milestone: `DFS from ${current}` } : {},
+        profile: "dag-check",
+        nodes: this.config.nodes,
+        edges: this.config.edges,
+        decor: [],
+        start: ROOTS[0],
+        target: null,
+        currentNode: current,
+        currentEdge: edge,
+        selectedEdges: [],
+        nodeState,
+        edgeState,
+        message,
+        detail: {
+          kind: "acyclic-dfs",
+          stack: [...stack2],
+          order: [...finished].reverse(),
+          backEdge
+        }
+      });
+    }
+  };
+  var family11 = {
+    id: "graph-state",
+    createRecorder: (config) => new Recorder11(config),
+    createView: makeGraphStateView
+  };
+  function parse8(config) {
+    const edges5 = [
+      formula("P", "S"),
+      formula("Q", "S"),
+      formula("S", "X"),
+      formula("S", "T"),
+      formula("X", "T"),
+      formula("D", "T")
+    ];
+    if (config.cycle === true) edges5.push(formula("T", "P"));
+    return {
+      nodes: [
+        { id: "P", label: "P", x: 90, y: 70 },
+        { id: "Q", label: "Q", x: 90, y: 250 },
+        { id: "S", label: "S", x: 240, y: 160 },
+        { id: "X", label: "X", x: 390, y: 70 },
+        { id: "D", label: "D", x: 390, y: 250 },
+        { id: "T", label: "T", x: 540, y: 160 }
+      ],
+      edges: edges5
+    };
+  }
+  function run7(config, recorder) {
+    const stack2 = [];
+    const finished = [];
+    const outgoing = (id) => config.edges.filter((edge) => edge.from === id);
+    recorder.record(
+      "start",
+      stack2,
+      finished,
+      null,
+      null,
+      "Every cell starts unvisited. DFS marks a cell active while its formula inputs are explored and finished once all of them are."
+    );
+    const visit = (id) => {
+      stack2.push(id);
+      recorder.record(
+        "enter",
+        stack2,
+        finished,
+        null,
+        null,
+        `Enter ${name(id)}: it joins the DFS stack.`
+      );
+      for (const { to } of outgoing(id)) {
+        const edge = [id, to];
+        if (stack2.includes(to)) {
+          recorder.record(
+            "back-edge",
+            stack2,
+            finished,
+            edge,
+            edge,
+            `${id}→${to} returns to ${to}, still on the stack: ${stack2.slice(stack2.indexOf(to)).join(" → ")} → ${to} is a circular reference.`
+          );
+          return edge;
+        }
+        if (finished.includes(to)) {
+          recorder.record(
+            "cross-edge",
+            stack2,
+            finished,
+            edge,
+            null,
+            `${id}→${to} reaches finished ${to}: safe, ${to} already sits after ${id} in the order.`
+          );
+          continue;
+        }
+        recorder.record(
+          "tree-edge",
+          stack2,
+          finished,
+          edge,
+          null,
+          `${id}→${to} reaches unvisited ${to}: descend.`
+        );
+        const cycle = visit(to);
+        if (cycle) return cycle;
+      }
+      stack2.pop();
+      finished.push(id);
+      recorder.record(
+        "finish",
+        stack2,
+        finished,
+        null,
+        null,
+        `Finish ${name(id)}: everything it feeds is placed, so it goes in front of them.`
+      );
+      return null;
+    };
+    for (const root of ROOTS) {
+      if (finished.includes(root)) continue;
+      const cycle = visit(root);
+      if (cycle) {
+        recorder.record(
+          "done",
+          stack2,
+          finished,
+          null,
+          cycle,
+          `Cycle found: no cell on ${cycle[1]}'s loop can be evaluated first, so no topological order exists.`
+        );
+        return;
+      }
+    }
+    recorder.record(
+      "done",
+      stack2,
+      finished,
+      null,
+      null,
+      `No edge returned to the stack, so the graph is acyclic. Evaluation order: ${[...finished].reverse().join(" → ")}.`
+    );
+  }
+  var dagCheck = {
+    id: "dag-check",
+    kind: "graph",
+    family: family11,
+    meta: { label: "DAG Check" },
+    parse: parse8,
+    run: run7
+  };
+
   // custom/steptrace/src/algorithms/trie.ts
   var trie = {
     id: "trie",
@@ -21768,42 +21925,42 @@
     init(message) {
       this.pushFrame("init", message);
     }
-    detect(run7, direction, message) {
-      this.current = { ...run7 };
+    detect(run8, direction, message) {
+      this.current = { ...run8 };
       this.direction = direction;
       this.insertion = null;
       this.mergeIndex = null;
       this.invariant = null;
       this.pushFrame("detect", message);
     }
-    reverse(run7, message) {
+    reverse(run8, message) {
       this.array.splice(
-        run7.start,
-        run7.length,
-        ...this.array.slice(run7.start, run7.start + run7.length).reverse()
+        run8.start,
+        run8.length,
+        ...this.array.slice(run8.start, run8.start + run8.length).reverse()
       );
-      this.current = { ...run7 };
+      this.current = { ...run8 };
       this.pushFrame("reverse", message);
     }
-    extend(run7, message) {
-      this.current = { ...run7 };
+    extend(run8, message) {
+      this.current = { ...run8 };
       this.insertion = null;
       this.pushFrame("extend", message);
     }
-    insert(run7, source, target, sortedEnd, message) {
+    insert(run8, source, target, sortedEnd, message) {
       const value = this.array[source];
       for (let index = source; index > target; index--) this.array[index] = this.array[index - 1];
       this.array[target] = value;
-      this.current = { ...run7 };
+      this.current = { ...run8 };
       this.insertion = { source, target, sortedEnd };
       this.pushFrame("insert", message);
     }
-    push(run7, message) {
-      this.stack.push({ ...run7 });
-      this.current = { ...run7 };
+    push(run8, message) {
+      this.stack.push({ ...run8 });
+      this.current = { ...run8 };
       this.direction = null;
       this.insertion = null;
-      this.processed = run7.start + run7.length;
+      this.processed = run8.start + run8.length;
       this.mergeIndex = null;
       this.invariant = null;
       this.pushFrame("push", message);
@@ -21861,7 +22018,7 @@
           type,
           profile: this.config.profile,
           array: this.array.slice(),
-          stack: this.stack.map((run7) => Object.freeze({ ...run7 })),
+          stack: this.stack.map((run8) => Object.freeze({ ...run8 })),
           current: this.current ? Object.freeze({ ...this.current }) : null,
           direction: this.direction,
           processed: this.processed,
@@ -21875,14 +22032,14 @@
       );
     }
   };
-  function runLabel(run7) {
-    return `[${run7.start}…${run7.start + run7.length - 1}], ${run7.length}`;
+  function runLabel(run8) {
+    return `[${run8.start}…${run8.start + run8.length - 1}], ${run8.length}`;
   }
   function stackRunFor(frame, index) {
     return frame.stack[index] || null;
   }
   function runAt(frame, index) {
-    return frame.stack.findIndex((run7) => run7.start <= index && index < run7.start + run7.length);
+    return frame.stack.findIndex((run8) => run8.start <= index && index < run8.start + run8.length);
   }
   function runStackWatch(frame) {
     const top = frame.stack.at(-1);
@@ -21901,7 +22058,7 @@
       },
       {
         k: "stack",
-        v: frame.stack.map((run7) => run7.length).join(", ") || "empty",
+        v: frame.stack.map((run8) => run8.length).join(", ") || "empty",
         sw: "var(--_amber)",
         hint: "Saved contiguous run lengths, from stack bottom to top."
       },
@@ -21966,20 +22123,20 @@
       }
       for (let cardIndex = 0; cardIndex < stackCards.length; cardIndex++) {
         const card = stackCards[cardIndex];
-        const run7 = stackRunFor(frame, frame.stack.length - cardIndex - 1);
-        if (!run7) {
+        const run8 = stackRunFor(frame, frame.stack.length - cardIndex - 1);
+        if (!run8) {
           card.card.hidden = true;
           continue;
         }
         const stackIndex = frame.stack.length - cardIndex - 1;
         card.card.hidden = false;
-        card.title.textContent = `R${stackIndex + 1} ${runLabel(run7)}`;
-        card.values.textContent = `[${frame.array.slice(run7.start, run7.start + run7.length).join(", ")}]`;
-        card.card.dataset.active = frame.current?.start === run7.start ? "1" : "0";
+        card.title.textContent = `R${stackIndex + 1} ${runLabel(run8)}`;
+        card.values.textContent = `[${frame.array.slice(run8.start, run8.start + run8.length).join(", ")}]`;
+        card.card.dataset.active = frame.current?.start === run8.start ? "1" : "0";
         card.card.dataset.merged = frame.mergeIndex != null && (stackIndex === frame.mergeIndex || stackIndex === frame.mergeIndex + 1) ? "1" : "0";
         card.card.dataset.run = String(stackIndex % 4);
         const previous = previousStack[stackIndex];
-        card.card.dataset.motion = frame.type === "push" && stackIndex === frame.stack.length - 1 ? "push" : frame.type === "check" ? "check" : frame.type === "merge" || frame.type === "force-merge" ? "merge" : previous?.start !== run7.start || previous?.length !== run7.length ? "reflow" : "";
+        card.card.dataset.motion = frame.type === "push" && stackIndex === frame.stack.length - 1 ? "push" : frame.type === "check" ? "check" : frame.type === "merge" || frame.type === "force-merge" ? "merge" : previous?.start !== run8.start || previous?.length !== run8.length ? "reflow" : "";
       }
       const check = frame.invariant;
       invariant.textContent = check ? `X=${check.x ?? "—"}, Y=${check.y ?? "—"}, Z=${check.z ?? "—"}${check.holds == null ? "" : check.holds ? ", holds" : ", merge"}` : frame.type === "force-merge" ? "Final collapse: merge adjacent runs until one remains." : `minrun ${frame.minrun}, ${frame.merges} merge${frame.merges === 1 ? "" : "s"}`;
@@ -22217,11 +22374,11 @@
   };
 
   // custom/steptrace/src/algorithms/index.ts
-  function familyAdapter(definition, family11) {
+  function familyAdapter(definition, family12) {
     return {
       ...definition,
       adapter: true,
-      family: family11
+      family: family12
     };
   }
   var builtInAlgorithms = [
@@ -22237,6 +22394,7 @@
     kruskal,
     maximumFlow,
     stronglyConnectedComponents,
+    dagCheck,
     familyAdapter(bubbleSort, legacyArraySortFamily),
     cocktailShakerSort,
     gnomeSort,
@@ -23428,35 +23586,35 @@
     const backtrackRegistry = /* @__PURE__ */ new Map();
     const recTreeRegistry = /* @__PURE__ */ new Map();
     const api = {
-      registerSort(id, meta, run7) {
-        sortRegistry.set(id, { meta, run: run7, family: legacyArraySortFamily });
+      registerSort(id, meta, run8) {
+        sortRegistry.set(id, { meta, run: run8, family: legacyArraySortFamily });
       },
-      registerGraph(id, meta, run7) {
-        graphRegistry.set(id, { meta, run: run7, family: legacyGraphStateFamily });
+      registerGraph(id, meta, run8) {
+        graphRegistry.set(id, { meta, run: run8, family: legacyGraphStateFamily });
       },
-      registerSearch(id, meta, run7) {
-        searchRegistry.set(id, { meta, run: run7, family: legacyIndexedArraySearchFamily });
+      registerSearch(id, meta, run8) {
+        searchRegistry.set(id, { meta, run: run8, family: legacyIndexedArraySearchFamily });
       },
-      registerString(id, meta, run7, profile) {
-        stringRegistry.set(id, { meta, run: run7, profile, family: stringMatchFamily });
+      registerString(id, meta, run8, profile) {
+        stringRegistry.set(id, { meta, run: run8, profile, family: stringMatchFamily });
       },
-      registerPointer(id, meta, run7) {
-        pointerRegistry.set(id, { meta, run: run7, family: indexedPointerWindowFamily });
+      registerPointer(id, meta, run8) {
+        pointerRegistry.set(id, { meta, run: run8, family: indexedPointerWindowFamily });
       },
-      registerDP(id, meta, run7) {
-        dpRegistry.set(id, { meta, run: run7, family: lcsMatrixGridFamily });
+      registerDP(id, meta, run8) {
+        dpRegistry.set(id, { meta, run: run8, family: lcsMatrixGridFamily });
       },
-      registerUnionFind(id, meta, run7) {
-        unionFindRegistry.set(id, { meta, run: run7 });
+      registerUnionFind(id, meta, run8) {
+        unionFindRegistry.set(id, { meta, run: run8 });
       },
-      registerBits(id, meta, run7) {
-        bitsRegistry.set(id, { meta, run: run7, legacyRenderer: "bit-grid" });
+      registerBits(id, meta, run8) {
+        bitsRegistry.set(id, { meta, run: run8, legacyRenderer: "bit-grid" });
       },
-      registerBacktrack(id, meta, run7) {
-        backtrackRegistry.set(id, { meta, run: run7, legacyRenderer: "backtrack-board" });
+      registerBacktrack(id, meta, run8) {
+        backtrackRegistry.set(id, { meta, run: run8, legacyRenderer: "backtrack-board" });
       },
-      registerRecTree(id, meta, run7) {
-        recTreeRegistry.set(id, { meta, run: run7 });
+      registerRecTree(id, meta, run8) {
+        recTreeRegistry.set(id, { meta, run: run8 });
       },
       listAlgorithms(kind) {
         const registry2 = kind === "graph" ? graphRegistry : sortRegistry;
@@ -23465,8 +23623,8 @@
         return [...legacy, ...families];
       },
       kindOf(id) {
-        const family11 = familyRegistry.get(id);
-        if (family11) return family11.kind;
+        const family12 = familyRegistry.get(id);
+        if (family12) return family12.kind;
         if (sortRegistry.has(id)) return "sort";
         if (graphRegistry.has(id)) return "graph";
         if (searchRegistry.has(id)) return "search";

@@ -35,24 +35,20 @@
 }
 
 .steptrace .steptrace__heap-stream .steptrace__pcell[data-state="current"] {
-  --steptrace-array-outline: var(--_blue);
-
-  color: var(--_blue);
-  font-weight: var(--_weight-strong);
+  --_cell-tone: var(--_blue);
+  --_cell-ring: var(--_blue);
 }
 
 .steptrace .steptrace__heap-stream .steptrace__pcell[data-state="winner"] {
-  background: color-mix(in srgb, var(--_green) 18%, transparent);
+  --_cell-tone: var(--_green);
 }
 
 .steptrace .steptrace__heap-stream .steptrace__pcell[data-state="rejected"] {
-  color: var(--_red);
-  background: color-mix(in srgb, var(--_red) 8%, transparent);
+  --_cell-tone: var(--_red);
 }
 
 .steptrace .steptrace__heap-stream .steptrace__pcell[data-state="seen"] {
-  color: var(--_muted);
-  opacity: 0.72;
+  --_cell-ink: var(--_muted);
 }
 
 .steptrace .steptrace__heap-tree {

@@ -62,7 +62,6 @@ function layeredLayout(
   const Y0 = 34
   const Y1 = 266
   const YC = (Y0 + Y1) / 2
-  const STAG = 8
   const ids = rawNodes.map((node) => String(node.id))
   const idSet = new Set(ids)
   const edges = (rawEdges || [])
@@ -160,13 +159,16 @@ function layeredLayout(
     }
   }
 
+  // Every layer shares one row pitch centred on YC, so equal-rank nodes in
+  // different layers sit on the same horizontal line.
   const coordinates = new Map<string, { x: number; y: number }>()
   const layerCount = layers.length
+  const rows = Math.max(...layers.map((current) => current.length))
+  const pitch = rows > 1 ? (Y1 - Y0) / (rows - 1) : 0
   layers.forEach((current, layerIndex) => {
     const x = layerCount === 1 ? (X0 + X1) / 2 : X0 + (layerIndex * (X1 - X0)) / (layerCount - 1)
-    const offset = (layerIndex % 2) * STAG
     current.forEach((id, index) => {
-      const y = current.length === 1 ? YC : Y0 + offset + (index * (Y1 - Y0)) / (current.length - 1)
+      const y = YC + (index - (current.length - 1) / 2) * pitch
       coordinates.set(id, { x: Math.round(x), y: Math.round(y) })
     })
   })

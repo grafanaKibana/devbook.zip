@@ -79,14 +79,6 @@
   stroke-width: var(--_stroke-emphasis);
 }
 
-.steptrace .steptrace__multiway-tree-success {
-  display: none;
-}
-
-.steptrace .steptrace__multiway-tree-success[data-state="found"] {
-  display: block;
-}
-
 .steptrace .steptrace__multiway-tree-key {
   fill: var(--_text);
   font: var(--_weight-strong) var(--_type-sm)/var(--_leading-solid) var(--_font-mono);

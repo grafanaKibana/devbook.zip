@@ -32,26 +32,26 @@
 .steptrace[data-visual-family="run-stack"]
   .steptrace__bar[data-run="0"][data-state=""]
   .steptrace__fill {
-  background: var(--_blue);
-  opacity: 0.76;
+  --_bar-tone: var(--_blue);
+  border-width: var(--_stroke-emphasis);
 }
 .steptrace[data-visual-family="run-stack"]
   .steptrace__bar[data-run="1"][data-state=""]
   .steptrace__fill {
-  background: var(--_violet);
-  opacity: 0.76;
+  --_bar-tone: var(--_violet);
+  border-width: var(--_stroke-emphasis);
 }
 .steptrace[data-visual-family="run-stack"]
   .steptrace__bar[data-run="2"][data-state=""]
   .steptrace__fill {
-  background: var(--_amber);
-  opacity: 0.76;
+  --_bar-tone: var(--_amber);
+  border-width: var(--_stroke-emphasis);
 }
 .steptrace[data-visual-family="run-stack"]
   .steptrace__bar[data-run="3"][data-state=""]
   .steptrace__fill {
-  background: var(--_green);
-  opacity: 0.76;
+  --_bar-tone: var(--_green);
+  border-width: var(--_stroke-emphasis);
 }
 .steptrace[data-visual-family="run-stack"] .steptrace__bar[data-motion="insert"] .steptrace__fill {
   animation: steptrace-run-stack-insert var(--_dur-move) var(--_spring-soft) both;

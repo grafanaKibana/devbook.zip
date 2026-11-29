@@ -1,13 +1,17 @@
-/* ---- bar chart: SHARED by sort + binary-search. A fixed-height stage of
-      bottom-aligned bars; each bar is a coloured fill with the value BELOW and
-      an optional white check INSIDE when the bar is finalised (sorted / found).
+/* ---- bar chart: SHARED by sort + binary-search. Bottom-aligned bars grow into
+      the whole stage column; each bar is a page-coloured shell with the value
+      BELOW. A state recolours the shell border and its glyph, never the fill.
       Sort adds the --pins modifier to reserve headroom for its i/j markers. ---- */
 .steptrace__stage {
   position: relative;
-  height: 200px;
+  /* steptrace-exception: bar-stage-floor | category=geometry | rationale=keeps the shortest bar readable when the column has no spare height | evidence=Web/custom/steptrace/src/render.ts */
+  min-height: 200px;
   display: flex;
   align-items: flex-end;
   gap: var(--_space-3);
+}
+.steptrace__stage-col > .steptrace__stage {
+  flex: 1 1 auto;
 }
 .steptrace__stage--pins {
   /* steptrace-exception: pins-marker-reserve | category=geometry | rationale=reserves the fitted marker pin height | evidence=.omx/evidence/steptrace-design-system-refactor/visual/candidate/g005-candidate-k/summary.json */
@@ -37,12 +41,14 @@
   }
 }
 .steptrace__fill {
+  --_bar-tone: var(--_chrome-border-hover);
   position: relative;
   width: 100%;
   min-height: 1.8rem;
-  border-radius: var(--_radius-xs) var(--_radius-xs) var(--_stroke-hair) var(--_stroke-hair);
-  background: var(--_neutral);
-  opacity: 0.55;
+  border: var(--_stroke-hair) solid var(--_bar-tone);
+  border-radius: var(--_chrome-radius);
+  background: var(--st-page, var(--_surface));
+  color: var(--_bar-tone);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -52,7 +58,8 @@
      speed-scaled --_tween default. */
   transition:
     height var(--_role-dur, var(--_tween)) var(--_role-ease, var(--_spring)),
-    background var(--_role-tint, var(--_tween)) ease,
+    border-color var(--_role-tint, var(--_tween)) ease,
+    color var(--_role-tint, var(--_tween)) ease,
     opacity var(--_role-tint, var(--_tween)) ease,
     transform var(--_dur-quick) var(--_ease-decelerate);
 }
@@ -92,8 +99,6 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  color: var(--_on-accent);
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--_text) 45%, transparent);
   pointer-events: none;
 }
 .steptrace__bar-cue svg {
@@ -118,7 +123,6 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  color: var(--_on-accent);
 }
 .steptrace__check {
   width: 0.95rem;
@@ -134,12 +138,21 @@
   width: 100%;
   height: 100%;
 }
+/* The bar shell is the badge: the check sits bare on the page colour. */
+.steptrace__check .steptrace__success-marker {
+  color: inherit;
+}
+.steptrace__check .steptrace__success-marker circle {
+  display: none;
+}
+.steptrace__check .steptrace__success-marker path {
+  transform: none;
+}
 /* quick-sort pivot: an amber outline on the bar itself (not a frame around the
    whole column). Compare/swap fills still show through — the ring alone marks
    the pivot, and it persists across the partition. */
 .steptrace__bar[data-pivot="1"] .steptrace__fill {
-  box-shadow: inset 0 0 0 2px var(--_amber);
-  opacity: 1;
+  box-shadow: inset 0 0 0 var(--_stroke-emphasis) var(--_amber);
 }
 /* FLIP swap positional travel is now the JS spring (render.ts
    createBarTracker.fly): each moved bar's translateX springs home from the slot
@@ -151,32 +164,41 @@
    plus a landing pop that fought the fill's transitioned `transform`. To re-add a
    subtle landing accent, animate a NON-transform property on [data-stage="settle"]
    (e.g. filter/box-shadow) so it can't collide with the JS translateX. */
-/* sort states */
-.steptrace__bar[data-state="compare"] .steptrace__fill {
-  background: var(--_blue);
-  opacity: 1;
+/* sort states: a state names the tone; the shell border and glyph take it. */
+.steptrace__bar:is(
+    [data-state="compare"],
+    [data-state="increment"],
+    [data-state="scatter"],
+    [data-state="swap"],
+    [data-state="candidate"],
+    [data-state="sorted"],
+    [data-state="probe"],
+    [data-state="found"]
+  )
+  .steptrace__fill {
+  border-width: var(--_stroke-emphasis);
 }
-.steptrace__bar[data-state="compare"] .steptrace__cue-compare {
-  display: block;
-}
-.steptrace__bar[data-state="increment"] .steptrace__fill {
-  background: var(--_blue);
-  opacity: 1;
-}
-.steptrace__bar[data-state="scatter"] .steptrace__fill {
-  background: var(--_blue);
-  opacity: 1;
-}
-.steptrace__bar[data-state="swap"] .steptrace__fill {
-  background: var(--_blue);
-  opacity: 1;
-}
-.steptrace__bar[data-state="swap"] .steptrace__cue-swap {
-  display: block;
+.steptrace__bar:is(
+    [data-state="compare"],
+    [data-state="increment"],
+    [data-state="scatter"],
+    [data-state="swap"],
+    [data-state="probe"]
+  )
+  .steptrace__fill {
+  --_bar-tone: var(--_blue);
 }
 .steptrace__bar[data-state="candidate"] .steptrace__fill {
-  background: var(--_amber);
-  opacity: 1;
+  --_bar-tone: var(--_amber);
+}
+.steptrace__bar:is([data-state="sorted"], [data-state="found"]) .steptrace__fill {
+  --_bar-tone: var(--_green);
+}
+.steptrace__bar[data-state="compare"] .steptrace__cue-compare,
+.steptrace__bar[data-state="swap"] .steptrace__cue-swap,
+.steptrace__bar:is([data-state="sorted"], [data-state="found"]) .steptrace__check,
+.steptrace__bar[data-state="probe"] .steptrace__probe {
+  display: block;
 }
 .steptrace__bar[data-state="candidate"] .steptrace__fill::before,
 .steptrace__bar[data-state="increment"] .steptrace__fill::before {
@@ -184,23 +206,13 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  color: var(--_on-accent);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-body);
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--_text) 45%, transparent);
-  font-size: var(--_type-xs);
+  font: var(--_weight-strong) var(--_type-xs) / var(--_leading-solid) var(--_font-body);
 }
 .steptrace__bar[data-state="candidate"] .steptrace__fill::before {
   content: "◆";
 }
 .steptrace__bar[data-state="increment"] .steptrace__fill::before {
   content: "+1";
-}
-.steptrace__bar[data-state="sorted"] .steptrace__fill {
-  background: var(--_green);
-  opacity: 0.95;
-}
-.steptrace__bar[data-state="sorted"] .steptrace__check {
-  display: block;
 }
 /* Group states land on many bars at once, so they sweep instead of flipping as
    a block. The active compare/swap pair is deliberately excluded — it is the
@@ -233,9 +245,8 @@
 }
 .steptrace__bar[data-hole="1"] .steptrace__fill {
   background: transparent;
-  border: 2px dashed var(--_amber);
+  border: var(--_stroke-emphasis) dashed var(--_amber);
   box-shadow: none;
-  opacity: 0.9;
   min-height: 12px;
 }
 .steptrace__bar[data-hole="1"] .steptrace__bar-cue,
@@ -323,40 +334,21 @@
 }
 
 /* ---- binary-search states (same shared bars as sort) ---- */
-.steptrace__bar[data-state="range"] .steptrace__fill {
-  background: var(--_neutral);
-  opacity: 0.7;
-}
 .steptrace__bar[data-state="unseen"] .steptrace__fill {
-  background: var(--_neutral);
-  opacity: 0.38;
+  opacity: 0.55;
 }
 .steptrace__bar[data-state="unseen"] .steptrace__num {
   opacity: 0.65;
 }
 .steptrace__bar[data-state="eliminated"] .steptrace__fill {
-  opacity: 0.22;
+  opacity: 0.4;
   /* steptrace-exception: bar-hatch-stop | category=geometry | rationale=keeps the accepted diagonal hatch cadence | evidence=.omx/evidence/steptrace-design-system-refactor/visual/candidate/g005-candidate-k/summary.json */
   background-image: repeating-linear-gradient(
     135deg,
     transparent 0 4px,
-    color-mix(in srgb, var(--_text) 28%, transparent) 4px 5px
+    color-mix(in srgb, var(--_text) 22%, transparent) 4px 5px
   );
 }
 .steptrace__bar[data-state="eliminated"] .steptrace__num {
   opacity: 0.4;
-}
-.steptrace__bar[data-state="probe"] .steptrace__fill {
-  background: var(--_blue);
-  opacity: 1;
-}
-.steptrace__bar[data-state="probe"] .steptrace__probe {
-  display: block;
-}
-.steptrace__bar[data-state="found"] .steptrace__fill {
-  background: var(--_green);
-  opacity: 1;
-}
-.steptrace__bar[data-state="found"] .steptrace__check {
-  display: block;
 }

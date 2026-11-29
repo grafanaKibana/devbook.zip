@@ -1,4 +1,9 @@
-import { GRAPH_NODE_RADIUS_PX, observeFixedSvgNodes, trimGraphEdge } from "../graph-node"
+import {
+  GRAPH_NODE_RADIUS_PX,
+  observeFixedSvgNodes,
+  setGraphNodeLabel,
+  trimGraphEdge,
+} from "../graph-node"
 import { el, setRailLabel, setTextParts } from "../render"
 import type { MountHandle } from "../types"
 import { heapPosition } from "./heap-selection"
@@ -98,7 +103,7 @@ export function mountHeap(root: HTMLElement, config: HeapConfig): MountHandle {
       const value = svgEl("text", "steptrace__id")
       value.setAttribute("text-anchor", "middle")
       value.setAttribute("dominant-baseline", "central")
-      value.textContent = String(values[index])
+      setGraphNodeLabel(value, String(values[index]))
       group.append(circle, value)
       svg.append(group)
       return { group, position }
@@ -316,7 +321,7 @@ function paintForest(
     const value = svgEl("text", "steptrace__id")
     value.setAttribute("text-anchor", "middle")
     value.setAttribute("dominant-baseline", "central")
-    value.textContent = String(node.key)
+    setGraphNodeLabel(value, String(node.key))
     group.append(circle, value)
     const detail = options.meta?.(node)
     if (detail) {

@@ -7,7 +7,7 @@ This document owns StepTrace-specific design, consistency, and review rules. The
 ## Source of truth
 
 - **Status:** Active
-- **Last refreshed:** 2026-09-29
+- **Last refreshed:** 2026-11-29
 - **Product surface:** `steptrace` fenced blocks rendered in Obsidian and Quartz.
 - **Source:** `Web/custom/steptrace/src/`.
 - **Generated artifacts:** `Web/custom/steptrace/generated/` and `Vault/.obsidian/plugins/steptrace/`.
@@ -140,6 +140,14 @@ Exactly two descriptor-owned legacy renderers remain: Kernighan Popcount uses `b
 
 ### Canonical primitives
 
+**Cell state.** Every segmented value strip (`pcell`, string `cell`, prefix text cells) paints state through one shared rule in `shared.scss`. A family binds `--_cell-tone` (16% tint over the page), `--_cell-ring` (the 2px inset ring for the one cell the step acts on), and, for contextual cells only, `--_cell-ink`. Families never set background, colour, underline, or box-shadow on these cells directly.
+
+**Bars.** A bar is a page-coloured shell with a chrome-radius border. Neutral uses `--_chrome-border-hover`. A state sets `--_bar-tone`, which thickens and recolours the border and colours the glyph inside it. Fills never carry state. The stage grows to the column height with a 200px floor.
+
+**Execution-tree stat cards.** A card with several measurements splits them into bordered cells under the label tier. The card stroke carries the state, and its inner rules follow the same tone. No status word is written into the card.
+
+**Map furniture.** Walls, rooms, buildings, and closures are chrome: page fill, chrome border, and chrome radius counter-scaled with `--_gs-text-scale`.
+
 Reuse before creating:
 
 - Segmented array shells and rounded endpoints.
@@ -158,17 +166,17 @@ Related algorithms share semantic roles and cues even when their concept shapes 
 - **Blue:** active, current, or the comparison happening now.
 - **Amber:** candidate, frontier, open set, pending scope, or held value.
 - **Green without a check:** accepted, visited, closed, path, or stored progress.
-- **Green with the canonical shared check:** final, sorted, terminal success, or a completed result.
+- **Green with a ring:** final, sorted, terminal success, or a completed result. The ring is the cell ring, the node halo, or the accepting-state double ring on trie terminals. Only a sort or search bar shows the shared check, drawn bare inside its own shell.
 - **Violet:** goal or target.
 - **Red:** rejected, invalid, infeasible, or mismatch.
 - **Neutral:** untouched, inactive, or contextual state.
-- **Underline:** only a true matched or range extent, never a generic emphasis or single-cell completion cue.
+- **No underline and no corner badge:** status lives in tint, stroke, ring, or dash pattern. Values stay in ink; a state never recolours the glyph. A range is a tint run or a bracket pair, and role letters that name operands (A/B/T in DP tables) are labels, not status.
 
 A primitive has one primary process role. An independent goal, target, range, or similar overlay may compose with it without replacing that primary role. Reinforce color with text, stroke, fill pattern, shape, badge, or position. Final markers and other semantic children are created with stable primitive topology and shown by state; state-only paint must not recreate geometry or append duplicate markers.
 
 The local legend translates algorithm terminology into this shared grammar; it does not redefine the grammar. Generic StepTrace tests enforce the public API, catalog shape, registry routing, transport, mount teardown, and watcher lifecycle without encoding named algorithms, notes, or exact source carriers. `npm run steptrace:check` owns host-artifact freshness. Production changes belong in `src/`; generated Quartz and Obsidian projections are updated only through `npm run steptrace:build` and are never hand-edited.
 
-Algorithm legends use one default marker: a `0.75rem` circular solid semantic fill with no decorative border and a Title Case label. Terminal success adds the canonical shared check to green; accepted, visited, closed, path, and stored-progress green remain plain. Line, bar, band, edge, and path carriers are exceptions only when their geometry communicates the algorithmic relationship.
+Algorithm legends use one default marker: a `0.75rem` circular solid semantic fill with no decorative border and a Title Case label. Legend markers stay plain circles, including terminal success. Line, bar, band, edge, and path carriers are exceptions only when their geometry communicates the algorithmic relationship.
 
 ## Visual style
 
@@ -185,7 +193,7 @@ Algorithm legends use one default marker: a `0.75rem` circular solid semantic fi
 - Human UI, headings, trace prose, and narrative labels use `--_font-body`.
 - Formulas, values, indices, addresses, counters, and aligned machine state use `--_font-mono`.
 - Shared hierarchy uses weights `400` and `600` on a four-step rem scale in `shared.scss`: `--_type-xs` `0.75rem`, `--_type-sm` `0.8125rem`, `--_type-base` `0.875rem`, and `--_type-xl` `1rem`.
-- Human text — Trace, Watch, status, phase, Result, and control labels — uses `--_type-base`. Geometry-fitted labels (indices, edge weights, ids, badges, eyebrows, compact cell values) never compute below `--_type-xs`, including at the low end of a `clamp()` or inside a container query. Text inside a scaled SVG `viewBox` counts at its rendered size, not its computed size: counter-scale it against the rendered viewBox scale, as every graph-state view does with `--_gs-text-scale`. A map too dense to name every node at the floor names only the nodes the current step involves (endpoints, current node, active edge) and leaves the rest to Trace and Watch.
+- Human text — Trace, Watch, status, phase, Result, and control labels — uses `--_type-base`. Geometry-fitted labels (indices, edge weights, ids, badges, eyebrows, compact cell values) never compute below `--_type-xs`, except a value inside a fixed node circle: `setGraphNodeLabel` records its glyph count and the label shrinks with it to a `0.5625rem` floor so the stroke keeps clear padding. The floor applies otherwise, including at the low end of a `clamp()` or inside a container query. Text inside a scaled SVG `viewBox` counts at its rendered size, not its computed size: counter-scale it against the rendered viewBox scale, as every graph-state view does with `--_gs-text-scale`. A map too dense to name every node at the floor names only the nodes the current step involves (endpoints, current node, active edge) and leaves the rest to Trace and Watch.
 - Do not introduce a third rendered font role or family-specific font stack.
 - When a label does not fit at the floor, shorten its copy or refit the geometry (wider track, taller cell, a second line); never shrink it below the scale.
 - Watch values wrap between `·` entries instead of truncating; `mount.ts` reserves the tallest frame's Watch block so wrapping never resizes the rail.

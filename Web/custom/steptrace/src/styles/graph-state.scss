@@ -189,16 +189,19 @@
   display: none;
 }
 
-.steptrace .steptrace__gs-wall {
-  fill: color-mix(in srgb, var(--_muted) 26%, transparent);
-  stroke: color-mix(in srgb, var(--_muted) 55%, transparent);
+/* Map furniture is chrome, not data: page fill, control border and control
+   radius, counter-scaled so it matches the host's inputs at any stage width. */
+.steptrace
+  :is(.steptrace__gs-wall, .steptrace__gs-room, .steptrace__gs-building, .steptrace__gs-closure) {
+  fill: var(--st-page, var(--_surface));
+  stroke: var(--_chrome-border-hover);
+  stroke-width: var(--_stroke-hair);
+  vector-effect: non-scaling-stroke;
+  rx: calc(var(--_chrome-radius) * var(--_gs-text-scale, 1));
 }
 
-.steptrace .steptrace__gs-room,
-.steptrace .steptrace__gs-building {
-  fill: color-mix(in srgb, var(--_surface) 82%, transparent);
-  stroke: color-mix(in srgb, var(--_muted) 48%, transparent);
-  stroke-width: 1.2;
+.steptrace :is(.steptrace__gs-room, .steptrace__gs-building) {
+  stroke: var(--_chrome-border);
 }
 
 .steptrace .steptrace__gs-street {
@@ -209,9 +212,9 @@
 }
 
 .steptrace .steptrace__gs-closure {
-  fill: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
+  fill: color-mix(in srgb, var(--_amber) 16%, var(--st-page, var(--_surface)));
   stroke: var(--_amber);
-  stroke-width: 1.8;
+  stroke-width: var(--_stroke-emphasis);
   stroke-dasharray: 5 4;
 }
 

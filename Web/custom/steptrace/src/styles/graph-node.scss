@@ -24,3 +24,16 @@
   text-anchor: middle;
   dominant-baseline: central;
 }
+
+/* A node value shrinks with its glyph count inside the fixed circle instead of
+   touching the stroke; one glyph keeps the full label size. */
+.steptrace
+  :is(.steptrace__node .steptrace__id, .steptrace__gs-node-label, .steptrace__graph-rep-node text),
+.steptrace text[style*="--_glyphs"] {
+  /* steptrace-exception: node-label-glyph-fit | category=geometry | rationale=fits multi-glyph values inside fixed node circles with padding | evidence=Web/custom/steptrace/src/graph-node.ts */
+  font-size: clamp(
+    0.5625rem,
+    calc(var(--_graph-node-size) * 0.54 / (var(--_glyphs, 1) * 0.6)),
+    var(--_type-xs)
+  );
+}

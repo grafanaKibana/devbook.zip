@@ -1,4 +1,5 @@
-import { el, makeLegend, setStatus, statusEl, successMarker } from "../render"
+import { setGraphNodeLabel } from "../graph-node"
+import { el, makeLegend, setStatus, statusEl } from "../render"
 import type { StepTraceConfig, StepTraceView, VisualFamily } from "../types"
 
 export type PrefixCharacterOperation = "insert" | "prefix" | "search" | "build failures" | "scan"
@@ -418,12 +419,14 @@ export function makePrefixCharacterView(
     edgeElements.set(edge.id, { element, role })
   }
 
-  const nodeElements = new Map<string, { group: SVGGElement; terminal: SVGSVGElement }>()
+  const nodeElements = new Map<string, { group: SVGGElement; terminal: SVGCircleElement }>()
   for (const node of topology.nodes) {
     const group = document.createElementNS(SVGNS, "g")
     const circle = document.createElementNS(SVGNS, "circle")
     const label = document.createElementNS(SVGNS, "text")
-    const terminal = successMarker("steptrace__prefix-terminal")
+    const terminal = document.createElementNS(SVGNS, "circle")
+    terminal.setAttribute("class", "steptrace__prefix-terminal")
+    terminal.setAttribute("r", "22")
     group.setAttribute("class", "steptrace__prefix-node")
     group.setAttribute("transform", `translate(${node.x} ${node.y})`)
     group.setAttribute("aria-hidden", "true")
@@ -431,13 +434,8 @@ export function makePrefixCharacterView(
     circle.setAttribute("r", "18")
     label.setAttribute("text-anchor", "middle")
     label.setAttribute("dominant-baseline", "central")
-    label.setAttribute("dy", "0.04em")
-    label.textContent = node.label
-    terminal.setAttribute("x", "10")
-    terminal.setAttribute("y", "-22")
-    terminal.setAttribute("width", "13.2")
-    terminal.setAttribute("height", "13.2")
-    group.append(circle, label, terminal)
+    setGraphNodeLabel(label, node.label)
+    group.append(terminal, circle, label)
     svg.append(group)
     nodeElements.set(node.id, { group, terminal })
   }
@@ -464,7 +462,6 @@ export function makePrefixCharacterView(
         state: "terminal",
         label: "Terminal Key",
         swatchClass: "steptrace__swatch steptrace__prefix-swatch",
-        marker: successMarker(),
       },
     ],
     "Prefix character state legend",

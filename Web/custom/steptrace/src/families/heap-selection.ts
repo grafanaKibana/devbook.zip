@@ -1,5 +1,10 @@
 import { el, ICON, makeArrayStrip, makeLegend, setRailLabel, statusEl } from "../render"
-import { GRAPH_NODE_RADIUS_PX, observeFixedSvgNodes, trimGraphEdge } from "../graph-node"
+import {
+  GRAPH_NODE_RADIUS_PX,
+  observeFixedSvgNodes,
+  setGraphNodeLabel,
+  trimGraphEdge,
+} from "../graph-node"
 import type { StepTraceView, VisualFamily, WatchRow } from "../types"
 
 export interface HeapSelectionConfig {
@@ -316,7 +321,7 @@ function createTwoHeapTree(capacity: number, label: string, rootLabel: string) {
       )
       nodes.forEach(({ group, value, tag }, index) => {
         const entry = entries[index]
-        value.textContent = entry ? String(entry.value) : ""
+        setGraphNodeLabel(value, entry ? String(entry.value) : "")
         group.dataset.visible = entry ? "1" : "0"
         if (!entry) group.dataset.state = "empty"
         else if (index === 0) group.dataset.state = "weakest"
@@ -517,7 +522,7 @@ export function makeHeapSelectionView(
     nodes.forEach(({ group, value, rootTag }, index) => {
       const entry = frame.heap[index]
       const visible = entry != null
-      value.textContent = visible ? String(entry.value) : ""
+      setGraphNodeLabel(value, visible ? String(entry.value) : "")
       group.dataset.visible = visible ? "1" : "0"
       group.setAttribute("aria-hidden", visible ? "false" : "true")
       rootTag.dataset.visible = index === 0 && visible ? "1" : "0"

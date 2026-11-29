@@ -1,5 +1,11 @@
-import { GRAPH_NODE_RADIUS_PX, observeFixedSvgNodes, trimGraphEdge } from "../graph-node"
-import { el, successMarker } from "../render"
+import {
+  GRAPH_NODE_HALO_GAP_PX,
+  GRAPH_NODE_RADIUS_PX,
+  observeFixedSvgNodes,
+  setGraphNodeLabel,
+  trimGraphEdge,
+} from "../graph-node"
+import { el } from "../render"
 import type { MountHandle, StepTraceConfig } from "../types"
 import { createStructureShell, onEnter } from "./interactive-structure"
 
@@ -786,7 +792,7 @@ export function mountBinaryTree(
   shell.stage.append(surface)
   const nodeViews = new Map<
     number,
-    { group: SVGGElement; value: SVGTextElement; meta: SVGTextElement; badge: SVGSVGElement }
+    { group: SVGGElement; value: SVGTextElement; meta: SVGTextElement; badge: SVGCircleElement }
   >()
   const edgeViews = new Map<string, SVGLineElement>()
   const input = shell.input(INPUT_LABELS[kind], "Value", 8)
@@ -900,12 +906,9 @@ export function mountBinaryTree(
         const meta = svgEl("text", "steptrace__binary-tree-meta") as SVGTextElement
         meta.setAttribute("text-anchor", "middle")
         meta.setAttribute("y", "22")
-        const badge = successMarker("steptrace__binary-tree-success")
-        badge.setAttribute("x", "7")
-        badge.setAttribute("y", "-22")
-        badge.setAttribute("width", "12")
-        badge.setAttribute("height", "12")
-        group.append(circle, value, meta, badge)
+        const badge = svgEl("circle", "steptrace__binary-tree-success") as SVGCircleElement
+        badge.setAttribute("r", String(GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX))
+        group.append(badge, circle, value, meta)
         nodeLayer.append(group)
         view = { group, value, meta, badge }
         nodeViews.set(entry.node.key, view)
@@ -932,7 +935,7 @@ export function mountBinaryTree(
             ? `Key ${entry.node.key}, ${entry.node.color}`
             : `Key ${entry.node.key}${metadata ? `, ${metadata}` : ""}`,
       )
-      value.textContent = String(entry.node.key)
+      setGraphNodeLabel(value, String(entry.node.key))
       meta.textContent = metadata
       badge.dataset.visible = state.success === entry.node.key ? "1" : "0"
       return { element: group, point: { x: entry.x, y: entry.y } }

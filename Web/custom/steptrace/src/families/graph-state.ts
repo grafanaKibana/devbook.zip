@@ -3,6 +3,7 @@ import {
   GRAPH_NODE_HALO_GAP_PX,
   GRAPH_NODE_RADIUS_PX,
   observeFixedSvgNodes,
+  setGraphNodeLabel,
   trimGraphEdge,
 } from "../graph-node"
 import type {
@@ -871,6 +872,10 @@ export function graphStateSummary(frame: GraphStateFrame) {
     }
     case "residual-flow":
       return `Maximum flow ${frame.detail.totalFlow}.`
+    case "acyclic-dfs":
+      return frame.detail.backEdge
+        ? `Back edge ${frame.detail.backEdge.join("→")} closes a cycle, so no topological order exists.`
+        : `Acyclic. Order ${frame.detail.order.join(" → ")}.`
   }
 }
 
@@ -1016,6 +1021,13 @@ function graphStateLegend(detail: GraphStateDetail) {
         ["Flow", "closed"],
         ["Cut", "goal"],
       ] as const
+    case "acyclic-dfs":
+      return [
+        ["Current", "current"],
+        ["On Stack", "open"],
+        ["Finished", "closed"],
+        ["Back Edge", "rejected"],
+      ] as const
   }
 }
 
@@ -1130,7 +1142,7 @@ export function makeGraphStateView(
         r: nodeRadius,
       })
       const label = svgElement("text", { class: "steptrace__gs-node-label", x: 0, y: 0 })
-      label.textContent = node.label
+      setGraphNodeLabel(label, node.label)
       group.append(title, halo, circle, label)
       if (node.tagSide) {
         const offset = NODE_TAG_OFFSETS[node.tagSide]
@@ -1397,6 +1409,22 @@ export function makeGraphStateView(
             sw: "var(--_violet)",
           },
           { k: "flow", v: String(frame.detail.totalFlow), sw: "var(--_green)" },
+        )
+        break
+      case "acyclic-dfs":
+        rows.push(
+          { k: "stack", v: frame.detail.stack.join(" → ") || "empty", sw: "var(--_amber)" },
+          {
+            k: "order",
+            v: frame.detail.order.join(", ") || "—",
+            sw: "var(--_green)",
+            hint: "Reverse finish order: every cell appears before the cells it feeds.",
+          },
+          {
+            k: "cycle",
+            v: frame.detail.backEdge ? frame.detail.backEdge.join("→") : "none",
+            sw: "var(--_red)",
+          },
         )
         break
       case "heuristic-search":

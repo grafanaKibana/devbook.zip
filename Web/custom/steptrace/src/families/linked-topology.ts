@@ -4,7 +4,7 @@ import {
   observeFixedSvgNodes,
   trimGraphEdge,
 } from "../graph-node"
-import { el, makeLegend, setRailLabel, statusEl, successMarker } from "../render"
+import { el, makeLegend, setRailLabel, statusEl } from "../render"
 import type { MountHandle, StepTraceView, VisualFamily, WatchRow } from "../types"
 import { createIndexedBoard, createStructureShell, onEnter } from "./interactive-structure"
 
@@ -575,9 +575,6 @@ export function makeLinkedTopologyView(
       item.style.setProperty("--_linked-y", String(position.y))
       item.dataset.node = node.id
       item.textContent = node.id
-      const result = el("span", "steptrace__linked-node-result")
-      result.append(successMarker())
-      item.append(result)
       canvas.append(item)
       return [node.id, item] as const
     }),

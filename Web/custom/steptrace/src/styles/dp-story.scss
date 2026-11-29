@@ -163,6 +163,7 @@
 
 .steptrace .steptrace__coin-attempt[data-state="best"] {
   background: color-mix(in srgb, var(--_green) 11%, var(--_story-cell));
+  box-shadow: inset 0 0 0 var(--_stroke-emphasis) var(--_green);
 }
 
 .steptrace .steptrace__coin-attempt[data-state="dead"] {
@@ -228,20 +229,6 @@
     color var(--_tween) ease;
 }
 
-.steptrace .steptrace__dp-story-success {
-  position: absolute;
-  inset-block-start: var(--_space-1);
-  inset-inline-end: var(--_space-1);
-  display: none;
-  inline-size: 0.78rem;
-  block-size: 0.78rem;
-}
-
-.steptrace .steptrace__amount-cell[data-state="best"] .steptrace__dp-story-success,
-.steptrace .steptrace__warehouse-matrix td[data-state="best"] .steptrace__dp-story-success {
-  display: block;
-}
-
 .steptrace .steptrace__amount-cell + .steptrace__amount-cell {
   border-left: var(--_stroke-hair) solid var(--_story-border);
 }
@@ -272,6 +259,7 @@
 .steptrace .steptrace__amount-cell[data-state="best"] {
   background: color-mix(in srgb, var(--_green) 13%, var(--_story-cell));
   color: var(--_strong-fill-text);
+  box-shadow: inset 0 0 0 var(--_stroke-emphasis) var(--_green);
 }
 
 .steptrace .steptrace__warehouse-matrix {
@@ -368,7 +356,6 @@
 
 .steptrace .steptrace__warehouse-matrix td[data-state="repeated"] {
   background-color: color-mix(in srgb, var(--_violet) 13%, var(--_story-cell)) !important;
-  color: var(--_violet);
 }
 
 .steptrace .steptrace__warehouse-matrix td[data-state="dependency"] {
@@ -382,6 +369,7 @@
 .steptrace .steptrace__warehouse-matrix td[data-state="best"] {
   background-color: color-mix(in srgb, var(--_green) 13%, var(--_story-cell)) !important;
   color: var(--_strong-fill-text);
+  box-shadow: inset 0 0 0 var(--_stroke-emphasis) var(--_green);
 }
 
 .steptrace .steptrace__warehouse-footer {
