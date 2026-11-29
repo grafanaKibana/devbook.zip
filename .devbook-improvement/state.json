@@ -22992,11 +22992,11 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 427.2546188,
+    "elapsed_seconds": 451.74350030000005,
     "calls_reserved": 8,
-    "responses_received": 7,
+    "responses_received": 8,
     "attempted_paths": [
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
       "Vault/Home/Programming/NET/Runtime/Garbage Collector.md",
@@ -25210,7 +25210,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:52:00.016778Z",
+    "checkpoint_at": "2026-11-29T20:52:24.505660Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -64856,6 +64856,135 @@
       "Vault/Home/Programming/NET/CSharp/Concurrency and Parallelism/Locking.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-11-29T20:51:54.310678Z"
+    "prepared_at": "2026-11-29T20:51:54.310678Z",
+    "review_evidence": {
+      "raw_review": {
+        "verdict": "CLEAN",
+        "overall_reason": "The whole note was audited independently. Its technical claims are accurate, its explanation order is sound, and its cards are focused. The keep is justified.",
+        "notes": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Concurrency and Parallelism/Locking.md",
+            "verdict": "CLEAN",
+            "summary": "The note covers lock lowering to Monitor, the .NET 9 Lock type, reentrancy, the await restriction and the alternatives, with an example, pitfalls and a tradeoff comparison. The facts match the C# lock statement documentation, the order runs from mechanism to example to pitfalls to decision, and the cards are single-task and answer-first. The two semicolons in card answers are untouched, non-misleading polish and are not blocking.",
+            "page_type": "Concept: Programming/.NET note. Typed frontmatter, optional Questions and References present, no special-page rules apply.",
+            "current_text_evidence": [
+              {
+                "quote": "`lockTaken` records whether `Monitor.Enter` succeeded.",
+                "line_start": 38,
+                "reason": "Correctly explains why the finally block checks lockTaken, matching the documented Monitor.Enter(obj, ref lockTaken) lowering."
+              },
+              {
+                "quote": "the statement uses `Lock.EnterScope()` and disposes its `ref struct` scope at the closing brace",
+                "line_start": 42,
+                "reason": "Accurate C# 13 / .NET 9 lowering for System.Threading.Lock, with the version condition stated."
+              },
+              {
+                "quote": "Monitor ownership has thread affinity, while a continuation may resume on another thread. The compiler reports CS1996.",
+                "line_start": 81,
+                "reason": "States the correct mechanism and the compiler error for await inside lock, then names the alternative."
+              },
+              {
+                "quote": "`Snapshot` copies the dictionary while protected, then returns data that callers can enumerate after the live lock has been released.",
+                "line_start": 77,
+                "reason": "The example demonstrates the copy-out technique and the explanation matches the code, and both reads and writes use the same gate."
+              },
+              {
+                "quote": "A real process boundary justifies `Mutex`.",
+                "line_start": 92,
+                "reason": "The closing decision rule names the condition that changes the primitive choice, so the note gives engineering judgment as well as description."
+              },
+              {
+                "quote": "> [!qard]- Why can’t a `lock` block contain `await`?",
+                "line_start": 134,
+                "reason": "Dependent behavior-and-why explanation kept as one card, with the mechanism, the consequence and the two alternatives. IDs are preserved."
+              }
+            ],
+            "target_resolution": "JUSTIFIED UNCHANGED",
+            "split_suggestion": "No split: the topic is one coherent concept (lock and its monitor mechanics). Mutex, Semaphore and Deadlocks already have their own notes and are linked rather than duplicated.",
+            "findings": [],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "PASS"
+            }
+          }
+        ],
+        "change_checks": []
+      },
+      "bindings": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Concurrency and Parallelism/Locking.md",
+          "citation_index": 5,
+          "reported_line_start": 134,
+          "resolved_line_start": 124
+        }
+      ],
+      "source_hashes": {
+        "Vault/Home/Programming/NET/CSharp/Concurrency and Parallelism/Locking.md": "84df4b5e0d2c4ef57c42c6abf7105f80370aadb0442375b7dc6e1793c8a5fa5a"
+      },
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    },
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The whole note was audited independently. Its technical claims are accurate, its explanation order is sound, and its cards are focused. The keep is justified.",
+      "notes": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Concurrency and Parallelism/Locking.md",
+          "verdict": "CLEAN",
+          "summary": "The note covers lock lowering to Monitor, the .NET 9 Lock type, reentrancy, the await restriction and the alternatives, with an example, pitfalls and a tradeoff comparison. The facts match the C# lock statement documentation, the order runs from mechanism to example to pitfalls to decision, and the cards are single-task and answer-first. The two semicolons in card answers are untouched, non-misleading polish and are not blocking.",
+          "page_type": "Concept: Programming/.NET note. Typed frontmatter, optional Questions and References present, no special-page rules apply.",
+          "current_text_evidence": [
+            {
+              "quote": "`lockTaken` records whether `Monitor.Enter` succeeded.",
+              "line_start": 38,
+              "reason": "Correctly explains why the finally block checks lockTaken, matching the documented Monitor.Enter(obj, ref lockTaken) lowering."
+            },
+            {
+              "quote": "the statement uses `Lock.EnterScope()` and disposes its `ref struct` scope at the closing brace",
+              "line_start": 42,
+              "reason": "Accurate C# 13 / .NET 9 lowering for System.Threading.Lock, with the version condition stated."
+            },
+            {
+              "quote": "Monitor ownership has thread affinity, while a continuation may resume on another thread. The compiler reports CS1996.",
+              "line_start": 81,
+              "reason": "States the correct mechanism and the compiler error for await inside lock, then names the alternative."
+            },
+            {
+              "quote": "`Snapshot` copies the dictionary while protected, then returns data that callers can enumerate after the live lock has been released.",
+              "line_start": 77,
+              "reason": "The example demonstrates the copy-out technique and the explanation matches the code, and both reads and writes use the same gate."
+            },
+            {
+              "quote": "A real process boundary justifies `Mutex`.",
+              "line_start": 92,
+              "reason": "The closing decision rule names the condition that changes the primitive choice, so the note gives engineering judgment as well as description."
+            },
+            {
+              "quote": "> [!qard]- Why can’t a `lock` block contain `await`?",
+              "line_start": 124,
+              "reason": "Dependent behavior-and-why explanation kept as one card, with the mechanism, the consequence and the two alternatives. IDs are preserved."
+            }
+          ],
+          "target_resolution": "JUSTIFIED UNCHANGED",
+          "split_suggestion": "No split: the topic is one coherent concept (lock and its monitor mechanics). Mutex, Semaphore and Deadlocks already have their own notes and are linked rather than duplicated.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": []
+    }
   }
 }
