@@ -23057,11 +23057,11 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 786.5540751000001,
+    "elapsed_seconds": 820.8526721000001,
     "calls_reserved": 14,
-    "responses_received": 13,
+    "responses_received": 14,
     "attempted_paths": [
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
       "Vault/Home/Programming/NET/Runtime/Garbage Collector.md",
@@ -26528,7 +26528,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:57:59.316239Z",
+    "checkpoint_at": "2026-11-29T20:58:33.614836Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -66330,6 +66330,65 @@
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-11-29T20:57:51.988351Z"
+    "prepared_at": "2026-11-29T20:57:51.988351Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The keep leaves concrete violations of the stored no-semicolons Qard rule in card answers. It also leaves a muddled tail on the closure card. The author's reason for skipping them, that IDs would be at risk, is wrong, because a same-target rewrite keeps the IDs.",
+      "notes": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The prose and technical content are accurate and well ordered. Two card answers still break the stored no-semicolons rule, and the closure card ends with a confusing digression. These can be fixed by editing the answer text in place while keeping the qard-id comments.",
+          "page_type": "Concept note (C# delegates), with Qard cards and References.",
+          "current_text_evidence": [
+            {
+              "quote": "Three details matter at runtime:",
+              "line_start": 53,
+              "reason": "The note body is accurate: handlers run in order, an exception stops the rest, only the last return value is returned, and -= removes the last match. The explanation order is sound and the prose is repetition-light."
+            },
+            {
+              "quote": "That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.",
+              "line_start": 172,
+              "reason": "A semicolon joins two clauses in a Qard answer. This breaks the qard-polish rule no-semicolons, which the keep disposition itself acknowledges."
+            },
+            {
+              "quote": "gives each iteration separate storage; capturing that local preserves the intended value.",
+              "line_start": 199,
+              "reason": "A second semicolon violation. The card also ends with a Select(i => () => Use(i)) aside and a remark about the C#5 foreach change. Neither is needed for the for-loop question, and both make the answer harder to read on a first pass."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: delegates, multicast behavior, variance and closures form one coherent topic. Closures are already separately headed, and the note is not long enough to justify a separate page.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (qard-polish no-semicolons)",
+              "location": "Qard 'In what order does a multicast delegate invoke its methods?' (line 172) and Qard 'Why do callbacks from a `for` loop...' (line 199)",
+              "evidence": "\"combined; a direct multicast invocation\" and \"separate storage; capturing that local\"",
+              "effect": "Both are clear departures from a stored Qard rule in answers that are still live. The keep reason cites ID protection, but a same-target rewrite retains the existing qard-id and metadata, so that reason does not justify leaving the violations.",
+              "fix": "Rewrite both answers in place, keeping the qard-id comments. Join the clauses with 'so' or 'because', or split them into two sentences."
+            },
+            {
+              "severity": "Medium",
+              "dimension": "Clarity",
+              "location": "Qard 'Why do callbacks from a `for` loop...' (line 199)",
+              "evidence": "\"A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call... does not depend on the C#5 change to foreach iteration variables.\"",
+              "effect": "After the complete answer, the card adds an unrelated Select example and a version note about foreach. These distract from the for-loop cause, and the reader has to work out their relevance. The citation is also run inline into the paragraph.",
+              "fix": "Keep the shared-variable cause and the per-iteration local fix. Drop the Select and C#5 digressions, or reduce them to one short sentence. Put the source link on its own line."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "FAIL",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "change_checks": []
+    }
   }
 }
