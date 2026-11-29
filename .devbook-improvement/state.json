@@ -51062,8 +51062,11 @@
     "automatic_export": true,
     "prepared_source_version": 1,
     "prepared_at": "2026-11-29T21:04:25.208922Z",
-    "phase": "prepared",
-    "updated_at": "2026-11-29T21:06:44Z"
+    "phase": "commit_created",
+    "updated_at": "2026-11-29T21:06:56Z",
+    "evidence": {
+      "commit_sha": "243398739cafb0d3f21a816376328a275fb540a0"
+    }
   },
   "export_operations": {
     "8ee974ce274c4cbc": {
