@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Fundamentals/Generics"
 flashcard_uid: "3fc98b91"
 created: "2026-02-18T20:04:43.000Z"
-modified: "2026-11-28T20:47:13.855Z"
+modified: "2026-11-29T20:55:29.480Z"
 published: "2026-07-08T13:14:17.325Z"
 ---
 
@@ -170,7 +170,7 @@ var list = Activator.CreateInstance(closed);
 
 <!-- qard-id: c703a15c-0b75-4e24-ac67-a2f770f82b5c -->
 > [!qard]- Do different closed forms of a generic type share its static fields?
-> No. `Cache<int>` and `Cache<string>` have separate copies of every static field declared on `Cache<T>`. Incrementing `Cache<int>.Count` leaves `Cache<string>.Count` unchanged. This separation follows type identity and does not depend on whether the CLR shares native method code between compatible instantiations. A per-type cache can use it deliberately; a process-wide total must live outside that generic type's per-instantiation state. [Microsoft: generic classes](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes)
+> No. `Cache<int>` and `Cache<string>` have separate copies of every static field declared on `Cache<T>`. Incrementing `Cache<int>.Count` leaves `Cache<string>.Count` unchanged. This separation follows type identity and does not depend on whether the CLR shares native method code between compatible instantiations. A per-type cache can use it deliberately, but a process-wide total must live outside that generic type's per-instantiation state. [C# specification: static and instance members](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/classes)
 
 # References
 
