@@ -23059,7 +23059,7 @@
     "status": "active",
     "phase": "review_completed",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 567.6923975000001,
+    "elapsed_seconds": 574.1785223,
     "calls_reserved": 10,
     "responses_received": 10,
     "attempted_paths": [
@@ -25354,7 +25354,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:54:20.454558Z",
+    "checkpoint_at": "2026-11-29T20:54:26.940683Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -50830,16 +50830,14 @@
         "topic_id": "programming-e6aba2bd",
         "notes": [
           {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
-            "content": "---\ntitle: C# Types\ntopic: [Programming]\nsubtopic: [NET]\ntags: [FolderNote]\npublish: true\nstatus: Established\npriority: Medium\nlevel: [\"4\"]\nqard-deck: \"Programming\"\nqard-topic: \"NET/CSharp/Fundamentals/Types/Types\"\nflashcard_uid: \"a5c39ae2\"\ncreated: \"2026-02-10T16:03:55.000Z\"\nmodified: \"2026-11-28T20:47:13.855Z\"\npublished: \"2026-07-08T13:14:17.329Z\"\n---\n\nA C# type defines what values exist, which operations are valid, and what assignment copies. Value types copy their contained value. Reference types copy a reference to one object. That distinction controls aliasing and equality long before stack-versus-heap details matter.\n\nThe folder separates the main forms. Classes and record classes are reference types. Structs and record structs are value types. Strings, delegates, and events add specialized behavior on top of the same type system.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# Copy and Storage Boundaries\n\n- **Assignment:** a value-type assignment copies every field. Reference fields inside that value still point to the same objects. A reference-type assignment copies the object reference, so both variables can observe mutations to one instance.\n- **Arguments:** parameters are passed by value unless marked `ref`, `out`, or `in`. Passing a reference type by value copies the reference, not the object.\n- **Storage:** a value type is stored inline in whatever holds it: a local variable, a field of a heap object, or an array element. A reference-type variable holds only a reference to an object instance, so the reference and the object are distinct. Where either physically resides is a runtime detail. Declaration kind therefore does not dictate one physical location.\n- **Boxing:** conversion from a value type to `object` or an interface value copies it into a box. Constrained generic calls can often avoid that allocation. Nullable value types box differently: a populated `Nullable<T>` boxes its underlying `T` value, and an empty one converts to a `null` reference without allocating a box.\n\n# Pitfalls\n\n- **Hidden aliases.** Several references can point at one mutable object. Ownership must be clear. Shared models are easier to reason about when immutable.\n- **Mutable value copies.** A property, indexer, or `foreach` variable usually exposes a struct copy. Mutation may be rejected by the compiler or affect only the copy. Readonly structs and whole-value replacement keep that boundary visible.\n- **Equality chosen by accident.** Classes use reference equality unless they define another contract. Record classes and record structs synthesize value equality, while ordinary structs inherit field-based default equality. Domain identity should decide, not syntax convenience.\n\n# Tradeoffs\n\n- **Class or struct:** a class makes shared identity and inheritance available. A struct gives value-copy semantics and can avoid a separate allocation, but large copies and boxing may cost more.\n- **Record class or conventional class:** records fit data whose contents define equality. Identity-rich entities usually need conventional class semantics.\n- **Interface or constrained generic:** an interface value gives runtime polymorphism but boxes a struct. A constrained generic can preserve static typing and avoid the box.\n\n# Examples\n\n```csharp\nvar h = new Holder { Counter = new Counter { Value = 0 } };\n\n// Property access returns a copy of the struct value.\nh.Counter.Inc();\nConsole.WriteLine(h.Counter.Value); // 0\n\n// Fix: replace the whole value after mutation.\nvar c = h.Counter;\nc.Inc();\nh.Counter = c;\nConsole.WriteLine(h.Counter.Value); // 1\n\npublic struct Counter\n{\n    public int Value;\n    public void Inc() => Value++;\n}\n\npublic sealed class Holder\n{\n    public Counter Counter { get; set; }\n}\n```\n\nThe direct `h.Counter.Inc()` call compiles, but it mutates the temporary value returned by the property and then discards that copy. A direct field assignment such as `h.Counter.Value = 1` is rejected with CS1612. Reading the value into `c`, mutating it, and assigning it back persists the change.\n\n# Questions\n\n<!-- qard-id: d8eb59cf-ad2d-43be-954f-44db23f34d38 -->\n> [!qard]- Why does a mutating method in a normal `foreach` leave the stored struct’s fields unchanged?\n> A normal `foreach` copies each struct element into the loop variable. A mutating method changes that copy, but `foreach` never writes it back. The struct stored in the collection therefore keeps its original field values.\n>\n> For an array of `Counter` structs starting at `0`, where `Increment()` increases `Value`:\n>\n> ```csharp\n> foreach (Counter counter in counters)\n> {\n>     counter.Increment();\n> }\n>\n> Console.WriteLine(counters[0].Value);\n> ```\n>\n> The output is `0`. Conceptually, each iteration works like this, where `i` is the element’s index:\n>\n> ```csharp\n> Counter copy = counters[i];\n> copy.Increment();\n> ```\n>\n> There is no `counters[i] = copy` to save the change. This illustrates the copying behavior, rather than exact compiler output.\n>\n> This concerns the struct’s own fields. Objects referenced by those fields can still be shared and changed.\n>\n> Sources: [Microsoft Learn: Iteration statements](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/iteration-statements) · [Microsoft Learn: Value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types)\n\n<!-- qard-id: dcd60e87-bb29-49cf-af0f-d26ef48abfb9 -->\n> [!qard]- How can stored struct elements be updated rather than discarded copies?\n> The stored elements can be updated in two ways. The same read-modify-write-back approach applies to an ordinary struct-valued property:\n>\n> - **Indexed write-back:** a loop by index reads `items[i]` into a local, changes the local and assigns it back to `items[i]`, replacing the whole element value.\n> - **`ref` iteration:** when the collection exposes its elements by reference, as `Span<T>` does, `foreach (ref var item in span)` makes `item` an alias for the stored element, so changes apply in place.\n> \n> Mutable structs make this mistake easy. Immutable structs, updated by creating a new value and assigning it back, keep the copy boundary visible.\n>\n> Sources: [Microsoft Learn: Iteration statements](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/iteration-statements) · [Microsoft Learn: Structure types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct) · [Microsoft Learn: Value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types)\n\n<!-- qard-id: b89f32ef-f23d-488d-a26a-78ebe0051826 -->\n> [!qard]- Where does boxing commonly happen?\n> Wherever a value type is converted to `object` or to an interface type. Everyday cases:\n>\n> - **`object` or `params object[]` parameters:** `logger.LogInformation(\"Id {Id}\", id)`, `string.Format(\"{0}\", 42)`.\n> - **Non-generic collections:** `ArrayList.Add(42)`.\n> - **Interface-typed variables:** `IComparable c = 42;`.\n>\n> Each box is a separate heap allocation holding a copy of the value.\n>\n> Sources: [Microsoft Learn: Boxing and unboxing](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing)\n\n<!-- qard-id: bf1e2746-df7a-49b0-913e-d68d905155df -->\n> [!qard]- How can boxing be reduced on a measured hot path?\n> The conversion to object or an interface value must be removed from the actual call path.\n>\n> - **Generic collections and APIs:** a generic collection such as `List<int>` is specialized for `int`, so adding an element stores the value without converting it to `object`.\n> - **Constrained generics instead of interface-typed parameters:** a method such as `Max<T>(T a, T b) where T : IComparable<T>` can call `CompareTo` on a struct argument without converting it to the interface type, provided the struct itself implements that member.\n> \n> These changes matter mainly in frequently executed code. They justify extra API complexity where profiling shows boxing allocations are significant.\n>\n> Sources: [Microsoft Learn: Boxing and unboxing](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing) · [Microsoft Learn: Nullable value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/nullable-value-types#boxing-and-unboxing) · [Microsoft Learn: Generic classes and methods](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics) · [Microsoft Learn: OpCodes.Constrained](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.opcodes.constrained?view=net-10.0)\n\n<!-- qard-id: d5bda60c-1799-4e4a-ab36-7624ae085e3a -->\n> [!qard]- What is the difference between a class and a struct in C#?\n> A class is a reference type, so a variable holds a reference to an object, while a struct is a value type, so a variable holds the value itself, and most of the differences follow from that.\n>\n> - **Assignment:** assigning a reference type copies the reference, so two variables share one object and a change through one shows through the other. Assigning a value type copies every field, so the copy is independent.\n> - **Storage:** a reference-type object lives on the managed heap. A value lives wherever its variable lives, which is typically the stack for a local, inside the heap object for a class field or array element, and a heap box after conversion to `object` or an interface. A local captured by a lambda, or kept across `await` or `yield`, can end up on the heap too.\n> - **Cost:** a reference type costs a heap allocation per object, but its reference is cheap to copy at any size. A value type needs no separate allocation, but every assignment or argument copies all fields unless the argument is passed with `ref`, `in` or `out`, so large structs are expensive to pass.\n> - **Equality:** by default a reference type compares references, so two objects with the same data are unequal, although `string` and records override that. A value type compares its data, so two values with the same data are equal.\n> - **Null:** a reference-type variable can be `null`, while a value-type variable always holds a value unless it is declared as `Nullable<T>`, such as `int?`.\n> - **Inheritance:** a class can derive from another class, while a struct can only implement interfaces, so a type hierarchy needs classes.\n>\n> Sources: [Microsoft Learn: Structure types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct) · [Microsoft Learn: Value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types) · [Microsoft Learn: Boxing and unboxing](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing) · [Microsoft Learn: Nullable value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/nullable-value-types)\n\n<!-- qard-id: af927579-7373-4eae-bc7a-7147bb85ba59 -->\n> [!qard]- What is a `record`, and what does it add to a class and to a struct in C#?\n> A record is a class or struct declared with `record`, for which the compiler generates equality that compares the data instead of the object's identity, plus other data conveniences that otherwise are written by hand. The generated comparison is not deep, because each member is compared with its own type's equality, so a `List<T>` member is compared by reference.\n>\n> - **Class:** the result of a comparison changes, because a plain class compares references while a record class compares the data, so two objects with the same data become equal.\n> - **Struct:** the result of a comparison stays the same, because a plain struct already compares field values. The gain is a typed `Equals` that avoids the boxing and reflection of the inherited one, the `==` and `!=` that a plain struct lacks, and a hash over all fields, where the inherited `GetHashCode` may use only some of them and so collide more often.\n> - **Mutability:** a record is not automatically immutable. Positional properties of a record class are init-only, so they cannot be reassigned once the object is created, while those of a record struct are settable unless the type is a `readonly record struct`. A record can still declare an ordinary settable property, such as `public int Age { get; set; }`. An init-only property only prevents assigning a new value to the property, so with `record Order(List<string> Items)` the call `order.Items.Add(\"x\")` still changes the list.\n> - **Use:** records suit data carriers such as DTOs, messages and value objects, where equal data means equal objects. Entities with identity, such as Entity Framework entities, usually stay conventional classes.\n> - **Generated:** for both kinds the compiler writes `Equals`, `GetHashCode`, `==`, `!=`, a `ToString` that prints the member values, and for positional syntax such as `record Person(string Name, int Age)` the constructor, a property per parameter and `Deconstruct`.\n>\n> ```csharp\n> // With record: the compiler writes the equality members.\n> public record struct Point(int X, int Y);\n>\n> // Without record: the same members by hand.\n> public struct PlainPoint : IEquatable<PlainPoint>\n> {\n>     public int X, Y;\n>\n>     public bool Equals(PlainPoint p) => X == p.X && Y == p.Y;\n>     public override bool Equals(object? o) => o is PlainPoint p && Equals(p);\n>     public override int GetHashCode() => HashCode.Combine(X, Y);\n>     public static bool operator ==(PlainPoint a, PlainPoint b) => a.Equals(b);\n>     public static bool operator !=(PlainPoint a, PlainPoint b) => !a.Equals(b);\n> }\n> ```\n>\n> Sources: [Microsoft Learn: Records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft Learn: ValueType.Equals](https://learn.microsoft.com/en-us/dotnet/api/system.valuetype.equals) · [Microsoft Learn: ValueType.GetHashCode](https://learn.microsoft.com/en-us/dotnet/api/system.valuetype.gethashcode)\n\n<!-- qard-id: 548e10b7-4586-4ab5-9189-90777fffc9ce -->\n> [!qard]- Why can two anonymous objects compare unequal with `==` but match in `Intersect`?\n> Anonymous types synthesize value-based `Equals` and `GetHashCode`, but do not overload `==`, so that operator compares reference identity. Two separately created anonymous objects with the same property names, types, order, and values in the same assembly therefore compare unequal with `==` but equal with `Equals`. `Intersect` uses the default equality comparer, which uses their generated equality and hash rather than the `==` operator. Each property is compared with its own type's equality, not recursively by arbitrary object contents. [Microsoft: anonymous types](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/anonymous-types)\n\n# References\n\n- [C# type system](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/)\n",
-            "hash": "ae71a85a0e25c659bd398693e63f79f044603330c43ecc10bb0d675597c5f000",
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+            "content": "---\ntopic: [Programming]\nsubtopic: [NET]\nlevel: [\"4\"]\npriority: Medium\nstatus: In Progress\npublish: true\nqard-deck: \"Programming\"\nqard-topic: \"NET/CSharp/Fundamentals/Generics\"\nflashcard_uid: \"3fc98b91\"\ncreated: \"2026-02-18T20:04:43.000Z\"\nmodified: \"2026-11-28T20:47:13.855Z\"\npublished: \"2026-07-08T13:14:17.325Z\"\n---\n\nGenerics parameterize code by type. `List<T>` can store any `T` while the compiler still checks every read and write. That is a stronger contract than accepting `object` and recovering the real type with casts. For value types, generic collections also avoid the boxing required by older object-based APIs.\n\n- `T` is a placeholder for a type chosen by the caller.\n- `List<T>` is an open generic type definition. `List<int>` is a closed constructed type.\n- Constraints (`where T : ...`) are capability contracts that unlock members safely.\n- The runtime specializes generic code for value-type arguments and can share code between reference-type arguments.\n\n# Use Cases\n\n- Collections preserve the element or key type throughout an API.\n- Algorithms can require only the operations they use, such as comparison or numeric operators.\n- Generic result and handler types can keep payload types explicit without duplicating infrastructure.\n\nA generic abstraction should still represent one real behavior. `IRepository<TEntity>` is not useful merely because every entity happens to support create, read, update, and delete operations. Different aggregates often need different contracts.\n\n# Constraints\n\nConstraints tell the compiler what operations are valid for `T`. They also document the smallest capability the algorithm expects.\n\n- `where T : class` - `T` must be a reference type.\n- `where T : struct` - `T` must be a non-nullable value type.\n- `where T : notnull` - nullable analysis warns when a nullable type argument is used.\n- `where T : unmanaged` - `T` is a non-nullable unmanaged type whose fields are also unmanaged. This is not identical to every platform's definition of blittable.\n- `where T : new()` - `T` must have a public parameterless constructor.\n- `where T : BaseType` - `T` must inherit from a specific base type.\n- `where T : ISomeInterface` - `T` must implement a specific interface.\n\n# Variance\n\nVariance controls safe assignment between constructed interface or delegate types when their type arguments are related by inheritance.\n\n- Invariance (default): `List<string>` is not assignable to `List<object>`.\n- Covariance (`out T`): allows a more derived type where a base type is expected for producer-only APIs (for example, `IEnumerable<string>` to `IEnumerable<object>`).\n- Contravariance (`in T`): allows a less derived type where a more derived type is expected for consumer-only APIs (for example, `IComparer<object>` as `IComparer<string>`).\n- Variance is supported on interfaces and delegates marked with `in`/`out`, and only for reference-type substitutions.\n\n```csharp\nIEnumerable<string> names = new List<string> { \"Ada\", \"Linus\" };\nIEnumerable<object> objects = names; // covariance\n\nAction<object> printAny = o => Console.WriteLine(o);\nAction<string> printString = printAny; // contravariance\n\nList<string> list = new();\n// List<object> invalid = list; // does not compile (invariance)\n```\n\n# Example\n\n```csharp\npublic static T CreateAndValidate<T>()\n    where T : EntityBase, IValidatable, new()\n{\n    var value = new T();\n    value.Validate();\n    return value;\n}\n```\n\n# Generic Math (.NET 7+)\n\nGeneric code once had no static contract for operators such as `+`. Static abstract interface members changed that. `INumber<T>` declares numeric operators and identities, so a `where T : INumber<T>` constraint makes arithmetic available on the type parameter.\n\n```csharp\npublic static T Sum<T>(ReadOnlySpan<T> values) where T : INumber<T>\n{\n    T total = T.Zero;\n    foreach (var v in values) total += v;   // operators resolved via the interface\n    return total;\n}\n```\n\nThe same static-member mechanism supports contracts such as `IParsable<TSelf>`, where parsing belongs to the type rather than an instance.\n\n# Reflection over Generics\n\nAn open generic such as `List<>` has unassigned type parameters and cannot be instantiated. Reflection can close it at runtime with `MakeGenericType`. Generic methods use `MakeGenericMethod`.\n\n```csharp\nType closed = typeof(List<>).MakeGenericType(itemType); // e.g. List<Order>\nvar list = Activator.CreateInstance(closed);\n```\n\n`where T : struct, Enum` admits enum value types, while `allows ref struct` tells the compiler that a type argument may be stack-only. Code using that anti-constraint must obey the ref-safety rules for every possible `T`.\n\n# Pitfalls\n\n- An unconstrained `T` exposes only operations valid for every type. The smallest constraint that the algorithm actually needs makes the required operations available without internal casts.\n- **Static state belongs to each closed type.** `Cache<int>` and `Cache<string>` receive separate copies of a `static` field declared on `Cache<T>`.\n- **Value-type specialization can grow native code.** Separate value-type instantiations can produce separate JIT-compiled bodies. The specialization avoids the boxing that `object`-based storage requires and preserves value semantics, but many large instantiations increase startup and code-size costs.\n- `default(T)` is `null` for reference types and zero-initialized data for value types. Either result may look valid in a domain model, so absence should have an explicit contract.\n- A concrete base-class constraint couples the abstraction to one hierarchy. A behavioral interface avoids that coupling when inheritance is not itself part of the requirement.\n\n# Tradeoffs\n\n- **Generics versus `object`.** Non-generic collections box value types when storing them as `object`. `List<int>` keeps integers unboxed and removes casts at the read boundary.\n- **Generics versus inheritance.** A generic API carries a concrete type argument through compile-time checks. Inheritance allows one base reference to dispatch to different runtime implementations. The choice is about when variation is known, not a blanket performance rule.\n- **Specialization versus code sharing.** The CLR normally specializes code for value-type arguments and shares compatible code for reference-type arguments. This balances value-type performance against native code size.\n\n# Questions\n\n<!-- qard-id: 051626ec-488b-484a-affe-9b09e168fb5e -->\n> [!qard]- What do generics add to a C# API?\n> Generics let one implementation take a type as a parameter. The same code then works with many types, while the compiler still checks the type of every value that goes in or comes out.\n>\n> Compared with an API that accepts `object`:\n>\n> - **Type safety:** an `object`-based API needs casts on the way out, so a wrong type fails only at runtime. A `List<string>` instead rejects an `int` at compile time and returns strings without casts.\n> - **No storage boxing for value types:** an `object`-based collection boxes each `int` it stores, while `List<int>` stores the integers directly. Generic code can still box a value-type `T` through conversions, such as converting it to `object` or to an interface type.\n> \n> **Constraints** such as `where T : IComparable<T>` narrow which type arguments are allowed. In return, the generic code may use the members that the constraint guarantees, such as `CompareTo`.\n>\n> [Microsoft: generic types and methods](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics) · [Microsoft: constraints on type parameters](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters) · [C# specification: boxing conversions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/conversions#1029-boxing-conversions)\n\n<!-- qard-id: 96d2fdb0-3c95-4eb1-91da-258a4574cde2 -->\n> [!qard]- Why does `IEnumerable<string>` assign to `IEnumerable<object>`, but `List<string>` does not assign to `List<object>`?\n> `IEnumerable<T>` declares its type parameter covariant (`out T`), so the conversion is allowed. `List<T>` is invariant, so it is not.\n>\n> - **`IEnumerable<string>` as `IEnumerable<object>`:** the interface only hands `T` values out. Every string read from the sequence is also an object, so reading strings as objects is safe.\n> - **`List<string>` as `List<object>`:** `List<T>` also takes `T` values in, for example through `Add`. If the conversion were allowed, code could add an `int` through the `List<object>` reference, and the original `List<string>` would then hold a non-string.\n> \n> Variance also has to be declared, and C# allows it only on generic interfaces and delegates. A generic class such as `List<T>` is therefore always invariant, whatever its members do.\n>\n> [Microsoft: covariance and contravariance](https://learn.microsoft.com/en-us/dotnet/standard/generics/covariance-and-contravariance)\n\n<!-- qard-id: 222e6ef2-bb7d-4c83-b731-ffd892537b23 -->\n> [!qard]- When should a generic interface type parameter be marked `out` or `in`?\n> A type parameter can be marked `out` when the interface only produces `T`, and `in` when it only consumes `T`. When `T` flows both in and out, it stays invariant.\n>\n> | Marking | Where `T` may appear | Conversion it enables |\n> |---|---|---|\n> | `out` (covariant) | Only in output positions, such as method return types | A more derived type argument can stand in for a less derived one: `IEnumerable<string>` converts to `IEnumerable<object>` |\n> | `in` (contravariant) | Only in input positions, such as method parameter types | A less derived type argument can stand in for a more derived one: `IComparer<object>` converts to `IComparer<string>` |\n> | None (invariant) | In both input and output positions | No conversion, because either direction would allow an unsafe read or write |\n>\n> The compiler enforces these positions, so it accepts a variant marking only when the interface's members keep it safe.\n>\n> Variance conversions work only when the type arguments are reference types. `IEnumerable<int>` does not convert to `IEnumerable<object>`, because a value-type argument makes the constructed type invariant.\n>\n> [Microsoft: covariance and contravariance](https://learn.microsoft.com/en-us/dotnet/standard/generics/covariance-and-contravariance)\n\n<!-- qard-id: dd86df45-1404-46cf-8c09-84cb046ef4f3 -->\n> [!qard]- A generic method uses `default(T)` as a fallback. Why can this be dangerous?\n> `default(T)` is not one fixed value. It is `null` when `T` is a reference type, and a zero-initialized value such as `0` or `false` when `T` is a value type. Those values can also be legitimate data, so returning `default(T)` to signal that nothing was found or that something failed makes absence look like a real result.\n>\n> For example, a `GetOrDefault<T>` method that returns `default(T)` for a missing key returns `0` when `T` is `int`. A caller then cannot tell a missing entry from a stored `0`.\n>\n> When that distinction matters, the API reports absence separately from the value:\n>\n> - **`Try` method:** returns `bool` for success and the value through an `out T` parameter.\n> - **Result type:** carries the success or failure state together with the value.\n> - **Nullable contract:** returns `T?`, with `null` meaning absence. This works only when `null` is never legitimate data and the return type can actually hold `null` for the type argument. For a value type that requires `Nullable<T>`, for example `T?` under a `where T : struct` constraint, whose `HasValue` separates a missing entry from a stored `0`. With an unconstrained `T`, `T?` adds no null state for a value-type argument, so `GetOrDefault<int>` would still return `0`.\n> \n> [Microsoft: default keyword](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/default) · [Microsoft: nullable value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/nullable-value-types)\n\n<!-- qard-id: c703a15c-0b75-4e24-ac67-a2f770f82b5c -->\n> [!qard]- Do different closed forms of a generic type share its static fields?\n> No. `Cache<int>` and `Cache<string>` have separate copies of every static field declared on `Cache<T>`. Incrementing `Cache<int>.Count` leaves `Cache<string>.Count` unchanged. This separation follows type identity and does not depend on whether the CLR shares native method code between compatible instantiations. A per-type cache can use it deliberately; a process-wide total must live outside that generic type's per-instantiation state. [Microsoft: generic classes](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes)\n\n# References\n\n- [Generics in C#](https://learn.microsoft.com/dotnet/csharp/programming-guide/generics/)\n- [Covariance and contravariance in C#](https://ericlippert.com/2007/10/16/covariance-and-contravariance-in-c-part-1/)\n",
+            "hash": "f0c0c3b36cd5c2e3b7a0eb139c04372ef89fa760093f0992b3ee2888d32c3c55",
             "topic": "Programming",
             "violations": [],
-            "needs_fixing_ids": [
-              "b89f32ef-f23d-488d-a26a-78ebe0051826"
-            ],
-            "repair_input_hash": "3f3d78dd892b246fda2bdbd40d052fbb60ac1b5d36b820082ddddd441e778157",
-            "selection_reason": "changed"
+            "needs_fixing_ids": [],
+            "repair_input_hash": "",
+            "selection_reason": "new"
           }
         ],
         "feedback": [],
@@ -50850,76 +50848,151 @@
       },
       "proposal": {
         "version": 1,
-        "edits": [],
+        "edits": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+            "expected_hash": "f0c0c3b36cd5c2e3b7a0eb139c04372ef89fa760093f0992b3ee2888d32c3c55",
+            "before": "<!-- qard-id: c703a15c-0b75-4e24-ac67-a2f770f82b5c -->\n> [!qard]- Do different closed forms of a generic type share its static fields?\n> No. `Cache<int>` and `Cache<string>` have separate copies of every static field declared on `Cache<T>`. Incrementing `Cache<int>.Count` leaves `Cache<string>.Count` unchanged. This separation follows type identity and does not depend on whether the CLR shares native method code between compatible instantiations. A per-type cache can use it deliberately; a process-wide total must live outside that generic type's per-instantiation state. [Microsoft: generic classes](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes)",
+            "after": "<!-- qard-id: c703a15c-0b75-4e24-ac67-a2f770f82b5c -->\n> [!qard]- Do different closed forms of a generic type share its static fields?\n> No. `Cache<int>` and `Cache<string>` have separate copies of every static field declared on `Cache<T>`. Incrementing `Cache<int>.Count` leaves `Cache<string>.Count` unchanged. This separation follows type identity and does not depend on whether the CLR shares native method code between compatible instantiations. A per-type cache can use it deliberately, but a process-wide total must live outside that generic type's per-instantiation state. [Microsoft: generic classes](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes)",
+            "reason": "Replaces the semicolon joining two clauses with a conjunction, as the Qard writing rule requires. Meaning is unchanged.",
+            "kind": "rewrite",
+            "learning_target": "same",
+            "essential_meanings": [
+              "Each closed constructed type has its own copy of static fields",
+              "Separation follows type identity, not native code sharing",
+              "A process-wide total must be stored outside the generic type"
+            ],
+            "sources": [
+              {
+                "url": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes",
+                "claim": "Static members of a generic class are separate per closed constructed type.",
+                "version": "not version-specific"
+              }
+            ],
+            "feedback_keys": [],
+            "problem": "The static-field card joins two clauses with a semicolon, which the stored Qard rule forbids.",
+            "reader_benefit": "The answer reads in plain flowing prose and follows the card style rules, with no change in technical content."
+          }
+        ],
         "dispositions": [
           {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
-            "outcome": "keep",
-            "reason": "I read the whole note against its cards and Microsoft's documented C# behavior. The flagged boxing card is accurate. The `object`/`params object[]` logger call, `string.Format`, `ArrayList.Add` and `IComparable c = 42` all convert a value type to `object` or an interface, which allocates a box with a copy. The card answers first, reasons correctly and cites Boxing and unboxing. The prose agrees with the cards on the points checked. Assignment copies, readonly-struct copy behavior and the CS1612 example are correct. The `Nullable<T>` boxing rule is correct. Reference equality for classes versus synthesized equality for records and structs is correct. The class-versus-struct card correctly says storage depends on where the variable lives. The foreach, write-back and `ref` iteration cards are consistent with the C# iteration rules. The record card correctly says records are not automatically immutable and that member equality is not deep. The anonymous-type card correctly says `==` is not overloaded. The cards are non-overlapping and each tests one gradeable task. The reference list is a single canonical Microsoft source. No factual defect, voice problem or card-granularity problem was found, and no known violations are open. Edits would be cosmetic churn."
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+            "outcome": "changed",
+            "reason": "Audited the whole note: constraints, variance (interface and delegate only, reference-type arguments), generic math, static state per closed type, default(T) and the cards are technically accurate and consistent with the Microsoft docs. The only defect found was a semicolon in one card answer, which breaks the stored no-semicolons rule. It is fixed with a conjunction, and the card keeps its ID."
           }
         ],
         "feedback": []
       },
       "source_hashes": {
-        "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md": "ae71a85a0e25c659bd398693e63f79f044603330c43ecc10bb0d675597c5f000"
+        "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md": "f0c0c3b36cd5c2e3b7a0eb139c04372ef89fa760093f0992b3ee2888d32c3c55"
       },
       "feedback_keys": [],
       "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
       "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "repair_inputs": {
-        "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md": "3f3d78dd892b246fda2bdbd40d052fbb60ac1b5d36b820082ddddd441e778157"
+        "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md": ""
       },
       "prepared_source_version": 1,
-      "prepared_at": "2026-11-29T20:45:45.524977Z",
+      "prepared_at": "2026-11-29T20:53:34.042413Z",
+      "primary_sources": {
+        "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes": "---\nlayout: Conceptual\ntitle: Generic Classes - C# | Microsoft Learn\ncanonicalUrl: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes\napiPlatform: dotnet\nauthor: BillWagner\nbreadcrumb_path: /dotnet/breadcrumb/toc.json\nfeedback_system: OpenSource\nfeedback_product_url: https://aka.ms/feedback/report?space=61\nms.author: wiwagn\nms.devlang: csharp\nms.service: dotnet-csharp\nms.topic: concept-article\nshow_latex: true\nuhfHeaderId: MSDocsHeader-DotNetCSharp\nms.subservice: fundamentals\ndescription: Learn about generic classes used in collections like linked lists, hash tables, stacks, queues, and trees.\nms.date: 2015-07-20T00:00:00.0000000Z\nlocale: en-us\ndocument_id: c0dc56d1-11c0-6d67-4b1f-097579060aed\ndocument_version_independent_id: 425af41b-cf95-94f8-b729-091a9d6bc610\nupdated_at: 2026-03-30T21:10:00.0000000Z\noriginal_content_git_url: https://github.com/dotnet/docs/blob/live/docs/csharp/programming-guide/generics/generic-classes.md\ngitcommit: https://github.com/dotnet/docs/blob/156931bb4ec1e81b028c76ea983553f2e9778bdd/docs/csharp/programming-guide/generics/generic-classes.md\ngit_commit_id: 156931bb4ec1e81b028c76ea983553f2e9778bdd\nsite_name: Docs\ndepot_name: VS.core-docs\npage_type: conceptual\ntoc_rel: ../../toc.json\npdf_url_template: https://learn.microsoft.com/pdfstore/en-us/VS.core-docs/{branchName}{pdfName}\nfeedback_help_link_type: ''\nfeedback_help_link_url: ''\nsearch.mshattr.devlang: csharp\nword_count: 764\nasset_id: csharp/programming-guide/generics/generic-classes\nmoniker_range_name: \nmonikers: []\nitem_type: Content\nsource_path: docs/csharp/programming-guide/generics/generic-classes.md\ncmProducts:\n- https://authoring-docs-microsoft.poolparty.biz/devrel/7696cda6-0510-47f6-8302-71bb5d2e28cf\n- https://authoring-docs-microsoft.poolparty.biz/devrel/a3955c7b-f5ee-420d-aff5-d7119738f38b\nspProducts:\n- https://authoring-docs-microsoft.poolparty.biz/devrel/69c76c32-967e-4c65-b89a-74cc527db725\n- https://authoring-docs-microsoft.poolparty.biz/devrel/b31948f4-2f38-404b-ac93-c3c8c5b3ae33\nplatformId: 67a3886e-8912-798e-c4d2-1615764147e7\n---\n\n# Generic Classes - C# | Microsoft Learn\n\nGeneric classes encapsulate operations that are not specific to a particular data type. The most common use for generic classes is with collections like linked lists, hash tables, stacks, queues, trees, and so on. Operations such as adding and removing items from the collection are performed in basically the same way regardless of the type of data being stored.\r\n\r\nFor most scenarios that require collection classes, the recommended approach is to use the ones provided in the .NET class library. For more information about using these classes, see [Generic Collections in .NET](../../../standard/generics/collections).\r\n\r\nTypically, you create generic classes by starting with an existing concrete class, and changing types into type parameters one at a time until you reach the optimal balance of generalization and usability. When creating your own generic classes, important considerations include the following:\r\n\r\n- Which types to generalize into type parameters.\r\n\r\n    As a rule, the more types you can parameterize, the more flexible and reusable your code becomes. However, too much generalization can create code that is difficult for other developers to read or understand.\r\n- What constraints, if any, to apply to the type parameters (See [Constraints on Type Parameters](constraints-on-type-parameters)).\r\n\r\n    A good rule is to apply the maximum constraints possible that will still let you handle the types you must handle. For example, if you know that your generic class is intended for use only with reference types, apply the class constraint. That will prevent unintended use of your class with value types, and will enable you to use the `as` operator on `T`, and check for null values.\r\n- Whether to factor generic behavior into base classes and subclasses.\r\n\r\n    Because generic classes can serve as base classes, the same design considerations apply here as with non-generic classes. See the rules about inheriting from generic base classes later in this topic.\r\n- Whether to implement one or more generic interfaces.\r\n\r\n    For example, if you are designing a class that will be used to create items in a generics-based collection, you may have to implement an interface such as [IComparable&lt;T&gt;](/en-us/dotnet/api/system.icomparable-1) where `T` is the type of your class.\r\n\r\nFor an example of a simple generic class, see [Introduction to Generics](../../fundamentals/types/generics).\r\n\r\nThe rules for type parameters and constraints have several implications for generic class behavior, especially regarding inheritance and member accessibility. Before proceeding, you should understand some terms. For a generic class `Node<T>`, client code can reference the class either by specifying a type argument - to create a closed constructed type (`Node<int>`); or by leaving the type parameter unspecified - for example when you specify a generic base class, to create an open constructed type (`Node<T>`). Generic classes can inherit from concrete, closed constructed, or open constructed base classes:\r\n\r\n```csharp\r\nclass BaseNode { }\r\nclass BaseNodeGeneric<T> { }\r\n\r\n// concrete type\r\nclass NodeConcrete<T> : BaseNode { }\r\n\r\n//closed constructed type\r\nclass NodeClosed<T> : BaseNodeGeneric<int> { }\r\n\r\n//open constructed type\r\nclass NodeOpen<T> : BaseNodeGeneric<T> { }\r\n```\r\n\r\nNon-generic, in other words, concrete, classes can inherit from closed constructed base classes, but not from open constructed classes or from type parameters because there is no way at run time for client code to supply the type argument required to instantiate the base class.\r\n\r\n```csharp\r\n//No error\r\nclass Node1 : BaseNodeGeneric<int> { }\r\n\r\n//Generates an error\r\n//class Node2 : BaseNodeGeneric<T> {}\r\n\r\n//Generates an error\r\n//class Node3 : T {}\r\n```\r\n\r\nGeneric classes that inherit from open constructed types must supply type arguments for any base class type parameters that are not shared by the inheriting class, as demonstrated in the following code:\r\n\r\n```csharp\r\nclass BaseNodeMultiple<T, U> { }\r\n\r\n//No error\r\nclass Node4<T> : BaseNodeMultiple<T, int> { }\r\n\r\n//No error\r\nclass Node5<T, U> : BaseNodeMultiple<T, U> { }\r\n\r\n//Generates an error\r\n//class Node6<T> : BaseNodeMultiple<T, U> {}\r\n```\r\n\r\nGeneric classes that inherit from open constructed types must specify constraints that are a superset of, or imply, the constraints on the base type:\r\n\r\n```csharp\r\nclass NodeItem<T> where T : System.IComparable<T>, new() { }\r\nclass SpecialNodeItem<T> : NodeItem<T> where T : System.IComparable<T>, new() { }\r\n```\r\n\r\nGeneric types can use multiple type parameters and constraints, as follows:\r\n\r\n```csharp\r\nclass SuperKeyType<K, V, U>\r\n    where U : System.IComparable<U>\r\n    where V : new()\r\n{ }\r\n```\r\n\r\nOpen constructed and closed constructed types can be used as method parameters:\r\n\r\n```csharp\r\nvoid Swap<T>(List<T> list1, List<T> list2)\r\n{\r\n    //code to swap items\r\n}\r\n\r\nvoid Swap(List<int> list1, List<int> list2)\r\n{\r\n    //code to swap items\r\n}\r\n```\r\n\r\nIf a generic class implements an interface, all instances of that class can be cast to that interface.\r\n\r\nGeneric classes are invariant. In other words, if an input parameter specifies a `List<BaseClass>`, you will get a compile-time error if you try to provide a `List<DerivedClass>`."
+      },
       "review_evidence": {
         "raw_review": {
-          "verdict": "CLEAN",
-          "overall_reason": "The note has no edits. My independent read found no factual error, rule violation or card-granularity problem. The keep is justified, and the flagged boxing card is accurate.",
+          "verdict": "CHANGES REQUIRED",
+          "overall_reason": "The semicolon fix is correct and the rest of the note is accurate. However, the proposal's only source claim, that static members are separate per closed constructed type, is not established by the cited Microsoft generic-classes page. It also remains as the answer-side source on the card, so the claim stays unsupported.",
           "notes": [
             {
-              "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
-              "verdict": "CLEAN",
-              "summary": "The whole note is accurate and well ordered. It opens with the value/reference copy distinction, then covers copy and storage, pitfalls, tradeoffs, one worked CS1612 example, and non-overlapping cards. The flagged boxing card is correct and answers first. No concrete defect was found, so an edit would be cosmetic churn.",
-              "page_type": "FolderNote: Datacore folder map is protected. Concept-style prose with optional Questions and References. Cards are qard callouts with protected IDs.",
+              "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+              "verdict": "CHANGES REQUIRED",
+              "summary": "The note is accurate and well ordered, and the semicolon fix in the static-field card is correct. The cited source for that card, and for the proposal's source claim, is the Microsoft generic-classes page, which says nothing about static fields. A source that supports the claim is needed.",
+              "page_type": "Concept note (C# generics). Typed frontmatter, Questions and References are present. Qard IDs are preserved.",
               "current_text_evidence": [
                 {
-                  "quote": "That distinction controls aliasing and equality long before stack-versus-heap details matter.",
-                  "line_start": 18,
-                  "reason": "The opening states the operating idea and boundary before any storage detail."
+                  "quote": "A per-type cache can use it deliberately, but a process-wide total must live outside that generic type's per-instantiation state.",
+                  "line_start": 163,
+                  "reason": "The semicolon is replaced by a conjunction, and the meaning and the card ID are unchanged."
                 },
                 {
-                  "quote": "Where either physically resides is a runtime detail. Declaration kind therefore does not dictate one physical location.",
-                  "line_start": 31,
-                  "reason": "The storage claim is correctly hedged and agrees with the class-versus-struct card."
+                  "quote": "Variance is supported on interfaces and delegates marked with `in`/`out`, and only for reference-type substitutions.",
+                  "line_start": 55,
+                  "reason": "The variance boundary is stated accurately and is consistent with the variance cards."
                 },
                 {
-                  "quote": "The direct `h.Counter.Inc()` call compiles, but it mutates the temporary value returned by the property and then discards that copy.",
-                  "line_start": 73,
-                  "reason": "The example explains the actual mechanism. CS1612 applies to the direct field assignment, which is accurate."
+                  "quote": "`default(T)` is not one fixed value.",
+                  "line_start": 148,
+                  "reason": "This card is accurate and explains why `T?` needs a `struct` constraint to carry a null state for value types."
                 },
                 {
-                  "quote": "Wherever a value type is converted to `object` or to an interface type.",
-                  "line_start": 117,
-                  "reason": "The flagged boxing card leads with a direct answer in the question's terms."
-                },
-                {
-                  "quote": "Each box is a separate heap allocation holding a copy of the value.",
-                  "line_start": 123,
-                  "reason": "The card gives the cost and mechanism. Its examples (logger params object[], string.Format, ArrayList.Add, IComparable c = 42) all box a value type, and it cites Boxing and unboxing."
-                },
-                {
-                  "quote": "A record is not automatically immutable.",
-                  "line_start": 157,
-                  "reason": "The record card gives the correct init-only versus record-struct settable distinction and shows that an init-only property does not make a referenced list immutable."
+                  "quote": "Non-generic collections box value types when storing them as `object`.",
+                  "line_start": 115,
+                  "reason": "The tradeoff is correct and consistent with the first card."
                 }
               ],
-              "target_resolution": "JUSTIFIED UNCHANGED",
-              "split_suggestion": "No split: the note is one coherent topic (C# value versus reference type behavior) whose prose and cards depend on each other. The subtopics already live in sibling notes.",
-              "findings": [],
-              "source_checks": [],
-              "rejection_equivalence": [],
+              "target_resolution": "UNRESOLVED",
+              "split_suggestion": "No split: the topic is coherent and compact, and variance, constraints and generic math all belong to generics.",
+              "findings": [
+                {
+                  "severity": "Medium",
+                  "dimension": "Accuracy / sources",
+                  "location": "Static-field card answer link and edit 0 source",
+                  "evidence": "The cited page (generic-classes) covers inheritance, constraints and invariance. It does not state that static fields are separate per closed constructed type.",
+                  "effect": "The card's answer-side source does not back its main claim, and the proposal's source claim is unsupported.",
+                  "fix": "Cite a source that states per-closed-type statics, for example the C# specification on static members of constructed types or the Microsoft generics-in-the-runtime page. Use it on the card and in the proposal's source claim."
+                }
+              ],
+              "source_checks": [
+                {
+                  "url": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes",
+                  "claim": "Static members of a generic class are separate per closed constructed type.",
+                  "result": "UNSUPPORTED",
+                  "reason": "The supplied page text covers inheritance, constraints and invariance. It never mentions static members or static fields."
+                }
+              ],
+              "rejection_equivalence": [
+                {
+                  "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note and concerns a different edit."
+                },
+                {
+                  "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note and concerns a different edit."
+                },
+                {
+                  "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note and concerns a different edit."
+                },
+                {
+                  "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note and concerns a different edit."
+                },
+                {
+                  "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note and concerns a different edit."
+                },
+                {
+                  "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note and concerns a different edit."
+                },
+                {
+                  "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note and concerns a different edit."
+                },
+                {
+                  "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note and concerns a different edit."
+                }
+              ],
               "quality": {
-                "accuracy": "PASS",
+                "accuracy": "FAIL",
                 "clarity": "PASS",
                 "question_quality": "PASS",
                 "identity_safety": "PASS",
@@ -50927,76 +51000,141 @@
               }
             }
           ],
-          "change_checks": []
+          "change_checks": [
+            {
+              "edit_index": 0,
+              "verdict": "WORTHWHILE",
+              "reason": "The semicolon violated the stored no-semicolons rule. The conjunction fix is minimal and meaning-preserving, and the card ID is retained. The source cited for the claim is a separate problem."
+            }
+          ]
         },
         "bindings": [
           {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
-            "citation_index": 3,
-            "reported_line_start": 117,
-            "resolved_line_start": 118
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+            "citation_index": 0,
+            "reported_line_start": 163,
+            "resolved_line_start": 173
           },
           {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
-            "citation_index": 4,
-            "reported_line_start": 123,
-            "resolved_line_start": 124
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+            "citation_index": 1,
+            "reported_line_start": 55,
+            "resolved_line_start": 50
+          },
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+            "citation_index": 2,
+            "reported_line_start": 148,
+            "resolved_line_start": 159
+          },
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+            "citation_index": 3,
+            "reported_line_start": 115,
+            "resolved_line_start": 111
           }
         ],
         "source_hashes": {
-          "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md": "ae71a85a0e25c659bd398693e63f79f044603330c43ecc10bb0d675597c5f000"
+          "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md": "28791054535a800235a9088d11abde6ac1cd237b663a55314e9d2a432c1bf106"
         },
         "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
         "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
       },
       "completed_review": {
-        "verdict": "CLEAN",
-        "overall_reason": "The note has no edits. My independent read found no factual error, rule violation or card-granularity problem. The keep is justified, and the flagged boxing card is accurate.",
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The semicolon fix is correct and the rest of the note is accurate. However, the proposal's only source claim, that static members are separate per closed constructed type, is not established by the cited Microsoft generic-classes page. It also remains as the answer-side source on the card, so the claim stays unsupported.",
         "notes": [
           {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
-            "verdict": "CLEAN",
-            "summary": "The whole note is accurate and well ordered. It opens with the value/reference copy distinction, then covers copy and storage, pitfalls, tradeoffs, one worked CS1612 example, and non-overlapping cards. The flagged boxing card is correct and answers first. No concrete defect was found, so an edit would be cosmetic churn.",
-            "page_type": "FolderNote: Datacore folder map is protected. Concept-style prose with optional Questions and References. Cards are qard callouts with protected IDs.",
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The note is accurate and well ordered, and the semicolon fix in the static-field card is correct. The cited source for that card, and for the proposal's source claim, is the Microsoft generic-classes page, which says nothing about static fields. A source that supports the claim is needed.",
+            "page_type": "Concept note (C# generics). Typed frontmatter, Questions and References are present. Qard IDs are preserved.",
             "current_text_evidence": [
               {
-                "quote": "That distinction controls aliasing and equality long before stack-versus-heap details matter.",
-                "line_start": 18,
-                "reason": "The opening states the operating idea and boundary before any storage detail."
+                "quote": "A per-type cache can use it deliberately, but a process-wide total must live outside that generic type's per-instantiation state.",
+                "line_start": 173,
+                "reason": "The semicolon is replaced by a conjunction, and the meaning and the card ID are unchanged."
               },
               {
-                "quote": "Where either physically resides is a runtime detail. Declaration kind therefore does not dictate one physical location.",
-                "line_start": 31,
-                "reason": "The storage claim is correctly hedged and agrees with the class-versus-struct card."
+                "quote": "Variance is supported on interfaces and delegates marked with `in`/`out`, and only for reference-type substitutions.",
+                "line_start": 50,
+                "reason": "The variance boundary is stated accurately and is consistent with the variance cards."
               },
               {
-                "quote": "The direct `h.Counter.Inc()` call compiles, but it mutates the temporary value returned by the property and then discards that copy.",
-                "line_start": 73,
-                "reason": "The example explains the actual mechanism. CS1612 applies to the direct field assignment, which is accurate."
+                "quote": "`default(T)` is not one fixed value.",
+                "line_start": 159,
+                "reason": "This card is accurate and explains why `T?` needs a `struct` constraint to carry a null state for value types."
               },
               {
-                "quote": "Wherever a value type is converted to `object` or to an interface type.",
-                "line_start": 118,
-                "reason": "The flagged boxing card leads with a direct answer in the question's terms."
-              },
-              {
-                "quote": "Each box is a separate heap allocation holding a copy of the value.",
-                "line_start": 124,
-                "reason": "The card gives the cost and mechanism. Its examples (logger params object[], string.Format, ArrayList.Add, IComparable c = 42) all box a value type, and it cites Boxing and unboxing."
-              },
-              {
-                "quote": "A record is not automatically immutable.",
-                "line_start": 157,
-                "reason": "The record card gives the correct init-only versus record-struct settable distinction and shows that an init-only property does not make a referenced list immutable."
+                "quote": "Non-generic collections box value types when storing them as `object`.",
+                "line_start": 111,
+                "reason": "The tradeoff is correct and consistent with the first card."
               }
             ],
-            "target_resolution": "JUSTIFIED UNCHANGED",
-            "split_suggestion": "No split: the note is one coherent topic (C# value versus reference type behavior) whose prose and cards depend on each other. The subtopics already live in sibling notes.",
-            "findings": [],
-            "source_checks": [],
-            "rejection_equivalence": [],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the topic is coherent and compact, and variance, constraints and generic math all belong to generics.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Accuracy / sources",
+                "location": "Static-field card answer link and edit 0 source",
+                "evidence": "The cited page (generic-classes) covers inheritance, constraints and invariance. It does not state that static fields are separate per closed constructed type.",
+                "effect": "The card's answer-side source does not back its main claim, and the proposal's source claim is unsupported.",
+                "fix": "Cite a source that states per-closed-type statics, for example the C# specification on static members of constructed types or the Microsoft generics-in-the-runtime page. Use it on the card and in the proposal's source claim."
+              }
+            ],
+            "source_checks": [
+              {
+                "url": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes",
+                "claim": "Static members of a generic class are separate per closed constructed type.",
+                "result": "UNSUPPORTED",
+                "reason": "The supplied page text covers inheritance, constraints and invariance. It never mentions static members or static fields."
+              }
+            ],
+            "rejection_equivalence": [
+              {
+                "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              }
+            ],
             "quality": {
-              "accuracy": "PASS",
+              "accuracy": "FAIL",
               "clarity": "PASS",
               "question_quality": "PASS",
               "identity_safety": "PASS",
@@ -51004,56 +51142,109 @@
             }
           }
         ],
-        "change_checks": []
+        "change_checks": [
+          {
+            "edit_index": 0,
+            "verdict": "WORTHWHILE",
+            "reason": "The semicolon violated the stored no-semicolons rule. The conjunction fix is minimal and meaning-preserving, and the card ID is retained. The source cited for the claim is a separate problem."
+          }
+        ]
       },
       "blocked_review": {
-        "verdict": "CLEAN",
-        "overall_reason": "The note has no edits. My independent read found no factual error, rule violation or card-granularity problem. The keep is justified, and the flagged boxing card is accurate.",
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The semicolon fix is correct and the rest of the note is accurate. However, the proposal's only source claim, that static members are separate per closed constructed type, is not established by the cited Microsoft generic-classes page. It also remains as the answer-side source on the card, so the claim stays unsupported.",
         "notes": [
           {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
-            "verdict": "CLEAN",
-            "summary": "The whole note is accurate and well ordered. It opens with the value/reference copy distinction, then covers copy and storage, pitfalls, tradeoffs, one worked CS1612 example, and non-overlapping cards. The flagged boxing card is correct and answers first. No concrete defect was found, so an edit would be cosmetic churn.",
-            "page_type": "FolderNote: Datacore folder map is protected. Concept-style prose with optional Questions and References. Cards are qard callouts with protected IDs.",
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The note is accurate and well ordered, and the semicolon fix in the static-field card is correct. The cited source for that card, and for the proposal's source claim, is the Microsoft generic-classes page, which says nothing about static fields. A source that supports the claim is needed.",
+            "page_type": "Concept note (C# generics). Typed frontmatter, Questions and References are present. Qard IDs are preserved.",
             "current_text_evidence": [
               {
-                "quote": "That distinction controls aliasing and equality long before stack-versus-heap details matter.",
-                "line_start": 18,
-                "reason": "The opening states the operating idea and boundary before any storage detail."
+                "quote": "A per-type cache can use it deliberately, but a process-wide total must live outside that generic type's per-instantiation state.",
+                "line_start": 173,
+                "reason": "The semicolon is replaced by a conjunction, and the meaning and the card ID are unchanged."
               },
               {
-                "quote": "Where either physically resides is a runtime detail. Declaration kind therefore does not dictate one physical location.",
-                "line_start": 31,
-                "reason": "The storage claim is correctly hedged and agrees with the class-versus-struct card."
+                "quote": "Variance is supported on interfaces and delegates marked with `in`/`out`, and only for reference-type substitutions.",
+                "line_start": 50,
+                "reason": "The variance boundary is stated accurately and is consistent with the variance cards."
               },
               {
-                "quote": "The direct `h.Counter.Inc()` call compiles, but it mutates the temporary value returned by the property and then discards that copy.",
-                "line_start": 73,
-                "reason": "The example explains the actual mechanism. CS1612 applies to the direct field assignment, which is accurate."
+                "quote": "`default(T)` is not one fixed value.",
+                "line_start": 159,
+                "reason": "This card is accurate and explains why `T?` needs a `struct` constraint to carry a null state for value types."
               },
               {
-                "quote": "Wherever a value type is converted to `object` or to an interface type.",
-                "line_start": 118,
-                "reason": "The flagged boxing card leads with a direct answer in the question's terms."
-              },
-              {
-                "quote": "Each box is a separate heap allocation holding a copy of the value.",
-                "line_start": 124,
-                "reason": "The card gives the cost and mechanism. Its examples (logger params object[], string.Format, ArrayList.Add, IComparable c = 42) all box a value type, and it cites Boxing and unboxing."
-              },
-              {
-                "quote": "A record is not automatically immutable.",
-                "line_start": 157,
-                "reason": "The record card gives the correct init-only versus record-struct settable distinction and shows that an init-only property does not make a referenced list immutable."
+                "quote": "Non-generic collections box value types when storing them as `object`.",
+                "line_start": 111,
+                "reason": "The tradeoff is correct and consistent with the first card."
               }
             ],
-            "target_resolution": "JUSTIFIED UNCHANGED",
-            "split_suggestion": "No split: the note is one coherent topic (C# value versus reference type behavior) whose prose and cards depend on each other. The subtopics already live in sibling notes.",
-            "findings": [],
-            "source_checks": [],
-            "rejection_equivalence": [],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the topic is coherent and compact, and variance, constraints and generic math all belong to generics.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Accuracy / sources",
+                "location": "Static-field card answer link and edit 0 source",
+                "evidence": "The cited page (generic-classes) covers inheritance, constraints and invariance. It does not state that static fields are separate per closed constructed type.",
+                "effect": "The card's answer-side source does not back its main claim, and the proposal's source claim is unsupported.",
+                "fix": "Cite a source that states per-closed-type statics, for example the C# specification on static members of constructed types or the Microsoft generics-in-the-runtime page. Use it on the card and in the proposal's source claim."
+              }
+            ],
+            "source_checks": [
+              {
+                "url": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes",
+                "claim": "Static members of a generic class are separate per closed constructed type.",
+                "result": "UNSUPPORTED",
+                "reason": "The supplied page text covers inheritance, constraints and invariance. It never mentions static members or static fields."
+              }
+            ],
+            "rejection_equivalence": [
+              {
+                "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              },
+              {
+                "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                "equivalent": false,
+                "reason": "The rejected proposal targets a different note and concerns a different edit."
+              }
+            ],
             "quality": {
-              "accuracy": "PASS",
+              "accuracy": "FAIL",
               "clarity": "PASS",
               "question_quality": "PASS",
               "identity_safety": "PASS",
@@ -51061,7 +51252,13 @@
             }
           }
         ],
-        "change_checks": []
+        "change_checks": [
+          {
+            "edit_index": 0,
+            "verdict": "WORTHWHILE",
+            "reason": "The semicolon violated the stored no-semicolons rule. The conjunction fix is minimal and meaning-preserving, and the card ID is retained. The source cited for the claim is a separate problem."
+          }
+        ]
       },
       "feedback_snapshot": []
     }
@@ -63303,6 +63500,249 @@
         "change_checks": []
       },
       "feedback_snapshot": []
+    },
+    "cdf4ea9f6b9f4cbf26c3d52b83f5af489109ef288bba4c382d515376c39e4350": {
+      "workload_id": "44f719d97c0f4718b6eab275f5319236",
+      "topic_id": "programming-e6aba2bd",
+      "batch": {
+        "topic": "Programming",
+        "topic_id": "programming-e6aba2bd",
+        "notes": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
+            "content": "---\ntitle: C# Types\ntopic: [Programming]\nsubtopic: [NET]\ntags: [FolderNote]\npublish: true\nstatus: Established\npriority: Medium\nlevel: [\"4\"]\nqard-deck: \"Programming\"\nqard-topic: \"NET/CSharp/Fundamentals/Types/Types\"\nflashcard_uid: \"a5c39ae2\"\ncreated: \"2026-02-10T16:03:55.000Z\"\nmodified: \"2026-11-28T20:47:13.855Z\"\npublished: \"2026-07-08T13:14:17.329Z\"\n---\n\nA C# type defines what values exist, which operations are valid, and what assignment copies. Value types copy their contained value. Reference types copy a reference to one object. That distinction controls aliasing and equality long before stack-versus-heap details matter.\n\nThe folder separates the main forms. Classes and record classes are reference types. Structs and record structs are value types. Strings, delegates, and events add specialized behavior on top of the same type system.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# Copy and Storage Boundaries\n\n- **Assignment:** a value-type assignment copies every field. Reference fields inside that value still point to the same objects. A reference-type assignment copies the object reference, so both variables can observe mutations to one instance.\n- **Arguments:** parameters are passed by value unless marked `ref`, `out`, or `in`. Passing a reference type by value copies the reference, not the object.\n- **Storage:** a value type is stored inline in whatever holds it: a local variable, a field of a heap object, or an array element. A reference-type variable holds only a reference to an object instance, so the reference and the object are distinct. Where either physically resides is a runtime detail. Declaration kind therefore does not dictate one physical location.\n- **Boxing:** conversion from a value type to `object` or an interface value copies it into a box. Constrained generic calls can often avoid that allocation. Nullable value types box differently: a populated `Nullable<T>` boxes its underlying `T` value, and an empty one converts to a `null` reference without allocating a box.\n\n# Pitfalls\n\n- **Hidden aliases.** Several references can point at one mutable object. Ownership must be clear. Shared models are easier to reason about when immutable.\n- **Mutable value copies.** A property, indexer, or `foreach` variable usually exposes a struct copy. Mutation may be rejected by the compiler or affect only the copy. Readonly structs and whole-value replacement keep that boundary visible.\n- **Equality chosen by accident.** Classes use reference equality unless they define another contract. Record classes and record structs synthesize value equality, while ordinary structs inherit field-based default equality. Domain identity should decide, not syntax convenience.\n\n# Tradeoffs\n\n- **Class or struct:** a class makes shared identity and inheritance available. A struct gives value-copy semantics and can avoid a separate allocation, but large copies and boxing may cost more.\n- **Record class or conventional class:** records fit data whose contents define equality. Identity-rich entities usually need conventional class semantics.\n- **Interface or constrained generic:** an interface value gives runtime polymorphism but boxes a struct. A constrained generic can preserve static typing and avoid the box.\n\n# Examples\n\n```csharp\nvar h = new Holder { Counter = new Counter { Value = 0 } };\n\n// Property access returns a copy of the struct value.\nh.Counter.Inc();\nConsole.WriteLine(h.Counter.Value); // 0\n\n// Fix: replace the whole value after mutation.\nvar c = h.Counter;\nc.Inc();\nh.Counter = c;\nConsole.WriteLine(h.Counter.Value); // 1\n\npublic struct Counter\n{\n    public int Value;\n    public void Inc() => Value++;\n}\n\npublic sealed class Holder\n{\n    public Counter Counter { get; set; }\n}\n```\n\nThe direct `h.Counter.Inc()` call compiles, but it mutates the temporary value returned by the property and then discards that copy. A direct field assignment such as `h.Counter.Value = 1` is rejected with CS1612. Reading the value into `c`, mutating it, and assigning it back persists the change.\n\n# Questions\n\n<!-- qard-id: d8eb59cf-ad2d-43be-954f-44db23f34d38 -->\n> [!qard]- Why does a mutating method in a normal `foreach` leave the stored struct’s fields unchanged?\n> A normal `foreach` copies each struct element into the loop variable. A mutating method changes that copy, but `foreach` never writes it back. The struct stored in the collection therefore keeps its original field values.\n>\n> For an array of `Counter` structs starting at `0`, where `Increment()` increases `Value`:\n>\n> ```csharp\n> foreach (Counter counter in counters)\n> {\n>     counter.Increment();\n> }\n>\n> Console.WriteLine(counters[0].Value);\n> ```\n>\n> The output is `0`. Conceptually, each iteration works like this, where `i` is the element’s index:\n>\n> ```csharp\n> Counter copy = counters[i];\n> copy.Increment();\n> ```\n>\n> There is no `counters[i] = copy` to save the change. This illustrates the copying behavior, rather than exact compiler output.\n>\n> This concerns the struct’s own fields. Objects referenced by those fields can still be shared and changed.\n>\n> Sources: [Microsoft Learn: Iteration statements](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/iteration-statements) · [Microsoft Learn: Value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types)\n\n<!-- qard-id: dcd60e87-bb29-49cf-af0f-d26ef48abfb9 -->\n> [!qard]- How can stored struct elements be updated rather than discarded copies?\n> The stored elements can be updated in two ways. The same read-modify-write-back approach applies to an ordinary struct-valued property:\n>\n> - **Indexed write-back:** a loop by index reads `items[i]` into a local, changes the local and assigns it back to `items[i]`, replacing the whole element value.\n> - **`ref` iteration:** when the collection exposes its elements by reference, as `Span<T>` does, `foreach (ref var item in span)` makes `item` an alias for the stored element, so changes apply in place.\n> \n> Mutable structs make this mistake easy. Immutable structs, updated by creating a new value and assigning it back, keep the copy boundary visible.\n>\n> Sources: [Microsoft Learn: Iteration statements](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/iteration-statements) · [Microsoft Learn: Structure types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct) · [Microsoft Learn: Value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types)\n\n<!-- qard-id: b89f32ef-f23d-488d-a26a-78ebe0051826 -->\n> [!qard]- Where does boxing commonly happen?\n> Wherever a value type is converted to `object` or to an interface type. Everyday cases:\n>\n> - **`object` or `params object[]` parameters:** `logger.LogInformation(\"Id {Id}\", id)`, `string.Format(\"{0}\", 42)`.\n> - **Non-generic collections:** `ArrayList.Add(42)`.\n> - **Interface-typed variables:** `IComparable c = 42;`.\n>\n> Each box is a separate heap allocation holding a copy of the value.\n>\n> Sources: [Microsoft Learn: Boxing and unboxing](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing)\n\n<!-- qard-id: bf1e2746-df7a-49b0-913e-d68d905155df -->\n> [!qard]- How can boxing be reduced on a measured hot path?\n> The conversion to object or an interface value must be removed from the actual call path.\n>\n> - **Generic collections and APIs:** a generic collection such as `List<int>` is specialized for `int`, so adding an element stores the value without converting it to `object`.\n> - **Constrained generics instead of interface-typed parameters:** a method such as `Max<T>(T a, T b) where T : IComparable<T>` can call `CompareTo` on a struct argument without converting it to the interface type, provided the struct itself implements that member.\n> \n> These changes matter mainly in frequently executed code. They justify extra API complexity where profiling shows boxing allocations are significant.\n>\n> Sources: [Microsoft Learn: Boxing and unboxing](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing) · [Microsoft Learn: Nullable value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/nullable-value-types#boxing-and-unboxing) · [Microsoft Learn: Generic classes and methods](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics) · [Microsoft Learn: OpCodes.Constrained](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.emit.opcodes.constrained?view=net-10.0)\n\n<!-- qard-id: d5bda60c-1799-4e4a-ab36-7624ae085e3a -->\n> [!qard]- What is the difference between a class and a struct in C#?\n> A class is a reference type, so a variable holds a reference to an object, while a struct is a value type, so a variable holds the value itself, and most of the differences follow from that.\n>\n> - **Assignment:** assigning a reference type copies the reference, so two variables share one object and a change through one shows through the other. Assigning a value type copies every field, so the copy is independent.\n> - **Storage:** a reference-type object lives on the managed heap. A value lives wherever its variable lives, which is typically the stack for a local, inside the heap object for a class field or array element, and a heap box after conversion to `object` or an interface. A local captured by a lambda, or kept across `await` or `yield`, can end up on the heap too.\n> - **Cost:** a reference type costs a heap allocation per object, but its reference is cheap to copy at any size. A value type needs no separate allocation, but every assignment or argument copies all fields unless the argument is passed with `ref`, `in` or `out`, so large structs are expensive to pass.\n> - **Equality:** by default a reference type compares references, so two objects with the same data are unequal, although `string` and records override that. A value type compares its data, so two values with the same data are equal.\n> - **Null:** a reference-type variable can be `null`, while a value-type variable always holds a value unless it is declared as `Nullable<T>`, such as `int?`.\n> - **Inheritance:** a class can derive from another class, while a struct can only implement interfaces, so a type hierarchy needs classes.\n>\n> Sources: [Microsoft Learn: Structure types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct) · [Microsoft Learn: Value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-types) · [Microsoft Learn: Boxing and unboxing](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing) · [Microsoft Learn: Nullable value types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/nullable-value-types)\n\n<!-- qard-id: af927579-7373-4eae-bc7a-7147bb85ba59 -->\n> [!qard]- What is a `record`, and what does it add to a class and to a struct in C#?\n> A record is a class or struct declared with `record`, for which the compiler generates equality that compares the data instead of the object's identity, plus other data conveniences that otherwise are written by hand. The generated comparison is not deep, because each member is compared with its own type's equality, so a `List<T>` member is compared by reference.\n>\n> - **Class:** the result of a comparison changes, because a plain class compares references while a record class compares the data, so two objects with the same data become equal.\n> - **Struct:** the result of a comparison stays the same, because a plain struct already compares field values. The gain is a typed `Equals` that avoids the boxing and reflection of the inherited one, the `==` and `!=` that a plain struct lacks, and a hash over all fields, where the inherited `GetHashCode` may use only some of them and so collide more often.\n> - **Mutability:** a record is not automatically immutable. Positional properties of a record class are init-only, so they cannot be reassigned once the object is created, while those of a record struct are settable unless the type is a `readonly record struct`. A record can still declare an ordinary settable property, such as `public int Age { get; set; }`. An init-only property only prevents assigning a new value to the property, so with `record Order(List<string> Items)` the call `order.Items.Add(\"x\")` still changes the list.\n> - **Use:** records suit data carriers such as DTOs, messages and value objects, where equal data means equal objects. Entities with identity, such as Entity Framework entities, usually stay conventional classes.\n> - **Generated:** for both kinds the compiler writes `Equals`, `GetHashCode`, `==`, `!=`, a `ToString` that prints the member values, and for positional syntax such as `record Person(string Name, int Age)` the constructor, a property per parameter and `Deconstruct`.\n>\n> ```csharp\n> // With record: the compiler writes the equality members.\n> public record struct Point(int X, int Y);\n>\n> // Without record: the same members by hand.\n> public struct PlainPoint : IEquatable<PlainPoint>\n> {\n>     public int X, Y;\n>\n>     public bool Equals(PlainPoint p) => X == p.X && Y == p.Y;\n>     public override bool Equals(object? o) => o is PlainPoint p && Equals(p);\n>     public override int GetHashCode() => HashCode.Combine(X, Y);\n>     public static bool operator ==(PlainPoint a, PlainPoint b) => a.Equals(b);\n>     public static bool operator !=(PlainPoint a, PlainPoint b) => !a.Equals(b);\n> }\n> ```\n>\n> Sources: [Microsoft Learn: Records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft Learn: ValueType.Equals](https://learn.microsoft.com/en-us/dotnet/api/system.valuetype.equals) · [Microsoft Learn: ValueType.GetHashCode](https://learn.microsoft.com/en-us/dotnet/api/system.valuetype.gethashcode)\n\n<!-- qard-id: 548e10b7-4586-4ab5-9189-90777fffc9ce -->\n> [!qard]- Why can two anonymous objects compare unequal with `==` but match in `Intersect`?\n> Anonymous types synthesize value-based `Equals` and `GetHashCode`, but do not overload `==`, so that operator compares reference identity. Two separately created anonymous objects with the same property names, types, order, and values in the same assembly therefore compare unequal with `==` but equal with `Equals`. `Intersect` uses the default equality comparer, which uses their generated equality and hash rather than the `==` operator. Each property is compared with its own type's equality, not recursively by arbitrary object contents. [Microsoft: anonymous types](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/anonymous-types)\n\n# References\n\n- [C# type system](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/)\n",
+            "hash": "ae71a85a0e25c659bd398693e63f79f044603330c43ecc10bb0d675597c5f000",
+            "topic": "Programming",
+            "violations": [],
+            "needs_fixing_ids": [
+              "b89f32ef-f23d-488d-a26a-78ebe0051826"
+            ],
+            "repair_input_hash": "3f3d78dd892b246fda2bdbd40d052fbb60ac1b5d36b820082ddddd441e778157",
+            "selection_reason": "changed"
+          }
+        ],
+        "feedback": [],
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "review_process": "focused-whole-note-v1",
+        "pr": null
+      },
+      "proposal": {
+        "version": 1,
+        "edits": [],
+        "dispositions": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
+            "outcome": "keep",
+            "reason": "I read the whole note against its cards and Microsoft's documented C# behavior. The flagged boxing card is accurate. The `object`/`params object[]` logger call, `string.Format`, `ArrayList.Add` and `IComparable c = 42` all convert a value type to `object` or an interface, which allocates a box with a copy. The card answers first, reasons correctly and cites Boxing and unboxing. The prose agrees with the cards on the points checked. Assignment copies, readonly-struct copy behavior and the CS1612 example are correct. The `Nullable<T>` boxing rule is correct. Reference equality for classes versus synthesized equality for records and structs is correct. The class-versus-struct card correctly says storage depends on where the variable lives. The foreach, write-back and `ref` iteration cards are consistent with the C# iteration rules. The record card correctly says records are not automatically immutable and that member equality is not deep. The anonymous-type card correctly says `==` is not overloaded. The cards are non-overlapping and each tests one gradeable task. The reference list is a single canonical Microsoft source. No factual defect, voice problem or card-granularity problem was found, and no known violations are open. Edits would be cosmetic churn."
+          }
+        ],
+        "feedback": []
+      },
+      "source_hashes": {
+        "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md": "ae71a85a0e25c659bd398693e63f79f044603330c43ecc10bb0d675597c5f000"
+      },
+      "feedback_keys": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "repair_inputs": {
+        "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md": "3f3d78dd892b246fda2bdbd40d052fbb60ac1b5d36b820082ddddd441e778157"
+      },
+      "prepared_source_version": 1,
+      "prepared_at": "2026-11-29T20:45:45.524977Z",
+      "review_evidence": {
+        "raw_review": {
+          "verdict": "CLEAN",
+          "overall_reason": "The note has no edits. My independent read found no factual error, rule violation or card-granularity problem. The keep is justified, and the flagged boxing card is accurate.",
+          "notes": [
+            {
+              "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
+              "verdict": "CLEAN",
+              "summary": "The whole note is accurate and well ordered. It opens with the value/reference copy distinction, then covers copy and storage, pitfalls, tradeoffs, one worked CS1612 example, and non-overlapping cards. The flagged boxing card is correct and answers first. No concrete defect was found, so an edit would be cosmetic churn.",
+              "page_type": "FolderNote: Datacore folder map is protected. Concept-style prose with optional Questions and References. Cards are qard callouts with protected IDs.",
+              "current_text_evidence": [
+                {
+                  "quote": "That distinction controls aliasing and equality long before stack-versus-heap details matter.",
+                  "line_start": 18,
+                  "reason": "The opening states the operating idea and boundary before any storage detail."
+                },
+                {
+                  "quote": "Where either physically resides is a runtime detail. Declaration kind therefore does not dictate one physical location.",
+                  "line_start": 31,
+                  "reason": "The storage claim is correctly hedged and agrees with the class-versus-struct card."
+                },
+                {
+                  "quote": "The direct `h.Counter.Inc()` call compiles, but it mutates the temporary value returned by the property and then discards that copy.",
+                  "line_start": 73,
+                  "reason": "The example explains the actual mechanism. CS1612 applies to the direct field assignment, which is accurate."
+                },
+                {
+                  "quote": "Wherever a value type is converted to `object` or to an interface type.",
+                  "line_start": 117,
+                  "reason": "The flagged boxing card leads with a direct answer in the question's terms."
+                },
+                {
+                  "quote": "Each box is a separate heap allocation holding a copy of the value.",
+                  "line_start": 123,
+                  "reason": "The card gives the cost and mechanism. Its examples (logger params object[], string.Format, ArrayList.Add, IComparable c = 42) all box a value type, and it cites Boxing and unboxing."
+                },
+                {
+                  "quote": "A record is not automatically immutable.",
+                  "line_start": 157,
+                  "reason": "The record card gives the correct init-only versus record-struct settable distinction and shows that an init-only property does not make a referenced list immutable."
+                }
+              ],
+              "target_resolution": "JUSTIFIED UNCHANGED",
+              "split_suggestion": "No split: the note is one coherent topic (C# value versus reference type behavior) whose prose and cards depend on each other. The subtopics already live in sibling notes.",
+              "findings": [],
+              "source_checks": [],
+              "rejection_equivalence": [],
+              "quality": {
+                "accuracy": "PASS",
+                "clarity": "PASS",
+                "question_quality": "PASS",
+                "identity_safety": "PASS",
+                "rules_compliance": "PASS"
+              }
+            }
+          ],
+          "change_checks": []
+        },
+        "bindings": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
+            "citation_index": 3,
+            "reported_line_start": 117,
+            "resolved_line_start": 118
+          },
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
+            "citation_index": 4,
+            "reported_line_start": 123,
+            "resolved_line_start": 124
+          }
+        ],
+        "source_hashes": {
+          "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md": "ae71a85a0e25c659bd398693e63f79f044603330c43ecc10bb0d675597c5f000"
+        },
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+      },
+      "completed_review": {
+        "verdict": "CLEAN",
+        "overall_reason": "The note has no edits. My independent read found no factual error, rule violation or card-granularity problem. The keep is justified, and the flagged boxing card is accurate.",
+        "notes": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
+            "verdict": "CLEAN",
+            "summary": "The whole note is accurate and well ordered. It opens with the value/reference copy distinction, then covers copy and storage, pitfalls, tradeoffs, one worked CS1612 example, and non-overlapping cards. The flagged boxing card is correct and answers first. No concrete defect was found, so an edit would be cosmetic churn.",
+            "page_type": "FolderNote: Datacore folder map is protected. Concept-style prose with optional Questions and References. Cards are qard callouts with protected IDs.",
+            "current_text_evidence": [
+              {
+                "quote": "That distinction controls aliasing and equality long before stack-versus-heap details matter.",
+                "line_start": 18,
+                "reason": "The opening states the operating idea and boundary before any storage detail."
+              },
+              {
+                "quote": "Where either physically resides is a runtime detail. Declaration kind therefore does not dictate one physical location.",
+                "line_start": 31,
+                "reason": "The storage claim is correctly hedged and agrees with the class-versus-struct card."
+              },
+              {
+                "quote": "The direct `h.Counter.Inc()` call compiles, but it mutates the temporary value returned by the property and then discards that copy.",
+                "line_start": 73,
+                "reason": "The example explains the actual mechanism. CS1612 applies to the direct field assignment, which is accurate."
+              },
+              {
+                "quote": "Wherever a value type is converted to `object` or to an interface type.",
+                "line_start": 118,
+                "reason": "The flagged boxing card leads with a direct answer in the question's terms."
+              },
+              {
+                "quote": "Each box is a separate heap allocation holding a copy of the value.",
+                "line_start": 124,
+                "reason": "The card gives the cost and mechanism. Its examples (logger params object[], string.Format, ArrayList.Add, IComparable c = 42) all box a value type, and it cites Boxing and unboxing."
+              },
+              {
+                "quote": "A record is not automatically immutable.",
+                "line_start": 157,
+                "reason": "The record card gives the correct init-only versus record-struct settable distinction and shows that an init-only property does not make a referenced list immutable."
+              }
+            ],
+            "target_resolution": "JUSTIFIED UNCHANGED",
+            "split_suggestion": "No split: the note is one coherent topic (C# value versus reference type behavior) whose prose and cards depend on each other. The subtopics already live in sibling notes.",
+            "findings": [],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "PASS"
+            }
+          }
+        ],
+        "change_checks": []
+      },
+      "blocked_review": {
+        "verdict": "CLEAN",
+        "overall_reason": "The note has no edits. My independent read found no factual error, rule violation or card-granularity problem. The keep is justified, and the flagged boxing card is accurate.",
+        "notes": [
+          {
+            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
+            "verdict": "CLEAN",
+            "summary": "The whole note is accurate and well ordered. It opens with the value/reference copy distinction, then covers copy and storage, pitfalls, tradeoffs, one worked CS1612 example, and non-overlapping cards. The flagged boxing card is correct and answers first. No concrete defect was found, so an edit would be cosmetic churn.",
+            "page_type": "FolderNote: Datacore folder map is protected. Concept-style prose with optional Questions and References. Cards are qard callouts with protected IDs.",
+            "current_text_evidence": [
+              {
+                "quote": "That distinction controls aliasing and equality long before stack-versus-heap details matter.",
+                "line_start": 18,
+                "reason": "The opening states the operating idea and boundary before any storage detail."
+              },
+              {
+                "quote": "Where either physically resides is a runtime detail. Declaration kind therefore does not dictate one physical location.",
+                "line_start": 31,
+                "reason": "The storage claim is correctly hedged and agrees with the class-versus-struct card."
+              },
+              {
+                "quote": "The direct `h.Counter.Inc()` call compiles, but it mutates the temporary value returned by the property and then discards that copy.",
+                "line_start": 73,
+                "reason": "The example explains the actual mechanism. CS1612 applies to the direct field assignment, which is accurate."
+              },
+              {
+                "quote": "Wherever a value type is converted to `object` or to an interface type.",
+                "line_start": 118,
+                "reason": "The flagged boxing card leads with a direct answer in the question's terms."
+              },
+              {
+                "quote": "Each box is a separate heap allocation holding a copy of the value.",
+                "line_start": 124,
+                "reason": "The card gives the cost and mechanism. Its examples (logger params object[], string.Format, ArrayList.Add, IComparable c = 42) all box a value type, and it cites Boxing and unboxing."
+              },
+              {
+                "quote": "A record is not automatically immutable.",
+                "line_start": 157,
+                "reason": "The record card gives the correct init-only versus record-struct settable distinction and shows that an init-only property does not make a referenced list immutable."
+              }
+            ],
+            "target_resolution": "JUSTIFIED UNCHANGED",
+            "split_suggestion": "No split: the note is one coherent topic (C# value versus reference type behavior) whose prose and cards depend on each other. The subtopics already live in sibling notes.",
+            "findings": [],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "PASS"
+            }
+          }
+        ],
+        "change_checks": []
+      },
+      "feedback_snapshot": []
     }
   },
   "completed_review_holds": {
@@ -65101,150 +65541,7 @@
     "primary_sources": {
       "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes": "---\nlayout: Conceptual\ntitle: Generic Classes - C# | Microsoft Learn\ncanonicalUrl: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes\napiPlatform: dotnet\nauthor: BillWagner\nbreadcrumb_path: /dotnet/breadcrumb/toc.json\nfeedback_system: OpenSource\nfeedback_product_url: https://aka.ms/feedback/report?space=61\nms.author: wiwagn\nms.devlang: csharp\nms.service: dotnet-csharp\nms.topic: concept-article\nshow_latex: true\nuhfHeaderId: MSDocsHeader-DotNetCSharp\nms.subservice: fundamentals\ndescription: Learn about generic classes used in collections like linked lists, hash tables, stacks, queues, and trees.\nms.date: 2015-07-20T00:00:00.0000000Z\nlocale: en-us\ndocument_id: c0dc56d1-11c0-6d67-4b1f-097579060aed\ndocument_version_independent_id: 425af41b-cf95-94f8-b729-091a9d6bc610\nupdated_at: 2026-03-30T21:10:00.0000000Z\noriginal_content_git_url: https://github.com/dotnet/docs/blob/live/docs/csharp/programming-guide/generics/generic-classes.md\ngitcommit: https://github.com/dotnet/docs/blob/156931bb4ec1e81b028c76ea983553f2e9778bdd/docs/csharp/programming-guide/generics/generic-classes.md\ngit_commit_id: 156931bb4ec1e81b028c76ea983553f2e9778bdd\nsite_name: Docs\ndepot_name: VS.core-docs\npage_type: conceptual\ntoc_rel: ../../toc.json\npdf_url_template: https://learn.microsoft.com/pdfstore/en-us/VS.core-docs/{branchName}{pdfName}\nfeedback_help_link_type: ''\nfeedback_help_link_url: ''\nsearch.mshattr.devlang: csharp\nword_count: 764\nasset_id: csharp/programming-guide/generics/generic-classes\nmoniker_range_name: \nmonikers: []\nitem_type: Content\nsource_path: docs/csharp/programming-guide/generics/generic-classes.md\ncmProducts:\n- https://authoring-docs-microsoft.poolparty.biz/devrel/7696cda6-0510-47f6-8302-71bb5d2e28cf\n- https://authoring-docs-microsoft.poolparty.biz/devrel/a3955c7b-f5ee-420d-aff5-d7119738f38b\nspProducts:\n- https://authoring-docs-microsoft.poolparty.biz/devrel/69c76c32-967e-4c65-b89a-74cc527db725\n- https://authoring-docs-microsoft.poolparty.biz/devrel/b31948f4-2f38-404b-ac93-c3c8c5b3ae33\nplatformId: 67a3886e-8912-798e-c4d2-1615764147e7\n---\n\n# Generic Classes - C# | Microsoft Learn\n\nGeneric classes encapsulate operations that are not specific to a particular data type. The most common use for generic classes is with collections like linked lists, hash tables, stacks, queues, trees, and so on. Operations such as adding and removing items from the collection are performed in basically the same way regardless of the type of data being stored.\r\n\r\nFor most scenarios that require collection classes, the recommended approach is to use the ones provided in the .NET class library. For more information about using these classes, see [Generic Collections in .NET](../../../standard/generics/collections).\r\n\r\nTypically, you create generic classes by starting with an existing concrete class, and changing types into type parameters one at a time until you reach the optimal balance of generalization and usability. When creating your own generic classes, important considerations include the following:\r\n\r\n- Which types to generalize into type parameters.\r\n\r\n    As a rule, the more types you can parameterize, the more flexible and reusable your code becomes. However, too much generalization can create code that is difficult for other developers to read or understand.\r\n- What constraints, if any, to apply to the type parameters (See [Constraints on Type Parameters](constraints-on-type-parameters)).\r\n\r\n    A good rule is to apply the maximum constraints possible that will still let you handle the types you must handle. For example, if you know that your generic class is intended for use only with reference types, apply the class constraint. That will prevent unintended use of your class with value types, and will enable you to use the `as` operator on `T`, and check for null values.\r\n- Whether to factor generic behavior into base classes and subclasses.\r\n\r\n    Because generic classes can serve as base classes, the same design considerations apply here as with non-generic classes. See the rules about inheriting from generic base classes later in this topic.\r\n- Whether to implement one or more generic interfaces.\r\n\r\n    For example, if you are designing a class that will be used to create items in a generics-based collection, you may have to implement an interface such as [IComparable&lt;T&gt;](/en-us/dotnet/api/system.icomparable-1) where `T` is the type of your class.\r\n\r\nFor an example of a simple generic class, see [Introduction to Generics](../../fundamentals/types/generics).\r\n\r\nThe rules for type parameters and constraints have several implications for generic class behavior, especially regarding inheritance and member accessibility. Before proceeding, you should understand some terms. For a generic class `Node<T>`, client code can reference the class either by specifying a type argument - to create a closed constructed type (`Node<int>`); or by leaving the type parameter unspecified - for example when you specify a generic base class, to create an open constructed type (`Node<T>`). Generic classes can inherit from concrete, closed constructed, or open constructed base classes:\r\n\r\n```csharp\r\nclass BaseNode { }\r\nclass BaseNodeGeneric<T> { }\r\n\r\n// concrete type\r\nclass NodeConcrete<T> : BaseNode { }\r\n\r\n//closed constructed type\r\nclass NodeClosed<T> : BaseNodeGeneric<int> { }\r\n\r\n//open constructed type\r\nclass NodeOpen<T> : BaseNodeGeneric<T> { }\r\n```\r\n\r\nNon-generic, in other words, concrete, classes can inherit from closed constructed base classes, but not from open constructed classes or from type parameters because there is no way at run time for client code to supply the type argument required to instantiate the base class.\r\n\r\n```csharp\r\n//No error\r\nclass Node1 : BaseNodeGeneric<int> { }\r\n\r\n//Generates an error\r\n//class Node2 : BaseNodeGeneric<T> {}\r\n\r\n//Generates an error\r\n//class Node3 : T {}\r\n```\r\n\r\nGeneric classes that inherit from open constructed types must supply type arguments for any base class type parameters that are not shared by the inheriting class, as demonstrated in the following code:\r\n\r\n```csharp\r\nclass BaseNodeMultiple<T, U> { }\r\n\r\n//No error\r\nclass Node4<T> : BaseNodeMultiple<T, int> { }\r\n\r\n//No error\r\nclass Node5<T, U> : BaseNodeMultiple<T, U> { }\r\n\r\n//Generates an error\r\n//class Node6<T> : BaseNodeMultiple<T, U> {}\r\n```\r\n\r\nGeneric classes that inherit from open constructed types must specify constraints that are a superset of, or imply, the constraints on the base type:\r\n\r\n```csharp\r\nclass NodeItem<T> where T : System.IComparable<T>, new() { }\r\nclass SpecialNodeItem<T> : NodeItem<T> where T : System.IComparable<T>, new() { }\r\n```\r\n\r\nGeneric types can use multiple type parameters and constraints, as follows:\r\n\r\n```csharp\r\nclass SuperKeyType<K, V, U>\r\n    where U : System.IComparable<U>\r\n    where V : new()\r\n{ }\r\n```\r\n\r\nOpen constructed and closed constructed types can be used as method parameters:\r\n\r\n```csharp\r\nvoid Swap<T>(List<T> list1, List<T> list2)\r\n{\r\n    //code to swap items\r\n}\r\n\r\nvoid Swap(List<int> list1, List<int> list2)\r\n{\r\n    //code to swap items\r\n}\r\n```\r\n\r\nIf a generic class implements an interface, all instances of that class can be cast to that interface.\r\n\r\nGeneric classes are invariant. In other words, if an input parameter specifies a `List<BaseClass>`, you will get a compile-time error if you try to provide a `List<DerivedClass>`."
     },
-    "review_evidence": {
-      "raw_review": {
-        "verdict": "CHANGES REQUIRED",
-        "overall_reason": "The semicolon fix is correct and the rest of the note is accurate. However, the proposal's only source claim, that static members are separate per closed constructed type, is not established by the cited Microsoft generic-classes page. It also remains as the answer-side source on the card, so the claim stays unsupported.",
-        "notes": [
-          {
-            "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
-            "verdict": "CHANGES REQUIRED",
-            "summary": "The note is accurate and well ordered, and the semicolon fix in the static-field card is correct. The cited source for that card, and for the proposal's source claim, is the Microsoft generic-classes page, which says nothing about static fields. A source that supports the claim is needed.",
-            "page_type": "Concept note (C# generics). Typed frontmatter, Questions and References are present. Qard IDs are preserved.",
-            "current_text_evidence": [
-              {
-                "quote": "A per-type cache can use it deliberately, but a process-wide total must live outside that generic type's per-instantiation state.",
-                "line_start": 163,
-                "reason": "The semicolon is replaced by a conjunction, and the meaning and the card ID are unchanged."
-              },
-              {
-                "quote": "Variance is supported on interfaces and delegates marked with `in`/`out`, and only for reference-type substitutions.",
-                "line_start": 55,
-                "reason": "The variance boundary is stated accurately and is consistent with the variance cards."
-              },
-              {
-                "quote": "`default(T)` is not one fixed value.",
-                "line_start": 148,
-                "reason": "This card is accurate and explains why `T?` needs a `struct` constraint to carry a null state for value types."
-              },
-              {
-                "quote": "Non-generic collections box value types when storing them as `object`.",
-                "line_start": 115,
-                "reason": "The tradeoff is correct and consistent with the first card."
-              }
-            ],
-            "target_resolution": "UNRESOLVED",
-            "split_suggestion": "No split: the topic is coherent and compact, and variance, constraints and generic math all belong to generics.",
-            "findings": [
-              {
-                "severity": "Medium",
-                "dimension": "Accuracy / sources",
-                "location": "Static-field card answer link and edit 0 source",
-                "evidence": "The cited page (generic-classes) covers inheritance, constraints and invariance. It does not state that static fields are separate per closed constructed type.",
-                "effect": "The card's answer-side source does not back its main claim, and the proposal's source claim is unsupported.",
-                "fix": "Cite a source that states per-closed-type statics, for example the C# specification on static members of constructed types or the Microsoft generics-in-the-runtime page. Use it on the card and in the proposal's source claim."
-              }
-            ],
-            "source_checks": [
-              {
-                "url": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes",
-                "claim": "Static members of a generic class are separate per closed constructed type.",
-                "result": "UNSUPPORTED",
-                "reason": "The supplied page text covers inheritance, constraints and invariance. It never mentions static members or static fields."
-              }
-            ],
-            "rejection_equivalence": [
-              {
-                "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
-                "equivalent": false,
-                "reason": "The rejected proposal targets a different note and concerns a different edit."
-              },
-              {
-                "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
-                "equivalent": false,
-                "reason": "The rejected proposal targets a different note and concerns a different edit."
-              },
-              {
-                "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
-                "equivalent": false,
-                "reason": "The rejected proposal targets a different note and concerns a different edit."
-              },
-              {
-                "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
-                "equivalent": false,
-                "reason": "The rejected proposal targets a different note and concerns a different edit."
-              },
-              {
-                "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
-                "equivalent": false,
-                "reason": "The rejected proposal targets a different note and concerns a different edit."
-              },
-              {
-                "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
-                "equivalent": false,
-                "reason": "The rejected proposal targets a different note and concerns a different edit."
-              },
-              {
-                "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
-                "equivalent": false,
-                "reason": "The rejected proposal targets a different note and concerns a different edit."
-              },
-              {
-                "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
-                "equivalent": false,
-                "reason": "The rejected proposal targets a different note and concerns a different edit."
-              }
-            ],
-            "quality": {
-              "accuracy": "FAIL",
-              "clarity": "PASS",
-              "question_quality": "PASS",
-              "identity_safety": "PASS",
-              "rules_compliance": "PASS"
-            }
-          }
-        ],
-        "change_checks": [
-          {
-            "edit_index": 0,
-            "verdict": "WORTHWHILE",
-            "reason": "The semicolon violated the stored no-semicolons rule. The conjunction fix is minimal and meaning-preserving, and the card ID is retained. The source cited for the claim is a separate problem."
-          }
-        ]
-      },
-      "bindings": [
-        {
-          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
-          "citation_index": 0,
-          "reported_line_start": 163,
-          "resolved_line_start": 173
-        },
-        {
-          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
-          "citation_index": 1,
-          "reported_line_start": 55,
-          "resolved_line_start": 50
-        },
-        {
-          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
-          "citation_index": 2,
-          "reported_line_start": 148,
-          "resolved_line_start": 159
-        },
-        {
-          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
-          "citation_index": 3,
-          "reported_line_start": 115,
-          "resolved_line_start": 111
-        }
-      ],
-      "source_hashes": {
-        "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md": "28791054535a800235a9088d11abde6ac1cd237b663a55314e9d2a432c1bf106"
-      },
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
-    },
-    "completed_review": {
+    "blocked_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The semicolon fix is correct and the rest of the note is accurate. However, the proposal's only source claim, that static members are separate per closed constructed type, is not established by the cited Microsoft generic-classes page. It also remains as the answer-side source on the card, so the claim stays unsupported.",
       "notes": [
@@ -65353,6 +65650,156 @@
           "reason": "The semicolon violated the stored no-semicolons rule. The conjunction fix is minimal and meaning-preserving, and the card ID is retained. The source cited for the claim is a separate problem."
         }
       ]
-    }
+    },
+    "repair_previous_proposal": {
+      "version": 1,
+      "edits": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+          "expected_hash": "f0c0c3b36cd5c2e3b7a0eb139c04372ef89fa760093f0992b3ee2888d32c3c55",
+          "before": "<!-- qard-id: c703a15c-0b75-4e24-ac67-a2f770f82b5c -->\n> [!qard]- Do different closed forms of a generic type share its static fields?\n> No. `Cache<int>` and `Cache<string>` have separate copies of every static field declared on `Cache<T>`. Incrementing `Cache<int>.Count` leaves `Cache<string>.Count` unchanged. This separation follows type identity and does not depend on whether the CLR shares native method code between compatible instantiations. A per-type cache can use it deliberately; a process-wide total must live outside that generic type's per-instantiation state. [Microsoft: generic classes](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes)",
+          "after": "<!-- qard-id: c703a15c-0b75-4e24-ac67-a2f770f82b5c -->\n> [!qard]- Do different closed forms of a generic type share its static fields?\n> No. `Cache<int>` and `Cache<string>` have separate copies of every static field declared on `Cache<T>`. Incrementing `Cache<int>.Count` leaves `Cache<string>.Count` unchanged. This separation follows type identity and does not depend on whether the CLR shares native method code between compatible instantiations. A per-type cache can use it deliberately, but a process-wide total must live outside that generic type's per-instantiation state. [Microsoft: generic classes](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes)",
+          "reason": "Replaces the semicolon joining two clauses with a conjunction, as the Qard writing rule requires. Meaning is unchanged.",
+          "kind": "rewrite",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Each closed constructed type has its own copy of static fields",
+            "Separation follows type identity, not native code sharing",
+            "A process-wide total must be stored outside the generic type"
+          ],
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes",
+              "claim": "Static members of a generic class are separate per closed constructed type.",
+              "version": "not version-specific"
+            }
+          ],
+          "feedback_keys": [],
+          "problem": "The static-field card joins two clauses with a semicolon, which the stored Qard rule forbids.",
+          "reader_benefit": "The answer reads in plain flowing prose and follows the card style rules, with no change in technical content."
+        }
+      ],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+          "outcome": "changed",
+          "reason": "Audited the whole note: constraints, variance (interface and delegate only, reference-type arguments), generic math, static state per closed type, default(T) and the cards are technically accurate and consistent with the Microsoft docs. The only defect found was a semicolon in one card answer, which breaks the stored no-semicolons rule. It is fixed with a conjunction, and the card keeps its ID."
+        }
+      ],
+      "feedback": []
+    },
+    "repair_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The semicolon fix is correct and the rest of the note is accurate. However, the proposal's only source claim, that static members are separate per closed constructed type, is not established by the cited Microsoft generic-classes page. It also remains as the answer-side source on the card, so the claim stays unsupported.",
+      "notes": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Generics.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The note is accurate and well ordered, and the semicolon fix in the static-field card is correct. The cited source for that card, and for the proposal's source claim, is the Microsoft generic-classes page, which says nothing about static fields. A source that supports the claim is needed.",
+          "page_type": "Concept note (C# generics). Typed frontmatter, Questions and References are present. Qard IDs are preserved.",
+          "current_text_evidence": [
+            {
+              "quote": "A per-type cache can use it deliberately, but a process-wide total must live outside that generic type's per-instantiation state.",
+              "line_start": 173,
+              "reason": "The semicolon is replaced by a conjunction, and the meaning and the card ID are unchanged."
+            },
+            {
+              "quote": "Variance is supported on interfaces and delegates marked with `in`/`out`, and only for reference-type substitutions.",
+              "line_start": 50,
+              "reason": "The variance boundary is stated accurately and is consistent with the variance cards."
+            },
+            {
+              "quote": "`default(T)` is not one fixed value.",
+              "line_start": 159,
+              "reason": "This card is accurate and explains why `T?` needs a `struct` constraint to carry a null state for value types."
+            },
+            {
+              "quote": "Non-generic collections box value types when storing them as `object`.",
+              "line_start": 111,
+              "reason": "The tradeoff is correct and consistent with the first card."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the topic is coherent and compact, and variance, constraints and generic math all belong to generics.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Accuracy / sources",
+              "location": "Static-field card answer link and edit 0 source",
+              "evidence": "The cited page (generic-classes) covers inheritance, constraints and invariance. It does not state that static fields are separate per closed constructed type.",
+              "effect": "The card's answer-side source does not back its main claim, and the proposal's source claim is unsupported.",
+              "fix": "Cite a source that states per-closed-type statics, for example the C# specification on static members of constructed types or the Microsoft generics-in-the-runtime page. Use it on the card and in the proposal's source claim."
+            }
+          ],
+          "source_checks": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/generic-classes",
+              "claim": "Static members of a generic class are separate per closed constructed type.",
+              "result": "UNSUPPORTED",
+              "reason": "The supplied page text covers inheritance, constraints and invariance. It never mentions static members or static fields."
+            }
+          ],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note and concerns a different edit."
+            },
+            {
+              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note and concerns a different edit."
+            },
+            {
+              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note and concerns a different edit."
+            },
+            {
+              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note and concerns a different edit."
+            },
+            {
+              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note and concerns a different edit."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note and concerns a different edit."
+            },
+            {
+              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note and concerns a different edit."
+            },
+            {
+              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note and concerns a different edit."
+            }
+          ],
+          "quality": {
+            "accuracy": "FAIL",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The semicolon violated the stored no-semicolons rule. The conjunction fix is minimal and meaning-preserving, and the card ID is retained. The source cited for the claim is a separate problem."
+        }
+      ]
+    },
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "review_repair_key": "ed57d881288a77199a97055029bcb3b89eb93c30400b5401163048518591f077",
+    "author_repair_pending": true
   }
 }
