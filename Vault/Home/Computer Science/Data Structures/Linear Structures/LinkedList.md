@@ -6,7 +6,7 @@ priority: Medium
 status: In Progress
 publish: true
 created: "2026-02-19T22:34:10.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-29T18:25:01.714Z"
 published: "2026-07-08T13:14:17.346Z"
 ---
 
@@ -23,6 +23,7 @@ Appending below rewires the old tail's `next` field from `null` to the new node.
 %% tab: Visualization %%
 
 %% tabs %%
+%% config: personality=underline %%
 
 %% tab: Singly linked %%
 

@@ -6,7 +6,7 @@ priority: Medium
 status: In Progress
 publish: true
 created: "2026-07-12T19:33:37.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-29T18:25:01.714Z"
 published: "2026-07-12T20:39:23.959Z"
 ---
 
@@ -29,6 +29,7 @@ Hashing names the storage boundary. Chaining can grow beyond the bucket array, s
 %% tab: Visualization %%
 
 %% tabs %%
+%% config: personality=underline %%
 
 %% tab: Closed Addressing %%
 

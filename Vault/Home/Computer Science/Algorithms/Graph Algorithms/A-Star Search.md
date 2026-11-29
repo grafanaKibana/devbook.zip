@@ -6,7 +6,7 @@ priority: High
 status: New
 publish: true
 created: "2026-07-10T07:53:59.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-11-29T18:25:01.714Z"
 published: "2026-07-12T14:27:20.400Z"
 ---
 
@@ -25,6 +25,7 @@ The decisive step is which node leaves the frontier next, and how `h` skews that
 %% tab: Visualization %%
 
 %% tabs %%
+%% config: personality=underline %%
 
 %% tab: Coordinate grid %%
 

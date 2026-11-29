@@ -68,17 +68,18 @@ plugins:
       # (Vault/.obsidian/plugins/obsidian-style-settings/data.json), including
       # the ones that currently match the plugin defaults.
       styles:
-        size: default
-        personality: underline
+        size: compact
+        personality: rail
         overflow: scroll
         palette: primary
         alignment: equal-width
         underlineThickness: 3
         gap: 8
+        radiusMode: auto
         radius: 4
         nestedStyle: flat
         motion:
-          speed: 300
+          speed: 160
     order: 10
   - source: github:quartz-community/syntax-highlighting
     enabled: true

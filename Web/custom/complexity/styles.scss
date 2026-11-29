@@ -11,6 +11,10 @@
   --cx-tab-underline: var(--tabsdown-underline-thickness, 2px);
   --cx-tab-gap: var(--tabsdown-gap, 0.25rem);
   --cx-tab-speed: var(--tabsdown-animation-speed, 140ms);
+  // Nested Tabsdown underline tokens (Secondary palette): Quartz first, then Obsidian.
+  --cx-tab-size: var(--font-ui-small, 0.9rem);
+  --cx-tab-strong: var(--dark, var(--text-normal, #2f2f2f));
+  --cx-tab-rule: var(--gray, var(--background-modifier-border-hover, #767676));
   container-type: inline-size;
   color: var(--cx-text);
   font-family: var(--cx-body-font);
@@ -72,8 +76,8 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0.5rem 1rem;
-  color: var(--cx-text);
-  font: 400 0.9rem/1.2 var(--cx-tab-font);
+  color: var(--cx-muted);
+  font: 400 var(--cx-tab-size) / 1.2 var(--cx-tab-font);
   text-align: center;
   background: transparent;
   border: 0;
@@ -86,12 +90,14 @@
 }
 
 .complexity__tab:hover {
-  border-bottom-color: var(--cx-muted);
+  color: var(--cx-tab-strong);
+  border-bottom-color: var(--cx-tab-rule);
 }
 
 .complexity__tab[aria-selected="true"] {
-  color: var(--cx-accent);
-  border-bottom-color: var(--cx-accent);
+  color: var(--cx-tab-strong);
+  font-weight: var(--tabsdown-selected-weight, 600);
+  border-bottom-color: var(--cx-tab-rule);
 }
 
 .complexity__tab:focus-visible {
