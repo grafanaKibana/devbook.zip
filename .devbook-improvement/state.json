@@ -23057,11 +23057,11 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 1047.9437554999997,
+    "elapsed_seconds": 1077.6305700999997,
     "calls_reserved": 18,
-    "responses_received": 17,
+    "responses_received": 18,
     "attempted_paths": [
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
       "Vault/Home/Programming/NET/Runtime/Garbage Collector.md",
@@ -28209,7 +28209,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T21:02:20.705922Z",
+    "checkpoint_at": "2026-11-29T21:02:50.392736Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -68396,6 +68396,65 @@
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-11-29T21:02:14.668567Z"
+    "prepared_at": "2026-11-29T21:02:14.668567Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "notes": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Records.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The technical content is accurate and well ordered, but the note was kept unchanged while it still breaks two stored writing rules. Qard answers join clauses with semicolons, and em dashes appear in code comments. A small proofreading pass would fix both and keep every mechanism.",
+          "page_type": "Concept note. Typed frontmatter, optional Questions and References present, Qard cards with protected IDs.",
+          "current_text_evidence": [
+            {
+              "quote": "Records are C# types for models whose contents define equality.",
+              "line_start": 16,
+              "reason": "The opening states the operating idea quickly and is accurate."
+            },
+            {
+              "quote": "The copy-constructor and clone-method bullet applies only to record classes.",
+              "line_start": 40,
+              "reason": "The record class versus record struct boundary is stated correctly."
+            },
+            {
+              "quote": "// Positional — primary constructor, auto-generated properties and Deconstruct",
+              "line_start": 47,
+              "reason": "An em dash appears here and in several other code comments. The stored no-long-dashes rule forbids the character in authored text."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the note covers one coherent topic, records and their variants, and the sections depend on each other.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (qard-polish no-semicolons)",
+              "location": "Questions: the GetHashCode card (\"it only causes more collisions\") and the primary-constructor card (\"a parameter used only in field or property initializers needs no storage\", \"construction shortcut ...; a positional record is a data-carrier contract\")",
+              "evidence": "These answers join clauses with semicolons, for example \"equal records agree on that subset; it only causes more collisions\". The qard-polish store forbids semicolons joining clauses.",
+              "effect": "The text clearly departs from the applicable stored rule in Qard answers, and the answers read as stacked clauses on a tired first pass.",
+              "fix": "Split each semicolon into two sentences or join the clauses with because, so or while. Keep the Qard IDs and the technical content."
+            },
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (no-long-dashes)",
+              "location": "Code comments in Positional Vs Nominal Syntax, Record Class, Abstract Record, Record Struct, Readonly Record Struct, Partial Record and Pitfalls, such as \"// True — value-based equality\"",
+              "evidence": "Em dash characters are used in code comments throughout the note.",
+              "effect": "The text departs from the stored no-long-dashes rule.",
+              "fix": "Replace each em dash in comments with a colon or a comma."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "overall_reason": "The keep disposition leaves concrete violations of the stored no-semicolons and no-long-dashes rules in the note and its Qard answers. The facts are sound, but a small proofreading pass is warranted.",
+      "change_checks": []
+    }
   }
 }
