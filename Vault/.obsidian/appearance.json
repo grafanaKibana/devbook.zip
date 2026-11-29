@@ -12,7 +12,8 @@
   "enabledCssSnippets": [
     "paper-page",
     "markdown-max-width",
-    "question-margin-note"
+    "question-margin-note",
+    "tabsdown-rail"
   ],
   "monospaceFontFamily": "JetBrains Mono"
 }
