@@ -23059,7 +23059,7 @@
     "status": "active",
     "phase": "evaluating",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 602.7586441000001,
+    "elapsed_seconds": 607.7800121000001,
     "calls_reserved": 10,
     "responses_received": 10,
     "attempted_paths": [
@@ -25354,7 +25354,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:54:55.520805Z",
+    "checkpoint_at": "2026-11-29T20:55:00.542173Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -51293,7 +51293,8 @@
     "c88a2b09ad2df76c154bd2bfdaaead576c646cab2bf3d1063274abf7b7a2989d": 1,
     "e10f233100225285465a53bbbf0c45a30b028a36435014b6f875ecfbdca4f7f8": 1,
     "5ef0afc7037eb2920ddc7bdf8af0d3c734aa725442d7a81ca5724f18ea70f520": 1,
-    "8ab458bb12c7c6c22532d634c2c0a1fab5e4e94af88669df077fdb2805ba640b": 1
+    "8ab458bb12c7c6c22532d634c2c0a1fab5e4e94af88669df077fdb2805ba640b": 1,
+    "ed57d881288a77199a97055029bcb3b89eb93c30400b5401163048518591f077": 1
   },
   "invalid_proposals": {
     "9fee84ff84d9689d5dfad3c6fe703f665c86a6d2a18f6f2293d1638835cd347c": {
@@ -65800,6 +65801,7 @@
     },
     "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
     "review_repair_key": "ed57d881288a77199a97055029bcb3b89eb93c30400b5401163048518591f077",
-    "author_repair_pending": true
+    "author_repair_pending": true,
+    "repair_reserved": true
   }
 }
