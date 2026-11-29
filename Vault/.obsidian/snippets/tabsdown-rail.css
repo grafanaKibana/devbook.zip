@@ -1,0 +1,6 @@
+/* The rail track sits on the note fill with a hairline, like a search field,
+   so only the selected tab carries weight. */
+body .tabsdown > .tabsdown__tablist.tabsdown__tablist--rail {
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-primary);
+}

@@ -4,7 +4,7 @@ tags: [FolderNote, MetricsIgnore]
 publish: true
 icon: circle-help
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-20T12:01:28.965Z"
+modified: "2026-11-29T22:13:21.390Z"
 published: "2026-07-05T17:03:01.458Z"
 ---
 
@@ -56,6 +56,7 @@ class QuestionTopics extends dc.preact.Component {
         else this.props.onSelect(selection);
       },
     });
+    Array.from(host.children).find((child) => child.classList?.contains("tabsdown"))?.classList.add("tabsdown--personality-underline");
     host.querySelectorAll(".tabsdown__tab").forEach((tab, index) => {
       const topic = this.props.topics[index];
       tab.dataset.count = topic?.count ?? "";
