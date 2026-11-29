@@ -22994,7 +22994,7 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 373.3282598,
+    "elapsed_seconds": 379.70341590000004,
     "calls_reserved": 6,
     "responses_received": 6,
     "attempted_paths": [
@@ -25210,7 +25210,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:51:06.090419Z",
+    "checkpoint_at": "2026-11-29T20:51:12.465574Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
