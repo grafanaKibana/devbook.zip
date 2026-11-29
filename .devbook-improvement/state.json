@@ -22992,11 +22992,11 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 272.273298,
+    "elapsed_seconds": 330.5396587,
     "calls_reserved": 6,
-    "responses_received": 5,
+    "responses_received": 6,
     "attempted_paths": [
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
       "Vault/Home/Programming/NET/Runtime/Garbage Collector.md"
@@ -23156,7 +23156,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:49:25.035456Z",
+    "checkpoint_at": "2026-11-29T20:50:23.301817Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -61933,6 +61933,271 @@
     "primary_sources": {
       "https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.rent?view=net-10.0": "---\nlayout: Reference\nmonikers:\n- netcore-1.0\n- netcore-1.1\n- netcore-2.0\n- netcore-2.1\n- netstandard-2.1\n- netcore-2.2\n- netcore-3.0\n- netcore-3.1\n- net-5.0\n- net-6.0\n- net-7.0\n- net-8.0\n- net-9.0\n- net-10.0\n- net-11.0\ndefaultMoniker: net-11.0\nversioningType: Ranged\ntitle: ArrayPool<T>.Rent(Int32) Method (System.Buffers) | Microsoft Learn\ncanonicalUrl: https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.rent?view=net-11.0\nuid: System.Buffers.ArrayPool`1.Rent*\nnamespace: System.Buffers\nbreadcrumb_path: /dotnet/breadcrumb/toc.json\nrecommendations: true\nauthor: dotnet-bot\nms.author: dotnetcontent\nms.date: 2025-07-01T00:00:00.0000000Z\nshow_latex: true\nuhfHeaderId: MSDocsHeader-DotNet\napiPlatform: dotnet\nms.topic: reference\nms.service: dotnet-api\nproducts:\n- https://authoring-docs-microsoft.poolparty.biz/devrel/7696cda6-0510-47f6-8302-71bb5d2e28cf\nfeedback_system: OpenSource\nfeedback_product_url: https://aka.ms/feedback/report?space=61\nfeedback_help_link_url: https://learn.microsoft.com/answers/tags/97/dotnet\nfeedback_help_link_type: get-help-at-qna\nms.subservice: system.buffers\napi_name:\n- System.Buffers.ArrayPool`1.Rent\napi_location:\n- System.Buffers.dll\n- netstandard.dll\n- System.Runtime.dll\ntopic_type:\n- apiref\napi_type:\n- Assembly\nlocale: en-us\ndocument_id: 5a38d863-3a97-6bea-97e1-d0a1d852281e\ndocument_version_independent_id: 5a38d863-3a97-6bea-97e1-d0a1d852281e\nupdated_at: 2026-05-27T00:23:00.0000000Z\noriginal_content_git_url: https://github.com/dotnet/dotnet-api-docs-temp/blob/live/xml/System.Buffers/ArrayPool`1.xml\ngitcommit: https://github.com/dotnet/dotnet-api-docs-temp/blob/1616d87db7a8ae4577821f33858221364c793d4b/xml/System.Buffers/ArrayPool`1.xml\ngit_commit_id: 1616d87db7a8ae4577821f33858221364c793d4b\ndefault_moniker: net-11.0\nsite_name: Docs\ndepot_name: Learn.dotnet-api-docs-temp\npage_type: dotnet\npage_kind: method\nms.assetid: System.Buffers.ArrayPool`1.Rent*\ndescription: 'Retrieves a buffer that is at least the requested length. '\ntoc_rel: dotnet-api-docs-temp/_splitted/system.buffers/toc.json\nsearch.mshattr.devlang: csharp vb fsharp cpp\nasset_id: api/system.buffers.arraypool-1.rent\nmoniker_range_name: 8ee5a31531a343aeb2f53b199050a80a\nmonikers:\n- netcore-1.0\n- netcore-1.1\n- netcore-2.0\n- netcore-2.1\n- netstandard-2.1\n- netcore-2.2\n- netcore-3.0\n- netcore-3.1\n- net-5.0\n- net-6.0\n- net-7.0\n- net-8.0\n- net-9.0\n- net-10.0\n- net-11.0\nitem_type: Content\nsource_path: xml/System.Buffers/ArrayPool`1.xml\ncmProducts:\n- https://authoring-docs-microsoft.poolparty.biz/devrel/7696cda6-0510-47f6-8302-71bb5d2e28cf\nspProducts:\n- https://authoring-docs-microsoft.poolparty.biz/devrel/69c76c32-967e-4c65-b89a-74cc527db725\nplatformId: 57a56ac2-1dda-9c9b-238a-67275dc3684a\n---\n\n# ArrayPool&lt;T&gt;.Rent(Int32) Method\r\n\r\n## Definition\r\n\r\n- Namespace:\r\n    - [System.Buffers](system.buffers)\r\n\r\n- Assemblies:\r\n    - netstandard.dll, System.Runtime.dll\r\n\r\n- Assembly:\r\n    - System.Buffers.dll\r\n\r\n- Assembly:\r\n    - netstandard.dll\r\n\r\n- Source:\r\n    - [ArrayPool.cs](https://github.com/dotnet/dotnet/blob/b0f34d51fccc69fd334253924abd8d6853fad7aa/src/runtime/src/libraries/System.Private.CoreLib/src/System/Buffers/ArrayPool.cs)\r\n\r\n- Source:\r\n    - [ArrayPool.cs](https://github.com/dotnet/dotnet/blob/297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f/src/runtime/src/libraries/System.Private.CoreLib/src/System/Buffers/ArrayPool.cs)\r\n\r\n- Source:\r\n    - [ArrayPool.cs](https://github.com/dotnet/runtime/blob/d099f075e45d2aa6007a22b71b45a08758559f80/src/libraries/System.Private.CoreLib/src/System/Buffers/ArrayPool.cs)\r\n\r\n- Source:\r\n    - [ArrayPool.cs](https://github.com/dotnet/runtime/blob/5535e31a712343a63f5d7d796cd874e563e5ac14/src/libraries/System.Private.CoreLib/src/System/Buffers/ArrayPool.cs)\r\n\r\n- Source:\r\n    - [ArrayPool.cs](https://github.com/dotnet/runtime/blob/9d5a6a9aa463d6d10b0b0ba6d5982cc82f363dc3/src/libraries/System.Private.CoreLib/src/System/Buffers/ArrayPool.cs)\r\n\r\n::: moniker range=\" net-10.0 net-11.0 net-5.0 net-6.0 net-7.0 net-8.0 net-9.0 netcore-1.0 netcore-1.1 netcore-2.0 netcore-2.1 netcore-2.2 netcore-3.0 netcore-3.1 netstandard-2.1 \"\r\n\r\nRetrieves a buffer that is at least the requested length.\r\n\r\n```cpp\r\npublic:\r\n abstract cli::array <T> ^ Rent(int minimumLength);\r\n```\r\n\r\n```csharp\r\npublic abstract T[] Rent(int minimumLength);\r\n```\r\n\r\n```fsharp\r\nabstract member Rent : int -> 'T[]\r\n```\r\n\r\n```vb\r\nPublic MustOverride Function Rent (minimumLength As Integer) As T()\r\n```\r\n\r\n#### Parameters\r\n\r\n- minimumLength\r\n    - [Int32](system.int32)\r\n\r\nThe minimum length of the array.\r\n\r\n#### Returns\r\n\r\n T[] \r\n\r\nAn array of type T that is at least `minimumLength` in length.\r\n\r\n## Remarks\r\n\r\nThis buffer is loaned to the caller and should be returned to the same pool using the [Return](system.buffers.arraypool-1.return) method, so that it can be reused in subsequent calls to the [Rent](system.buffers.arraypool-1.rent) method. Failure to return a rented buffer is not a fatal error. However, it may lead to decreased application performance, as the pool may need to create a new buffer to replace the lost one.\r\n\r\nThe array returned by this method may not be zero-initialized.\r\n\r\n## Applies to\r\n\r\n::: moniker-end",
       "https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.return?view=net-10.0": "---\nlayout: Reference\nmonikers:\n- netcore-1.0\n- netcore-1.1\n- netcore-2.0\n- netcore-2.1\n- netstandard-2.1\n- netcore-2.2\n- netcore-3.0\n- netcore-3.1\n- net-5.0\n- net-6.0\n- net-7.0\n- net-8.0\n- net-9.0\n- net-10.0\n- net-11.0\ndefaultMoniker: net-11.0\nversioningType: Ranged\ntitle: ArrayPool<T>.Return(T[], Boolean) Method (System.Buffers) | Microsoft Learn\ncanonicalUrl: https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.return?view=net-11.0\nuid: System.Buffers.ArrayPool`1.Return*\nnamespace: System.Buffers\nbreadcrumb_path: /dotnet/breadcrumb/toc.json\nrecommendations: true\nauthor: dotnet-bot\nms.author: dotnetcontent\nms.date: 2025-07-01T00:00:00.0000000Z\nshow_latex: true\nuhfHeaderId: MSDocsHeader-DotNet\napiPlatform: dotnet\nms.topic: reference\nms.service: dotnet-api\nproducts:\n- https://authoring-docs-microsoft.poolparty.biz/devrel/7696cda6-0510-47f6-8302-71bb5d2e28cf\nfeedback_system: OpenSource\nfeedback_product_url: https://aka.ms/feedback/report?space=61\nfeedback_help_link_url: https://learn.microsoft.com/answers/tags/97/dotnet\nfeedback_help_link_type: get-help-at-qna\nms.subservice: system.buffers\napi_name:\n- System.Buffers.ArrayPool`1.Return\napi_location:\n- System.Buffers.dll\n- netstandard.dll\n- System.Runtime.dll\ntopic_type:\n- apiref\napi_type:\n- Assembly\nlocale: en-us\ndocument_id: 5162becc-210d-0116-1839-62624ed428f0\ndocument_version_independent_id: 5162becc-210d-0116-1839-62624ed428f0\nupdated_at: 2026-05-27T00:23:00.0000000Z\noriginal_content_git_url: https://github.com/dotnet/dotnet-api-docs-temp/blob/live/xml/System.Buffers/ArrayPool`1.xml\ngitcommit: https://github.com/dotnet/dotnet-api-docs-temp/blob/1616d87db7a8ae4577821f33858221364c793d4b/xml/System.Buffers/ArrayPool`1.xml\ngit_commit_id: 1616d87db7a8ae4577821f33858221364c793d4b\ndefault_moniker: net-11.0\nsite_name: Docs\ndepot_name: Learn.dotnet-api-docs-temp\npage_type: dotnet\npage_kind: method\nms.assetid: System.Buffers.ArrayPool`1.Return*\ndescription: 'Returns an array to the pool that was previously obtained using the Rent(Int32) method on the same ArrayPool&lt;T&gt; instance. '\ntoc_rel: dotnet-api-docs-temp/_splitted/system.buffers/toc.json\nsearch.mshattr.devlang: csharp vb fsharp\nasset_id: api/system.buffers.arraypool-1.return\nmoniker_range_name: 8ee5a31531a343aeb2f53b199050a80a\nmonikers:\n- netcore-1.0\n- netcore-1.1\n- netcore-2.0\n- netcore-2.1\n- netstandard-2.1\n- netcore-2.2\n- netcore-3.0\n- netcore-3.1\n- net-5.0\n- net-6.0\n- net-7.0\n- net-8.0\n- net-9.0\n- net-10.0\n- net-11.0\nitem_type: Content\nsource_path: xml/System.Buffers/ArrayPool`1.xml\ncmProducts:\n- https://authoring-docs-microsoft.poolparty.biz/devrel/7696cda6-0510-47f6-8302-71bb5d2e28cf\nspProducts:\n- https://authoring-docs-microsoft.poolparty.biz/devrel/69c76c32-967e-4c65-b89a-74cc527db725\nplatformId: 7721e84b-3b11-57cd-d6c5-651f4922b598\n---\n\n# ArrayPool&lt;T&gt;.Return(T[], Boolean) Method\r\n\r\n## Definition\r\n\r\n- Namespace:\r\n    - [System.Buffers](system.buffers)\r\n\r\n- Assemblies:\r\n    - netstandard.dll, System.Runtime.dll\r\n\r\n- Assembly:\r\n    - System.Buffers.dll\r\n\r\n- Assembly:\r\n    - netstandard.dll\r\n\r\n- Source:\r\n    - [ArrayPool.cs](https://github.com/dotnet/dotnet/blob/b0f34d51fccc69fd334253924abd8d6853fad7aa/src/runtime/src/libraries/System.Private.CoreLib/src/System/Buffers/ArrayPool.cs)\r\n\r\n- Source:\r\n    - [ArrayPool.cs](https://github.com/dotnet/dotnet/blob/297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f/src/runtime/src/libraries/System.Private.CoreLib/src/System/Buffers/ArrayPool.cs)\r\n\r\n- Source:\r\n    - [ArrayPool.cs](https://github.com/dotnet/runtime/blob/d099f075e45d2aa6007a22b71b45a08758559f80/src/libraries/System.Private.CoreLib/src/System/Buffers/ArrayPool.cs)\r\n\r\n- Source:\r\n    - [ArrayPool.cs](https://github.com/dotnet/runtime/blob/5535e31a712343a63f5d7d796cd874e563e5ac14/src/libraries/System.Private.CoreLib/src/System/Buffers/ArrayPool.cs)\r\n\r\n- Source:\r\n    - [ArrayPool.cs](https://github.com/dotnet/runtime/blob/9d5a6a9aa463d6d10b0b0ba6d5982cc82f363dc3/src/libraries/System.Private.CoreLib/src/System/Buffers/ArrayPool.cs)\r\n\r\n::: moniker range=\" net-10.0 net-11.0 net-5.0 net-6.0 net-7.0 net-8.0 net-9.0 netcore-1.0 netcore-1.1 netcore-2.0 netcore-2.1 netcore-2.2 netcore-3.0 netcore-3.1 netstandard-2.1 \"\r\n\r\nReturns an array to the pool that was previously obtained using the [Rent(Int32)](system.buffers.arraypool-1.rent#system-buffers-arraypool-1-rent%28system-int32%29) method on the same [ArrayPool&lt;T&gt;](system.buffers.arraypool-1) instance.\r\n\r\n```csharp\r\npublic abstract void Return(T[] array, bool clearArray = false);\r\n```\r\n\r\n```fsharp\r\nabstract member Return : 'T[] * bool -> unit\r\n```\r\n\r\n```vb\r\nPublic MustOverride Sub Return (array As T(), Optional clearArray As Boolean = false)\r\n```\r\n\r\n#### Parameters\r\n\r\n- array\r\n    - T[]\r\n\r\nA buffer to return to the pool that was previously obtained using the [Rent(Int32)](system.buffers.arraypool-1.rent#system-buffers-arraypool-1-rent%28system-int32%29) method.\r\n\r\n- clearArray\r\n    - [Boolean](system.boolean)\r\n\r\nIndicates whether the contents of the buffer should be cleared before reuse. If `clearArray` is set to `true`, and if the pool will store the buffer to enable subsequent reuse, the [Return(T\\[\\], Boolean)](system.buffers.arraypool-1.return#system-buffers-arraypool-1-return%28-0%28%29-system-boolean%29) method will clear the `array` of its contents so that a subsequent caller using the [Rent(Int32)](system.buffers.arraypool-1.rent#system-buffers-arraypool-1-rent%28system-int32%29) method will not see the content of the previous caller. If `clearArray` is set to `false` or if the pool will release the buffer, the array's contents are left unchanged.\r\n\r\n## Remarks\r\n\r\nOnce a buffer has been returned to the pool, the caller gives up all ownership of the buffer and must not use it. The reference returned from a given call to the [Rent](system.buffers.arraypool-1.rent) method must only be returned using the [Return](system.buffers.arraypool-1.return) method once. The default [ArrayPool&lt;T&gt;](system.buffers.arraypool-1) may hold onto the returned buffer in order to rent it again, or it may release the returned buffer if it's determined that the pool already has enough buffers stored.\r\n\r\nImportant\r\n\r\nReturning the same array reference twice or continuing to use the array reference after it has been returned is a high-severity security issue. These actions can lead to [double-free](https://cwe.mitre.org/data/definitions/415.html) and [use-after-free](https://cwe.mitre.org/data/definitions/416.html) vulnerabilities, which might result in data corruption, data leaks, and denial of service.\r\n\r\n## Applies to\r\n\r\n::: moniker-end"
+    },
+    "review_evidence": {
+      "raw_review": {
+        "verdict": "CLEAN",
+        "overall_reason": "The ArrayPool rewrite is accurate against the Rent and Return docs and keeps the card ID and its single task. It fixes a real readability and preference defect (a dense one-paragraph answer with a semicolon and an inline source). The rest of the note was audited and is sound.",
+        "notes": [
+          {
+            "path": "Vault/Home/Programming/NET/Runtime/Memory Leaks.md",
+            "verdict": "CLEAN",
+            "summary": "The whole note was read. Technical prose on leak mechanisms and diagnostics is accurate and consistent. The ArrayPool card changes from a dense semicolon-joined paragraph to an answer-first explanation with reasons and a separate source line, which makes the rented-buffer rules easier to recall. All essential meanings survive.",
+            "page_type": "Concept note with Qards. Frontmatter, MD040 language identifiers and Questions/References structure are compliant, and the Qard IDs are intact.",
+            "current_text_evidence": [
+              {
+                "quote": "In managed code, a memory leak is usually a lifetime bug",
+                "line_start": 17,
+                "reason": "The opening states the operating idea, namely that a root path retains a logically dead object, and separates managed from native categories."
+              },
+              {
+                "quote": "Diagnosis starts by separating managed retention from native or handle growth.",
+                "line_start": 21,
+                "reason": "This gives the diagnostic order and the boundary of what gcroot can establish, consistent with the later diagnostics card."
+              },
+              {
+                "quote": "What keeps it alive is the runtime's timer queue",
+                "line_start": 225,
+                "reason": "The timer mechanism is explained as a static-rooted queue entry holding the callback, with the correct caveat about unreferenced timers."
+              },
+              {
+                "quote": "The governing rule is ownership, not syntax.",
+                "line_start": 370,
+                "reason": "The closing synthesis ties the sections into a single decision rule."
+              },
+              {
+                "quote": "Heap-size readings depend on the measurement.",
+                "line_start": 393,
+                "reason": "The diagnostics card keeps its version-specific conditions (.NET 9+ metric versus legacy EventCounters). It is dense but a single coherent diagnostic task, so it is justified unchanged."
+              },
+              {
+                "quote": "Code must assume the array can be longer than the requested length",
+                "line_start": 491,
+                "reason": "The rewritten first paragraph answers the question directly in its own terms, with the reason (the pool reuses arrays without zeroing)."
+              },
+              {
+                "quote": "Returning it without clearing leaves the old contents in place",
+                "line_start": 493,
+                "reason": "The clearArray reason and the default of false are stated, and the sources sit on their own line like the other cards."
+              }
+            ],
+            "target_resolution": "RESOLVED",
+            "split_suggestion": "No split: the note is one coherent topic (object lifetime and ownership as the cause of .NET leaks), and each section illustrates a distinct retention path.",
+            "findings": [],
+            "source_checks": [
+              {
+                "url": "https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.rent?view=net-10.0",
+                "claim": "Rent returns an array at least the requested length that may contain previous data.",
+                "result": "SUPPORTED",
+                "reason": "The Rent page says the array is at least minimumLength and may not be zero-initialized. The Return page's clearArray text says the next renter would otherwise see the previous caller's content."
+              },
+              {
+                "url": "https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.return?view=net-10.0",
+                "claim": "Return has clearArray defaulting to false and the array must not be used after return.",
+                "result": "SUPPORTED",
+                "reason": "The signature is `Return(T[] array, bool clearArray = false)`, and the Remarks say the caller gives up ownership and must not use the buffer after return."
+              }
+            ],
+            "rejection_equivalence": [
+              {
+                "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                "equivalent": false,
+                "reason": "A different note (Tarjan's SCC), and a code variable rename."
+              },
+              {
+                "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                "equivalent": false,
+                "reason": "A different note (Cyclic Sort), and a blank-line fix inside a callout."
+              },
+              {
+                "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                "equivalent": false,
+                "reason": "A different note (Monotonic Stack and Queue), and a blank-line fix inside a callout."
+              },
+              {
+                "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                "equivalent": false,
+                "reason": "A different note (Prefix Sum), and a blank-line fix."
+              },
+              {
+                "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                "equivalent": false,
+                "reason": "A different note (Prefix Sum), and a prose condensation."
+              },
+              {
+                "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                "equivalent": false,
+                "reason": "A different note (NoSQL), and a different card."
+              },
+              {
+                "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                "equivalent": false,
+                "reason": "A different note (Re-ranking), and a paragraph merge."
+              },
+              {
+                "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                "equivalent": false,
+                "reason": "A different note (Re-ranking), and a semicolon split."
+              }
+            ],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "PASS"
+            }
+          }
+        ],
+        "change_checks": [
+          {
+            "edit_index": 0,
+            "verdict": "WORTHWHILE",
+            "reason": "The original card was one dense paragraph with a semicolon and an inline source. The rewrite is answer-first, adds the reasons (pool reuse without zeroing, ownership after return, next renter), removes the semicolon and moves the sources to their own line. It keeps the qard-id, the question and its single task. The claims are supported by the Rent and Return docs, and every essential meaning is preserved."
+          }
+        ]
+      },
+      "bindings": [
+        {
+          "path": "Vault/Home/Programming/NET/Runtime/Memory Leaks.md",
+          "citation_index": 5,
+          "reported_line_start": 491,
+          "resolved_line_start": 492
+        },
+        {
+          "path": "Vault/Home/Programming/NET/Runtime/Memory Leaks.md",
+          "citation_index": 6,
+          "reported_line_start": 493,
+          "resolved_line_start": 494
+        }
+      ],
+      "source_hashes": {
+        "Vault/Home/Programming/NET/Runtime/Memory Leaks.md": "00505bb452b396cb87f52415bd2bbac661d1f7dbd34944e8de17239bda6b2ba7"
+      },
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    },
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The ArrayPool rewrite is accurate against the Rent and Return docs and keeps the card ID and its single task. It fixes a real readability and preference defect (a dense one-paragraph answer with a semicolon and an inline source). The rest of the note was audited and is sound.",
+      "notes": [
+        {
+          "path": "Vault/Home/Programming/NET/Runtime/Memory Leaks.md",
+          "verdict": "CLEAN",
+          "summary": "The whole note was read. Technical prose on leak mechanisms and diagnostics is accurate and consistent. The ArrayPool card changes from a dense semicolon-joined paragraph to an answer-first explanation with reasons and a separate source line, which makes the rented-buffer rules easier to recall. All essential meanings survive.",
+          "page_type": "Concept note with Qards. Frontmatter, MD040 language identifiers and Questions/References structure are compliant, and the Qard IDs are intact.",
+          "current_text_evidence": [
+            {
+              "quote": "In managed code, a memory leak is usually a lifetime bug",
+              "line_start": 17,
+              "reason": "The opening states the operating idea, namely that a root path retains a logically dead object, and separates managed from native categories."
+            },
+            {
+              "quote": "Diagnosis starts by separating managed retention from native or handle growth.",
+              "line_start": 21,
+              "reason": "This gives the diagnostic order and the boundary of what gcroot can establish, consistent with the later diagnostics card."
+            },
+            {
+              "quote": "What keeps it alive is the runtime's timer queue",
+              "line_start": 225,
+              "reason": "The timer mechanism is explained as a static-rooted queue entry holding the callback, with the correct caveat about unreferenced timers."
+            },
+            {
+              "quote": "The governing rule is ownership, not syntax.",
+              "line_start": 370,
+              "reason": "The closing synthesis ties the sections into a single decision rule."
+            },
+            {
+              "quote": "Heap-size readings depend on the measurement.",
+              "line_start": 393,
+              "reason": "The diagnostics card keeps its version-specific conditions (.NET 9+ metric versus legacy EventCounters). It is dense but a single coherent diagnostic task, so it is justified unchanged."
+            },
+            {
+              "quote": "Code must assume the array can be longer than the requested length",
+              "line_start": 492,
+              "reason": "The rewritten first paragraph answers the question directly in its own terms, with the reason (the pool reuses arrays without zeroing)."
+            },
+            {
+              "quote": "Returning it without clearing leaves the old contents in place",
+              "line_start": 494,
+              "reason": "The clearArray reason and the default of false are stated, and the sources sit on their own line like the other cards."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: the note is one coherent topic (object lifetime and ownership as the cause of .NET leaks), and each section illustrates a distinct retention path.",
+          "findings": [],
+          "source_checks": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.rent?view=net-10.0",
+              "claim": "Rent returns an array at least the requested length that may contain previous data.",
+              "result": "SUPPORTED",
+              "reason": "The Rent page says the array is at least minimumLength and may not be zero-initialized. The Return page's clearArray text says the next renter would otherwise see the previous caller's content."
+            },
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.return?view=net-10.0",
+              "claim": "Return has clearArray defaulting to false and the array must not be used after return.",
+              "result": "SUPPORTED",
+              "reason": "The signature is `Return(T[] array, bool clearArray = false)`, and the Remarks say the caller gives up ownership and must not use the buffer after return."
+            }
+          ],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "A different note (Tarjan's SCC), and a code variable rename."
+            },
+            {
+              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+              "equivalent": false,
+              "reason": "A different note (Cyclic Sort), and a blank-line fix inside a callout."
+            },
+            {
+              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+              "equivalent": false,
+              "reason": "A different note (Monotonic Stack and Queue), and a blank-line fix inside a callout."
+            },
+            {
+              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+              "equivalent": false,
+              "reason": "A different note (Prefix Sum), and a blank-line fix."
+            },
+            {
+              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+              "equivalent": false,
+              "reason": "A different note (Prefix Sum), and a prose condensation."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "A different note (NoSQL), and a different card."
+            },
+            {
+              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+              "equivalent": false,
+              "reason": "A different note (Re-ranking), and a paragraph merge."
+            },
+            {
+              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+              "equivalent": false,
+              "reason": "A different note (Re-ranking), and a semicolon split."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The original card was one dense paragraph with a semicolon and an inline source. The rewrite is answer-first, adds the reasons (pool reuse without zeroing, ownership after return, next renter), removes the semicolon and moves the sources to their own line. It keeps the qard-id, the question and its single task. The claims are supported by the Rent and Return docs, and every essential meaning is preserved."
+        }
+      ]
     }
   }
 }
