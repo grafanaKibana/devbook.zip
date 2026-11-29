@@ -23057,11 +23057,11 @@
     "version": 1,
     "id": "44f719d97c0f4718b6eab275f5319236",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-11-29T20:44:52.762687Z",
-    "elapsed_seconds": 762.8270765000001,
+    "elapsed_seconds": 779.2261999000001,
     "calls_reserved": 13,
-    "responses_received": 12,
+    "responses_received": 13,
     "attempted_paths": [
       "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Types.md",
       "Vault/Home/Programming/NET/Runtime/Garbage Collector.md",
@@ -26528,7 +26528,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-11-29T20:57:35.589240Z",
+    "checkpoint_at": "2026-11-29T20:57:51.988363Z",
     "topic": "Programming",
     "topic_id": "programming-e6aba2bd",
     "current_batch": {
@@ -66283,5 +66283,53 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "44f719d97c0f4718b6eab275f5319236",
+    "topic_id": "programming-e6aba2bd",
+    "batch": {
+      "topic": "Programming",
+      "topic_id": "programming-e6aba2bd",
+      "notes": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+          "content": "---\ntopic: [Programming]\nsubtopic: [NET]\nlevel: [\"4\"]\npriority: Medium\nstatus: In Progress\npublish: true\nqard-deck: \"Programming\"\nqard-topic: \"NET/CSharp/Fundamentals/Types/Delegates\"\nflashcard_uid: \"c751e8da\"\ncreated: \"2026-02-18T19:18:52.000Z\"\nmodified: \"2026-11-28T20:47:13.855Z\"\npublished: \"2026-07-08T13:14:17.327Z\"\n---\n\nA delegate is a C# type that describes a callable method signature. A delegate value pairs that signature with a method and, for a closed instance method, its target object. The value can then be stored, passed around, combined with other delegates, and invoked later.\n\nThis makes delegates the common mechanism behind callbacks, LINQ operators, strategy-style APIs, and events. Any static or instance method with a compatible signature can be assigned to the delegate type.\n\n```csharp\nstatic decimal StandardPrice(int q, decimal p) => q * p;\n\nPriceCalculator calc = StandardPrice;\nvar total = calc(3, 19.99m); // 59.97\n\npublic delegate decimal PriceCalculator(int quantity, decimal unitPrice);\n```\n\n# Built-in Generic Delegates\n\n- `Action<T...>`: returns `void`\n- `Func<T..., TResult>`: returns a value\n- `Predicate<T>`: returns `bool` for one input. Its signature matches `Func<T, bool>`, but it remains a different delegate type.\n\n```csharp\nFunc<int, int, int> add = (a, b) => a + b;\nAction<string> log = s => Console.WriteLine(s);\nPredicate<int> isEven = n => n % 2 == 0;\n```\n\n# Multicast Delegates\n\nA delegate can represent more than one method. `+=` combines invocation lists, `-=` removes an entry, and invoking the result calls its handlers in registration order.\n\n```csharp\nAction pipeline = () => Console.WriteLine(\"Step 1\");\npipeline += () => Console.WriteLine(\"Step 2\");\npipeline += () => Console.WriteLine(\"Step 3\");\n\npipeline();\n```\n\nThree details matter at runtime:\n\n- If one handler throws, later handlers are not invoked.\n- For non-`void` delegates, only the last handler's return value is returned.\n- `-=` removes the last matching handler from the invocation list.\n\n# Variance\n\nDelegate compatibility supports covariance for return values and contravariance for parameters:\n\n- **Covariance**: a method may return a more derived type.\n- **Contravariance**: a method may accept a less derived parameter type.\n\n```csharp\nFunc<Dog> dogFactory = () => new Dog();\nFunc<Animal> animalFactory = dogFactory; // covariance\n\nAction<Animal> inspectAnimal = a => Console.WriteLine(a.GetType().Name);\nAction<Dog> inspectDog = inspectAnimal;   // contravariance\n\nclass Animal { }\nclass Dog : Animal { }\n```\n\n# Anonymous Methods and Lambdas\n\nAnonymous methods (`delegate(...) { ... }`) and lambdas (`(...) => ...`) can be converted to delegate instances. Both forms may capture local variables.\n\n```csharp\nint threshold = 10;\nFunc<int, bool> greaterThanThreshold = x => x > threshold;\n```\n\nThe captured variable becomes shared closure state. It is not copied when the delegate is created.\n\n# Closures\n\nA closure holds variables captured from an outer scope by a lambda or anonymous method. Every delegate that closes over the same variable sees the same storage, including later updates.\n\n```csharp\nvar handlers = new List<Action>();\n\nfor (int i = 0; i < 3; i++)\n{\n    handlers.Add(() => Console.WriteLine(i));\n}\n\nhandlers.ForEach(h => h()); // 3, 3, 3\n```\n\nThe lambda captures the single `for` variable `i`, not its value during each iteration.\n\n```csharp\nvar handlers = new List<Action>();\n\nfor (int i = 0; i < 3; i++)\n{\n    int copy = i; // capture per-iteration value\n    handlers.Add(() => Console.WriteLine(copy));\n}\n\nhandlers.ForEach(h => h()); // 0, 1, 2\n```\n\nThe extra local gives each iteration separate storage. This is needed whenever later mutation of shared captured state would change the delegate's meaning, with `for` loop indices being the usual example.\n\n# Allocation, Captures, and Function Pointers\n\n- **Delegates are immutable.** `+=` and `-=` create a new multicast delegate with an updated invocation list through `Delegate.Combine` or `Delegate.Remove`. Frequent subscription changes on a hot path therefore allocate.\n- **A capturing lambda needs closure state.** A `static` lambda (C# 9) cannot capture locals, so the compiler rejects accidental captures and may reuse the delegate instance.\n- **Static method-group conversions can be cached by the compiler.** C# 11 added cached static method-group conversions, avoiding a fresh delegate allocation when the same conversion is evaluated repeatedly.\n- **`DynamicInvoke` uses late-bound invocation.** It performs runtime checks and can box arguments, so a typed call is preferable. For an instance method, a closed delegate binds its target instance, while an open delegate receives that instance as its first argument.\n- **Function pointers (`delegate*`, C# 9) remove the delegate object.** They fit narrow `unsafe` or interop paths where the calling convention and lifetime are controlled. They give up delegate safety and composition to get there.\n\n# Pitfalls\n\n- **One exception stops a multicast call.** Later handlers are skipped. Isolating handlers requires enumerating `GetInvocationList()` and invoking each one inside its own `try/catch`.\n- **A non-`void` multicast call exposes only the last return value.** Collecting every result requires enumerating the handlers, invoking each one separately and keeping each return value.\n- **Captured loop state can drift.** Closures capture variables rather than snapshots, so several handlers may observe the same final value. A per-iteration local creates the intended snapshot.\n- **The legacy asynchronous delegate pattern is unsupported on modern .NET.** Calling delegate `BeginInvoke` or `EndInvoke` throws `PlatformNotSupportedException`. `Task`-based APIs are the replacement.\n\n# Questions\n\n<!-- qard-id: c922b7d0-655f-4f50-89fd-bfc97950ccfa -->\n> [!qard]- What is a delegate?\n> A delegate is a type that represents references to methods with a particular signature. The delegate type fixes the parameter and return types. A delegate value packages a compatible method so it can be stored, passed and invoked later like any other value.\n>\n>\n> [Microsoft: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/delegates/) · [C# specification: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates) · [Microsoft: Delegate.CreateDelegate](https://learn.microsoft.com/en-us/dotnet/api/system.delegate.createdelegate?view=net-10.0)\n\n<!-- qard-id: efe959d4-fa3a-4dee-930f-5f32cc5cb402 -->\n> [!qard]- What state does a delegate value carry?\n> A delegate value carries:\n>\n> - **Method:** the method to call, which must be compatible with the delegate's signature.\n> - **Target (optional):** a delegate closed over an instance method also stores the object the method runs on. A delegate with no bound object, such as one created from an ordinary static method, has no target. Reflection through `Delegate.CreateDelegate` can also create open instance delegates, which receive the instance as an argument, and static delegates closed over their first argument.\n> - **Invocation list:** a delegate can combine several methods, for example with `+=`. Invoking it calls each in order.\n> \n> ```csharp\n> var tenPercent = new Discount(0.10m);\n> PriceCalculator calc = tenPercent.Apply; // closed instance delegate: method Apply, target tenPercent\n> decimal total = calc(3, 20m);            // runs tenPercent.Apply: 54.00\n> \n> public delegate decimal PriceCalculator(int quantity, decimal unitPrice);\n> \n> public sealed class Discount\n> {\n>     private readonly decimal _rate;\n>     public Discount(decimal rate) => _rate = rate;\n>     public decimal Apply(int quantity, decimal unitPrice) => quantity * unitPrice * (1 - _rate);\n> }\n> ```\n>\n> Delegate values are immutable: adding or removing a method produces a new delegate. Lambdas and method groups convert to delegate types, which is how callbacks, LINQ operators and events pass behavior around.\n>\n> [Microsoft: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/delegates/) · [C# specification: delegates](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates) · [Microsoft: Delegate.CreateDelegate](https://learn.microsoft.com/en-us/dotnet/api/system.delegate.createdelegate?view=net-10.0)\n\n<!-- qard-id: cc291f60-5d05-495d-b196-75907eed9a6d -->\n> [!qard]- In what order does a multicast delegate invoke its methods?\n> Synchronously, one after another, in invocation-list order. That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)\n\n<!-- qard-id: 24667332-c6cd-4aca-86df-c1d9bcb58b72 -->\n> [!qard]- Which return value does a non-void multicast delegate expose?\n> Only the last invoked method's return value. Earlier return values are discarded:\n>\n> ```csharp\n> Func<int> f = () => 1;\n> f += () => 2;\n> f += () => 3;\n> int result = f(); // 3\n> ```\n>\n> Collecting every return value requires enumerating GetInvocationList(), invoking each entry, and storing its result.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)\n\n<!-- qard-id: 376586be-bb48-455d-bfb8-af35379ceb76 -->\n> [!qard]- What happens when a method in a multicast delegate throws?\n> The exception propagates to the caller and the remaining invocation-list entries are skipped. One event subscriber can therefore stop later subscribers from running. Isolating failures requires invoking entries from GetInvocationList() separately inside their own try/catch blocks.\n>\n> [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)\n\n<!-- qard-id: f8eed78c-7f6b-4b4b-b1cf-03eb891d6f6a -->\n> [!qard]- Why do callbacks from a `for` loop often observe the loop variable's final value?\n> The callbacks capture one shared variable, not a snapshot of its value at each assignment. When they run after the loop, they read the same storage containing its final value. Declaring a local inside the loop body gives each iteration separate storage; capturing that local preserves the intended value. A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call, so those callbacks do not share the for-loop variable. This distinction does not depend on the C#5 change to foreach iteration variables. [C# specification: anonymous function expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1222-anonymous-function-expressions)\n\n# References\n\n- [C# language specification: Delegates](https://learn.microsoft.com/dotnet/csharp/language-reference/language-specification/delegates)\n- [Migrating delegate BeginInvoke calls for .NET Core](https://devblogs.microsoft.com/dotnet/migrating-delegate-begininvoke-calls-for-net-core/)\n",
+          "hash": "34ab4bf1dc6a177701d58f0ccd4edde0ad460b63a5f2ab708c37b541ea8739ed",
+          "topic": "Programming",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md",
+          "outcome": "keep",
+          "reason": "I read the whole note and checked its claims against C# and .NET semantics. The definition and the closed, open and static delegate targets are correct. Multicast behavior is correct: handlers run in order, an exception stops the remaining handlers, only the last return value is exposed, and -= removes the last matching entry through Delegate.Remove. The Action, Func and Predicate descriptions are correct, and Predicate<T> is correctly kept as a distinct type from Func<T,bool>. The variance examples compile under reference-type conversion rules. The closure examples correctly show 3,3,3 and then 0,1,2 for the for-loop variable. The allocation section matches the language versions: static lambdas in C# 9, cached static method-group conversions in C# 11, and function pointers in C# 9. BeginInvoke and EndInvoke throwing PlatformNotSupportedException on modern .NET is correct. The cards each test one gradeable task and agree with the prose. The known_violations list is empty. The only remaining blemishes are a couple of semicolons inside card answers. Fixing them would mean replacing whole callouts with protected IDs, so the change is not worth the churn."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md": "34ab4bf1dc6a177701d58f0ccd4edde0ad460b63a5f2ab708c37b541ea8739ed"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Programming/NET/CSharp/Fundamentals/Types/Delegates.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-11-29T20:57:51.988351Z"
+  }
 }
