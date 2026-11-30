@@ -105,18 +105,6 @@
     stroke var(--_tween) ease;
 }
 
-.steptrace .steptrace__gs-target {
-  display: none;
-  fill: none;
-  stroke: var(--_violet);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 3;
-}
-
-.steptrace .steptrace__gs-node[data-target="true"] .steptrace__gs-target {
-  display: block;
-}
-
 .steptrace .steptrace__gs-node[data-state="open"] .steptrace__gs-node-circle {
   fill: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
   stroke: var(--_amber);
@@ -139,6 +127,13 @@
   fill: color-mix(in srgb, var(--_red) 10%, var(--_surface));
   stroke: var(--_red);
   stroke-dasharray: 3 2;
+}
+
+/* A goal keeps one outline: the stroke turns violet while the fill and dash
+   still report its process state. */
+.steptrace .steptrace__gs-node[data-target="true"] .steptrace__gs-node-circle {
+  stroke: var(--_violet);
+  stroke-width: var(--_stroke-emphasis);
 }
 
 .steptrace
@@ -202,6 +197,12 @@
 
 .steptrace :is(.steptrace__gs-room, .steptrace__gs-building) {
   stroke: var(--_chrome-border);
+}
+
+.steptrace .steptrace__gs-room-divider {
+  stroke: var(--_chrome-border);
+  stroke-width: var(--_stroke-hair);
+  vector-effect: non-scaling-stroke;
 }
 
 .steptrace .steptrace__gs-street {

@@ -23,7 +23,6 @@ Appending below rewires the old tail's `next` field from `null` to the new node.
 %% tab: Visualization %%
 
 %% tabs %%
-%% config: personality=underline %%
 
 %% tab: Singly linked %%
 

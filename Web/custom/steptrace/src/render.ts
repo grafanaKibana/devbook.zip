@@ -2519,7 +2519,6 @@ export function makeBacktrackView(frames) {
   const nodeElements = new Map()
   for (const node of treeNodes) {
     const group = svgNode("g")
-    const ring = svgNode("circle")
     const surface = svgNode("circle")
     const label = svgNode("text")
     group.setAttribute("class", "steptrace__node steptrace__rtnode steptrace__bt-tree-node")
@@ -2527,14 +2526,12 @@ export function makeBacktrackView(frames) {
     group.setAttribute("focusable", "false")
     group.dataset.kind = node.kind
     group.dataset.node = node.id
-    ring.setAttribute("class", "steptrace__rtring")
-    ring.setAttribute("r", String(GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX))
     surface.setAttribute("class", "steptrace__ncirc steptrace__rtcirc")
     surface.setAttribute("r", String(GRAPH_NODE_RADIUS_PX))
     label.setAttribute("class", "steptrace__id steptrace__rtlabel steptrace__bt-tree-node-label")
     label.setAttribute("text-anchor", "middle")
     label.setAttribute("dominant-baseline", "central")
-    group.append(ring, surface, label)
+    group.append(surface, label)
     nodeLayer.append(group)
     nodeElements.set(node.id, { group, label })
   }
@@ -2990,15 +2987,12 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
     group.setAttribute("focusable", "false")
     group.dataset.shape = descriptor.shape
 
-    const ring = document.createElementNS(SVGNS, descriptor.shape === "circle" ? "circle" : "rect")
-    ring.setAttribute("class", "steptrace__rtring")
     const surface = document.createElementNS(
       SVGNS,
       descriptor.shape === "circle" ? "circle" : "rect",
     )
     surface.setAttribute("class", "steptrace__rtcirc")
     if (descriptor.shape === "circle") {
-      ring.setAttribute("r", String(halfWidth + 3))
       surface.setAttribute("r", String(halfWidth))
     } else {
       surface.setAttribute("x", String(-halfWidth))
@@ -3006,11 +3000,6 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
       surface.setAttribute("width", String(width))
       surface.setAttribute("height", String(descriptor.nodeHeight))
       surface.setAttribute("rx", "7")
-      ring.setAttribute("x", String(-halfWidth - 2))
-      ring.setAttribute("y", String(-halfHeight - 2))
-      ring.setAttribute("width", String(width + 4))
-      ring.setAttribute("height", String(descriptor.nodeHeight + 4))
-      ring.setAttribute("rx", "9")
     }
 
     const label = document.createElementNS(SVGNS, "text")
@@ -3077,7 +3066,7 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
       label.setAttribute("y", "-5")
       detail.setAttribute("y", "10")
     }
-    group.append(ring, surface)
+    group.append(surface)
     if (divider) group.append(divider)
     if (valueTier) group.append(valueTier)
     group.append(label)
@@ -3086,7 +3075,6 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
     treeLayer.append(group)
     nodeElements[node.id] = {
       group,
-      ring,
       surface,
       detail,
       result,
@@ -3167,13 +3155,10 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
       const halfWidth = width / 2
       elements.group.setAttribute("transform", `translate(${point.x} ${point.y})`)
       if (descriptor.shape === "circle") {
-        elements.ring.setAttribute("r", String(halfWidth + 3))
         elements.surface.setAttribute("r", String(halfWidth))
       } else {
         elements.surface.setAttribute("x", String(-halfWidth))
         elements.surface.setAttribute("width", String(width))
-        elements.ring.setAttribute("x", String(-halfWidth - 2))
-        elements.ring.setAttribute("width", String(width + 4))
       }
     }
     for (const edge of edgeElements) {
@@ -3380,15 +3365,7 @@ export function makeGraphView(frames, graph, frontierLabel) {
     circle.setAttribute("cx", p.x)
     circle.setAttribute("cy", p.y)
     circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX))
-    // search goal marker: a static dashed halo, present from frame 0
-    if (frames[0] && frames[0].target === n.id) {
-      const halo = document.createElementNS(SVGNS, "circle")
-      halo.setAttribute("class", "steptrace__ntarget")
-      halo.setAttribute("cx", p.x)
-      halo.setAttribute("cy", p.y)
-      halo.setAttribute("r", String(GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX))
-      g.append(halo)
-    }
+    if (frames[0] && frames[0].target === n.id) g.dataset.target = "true"
     const id = document.createElementNS(SVGNS, "text")
     id.setAttribute("class", "steptrace__id")
     id.setAttribute("x", p.x)

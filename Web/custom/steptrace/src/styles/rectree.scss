@@ -166,16 +166,10 @@
   font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
 }
 
-.steptrace .steptrace__rtnode .steptrace__rtring {
-  fill: none;
-  stroke: var(--_violet);
-  stroke-width: 1.5;
-  opacity: 0;
-  transition: opacity var(--_tween) ease;
-}
-
-.steptrace .steptrace__rtnode[data-active="true"] .steptrace__rtring {
-  opacity: 1;
+/* One outline per node: the step's node thickens its own stroke instead of
+   gaining a second ring. */
+.steptrace .steptrace__rtnode[data-active="true"] .steptrace__rtcirc {
+  stroke-width: var(--_stroke-strong);
 }
 
 .steptrace .steptrace__rtnode .steptrace__rtlabel {

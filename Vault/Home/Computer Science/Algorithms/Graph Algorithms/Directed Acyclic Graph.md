@@ -24,7 +24,6 @@ Finiteness matters for the standard structural consequences. Every non-empty fin
 %% tab: Visualization %%
 
 %% tabs %%
-%% config: personality=underline %%
 
 %% tab: Acyclic %%
 

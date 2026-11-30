@@ -24,7 +24,6 @@ The formulation starts with a state definition, base cases, and a recurrence ove
 %% tab: Visualization %%
 
 %% tabs %%
-%% config: personality=underline %%
 
 %% tab: Greedy %%
 
@@ -160,7 +159,6 @@ The simplified Memoization and Tabulation tabs keep the cashier model visible. M
 A warehouse robot may move only right or down from the loading bay to the dispatch door. Choosing the cheaper immediate tile and breaking ties to the right walks into an expensive corridor and costs `21`; the best complete route costs `10`. Naive recursion eventually finds it, but different route prefixes repeatedly reach the same coordinate.
 
 %% tabs %%
-%% config: personality=underline %%
 
 %% tab: Greedy %%
 

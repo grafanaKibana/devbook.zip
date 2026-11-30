@@ -419,14 +419,11 @@ export function makePrefixCharacterView(
     edgeElements.set(edge.id, { element, role })
   }
 
-  const nodeElements = new Map<string, { group: SVGGElement; terminal: SVGCircleElement }>()
+  const nodeElements = new Map<string, { group: SVGGElement }>()
   for (const node of topology.nodes) {
     const group = document.createElementNS(SVGNS, "g")
     const circle = document.createElementNS(SVGNS, "circle")
     const label = document.createElementNS(SVGNS, "text")
-    const terminal = document.createElementNS(SVGNS, "circle")
-    terminal.setAttribute("class", "steptrace__prefix-terminal")
-    terminal.setAttribute("r", "22")
     group.setAttribute("class", "steptrace__prefix-node")
     group.setAttribute("transform", `translate(${node.x} ${node.y})`)
     group.setAttribute("aria-hidden", "true")
@@ -435,9 +432,9 @@ export function makePrefixCharacterView(
     label.setAttribute("text-anchor", "middle")
     label.setAttribute("dominant-baseline", "central")
     setGraphNodeLabel(label, node.label)
-    group.append(terminal, circle, label)
+    group.append(circle, label)
     svg.append(group)
-    nodeElements.set(node.id, { group, terminal })
+    nodeElements.set(node.id, { group })
   }
   root.append(textRow, svg)
 
@@ -507,7 +504,7 @@ export function makePrefixCharacterView(
               : terminals.has(node.id)
                 ? "terminal"
                 : "settled"
-      elements.terminal.dataset.visible = terminals.has(node.id) ? "1" : "0"
+      elements.group.dataset.terminal = terminals.has(node.id) ? "1" : "0"
     }
     for (const edge of topology.edges) {
       const elements = edgeElements.get(edge.id)!

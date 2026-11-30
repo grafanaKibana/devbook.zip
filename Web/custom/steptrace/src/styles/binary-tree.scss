@@ -115,17 +115,9 @@
   font: var(--_weight-strong) var(--_type-xs) / var(--_leading-solid) var(--_font-mono);
 }
 
-/* A found key gets the halo ring every graph node uses, not a corner badge. */
-.steptrace .steptrace__binary-tree-success {
-  fill: none;
+.steptrace .steptrace__binary-tree-node[data-found="1"] .steptrace__ncirc {
+  fill: color-mix(in srgb, var(--_green) 22%, var(--_surface));
   stroke: var(--_green);
-  stroke-width: var(--_stroke-emphasis);
-  opacity: 0;
-  transition: opacity var(--_dur-settle) var(--_spring-soft);
-}
-
-.steptrace .steptrace__binary-tree-success[data-visible="1"] {
-  opacity: 1;
 }
 
 @container steptrace-binary-tree (max-width: 36rem) {

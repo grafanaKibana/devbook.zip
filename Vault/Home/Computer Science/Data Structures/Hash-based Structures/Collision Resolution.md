@@ -29,7 +29,6 @@ Hashing names the storage boundary. Chaining can grow beyond the bucket array, s
 %% tab: Visualization %%
 
 %% tabs %%
-%% config: personality=underline %%
 
 %% tab: Closed Addressing %%
 

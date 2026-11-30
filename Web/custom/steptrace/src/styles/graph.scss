@@ -59,12 +59,6 @@
   font: var(--_graph-node-font);
 }
 /* search goal (bfs/dfs target): a static dashed halo around the node */
-.steptrace__ntarget {
-  fill: none;
-  stroke: var(--_violet);
-  stroke-width: 1.4;
-  stroke-dasharray: 3 3;
-}
 .steptrace__node .steptrace__d {
   fill: var(--_muted);
   font: var(--_weight-strong) var(--_type-xs) var(--_font-mono);
@@ -81,6 +75,10 @@
 .steptrace__node[data-state="current"] .steptrace__ncirc {
   fill: color-mix(in srgb, var(--_blue) 22%, transparent);
   stroke: var(--_blue);
+}
+.steptrace__node[data-target="true"] .steptrace__ncirc {
+  stroke: var(--_violet);
+  stroke-width: var(--_stroke-emphasis);
 }
 .steptrace__aside {
   flex: 0 1 auto;

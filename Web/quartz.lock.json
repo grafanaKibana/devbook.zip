@@ -148,8 +148,8 @@
     "quartz-tabsdown": {
       "source": "github:grafanaKibana/quartz-tabsdown",
       "resolved": "https://github.com/grafanaKibana/quartz-tabsdown.git",
-      "commit": "dcbf3a176c25d7c7b18a392055012c422dc33d7a",
-      "installedAt": "2026-11-29T22:25:15.995Z"
+      "commit": "99c049670e72ddd64259c3d2c0918efb20c20af5",
+      "installedAt": "2026-11-30T00:36:52.267Z"
     },
     "reader-mode": {
       "source": "github:quartz-community/reader-mode",

@@ -2064,9 +2064,9 @@ blockquote {
 }
 
 // The rail track sits on the page fill with a hairline, like the search pill,
-// so only the selected tab carries weight. A block-level personality replaces
-// the global class, which keeps nested underline rows out; the scope is on the
-// server-rendered root so the track never flashes the plugin fill before mount.
+// so only the selected tab carries weight. Nested groups inherit the same Rail
+// track. The scope is on the server-rendered root so the track never flashes
+// the plugin fill before mount.
 .tabsdown.tabsdown-personality-rail:is(.tabsdown--top, .tabsdown--bottom) > .tabsdown__tablist {
   border: 1px solid var(--lightgray);
   background: var(--light);

@@ -2300,15 +2300,8 @@ tspan.steptrace__sep {
 .steptrace__prefix-node[data-state=terminal] circle {
   stroke: var(--_green);
 }
-.steptrace__prefix-terminal {
-  fill: none;
-  stroke: var(--_green);
-  stroke-width: var(--_stroke-emphasis);
-  opacity: 0;
-  transition: opacity var(--_dur-settle) var(--_spring-soft);
-}
-.steptrace__prefix-terminal[data-visible="1"] {
-  opacity: 1;
+.steptrace__prefix-node[data-terminal="1"] circle {
+  fill: color-mix(in srgb, var(--_green) 22%, var(--_surface));
 }
 .steptrace__prefix-text {
   display: flex;
@@ -2364,8 +2357,7 @@ tspan.steptrace__sep {
 @media (prefers-reduced-motion: reduce) {
   .steptrace__prefix-edge,
   .steptrace__prefix-edge-role,
-  .steptrace__prefix-node,
-  .steptrace__prefix-terminal {
+  .steptrace__prefix-node {
     transition-property:
       opacity,
       color,
@@ -3987,15 +3979,8 @@ tspan.steptrace__sep {
   fill: var(--_text);
   font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
 }
-.steptrace .steptrace__rtnode .steptrace__rtring {
-  fill: none;
-  stroke: var(--_violet);
-  stroke-width: 1.5;
-  opacity: 0;
-  transition: opacity var(--_tween) ease;
-}
-.steptrace .steptrace__rtnode[data-active=true] .steptrace__rtring {
-  opacity: 1;
+.steptrace .steptrace__rtnode[data-active=true] .steptrace__rtcirc {
+  stroke-width: var(--_stroke-strong);
 }
 .steptrace .steptrace__rtnode .steptrace__rtlabel {
   fill: var(--_text);
@@ -4153,12 +4138,6 @@ tspan.steptrace__sep {
   fill: var(--_text);
   font: var(--_graph-node-font);
 }
-.steptrace__ntarget {
-  fill: none;
-  stroke: var(--_violet);
-  stroke-width: 1.4;
-  stroke-dasharray: 3 3;
-}
 .steptrace__node .steptrace__d {
   fill: var(--_muted);
   font: var(--_weight-strong) var(--_type-xs) var(--_font-mono);
@@ -4175,6 +4154,10 @@ tspan.steptrace__sep {
 .steptrace__node[data-state=current] .steptrace__ncirc {
   fill: color-mix(in srgb, var(--_blue) 22%, transparent);
   stroke: var(--_blue);
+}
+.steptrace__node[data-target=true] .steptrace__ncirc {
+  stroke: var(--_violet);
+  stroke-width: var(--_stroke-emphasis);
 }
 .steptrace__aside {
   flex: 0 1 auto;
@@ -4281,16 +4264,6 @@ tspan.steptrace__sep {
   stroke-width: var(--_graph-node-stroke-width);
   transition: fill var(--_tween) ease, stroke var(--_tween) ease;
 }
-.steptrace .steptrace__gs-target {
-  display: none;
-  fill: none;
-  stroke: var(--_violet);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 3;
-}
-.steptrace .steptrace__gs-node[data-target=true] .steptrace__gs-target {
-  display: block;
-}
 .steptrace .steptrace__gs-node[data-state=open] .steptrace__gs-node-circle {
   fill: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
   stroke: var(--_amber);
@@ -4310,6 +4283,10 @@ tspan.steptrace__sep {
   fill: color-mix(in srgb, var(--_red) 10%, var(--_surface));
   stroke: var(--_red);
   stroke-dasharray: 3 2;
+}
+.steptrace .steptrace__gs-node[data-target=true] .steptrace__gs-node-circle {
+  stroke: var(--_violet);
+  stroke-width: var(--_stroke-emphasis);
 }
 .steptrace .steptrace__gs-node[data-group="1"]:not([data-state=open]):not([data-state=current]):not([data-state=rejected]) .steptrace__gs-node-circle {
   fill: color-mix(in srgb, var(--_green) 20%, var(--_surface));
@@ -4346,6 +4323,11 @@ tspan.steptrace__sep {
 }
 .steptrace :is(.steptrace__gs-room, .steptrace__gs-building) {
   stroke: var(--_chrome-border);
+}
+.steptrace .steptrace__gs-room-divider {
+  stroke: var(--_chrome-border);
+  stroke-width: var(--_stroke-hair);
+  vector-effect: non-scaling-stroke;
 }
 .steptrace .steptrace__gs-street {
   fill: none;
@@ -6561,15 +6543,9 @@ tspan.steptrace__sep {
   color: var(--_muted);
   font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
 }
-.steptrace .steptrace__binary-tree-success {
-  fill: none;
+.steptrace .steptrace__binary-tree-node[data-found="1"] .steptrace__ncirc {
+  fill: color-mix(in srgb, var(--_green) 22%, var(--_surface));
   stroke: var(--_green);
-  stroke-width: var(--_stroke-emphasis);
-  opacity: 0;
-  transition: opacity var(--_dur-settle) var(--_spring-soft);
-}
-.steptrace .steptrace__binary-tree-success[data-visible="1"] {
-  opacity: 1;
 }
 @container steptrace-binary-tree (max-width: 36rem) {
   .steptrace .steptrace__binary-tree,
@@ -6705,12 +6681,13 @@ tspan.steptrace__sep {
   --cx-mono-font: var(--codeFont, var(--font-monospace, monospace));
   --cx-accent: var(--secondary, var(--interactive-accent, #245b98));
   --cx-tab-font: var(--bodyFont, var(--font-text, sans-serif));
-  --cx-tab-underline: var(--tabsdown-underline-thickness, 2px);
   --cx-tab-gap: var(--tabsdown-gap, 0.25rem);
   --cx-tab-speed: var(--tabsdown-animation-speed, 140ms);
   --cx-tab-size: var(--font-ui-small, 0.9rem);
+  --cx-tab-radius: var(--radius-s, 4px);
   --cx-tab-strong: var(--dark, var(--text-normal, #2f2f2f));
-  --cx-tab-rule: var(--gray, var(--background-modifier-border-hover, #767676));
+  --cx-tab-selected: var(--lightgray, var(--background-modifier-border, #dedede));
+  --cx-tab-on-selected: var(--cx-tab-strong);
   container-type: inline-size;
   color: var(--cx-text);
   font-family: var(--cx-body-font);
@@ -6754,33 +6731,40 @@ tspan.steptrace__sep {
   align-items: stretch;
   gap: var(--cx-tab-gap);
   margin: 0 0 0.75rem;
+  padding: 0.25rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
+  background: var(--cx-bg);
+  border: 1px solid var(--cx-border);
+  border-radius: calc(var(--cx-tab-radius) + 0.25rem);
 }
 .complexity__tab {
   flex: 1 1 0;
   min-width: 44px;
-  min-height: 44px;
-  padding: 0.5rem 1rem;
-  color: var(--cx-muted);
+  min-height: 28px;
+  padding: 0.0625rem 0.75rem;
+  color: var(--cx-text);
   font: 400 var(--cx-tab-size)/1.2 var(--cx-tab-font);
   text-align: center;
   background: transparent;
   border: 0;
-  border-bottom: var(--cx-tab-underline) solid transparent;
-  border-radius: 0;
+  border-radius: var(--cx-tab-radius);
   cursor: pointer;
-  transition: color var(--cx-tab-speed) ease, border-color var(--cx-tab-speed) ease;
+  transition: color var(--cx-tab-speed) ease, background-color var(--cx-tab-speed) ease;
 }
 .complexity__tab:hover {
   color: var(--cx-tab-strong);
-  border-bottom-color: var(--cx-tab-rule);
 }
 .complexity__tab[aria-selected=true] {
-  color: var(--cx-tab-strong);
+  color: var(--cx-tab-on-selected);
   font-weight: var(--tabsdown-selected-weight, 600);
-  border-bottom-color: var(--cx-tab-rule);
+  background: var(--cx-tab-selected);
+}
+@media (any-pointer: coarse) {
+  .complexity__tab {
+    min-height: 44px;
+  }
 }
 .complexity__tab:focus-visible {
   outline: 2px solid var(--cx-accent);
@@ -7120,25 +7104,29 @@ tspan.steptrace__sep {
   appearance: none;
   flex: 1 1 0;
   width: auto;
+  height: auto;
   min-width: 44px;
-  min-height: 44px;
-  color: var(--cx-muted);
+  min-height: 28px;
+  padding: 0.0625rem 0.75rem;
+  color: var(--cx-text);
   background: transparent;
   border: 0;
-  border-bottom: var(--cx-tab-underline) solid transparent;
-  border-radius: 0;
+  border-radius: var(--cx-tab-radius);
   box-shadow: none;
 }
 .markdown-rendered .complexity button.complexity__tab:hover {
   color: var(--cx-tab-strong);
   background: transparent;
   box-shadow: none;
-  border-bottom-color: var(--cx-tab-rule);
 }
 .markdown-rendered .complexity button.complexity__tab[aria-selected=true] {
-  color: var(--cx-tab-strong);
-  background: transparent;
-  border-bottom-color: var(--cx-tab-rule);
+  color: var(--cx-tab-on-selected);
+  background: var(--cx-tab-selected);
+}
+@media (any-pointer: coarse) {
+  .markdown-rendered .complexity button.complexity__tab {
+    min-height: 44px;
+  }
 }
 .markdown-rendered .complexity button.complexity__legend-button,
 .markdown-rendered .complexity button.complexity__legend-group-button {

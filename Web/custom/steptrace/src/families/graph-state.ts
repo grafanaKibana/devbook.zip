@@ -1,6 +1,5 @@
 import { el, makeLegend, statusEl } from "../render"
 import {
-  GRAPH_NODE_HALO_GAP_PX,
   GRAPH_NODE_RADIUS_PX,
   observeFixedSvgNodes,
   setGraphNodeLabel,
@@ -424,16 +423,39 @@ function buildingScenario(): GraphStateConfig {
     [295, 240, 140, 55, "ARCHIVE"],
     [435, 240, 160, 55, "OPERATIONS"],
   ] as const
-  const decor: GraphStateDecor[] = rooms.flatMap(([x, y, width, height, text]) => [
-    { kind: "rect", className: "steptrace__gs-room", x, y, width, height },
-    {
+  // Touching rooms share one rounded frame per row; walls between them are
+  // straight dividers, like the cells of an array strip.
+  const decor: GraphStateDecor[] = []
+  for (const top of new Set(rooms.map(([, y]) => y))) {
+    const row = rooms.filter(([, y]) => y === top)
+    const [left, , , height] = row[0]
+    const [lastX, , lastWidth] = row[row.length - 1]
+    decor.push({
+      kind: "rect",
+      className: "steptrace__gs-room",
+      x: left,
+      y: top,
+      width: lastX + lastWidth - left,
+      height,
+    })
+    for (const [x] of row.slice(1))
+      decor.push({
+        kind: "line",
+        className: "steptrace__gs-room-divider",
+        x1: x,
+        y1: top,
+        x2: x,
+        y2: top + height,
+      })
+  }
+  for (const [x, y, width, height, text] of rooms)
+    decor.push({
       kind: "text",
       className: "steptrace__gs-map-label",
       x: x + width / 2,
       y: y + height / 2,
       text,
-    },
-  ])
+    })
   decor.push(
     {
       kind: "rect",
@@ -1133,17 +1155,13 @@ export function makeGraphStateView(
       })
       const title = svgElement("title")
       title.textContent = node.label
-      const halo = svgElement("circle", {
-        class: "steptrace__gs-target",
-        r: mapMarkers ? 13 : GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX,
-      })
       const circle = svgElement("circle", {
         class: "steptrace__gs-node-circle",
         r: nodeRadius,
       })
       const label = svgElement("text", { class: "steptrace__gs-node-label", x: 0, y: 0 })
       setGraphNodeLabel(label, node.label)
-      group.append(title, halo, circle, label)
+      group.append(title, circle, label)
       if (node.tagSide) {
         const offset = NODE_TAG_OFFSETS[node.tagSide]
         const tag = svgElement("text", {

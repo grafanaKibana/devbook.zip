@@ -17,7 +17,6 @@ Reachability, fewest-hop paths, cycle detection, and component labelling all bui
 %% tab: Visualization %%
 
 %% tabs %%
-%% config: personality=underline %%
 
 %% tab: BFS (Breadth-First Search) %%
 

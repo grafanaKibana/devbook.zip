@@ -2175,7 +2175,6 @@ function makeBacktrackView(frames) {
   const nodeElements = /* @__PURE__ */ new Map();
   for (const node2 of treeNodes) {
     const group = svgNode("g");
-    const ring = svgNode("circle");
     const surface = svgNode("circle");
     const label = svgNode("text");
     group.setAttribute("class", "steptrace__node steptrace__rtnode steptrace__bt-tree-node");
@@ -2183,14 +2182,12 @@ function makeBacktrackView(frames) {
     group.setAttribute("focusable", "false");
     group.dataset.kind = node2.kind;
     group.dataset.node = node2.id;
-    ring.setAttribute("class", "steptrace__rtring");
-    ring.setAttribute("r", String(GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX));
     surface.setAttribute("class", "steptrace__ncirc steptrace__rtcirc");
     surface.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
     label.setAttribute("class", "steptrace__id steptrace__rtlabel steptrace__bt-tree-node-label");
     label.setAttribute("text-anchor", "middle");
     label.setAttribute("dominant-baseline", "central");
-    group.append(ring, surface, label);
+    group.append(surface, label);
     nodeLayer.append(group);
     nodeElements.set(node2.id, { group, label });
   }
@@ -2556,15 +2553,12 @@ function makeExecutionTreeView(frames, descriptor) {
     group.setAttribute("aria-hidden", "true");
     group.setAttribute("focusable", "false");
     group.dataset.shape = descriptor.shape;
-    const ring = document.createElementNS(SVGNS, descriptor.shape === "circle" ? "circle" : "rect");
-    ring.setAttribute("class", "steptrace__rtring");
     const surface = document.createElementNS(
       SVGNS,
       descriptor.shape === "circle" ? "circle" : "rect"
     );
     surface.setAttribute("class", "steptrace__rtcirc");
     if (descriptor.shape === "circle") {
-      ring.setAttribute("r", String(halfWidth + 3));
       surface.setAttribute("r", String(halfWidth));
     } else {
       surface.setAttribute("x", String(-halfWidth));
@@ -2572,11 +2566,6 @@ function makeExecutionTreeView(frames, descriptor) {
       surface.setAttribute("width", String(width));
       surface.setAttribute("height", String(descriptor.nodeHeight));
       surface.setAttribute("rx", "7");
-      ring.setAttribute("x", String(-halfWidth - 2));
-      ring.setAttribute("y", String(-halfHeight - 2));
-      ring.setAttribute("width", String(width + 4));
-      ring.setAttribute("height", String(descriptor.nodeHeight + 4));
-      ring.setAttribute("rx", "9");
     }
     const label = document.createElementNS(SVGNS, "text");
     const detail = document.createElementNS(SVGNS, "text");
@@ -2640,7 +2629,7 @@ function makeExecutionTreeView(frames, descriptor) {
       label.setAttribute("y", "-5");
       detail.setAttribute("y", "10");
     }
-    group.append(ring, surface);
+    group.append(surface);
     if (divider) group.append(divider);
     if (valueTier) group.append(valueTier);
     group.append(label);
@@ -2649,7 +2638,6 @@ function makeExecutionTreeView(frames, descriptor) {
     treeLayer.append(group);
     nodeElements[node2.id] = {
       group,
-      ring,
       surface,
       detail,
       result,
@@ -2715,13 +2703,10 @@ function makeExecutionTreeView(frames, descriptor) {
       const halfWidth = width / 2;
       elements.group.setAttribute("transform", `translate(${point.x} ${point.y})`);
       if (descriptor.shape === "circle") {
-        elements.ring.setAttribute("r", String(halfWidth + 3));
         elements.surface.setAttribute("r", String(halfWidth));
       } else {
         elements.surface.setAttribute("x", String(-halfWidth));
         elements.surface.setAttribute("width", String(width));
-        elements.ring.setAttribute("x", String(-halfWidth - 2));
-        elements.ring.setAttribute("width", String(width + 4));
       }
     }
     for (const edge of edgeElements) {
@@ -2858,14 +2843,7 @@ function makeGraphView(frames, graph, frontierLabel) {
     circle.setAttribute("cx", p.x);
     circle.setAttribute("cy", p.y);
     circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
-    if (frames[0] && frames[0].target === n.id) {
-      const halo = document.createElementNS(SVGNS, "circle");
-      halo.setAttribute("class", "steptrace__ntarget");
-      halo.setAttribute("cx", p.x);
-      halo.setAttribute("cy", p.y);
-      halo.setAttribute("r", String(GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX));
-      g.append(halo);
-    }
+    if (frames[0] && frames[0].target === n.id) g.dataset.target = "true";
     const id = document.createElementNS(SVGNS, "text");
     id.setAttribute("class", "steptrace__id");
     id.setAttribute("x", p.x);
@@ -4925,17 +4903,15 @@ function mountBinaryTree(rootElement, config, kind) {
         const meta2 = svgEl("text", "steptrace__binary-tree-meta");
         meta2.setAttribute("text-anchor", "middle");
         meta2.setAttribute("y", "22");
-        const badge2 = svgEl("circle", "steptrace__binary-tree-success");
-        badge2.setAttribute("r", String(GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX));
-        group2.append(badge2, circle, value2, meta2);
+        group2.append(circle, value2, meta2);
         nodeLayer.append(group2);
-        view = { group: group2, value: value2, meta: meta2, badge: badge2 };
+        view = { group: group2, value: value2, meta: meta2 };
         nodeViews.set(entry.node.key, view);
         globalThis.requestAnimationFrame?.(() => {
           group2.dataset.entering = "0";
         });
       }
-      const { group, value, meta, badge } = view;
+      const { group, value, meta } = view;
       group.dataset.state = state.repairing.has(entry.node.key) ? "rotation" : state.changed.has(entry.node.key) ? "changed" : state.path.includes(entry.node.key) ? "path" : "neutral";
       group.dataset.color = kind === "red-black-tree" ? entry.node.color : "";
       group.dataset.key = String(entry.node.key);
@@ -4946,7 +4922,7 @@ function mountBinaryTree(rootElement, config, kind) {
       );
       setGraphNodeLabel(value, String(entry.node.key));
       meta.textContent = metadata;
-      badge.dataset.visible = state.success === entry.node.key ? "1" : "0";
+      group.dataset.found = state.success === entry.node.key ? "1" : "0";
       return { element: group, point: { x: entry.x, y: entry.y } };
     });
     for (const [key4, view] of nodeViews) {
@@ -5343,16 +5319,37 @@ function buildingScenario() {
     [295, 240, 140, 55, "ARCHIVE"],
     [435, 240, 160, 55, "OPERATIONS"]
   ];
-  const decor = rooms.flatMap(([x, y, width, height2, text]) => [
-    { kind: "rect", className: "steptrace__gs-room", x, y, width, height: height2 },
-    {
+  const decor = [];
+  for (const top of new Set(rooms.map(([, y]) => y))) {
+    const row = rooms.filter(([, y]) => y === top);
+    const [left, , , height2] = row[0];
+    const [lastX, , lastWidth] = row[row.length - 1];
+    decor.push({
+      kind: "rect",
+      className: "steptrace__gs-room",
+      x: left,
+      y: top,
+      width: lastX + lastWidth - left,
+      height: height2
+    });
+    for (const [x] of row.slice(1))
+      decor.push({
+        kind: "line",
+        className: "steptrace__gs-room-divider",
+        x1: x,
+        y1: top,
+        x2: x,
+        y2: top + height2
+      });
+  }
+  for (const [x, y, width, height2, text] of rooms)
+    decor.push({
       kind: "text",
       className: "steptrace__gs-map-label",
       x: x + width / 2,
       y: y + height2 / 2,
       text
-    }
-  ]);
+    });
   decor.push(
     {
       kind: "rect",
@@ -5836,17 +5833,13 @@ function makeGraphStateView(frames) {
       });
       const title = svgElement2("title");
       title.textContent = node2.label;
-      const halo = svgElement2("circle", {
-        class: "steptrace__gs-target",
-        r: mapMarkers ? 13 : GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX
-      });
       const circle = svgElement2("circle", {
         class: "steptrace__gs-node-circle",
         r: nodeRadius
       });
       const label = svgElement2("text", { class: "steptrace__gs-node-label", x: 0, y: 0 });
       setGraphNodeLabel(label, node2.label);
-      group.append(title, halo, circle, label);
+      group.append(title, circle, label);
       if (node2.tagSide) {
         const offset = NODE_TAG_OFFSETS[node2.tagSide];
         const tag = svgElement2("text", {
@@ -6594,9 +6587,6 @@ function makePrefixCharacterView(frames) {
     const group = document.createElementNS(SVGNS2, "g");
     const circle = document.createElementNS(SVGNS2, "circle");
     const label = document.createElementNS(SVGNS2, "text");
-    const terminal = document.createElementNS(SVGNS2, "circle");
-    terminal.setAttribute("class", "steptrace__prefix-terminal");
-    terminal.setAttribute("r", "22");
     group.setAttribute("class", "steptrace__prefix-node");
     group.setAttribute("transform", `translate(${node2.x} ${node2.y})`);
     group.setAttribute("aria-hidden", "true");
@@ -6605,9 +6595,9 @@ function makePrefixCharacterView(frames) {
     label.setAttribute("text-anchor", "middle");
     label.setAttribute("dominant-baseline", "central");
     setGraphNodeLabel(label, node2.label);
-    group.append(terminal, circle, label);
+    group.append(circle, label);
     svg.append(group);
-    nodeElements.set(node2.id, { group, terminal });
+    nodeElements.set(node2.id, { group });
   }
   root.append(textRow, svg);
   const legend = makeLegend(
@@ -6664,7 +6654,7 @@ function makePrefixCharacterView(frames) {
       elements.group.dataset.vis = visibleNodes.has(node2.id) ? "1" : "0";
       elements.group.dataset.path = activePath.has(node2.id) ? "1" : "0";
       elements.group.dataset.state = frame.type === "create-node" && frame.activePath.at(-1) === node2.id ? "created" : frame.type === "reuse-edge" && frame.activePath.at(-1) === node2.id ? "reused" : activePath.has(node2.id) ? "active" : terminals.has(node2.id) ? "terminal" : "settled";
-      elements.terminal.dataset.visible = terminals.has(node2.id) ? "1" : "0";
+      elements.group.dataset.terminal = terminals.has(node2.id) ? "1" : "0";
     }
     for (const edge of topology2.edges) {
       const elements = edgeElements.get(edge.id);

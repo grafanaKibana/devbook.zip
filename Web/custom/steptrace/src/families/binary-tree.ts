@@ -1,5 +1,4 @@
 import {
-  GRAPH_NODE_HALO_GAP_PX,
   GRAPH_NODE_RADIUS_PX,
   observeFixedSvgNodes,
   setGraphNodeLabel,
@@ -792,7 +791,7 @@ export function mountBinaryTree(
   shell.stage.append(surface)
   const nodeViews = new Map<
     number,
-    { group: SVGGElement; value: SVGTextElement; meta: SVGTextElement; badge: SVGCircleElement }
+    { group: SVGGElement; value: SVGTextElement; meta: SVGTextElement }
   >()
   const edgeViews = new Map<string, SVGLineElement>()
   const input = shell.input(INPUT_LABELS[kind], "Value", 8)
@@ -906,17 +905,15 @@ export function mountBinaryTree(
         const meta = svgEl("text", "steptrace__binary-tree-meta") as SVGTextElement
         meta.setAttribute("text-anchor", "middle")
         meta.setAttribute("y", "22")
-        const badge = svgEl("circle", "steptrace__binary-tree-success") as SVGCircleElement
-        badge.setAttribute("r", String(GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX))
-        group.append(badge, circle, value, meta)
+        group.append(circle, value, meta)
         nodeLayer.append(group)
-        view = { group, value, meta, badge }
+        view = { group, value, meta }
         nodeViews.set(entry.node.key, view)
         globalThis.requestAnimationFrame?.(() => {
           group.dataset.entering = "0"
         })
       }
-      const { group, value, meta, badge } = view
+      const { group, value, meta } = view
       group.dataset.state = state.repairing.has(entry.node.key)
         ? "rotation"
         : state.changed.has(entry.node.key)
@@ -937,7 +934,7 @@ export function mountBinaryTree(
       )
       setGraphNodeLabel(value, String(entry.node.key))
       meta.textContent = metadata
-      badge.dataset.visible = state.success === entry.node.key ? "1" : "0"
+      group.dataset.found = state.success === entry.node.key ? "1" : "0"
       return { element: group, point: { x: entry.x, y: entry.y } }
     })
 
