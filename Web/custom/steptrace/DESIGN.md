@@ -122,6 +122,7 @@ Choose the existing family that matches the data shape:
 | Stacks and monotonic structures                       | `stack-sequence`                            |
 | Range-query structures                                | `range-aggregate`                           |
 | Disjoint sets                                         | `union-find`                                |
+| 2D spatial partitions                                 | `spatial-partition`                         |
 
 Add a family only when an existing family would misrepresent the structure, not because an algorithm needs different colors, copy, or one local marker.
 
@@ -169,12 +170,19 @@ Related algorithms share semantic roles and cues even when their concept shapes 
 - **Green with a ring:** final, sorted, terminal success, or a completed result. The ring is the cell ring, the node halo, or the accepting-state double ring on trie terminals. Only a sort or search bar shows the shared check, drawn bare inside its own shell.
 - **Violet:** goal or target.
 - **Red:** rejected, invalid, infeasible, or mismatch.
+
+Tree operations apply the grammar the same way in every structure (binary, balanced, multiway, prefix and merge heaps): the walk the operation takes is blue, the nodes a repair restructures (rotation, recolour, split, child swap) are amber, and what the operation inserts, creates or finds is green.
+
 - **Neutral:** untouched, inactive, or contextual state.
 - **No underline and no corner badge:** status lives in tint, stroke, ring, or dash pattern. Values stay in ink; a state never recolours the glyph. A range is a tint run or a bracket pair, and role letters that name operands (A/B/T in DP tables) are labels, not status.
 
 A primitive has one primary process role. An independent goal, target, range, or similar overlay may compose with it without replacing that primary role. Reinforce color with text, stroke, fill pattern, shape, badge, or position. Final markers and other semantic children are created with stable primitive topology and shown by state; state-only paint must not recreate geometry or append duplicate markers.
 
 The local legend translates algorithm terminology into this shared grammar; it does not redefine the grammar. Generic StepTrace tests enforce the public API, catalog shape, registry routing, transport, mount teardown, and watcher lifecycle without encoding named algorithms, notes, or exact source carriers. `npm run steptrace:check` owns host-artifact freshness. Production changes belong in `src/`; generated Quartz and Obsidian projections are updated only through `npm run steptrace:build` and are never hand-edited.
+
+Every visualization that paints a semantic state or colour carries a legend for each state it can show, interactive structures included. A structure with no coloured state carries none. Interactive structures add it through the shell's `legend()`, so it sits under the stage in one shared position.
+
+A swatch draws the paint of the element it names, not a flat colour dot. Each legend item gives a `mark` key and a `shape`: `dot` for nodes, `box` for cells, slots and regions, `line` for edges and paths. The state rule that paints the element also selects `.steptrace__legend-swatch[data-mark="…"]` and sets `--_mark-fill`, `--_mark-stroke`, `--_mark-width` and `--_mark-dash`, which both read. Segmented cells keep their `--_cell-tone`, `--_cell-ring` and `--steptrace-array-outline` contract, and the swatch reads those as fallbacks. A fill-only state shows a fill-only swatch, a dashed outline shows a dashed swatch, and one label never names two differently painted elements. Text badges stay text badges.
 
 Algorithm legends use one default marker: a `0.75rem` circular solid semantic fill with no decorative border and a Title Case label. Legend markers stay plain circles, including terminal success. Line, bar, band, edge, and path carriers are exceptions only when their geometry communicates the algorithmic relationship.
 
@@ -208,6 +216,34 @@ Algorithm legends use one default marker: a `0.75rem` circular solid semantic fi
 - Prefer reflow, wrapping, and family container queries over scaling the whole visualization.
 - Use horizontal scrolling only when reflow or compression would falsify the spatial relationship.
 
+### One visual system
+
+Every family draws from one set of geometry and type roles in `shared.scss`. The same role uses the same value in every visualization, so a value cell in KMP, prefix sums, a DP table, a hash bucket and an array reads identically.
+
+| Role                                                                               | Token                                             | Value                                                                |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------- |
+| Shell: array strip, board, table, chain pillar, node card, tree-node frame         | `--_array-radius`                                 | `9px` radius                                                         |
+| Item: chip, token, bar, band, run card, floating entry                             | `--_item-radius`                                  | `6px` radius                                                         |
+| Value row of a linear cell, slot, entry or table cell                              | `--_cell-block`                                   | `44px`                                                               |
+| Index or label row under a value row                                               | `--_cell-meta-block`                              | `22px`                                                               |
+| Item floating on a track: band, run card, token, package, marker chip              | `--_item-block`                                   | `22px`                                                               |
+| Line between cells and shell border                                                | `--_cell-rule`                                    | `1px` solid chrome border                                            |
+| Line between fields inside one cell                                                | `--_field-rule` (colour `--_field-color`)         | `1px` dashed chrome border, 45% state tone inside a tinted container |
+| Value, key, node label, chip or token text                                         | `--_glyph-font`                                   | `600` `0.8125rem` mono                                               |
+| Index, node id or node metadata                                                    | `--_meta-font`                                    | `600` `0.75rem` mono, muted                                          |
+| Text labelling a node from outside its shape (id, npl, height, degree, root label) | `.steptrace__node-meta`                           | meta font with a page-coloured halo                                  |
+| Node diameter                                                                      | `--_graph-node-size`                              | `26px`                                                               |
+| Resting node or edge stroke                                                        | `--_graph-line-width`                             | `1.6px`                                                              |
+| Emphasised node or edge stroke                                                     | `--_graph-emphasis-width`                         | `2.4px`                                                              |
+| Dashed node outline / dashed edge / SVG field divider                              | `--_dash-node` / `--_dash-edge` / `--_dash-field` | `3 2` / `4 3` / `3 2`                                                |
+| Map point                                                                          | `--_map-point-size`                               | `10px`                                                               |
+
+- A state draws one outline per element. A key cell inside a node frame, a value inside a card or an entry inside a pillar takes a fill tint, and the container carries the outline.
+- Lines between cells use `--_cell-rule`. Lines between the fields of one cell (value and index, key and value, the rows of a list card, the stat cells of a card) use `--_field-rule`.
+- A segmented cell layers its tint, then its content and field rules, then the page-coloured gutter (`::before`), then its state ring (`::after`). A field rule therefore stops at the gutter and never crosses a cell rule, while a state ring sits one hairline outside the cell and covers the cell rules and shell border around it. Shells clip with `overflow: clip` and a one-hairline `overflow-clip-margin` so the ring survives at the ends.
+- A data glyph stays in ink. State tints the cell and rings it, and never recolours the value, key or bit.
+- An interactive structure's stage never changes width or height when content is added or removed. It fills the available width, reserves the height its capacity needs from the first render, and fits content into that frame by compressing spacing. Nodes and cells never scale to fit.
+
 ### Motion
 
 Shared motion roles live in `src/styles/shared.scss`:
@@ -226,6 +262,7 @@ Rules:
 - Playback-scaled transitions must finish within the current step budget.
 - Animate state changes; do not animate layout merely to make the page feel active.
 - Reduced motion removes positional travel. Short color and opacity changes may remain when they preserve comprehension.
+- Interactive structures share one motion contract at the end of `shared.scss`: a persisted element moves to its new place, a new element fades in (`data-entering`), a removed element fades out (`data-exiting`), and state paint crossfades. Elements opt in through `.steptrace__node`, `.steptrace__edge` or `data-motion-item`. Every operation that adds, removes or moves a value shows that change. SVG trees and forests render through the keyed `createTreeView` primitive in `src/families/tree-view.ts`, so nodes keep their identity between operations. A tree edge is keyed by its child, so a reparented edge glides from its old parent to its new one. `interactive-structure.ts` owns the shared pieces: `createPresence` enters and exits elements, `setEdgePath` grows a new edge out of its source end instead of drawing it at its destination, and `createStepPlayer` replays a staged operation one scene per `STRUCTURE_STEP_MS`. An operation that the textbook describes in steps (sift, meld along a right spine, consolidation, carry) replays those steps instead of jumping to the result.
 
 ## Responsive behavior
 

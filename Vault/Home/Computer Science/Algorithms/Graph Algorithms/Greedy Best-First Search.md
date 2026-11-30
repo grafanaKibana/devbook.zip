@@ -212,6 +212,7 @@ A concave obstacle is the common concrete case. A wall cupping the goal gives ev
 >     }
 > }
 > ```
+>
 > The priority key is `heuristic(v)` with no `g` term, so the frontier orders by estimated distance to the goal alone. `visited` guarantees termination on a finite graph but says nothing about path length.
 
 # References

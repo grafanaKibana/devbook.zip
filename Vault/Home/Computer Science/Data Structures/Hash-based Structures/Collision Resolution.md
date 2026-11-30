@@ -227,6 +227,7 @@ Use bucket/group layout when memory or disk locality dominates; its tail behavio
 >     B1["bucket 1 | A | B | _ |"]
 >   end
 > ```
+>
 > Keys A and B share home slot 1. Chaining links B to that slot's list. Linear probing moves B to slot 2, while bucketed probing checks the rest of bucket 1 before advancing to another bucket.
 
 # Comparison

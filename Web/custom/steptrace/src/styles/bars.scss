@@ -46,7 +46,7 @@
   width: 100%;
   min-height: 1.8rem;
   border: var(--_stroke-hair) solid var(--_bar-tone);
-  border-radius: var(--_chrome-radius);
+  border-radius: var(--_item-radius);
   background: var(--st-page, var(--_surface));
   color: var(--_bar-tone);
   display: flex;
@@ -107,12 +107,12 @@
   height: 1rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: var(--_icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .steptrace__num {
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+  font: var(--_glyph-font);
   color: var(--_muted);
   font-variant-numeric: tabular-nums;
 }
@@ -298,10 +298,10 @@
   top: 0;
   display: inline-flex;
   align-items: center;
-  min-height: 1.35rem;
+  min-height: var(--_item-block);
   padding: var(--_space-1) var(--_space-2);
   border: var(--_stroke-hair) solid currentColor;
-  border-radius: var(--_radius-sm);
+  border-radius: var(--_item-radius);
   background: currentColor;
   box-shadow: 0 2px 6px color-mix(in srgb, var(--_text) 18%, transparent);
   transform: translate(-50%, calc(-100% - 7px));

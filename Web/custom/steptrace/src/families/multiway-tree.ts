@@ -1,5 +1,6 @@
+import { GRAPH_NODE_SIZE_PX } from "../graph-node"
 import type { MountHandle, StepTraceConfig } from "../types"
-import { createStructureShell, onEnter } from "./interactive-structure"
+import { createPresence, createStructureShell, onEnter, setEdgePath } from "./interactive-structure"
 
 export interface MultiwayTreeConfig {
   values: number[]
@@ -31,15 +32,21 @@ interface Split {
 
 const SVG_NS = "http://www.w3.org/2000/svg"
 const VIEW_WIDTH = 620
-const VIEW_HEIGHT = 280
+const VIEW_HEIGHT = 272
 const MAX_KEYS = 3
-const MAX_VALUES = 10
-const CELL_WIDTH = 36
-const NODE_HEIGHT = 34
-const NODE_GAP = 30
-const NODE_RADIUS = 6
+const MAX_VALUES = 18
+const MAX_LEVELS = 4
+const CELL_WIDTH = 32
+const GLYPH_ADVANCE = 8
+const NODE_HEIGHT = GRAPH_NODE_SIZE_PX
+const NODE_RADIUS = 9
+const MIN_GAP = 14
 const CELL_INSET = 2
+const ID_BLOCK = 22
+const META_GAP = 4
 const VIEW_PADDING = 28
+
+const keyWidth = (key: number) => Math.max(CELL_WIDTH, String(key).length * GLYPH_ADVANCE + 8)
 
 export function parseMultiwayTreeConfig(
   config: StepTraceConfig,
@@ -83,8 +90,8 @@ export function parseMultiwayTreeConfig(
 }
 
 function svgEl(tag: string, className: string) {
-  const node = document.createElementNS(SVG_NS, tag)
-  node.setAttribute("class", className)
+  const node = document.createElementNS(SVG_NS, tag) as SVGElement
+  if (className) node.setAttribute("class", className)
   return node
 }
 
@@ -295,17 +302,46 @@ export function mountMultiwayTree(
   const svg = svgEl("svg", "steptrace__multiway-tree-svg") as SVGSVGElement
   svg.setAttribute("viewBox", `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`)
   svg.setAttribute("role", "img")
+  const arrowMarker = svgEl("marker", "steptrace__multiway-tree-arrow")
+  arrowMarker.id = `${kind}-next-arrow`
+  arrowMarker.setAttribute("viewBox", "0 0 6 6")
+  arrowMarker.setAttribute("refX", "6")
+  arrowMarker.setAttribute("refY", "3")
+  arrowMarker.setAttribute("markerWidth", "5")
+  arrowMarker.setAttribute("markerHeight", "5")
+  arrowMarker.setAttribute("markerUnits", "strokeWidth")
+  arrowMarker.setAttribute("orient", "auto-start-reverse")
+  const arrow = svgEl("path", "")
+  arrow.setAttribute("d", "M 0 0 L 6 3 L 0 6 Z")
+  arrowMarker.append(arrow)
+  const defs = svgEl("defs", "")
+  defs.append(arrowMarker)
+  const edgeLayer = svgEl("g", "steptrace__multiway-tree-edges")
+  const frameLayer = svgEl("g", "steptrace__multiway-tree-nodes")
+  const keyLayer = svgEl("g", "steptrace__multiway-tree-keys")
+  svg.append(defs, edgeLayer, frameLayer, keyLayer)
   shell.stage.append(svg)
-  let renderedWidth = VIEW_WIDTH
-  let renderedTopology = ""
-  const renderedEdges: Array<{ line: SVGElement; parentId: string; childId: string }> = []
-  const renderedLinks: Array<{ path: SVGElement; fromId: string; toId: string }> = []
-  const renderedNodes: Array<{ group: SVGElement; nodeId: string }> = []
-  const renderedKeys: Array<{
-    cell: SVGElement
-    nodeId: string
-    key: number | null
-  }> = []
+  shell.legend(
+    [
+      { label: "Search Path", mark: "multiway-path", shape: "box" },
+      { label: "Split or Merge", mark: "multiway-affected", shape: "box" },
+      {
+        label: kind === "b-plus-tree" ? "Copied Separator" : "Promoted Median",
+        mark: "multiway-special",
+        shape: "box",
+      },
+      { label: "Found Key", mark: "multiway-found", shape: "box" },
+    ],
+    `${label} state legend`,
+  )
+  const edgeViews = new Map<string, SVGElement>()
+  const frameViews = new Map<string, { group: SVGElement; frame: SVGElement; id: SVGElement }>()
+  const keyViews = new Map<string, { group: SVGElement; text: SVGElement }>()
+  const { enter, exit, destroy: clearPresence } = createPresence(shell.reducedMotion)
+
+  const place = (element: SVGElement, x: number, y: number) => {
+    element.style.transform = `translate(${x}px, ${y}px)`
+  }
 
   const keyInput = shell.input(`${label} key`, "Key", 8)
   keyInput.type = "number"
@@ -340,170 +376,188 @@ export function mountMultiwayTree(
       current.children.forEach((child) => visit(child, depth + 1))
     }
     visit(model.root, 0)
-    const measuredWidth = Math.round(svg.getBoundingClientRect().width)
-    if (measuredWidth > 0) renderedWidth = Math.min(measuredWidth, VIEW_WIDTH)
-    const viewWidth = Math.max(
-      renderedWidth,
-      ...levels.map(
-        (nodes) =>
-          nodes.reduce((width, node) => width + Math.max(node.keys.length, 1) * CELL_WIDTH, 0) +
-          Math.max(nodes.length - 1, 0) * NODE_GAP +
-          VIEW_PADDING * 2,
-      ),
-    )
-    svg.setAttribute("viewBox", `0 0 ${viewWidth} ${VIEW_HEIGHT}`)
-    const positions = new Map<string, { x: number; y: number; width: number }>()
-    levels.forEach((nodes, depth) => {
-      const y = 42 + depth * (kind === "b-plus-tree" ? 80 : 92)
-      const widths = nodes.map((node) => Math.max(node.keys.length, 1) * CELL_WIDTH)
-      const levelWidth =
-        widths.reduce((sum, width) => sum + width, 0) + Math.max(nodes.length - 1, 0) * NODE_GAP
-      let cursor = (viewWidth - levelWidth) / 2
-      nodes.forEach((node) => {
-        const width = Math.max(node.keys.length, 1) * CELL_WIDTH
-        positions.set(node.id, {
-          x: cursor + width / 2,
-          y,
-          width,
-        })
-        cursor += width + NODE_GAP
-      })
+    const rect = svg.getBoundingClientRect()
+    const stageWidth = rect.width > 0 ? rect.width : VIEW_WIDTH
+    const stageHeight = rect.height > 0 ? rect.height : VIEW_HEIGHT
+    const offsets = new Map<string, number[]>()
+    const widths = new Map<string, number>()
+    for (const nodes of levels)
+      for (const node of nodes) {
+        const starts = [0]
+        for (const key of node.keys) starts.push(starts.at(-1)! + keyWidth(key))
+        offsets.set(node.id, starts)
+        widths.set(node.id, Math.max(starts.at(-1)!, CELL_WIDTH))
+      }
+
+    const leaves = levels.at(-1) ?? []
+    const leafWidth = leaves.reduce((sum, leaf) => sum + widths.get(leaf.id)!, 0)
+    const gap = Math.max(MIN_GAP, (stageWidth - VIEW_PADDING * 2 - leafWidth) / leaves.length)
+    const viewWidth = Math.max(stageWidth, leafWidth + gap * leaves.length + VIEW_PADDING * 2)
+    const viewHeight = (stageHeight * viewWidth) / stageWidth
+    svg.setAttribute("viewBox", `0 0 ${viewWidth} ${viewHeight}`)
+
+    const rowGap = (viewHeight - VIEW_PADDING - NODE_HEIGHT - ID_BLOCK) / (MAX_LEVELS - 1)
+    const centers = new Map<string, number>()
+    let cursor = (viewWidth - leafWidth - gap * leaves.length) / 2 + gap / 2
+    for (const leaf of leaves) {
+      centers.set(leaf.id, cursor + widths.get(leaf.id)! / 2)
+      cursor += widths.get(leaf.id)! + gap
+    }
+    for (let depth = levels.length - 2; depth >= 0; depth--)
+      for (const node of levels[depth])
+        centers.set(
+          node.id,
+          (centers.get(node.children[0].id)! + centers.get(node.children.at(-1)!.id)!) / 2,
+        )
+    const box = (node: MultiwayNode, depth: number) => ({
+      left: centers.get(node.id)! - widths.get(node.id)! / 2,
+      top: VIEW_PADDING / 2 + depth * rowGap,
+      width: widths.get(node.id)!,
     })
-    const topology = JSON.stringify([
-      renderedWidth,
-      viewWidth,
-      levels.map((nodes) =>
-        nodes.map((node) => [node.id, node.keys, node.children.map((child) => child.id)]),
-      ),
-    ])
-    if (topology !== renderedTopology) {
-      renderedTopology = topology
-      renderedEdges.length = 0
-      renderedLinks.length = 0
-      renderedNodes.length = 0
-      renderedKeys.length = 0
-      svg.replaceChildren()
-      const arrowMarker = svgEl("marker", "steptrace__multiway-tree-arrow")
-      arrowMarker.id = `${kind}-next-arrow`
-      arrowMarker.setAttribute("viewBox", "0 0 10 10")
-      arrowMarker.setAttribute("refX", "8")
-      arrowMarker.setAttribute("refY", "5")
-      arrowMarker.setAttribute("markerWidth", "5")
-      arrowMarker.setAttribute("markerHeight", "5")
-      arrowMarker.setAttribute("orient", "auto-start-reverse")
-      const arrow = svgEl("path", "")
-      arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z")
-      arrowMarker.append(arrow)
-      const defs = svgEl("defs", "")
-      defs.append(arrowMarker)
-      svg.append(defs)
 
-      for (const nodes of levels) {
-        for (const parent of nodes) {
-          const from = positions.get(parent.id)!
-          const left = from.x - from.width / 2
-          const lastBoundary = Math.max(parent.children.length - 1, 1)
-          parent.children.forEach((child, index) => {
-            const to = positions.get(child.id)!
-            const boundary = left + (index * from.width) / lastBoundary
-            const inset = index === 0 ? NODE_RADIUS : index === lastBoundary ? -NODE_RADIUS : 0
-            const line = svgEl("line", "steptrace__edge steptrace__multiway-tree-edge")
-            line.setAttribute("x1", String(boundary + inset))
-            line.setAttribute("y1", String(from.y + NODE_HEIGHT / 2))
-            line.setAttribute("x2", String(to.x))
-            line.setAttribute("y2", String(to.y - NODE_HEIGHT / 2))
-            svg.append(line)
-            renderedEdges.push({ line, parentId: parent.id, childId: child.id })
-          })
-        }
-      }
-
-      const leaves = levels.at(-1) ?? []
-      if (kind === "b-plus-tree") {
-        leaves.slice(0, -1).forEach((leaf, index) => {
-          const next = leaves[index + 1]
-          const from = positions.get(leaf.id)!
-          const to = positions.get(next.id)!
-          const path = svgEl("path", "steptrace__multiway-tree-link")
-          path.setAttribute(
-            "d",
-            `M ${from.x + from.width / 2 + 3} ${from.y} H ${to.x - to.width / 2 - 3}`,
+    const nextEdges = new Set<string>()
+    const nextFrames = new Set<string>()
+    const nextKeys = new Set<string>()
+    levels.forEach((nodes, depth) => {
+      for (const node of nodes) {
+        const from = box(node, depth)
+        const starts = offsets.get(node.id)!
+        node.children.forEach((child, index) => {
+          const to = box(child, depth + 1)
+          const inset = index === 0 ? NODE_RADIUS : index === node.keys.length ? -NODE_RADIUS : 0
+          const id = `->${child.id}`
+          nextEdges.add(id)
+          let line = edgeViews.get(id)
+          if (!line) {
+            line = svgEl("path", "steptrace__edge steptrace__multiway-tree-edge")
+            edgeLayer.append(line)
+            edgeViews.set(id, line)
+            enter(line)
+          }
+          setEdgePath(
+            line,
+            from.left + starts[index] + inset,
+            from.top + NODE_HEIGHT,
+            to.left + to.width / 2,
+            to.top,
           )
-          path.setAttribute("marker-end", `url(#${kind}-next-arrow)`)
-          path.dataset.from = leaf.id
-          path.dataset.to = next.id
-          svg.append(path)
-          renderedLinks.push({ path, fromId: leaf.id, toId: next.id })
+          line.dataset.state =
+            state.path.has(node.id) && state.path.has(child.id) ? "path" : "neutral"
         })
-      }
 
-      for (const nodes of levels) {
-        for (const node of nodes) {
-          const position = positions.get(node.id)!
-          const group = svgEl("g", "steptrace__multiway-tree-node")
-          group.setAttribute(
-            "transform",
-            `translate(${position.x - position.width / 2} ${position.y - NODE_HEIGHT / 2})`,
-          )
-          group.dataset.nodeId = node.id
-          group.dataset.role = node.children.length ? "internal" : "leaf"
-          group.setAttribute(
-            "aria-label",
-            `${node.children.length ? "Internal node" : "Leaf"} ${node.id}, keys ${node.keys.join(", ") || "empty"}`,
-          )
-          renderedNodes.push({ group, nodeId: node.id })
+        nextFrames.add(node.id)
+        let view = frameViews.get(node.id)
+        if (!view) {
+          const group = svgEl("g", "steptrace__node steptrace__multiway-tree-node")
           const frame = svgEl("rect", "steptrace__multiway-tree-frame")
-          frame.setAttribute("width", String(position.width))
           frame.setAttribute("height", String(NODE_HEIGHT))
-          frame.setAttribute("rx", String(NODE_RADIUS))
-          group.append(frame)
-          const keys = node.keys.length ? node.keys : [null]
-          keys.forEach((key, index) => {
-            if (index > 0) {
-              const divider = svgEl("line", "steptrace__multiway-tree-divider")
-              divider.setAttribute("x1", String(index * CELL_WIDTH))
-              divider.setAttribute("x2", String(index * CELL_WIDTH))
-              divider.setAttribute("y2", String(NODE_HEIGHT))
-              group.append(divider)
-            }
-            const cell = svgEl("rect", "steptrace__multiway-tree-cell")
-            cell.setAttribute("x", String(index * CELL_WIDTH + CELL_INSET))
-            cell.setAttribute("y", String(CELL_INSET))
-            cell.setAttribute("width", String(CELL_WIDTH - CELL_INSET * 2))
-            cell.setAttribute("height", String(NODE_HEIGHT - CELL_INSET * 2))
-            cell.setAttribute("rx", String(NODE_RADIUS - CELL_INSET))
-            cell.dataset.key = key == null ? "" : String(key)
+          const id = svgEl("text", "steptrace__node-meta")
+          id.textContent = node.id
+          group.append(frame, id)
+          frameLayer.append(group)
+          view = { group, frame, id }
+          frameViews.set(node.id, view)
+          enter(group)
+        }
+        place(view.group, from.left, from.top)
+        view.frame.style.width = `${from.width}px`
+        const beside = node.children.length > 0
+        place(
+          view.id,
+          beside ? from.width + META_GAP : from.width / 2,
+          beside ? NODE_HEIGHT / 2 : NODE_HEIGHT + META_GAP,
+        )
+        view.id.setAttribute("text-anchor", beside ? "start" : "middle")
+        view.id.setAttribute("dominant-baseline", beside ? "central" : "hanging")
+        view.group.dataset.nodeId = node.id
+        view.group.dataset.role = node.children.length ? "internal" : "leaf"
+        view.group.dataset.path = state.path.has(node.id) ? "1" : "0"
+        view.group.dataset.affected = state.affected.has(node.id) ? "1" : "0"
+        view.group.setAttribute(
+          "aria-label",
+          `${node.children.length ? "Internal node" : "Leaf"} ${node.id}, keys ${node.keys.join(", ") || "empty"}`,
+        )
+
+        node.keys.forEach((key, index) => {
+          const id = `${kind === "b-plus-tree" && node.children.length ? "s" : "k"}${key}`
+          nextKeys.add(id)
+          let cell = keyViews.get(id)
+          if (!cell) {
+            const group = svgEl("g", "steptrace__multiway-tree-key-cell")
+            group.dataset.motionItem = ""
+            const width = keyWidth(key)
+            const divider = svgEl("line", "steptrace__multiway-tree-divider")
+            divider.setAttribute("y2", String(NODE_HEIGHT))
+            const tint = svgEl("rect", "steptrace__multiway-tree-cell")
+            tint.setAttribute("x", String(CELL_INSET))
+            tint.setAttribute("y", String(CELL_INSET))
+            tint.setAttribute("width", String(width - CELL_INSET * 2))
+            tint.setAttribute("height", String(NODE_HEIGHT - CELL_INSET * 2))
             const text = svgEl("text", "steptrace__multiway-tree-key")
-            text.setAttribute("x", String(index * CELL_WIDTH + CELL_WIDTH / 2))
+            text.setAttribute("x", String(width / 2))
             text.setAttribute("y", String(NODE_HEIGHT / 2))
             text.setAttribute("text-anchor", "middle")
             text.setAttribute("dominant-baseline", "central")
-            text.textContent = key == null ? "·" : String(key)
-            group.append(cell, text)
-            renderedKeys.push({ cell, nodeId: node.id, key })
-          })
-          const id = svgEl("text", "steptrace__multiway-tree-id")
-          id.setAttribute("x", "-4")
-          id.setAttribute("y", "-6")
-          id.setAttribute("text-anchor", "end")
-          id.textContent = node.id
-          group.append(id)
-          svg.append(group)
-        }
+            text.textContent = String(key)
+            group.append(tint, divider, text)
+            keyLayer.append(group)
+            cell = { group, text }
+            keyViews.set(id, cell)
+            enter(group)
+          }
+          place(cell.group, from.left + starts[index], from.top)
+          cell.group.dataset.key = String(key)
+          cell.group.dataset.first = index === 0 ? "1" : "0"
+          cell.group.dataset.tone = state.affected.has(node.id)
+            ? "affected"
+            : state.path.has(node.id)
+              ? "path"
+              : "neutral"
+          cell.group.dataset.state = state.found.has(`${node.id}:${key}`)
+            ? "found"
+            : key === state.special
+              ? "special"
+              : "neutral"
+        })
       }
-    }
+    })
 
-    for (const { line, parentId, childId } of renderedEdges)
-      line.dataset.state = state.path.has(parentId) && state.path.has(childId) ? "path" : "neutral"
-    for (const { path, fromId, toId } of renderedLinks)
-      path.dataset.state = state.links.has(`${fromId}->${toId}`) ? "active" : "neutral"
-    for (const { group, nodeId } of renderedNodes) {
-      group.dataset.path = state.path.has(nodeId) ? "1" : "0"
-      group.dataset.affected = state.affected.has(nodeId) ? "1" : "0"
+    if (kind === "b-plus-tree")
+      leaves.slice(0, -1).forEach((leaf, index) => {
+        const next = leaves[index + 1]
+        const from = box(leaf, levels.length - 1)
+        const to = box(next, levels.length - 1)
+        const id = `=>${leaf.id}`
+        nextEdges.add(id)
+        let path = edgeViews.get(id)
+        if (!path) {
+          path = svgEl("path", "steptrace__edge steptrace__multiway-tree-link")
+          path.setAttribute("marker-end", `url(#${kind}-next-arrow)`)
+          edgeLayer.append(path)
+          edgeViews.set(id, path)
+          enter(path)
+        }
+        const y = from.top + NODE_HEIGHT / 2
+        setEdgePath(path, from.left + from.width + 3, y, to.left - 3, y)
+        path.dataset.from = leaf.id
+        path.dataset.to = next.id
+        path.dataset.state = state.links.has(`${leaf.id}->${next.id}`) ? "active" : "neutral"
+      })
+
+    for (const [id, line] of edgeViews) {
+      if (nextEdges.has(id)) continue
+      edgeViews.delete(id)
+      exit(line)
     }
-    for (const { cell, nodeId, key } of renderedKeys) {
-      const found = key != null && state.found.has(`${nodeId}:${key}`)
-      cell.dataset.state = found ? "found" : key === state.special ? "special" : "neutral"
+    for (const [id, view] of frameViews) {
+      if (nextFrames.has(id)) continue
+      frameViews.delete(id)
+      exit(view.group)
+    }
+    for (const [id, cell] of keyViews) {
+      if (nextKeys.has(id)) continue
+      keyViews.delete(id)
+      exit(cell.group)
     }
     svg.setAttribute(
       "aria-label",
@@ -529,6 +583,13 @@ export function mountMultiwayTree(
   }
 
   function onInsert() {
+    // An empty field inserts a fresh random key, like the other structures.
+    if (!keyInput.value.trim()) {
+      const taken = new Set(model.keys())
+      let random = Math.floor(Math.random() * 90) + 10
+      while (taken.has(random)) random = random === 99 ? 10 : random + 1
+      keyInput.value = String(random)
+    }
     const key = integerFrom(keyInput, "Key")
     if (key == null) return
     state = createMultiwayTreeOperationState()
@@ -538,6 +599,7 @@ export function mountMultiwayTree(
   }
 
   function onSearch() {
+    if (!keyInput.value.trim()) keyInput.value = String(model.root.keys[0] ?? "")
     const key = integerFrom(keyInput, "Key")
     if (key == null) return
     state = createMultiwayTreeOperationState()
@@ -578,19 +640,22 @@ export function mountMultiwayTree(
     `Insert or search a key${kind === "b-plus-tree" ? ", or scan a range" : ""}. Order 4 means at most 3 keys per node.`,
   )
   const handle = shell.finish()
+  let measured = ""
   const resizeObserver =
     typeof ResizeObserver === "undefined"
       ? null
       : new ResizeObserver(() => {
-          const nextWidth = Math.min(Math.round(svg.getBoundingClientRect().width), VIEW_WIDTH)
-          if (nextWidth <= 0 || nextWidth === renderedWidth) return
-          renderedWidth = nextWidth
+          const rect = svg.getBoundingClientRect()
+          const size = `${Math.round(rect.width)}x${Math.round(rect.height)}`
+          if (rect.width <= 0 || size === measured) return
+          measured = size
           paintTree()
         })
   resizeObserver?.observe(svg)
   return {
     destroy() {
       resizeObserver?.disconnect()
+      clearPresence()
       handle.destroy()
     },
   }

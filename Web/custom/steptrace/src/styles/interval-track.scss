@@ -3,6 +3,7 @@
 }
 
 .steptrace .steptrace__interval-track {
+  --_interval-pitch: calc(var(--_item-block) + var(--_space-1));
   inline-size: 100%;
   min-inline-size: 0;
   display: grid;
@@ -36,30 +37,38 @@
 .steptrace .steptrace__interval-tick {
   justify-self: start;
   translate: -50% 0;
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+  font: var(--_meta-font);
   color: var(--_muted);
 }
 
 .steptrace .steptrace__interval-tick::after {
   content: "";
   display: block;
-  inline-size: 1px;
-  block-size: 0.25rem;
+  inline-size: var(--_stroke-hair);
+  block-size: var(--_space-1);
   margin: var(--_space-0) auto 0;
   background: var(--_hair);
 }
 
+.steptrace .steptrace__interval-tick:first-child {
+  translate: none;
+}
+
+.steptrace .steptrace__interval-tick:first-child::after {
+  margin-inline-start: 0;
+}
+
 .steptrace .steptrace__interval-board {
   position: relative;
-  block-size: calc(var(--_interval-rows) * 1.55rem);
+  block-size: calc(var(--_interval-rows) * var(--_interval-pitch));
   margin-top: var(--_space-2);
 }
 
 .steptrace .steptrace__interval-row {
   position: absolute;
   inset: 0 0 auto;
-  block-size: 1.3rem;
-  transform: translateY(calc(var(--_interval-row) * 1.55rem));
+  block-size: var(--_item-block);
+  transform: translateY(calc(var(--_interval-row) * var(--_interval-pitch)));
   transition:
     transform var(--_dur-move) var(--_spring-soft),
     opacity var(--_tween) ease;
@@ -67,7 +76,7 @@
 
 .steptrace .steptrace__interval-lane {
   position: relative;
-  min-block-size: 1.8rem;
+  min-block-size: calc(var(--_item-block) + var(--_space-2));
 }
 
 .steptrace .steptrace__interval-band {
@@ -76,17 +85,17 @@
   inset-block-start: 50%;
   inset-inline-start: calc(var(--_interval-start) / var(--_interval-columns) * 100%);
   inline-size: calc(var(--_interval-span) / var(--_interval-columns) * 100%);
-  block-size: 1.2rem;
-  border: var(--_stroke-hair) solid var(--_chrome-border);
-  border-radius: var(--_radius-sm);
+  block-size: var(--_item-block);
+  border: var(--_stroke-hair) solid var(--_mark-stroke, var(--_chrome-border));
+  border-radius: var(--_item-radius);
   padding-inline: var(--_space-2);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   color: var(--_text);
-  background: var(--st-page, var(--_surface));
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+  background: var(--_mark-fill, var(--st-page, var(--_surface)));
+  font: var(--_glyph-font);
   white-space: nowrap;
   transform: translateY(-50%);
   transition:
@@ -98,29 +107,28 @@
     opacity var(--_tween) ease;
 }
 
-.steptrace .steptrace__interval-band[data-state="candidate"] {
-  border-color: var(--_amber);
-  background: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
+.steptrace .steptrace__interval-band:is([data-state="candidate"], [data-state="conflict"]),
+.steptrace .steptrace__legend-swatch[data-mark="interval-candidate"] {
+  --_mark-fill: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
+  --_mark-stroke: var(--_amber);
+  --_mark-width: var(--_stroke-hair);
 }
 
 .steptrace .steptrace__interval-band[data-state="gap"] {
-  border-color: var(--_amber);
-  background: color-mix(in srgb, var(--_amber) 12%, var(--_surface));
-}
-
-.steptrace .steptrace__interval-band[data-state="conflict"] {
-  border-color: var(--_amber);
-  background: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
+  --_mark-fill: color-mix(in srgb, var(--_amber) 12%, var(--_surface));
+  --_mark-stroke: var(--_amber);
 }
 
 .steptrace .steptrace__interval-band[data-state="accepted"] {
-  border-color: var(--_green);
-  background: color-mix(in srgb, var(--_green) 18%, var(--_surface));
+  --_mark-fill: color-mix(in srgb, var(--_green) 18%, var(--_surface));
+  --_mark-stroke: var(--_green);
 }
 
-.steptrace .steptrace__interval-band[data-state="rejected"] {
-  border-color: var(--_red-text);
-  background: color-mix(in srgb, var(--_red) 10%, var(--_surface));
+.steptrace .steptrace__interval-band[data-state="rejected"],
+.steptrace .steptrace__legend-swatch[data-mark="interval-rejected"] {
+  --_mark-fill: color-mix(in srgb, var(--_red) 10%, var(--_surface));
+  --_mark-stroke: var(--_red-text);
+  --_mark-width: var(--_stroke-hair);
   opacity: 0.42;
 }
 
@@ -128,17 +136,27 @@
   opacity: 0.34;
 }
 
+.steptrace .steptrace__interval-band--current,
+.steptrace .steptrace__legend-swatch[data-mark="interval-current"] {
+  --_mark-fill: color-mix(in srgb, var(--_blue) 18%, var(--_surface));
+  --_mark-stroke: var(--_blue);
+  --_mark-width: var(--_stroke-hair);
+}
+
 .steptrace .steptrace__interval-band--current {
   z-index: 2;
-  border-color: var(--_blue);
-  background: color-mix(in srgb, var(--_blue) 18%, var(--_surface));
   opacity: 0;
+}
+
+.steptrace .steptrace__interval-band--output,
+.steptrace .steptrace__legend-swatch[data-mark="interval-output"] {
+  --_mark-fill: color-mix(in srgb, var(--_green) 18%, var(--_surface));
+  --_mark-stroke: var(--_green);
+  --_mark-width: var(--_stroke-hair);
 }
 
 .steptrace .steptrace__interval-band--output {
   z-index: 1;
-  border-color: var(--_green);
-  background: color-mix(in srgb, var(--_green) 18%, var(--_surface));
   opacity: 0;
 }
 
@@ -157,36 +175,9 @@
   opacity: 1;
 }
 
-.steptrace .steptrace__interval-swatch--candidate {
-  background: var(--_amber);
-}
-
-.steptrace .steptrace__interval-swatch--current {
-  background: var(--_blue);
-}
-
-.steptrace .steptrace__interval-swatch--output {
-  background: var(--_green);
-}
-
-.steptrace .steptrace__interval-swatch--rejected {
-  background: var(--_red);
-}
-
 @media (max-width: 560px) {
-  .steptrace .steptrace__interval-board {
-    block-size: calc(var(--_interval-rows) * 1.4rem);
-  }
-
-  .steptrace .steptrace__interval-row {
-    block-size: 1.15rem;
-    transform: translateY(calc(var(--_interval-row) * 1.4rem));
-  }
-
   .steptrace .steptrace__interval-band {
-    block-size: 1.05rem;
     padding-inline: var(--_space-1);
-    font-size: var(--_type-xs);
   }
 }
 

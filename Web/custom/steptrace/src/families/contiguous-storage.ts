@@ -37,14 +37,21 @@ function randomValue() {
   return String(Math.floor(Math.random() * 90) + 10)
 }
 
+let serial = 0
+
+function nextKey() {
+  return String(++serial)
+}
+
 function numericIndex(input: HTMLInputElement, limit: number) {
-  if (!input.value.trim()) return null
+  if (!input.value.trim()) return Math.floor(Math.random() * limit)
   const index = Number(input.value)
   return Number.isInteger(index) && index >= 0 && index < limit ? index : null
 }
 
 export function mountQueue(root: HTMLElement, config: QueueConfig): MountHandle {
   const slots: Array<string | null> = Array(config.capacity).fill(null)
+  const keys: string[] = Array(config.capacity).fill("")
   let head = 0
   let tail = 0
   let count = 0
@@ -53,6 +60,10 @@ export function mountQueue(root: HTMLElement, config: QueueConfig): MountHandle 
     shell.stage,
     config.capacity,
     `Circular backing array with ${config.capacity} slots`,
+  )
+  shell.legend(
+    [{ label: "Occupied Slot", mark: "contiguous-active", shape: "box" }],
+    "Queue state legend",
   )
   const input = shell.input("Value to enqueue", "Value")
   input.classList.add("steptrace__queue-input")
@@ -66,6 +77,7 @@ export function mountQueue(root: HTMLElement, config: QueueConfig): MountHandle 
   shell.controls.append(input, enqueue, dequeue, reset)
 
   function render(message = "") {
+    const order = ringOrder(head, count, config.capacity)
     board.paint(
       slots.map((value, index) => {
         const isHead = index === head
@@ -73,6 +85,8 @@ export function mountQueue(root: HTMLElement, config: QueueConfig): MountHandle 
         const markers = [isHead ? "head" : "", isTail ? "tail" : ""].filter(Boolean)
         return {
           value,
+          key: keys[index],
+          active: order.includes(index),
           head: isHead,
           tail: isTail,
           label:
@@ -99,6 +113,7 @@ export function mountQueue(root: HTMLElement, config: QueueConfig): MountHandle 
     const value = input.value.trim() || randomValue()
     const index = tail
     slots[index] = value
+    keys[index] = nextKey()
     tail = (tail + 1) % config.capacity
     count++
     input.value = ""
@@ -137,9 +152,15 @@ export function mountQueue(root: HTMLElement, config: QueueConfig): MountHandle 
 export function mountArray(root: HTMLElement, config: ArrayConfig): MountHandle {
   const initial = [...config.values, ...Array(config.capacity).fill(null)].slice(0, config.capacity)
   const slots: Array<string | null> = initial.slice()
+  const initialKeys = initial.map(nextKey)
+  const keys = initialKeys.slice()
   let changed: number[] = []
   const shell = createStructureShell(root, "arrays", "arrays", "Interactive fixed-size array")
   const board = createIndexedBoard(shell.stage, config.capacity, "Fixed contiguous array")
+  shell.legend(
+    [{ label: "Read or Written", mark: "contiguous-changed", shape: "box" }],
+    "Array state legend",
+  )
   const indexInput = shell.input("Array index", "Index", 2)
   const valueInput = shell.input("Value to write", "Value")
   const read = shell.button("Read")
@@ -151,6 +172,7 @@ export function mountArray(root: HTMLElement, config: ArrayConfig): MountHandle 
     board.paint(
       slots.map((value, index) => ({
         value,
+        key: keys[index],
         changed: changed.includes(index),
         ariaLabel: `index ${index}, address 0x${(0x1000 + index * 4).toString(16)}, ${
           value == null ? "empty" : `value ${value}`
@@ -184,6 +206,7 @@ export function mountArray(root: HTMLElement, config: ArrayConfig): MountHandle 
     const value = valueInput.value.trim() || randomValue()
     const previous = slots[index]
     slots[index] = value
+    keys[index] = nextKey()
     changed = [index]
     valueInput.value = ""
     render(
@@ -195,6 +218,7 @@ export function mountArray(root: HTMLElement, config: ArrayConfig): MountHandle 
 
   function onReset() {
     slots.splice(0, slots.length, ...initial)
+    keys.splice(0, keys.length, ...initialKeys)
     changed = []
     render("Array reset to its initial fixed-capacity values.")
   }
@@ -209,6 +233,7 @@ export function mountArray(root: HTMLElement, config: ArrayConfig): MountHandle 
 
 export function mountCircularBuffer(root: HTMLElement, config: CircularBufferConfig): MountHandle {
   const slots: Array<string | null> = Array(config.capacity).fill(null)
+  const keys: string[] = Array(config.capacity).fill("")
   let head = 0
   let count = 0
   const shell = createStructureShell(
@@ -218,6 +243,10 @@ export function mountCircularBuffer(root: HTMLElement, config: CircularBufferCon
     "Interactive overwrite-oldest circular buffer",
   )
   const board = createIndexedBoard(shell.stage, config.capacity, "Circular buffer slots")
+  shell.legend(
+    [{ label: "Occupied Slot", mark: "contiguous-active", shape: "box" }],
+    "Circular buffer state legend",
+  )
   const input = shell.input("Value to write", "Value")
   const write = shell.button("Write", true)
   const read = shell.button("Read oldest")
@@ -233,6 +262,7 @@ export function mountCircularBuffer(root: HTMLElement, config: CircularBufferCon
         const isWrite = index === writeIndex
         return {
           value,
+          key: keys[index],
           active: order.includes(index),
           head: isHead,
           tail: isWrite,
@@ -262,6 +292,7 @@ export function mountCircularBuffer(root: HTMLElement, config: CircularBufferCon
     const index = full ? head : (head + count) % config.capacity
     const overwritten = slots[index]
     slots[index] = value
+    keys[index] = nextKey()
     if (full) head = (head + 1) % config.capacity
     else count++
     input.value = ""
@@ -302,6 +333,7 @@ export function mountDeque(root: HTMLElement, config: DequeConfig): MountHandle 
   const maxCapacity = config.capacity * 2
   let capacity = config.capacity
   let slots: Array<string | null> = Array(capacity).fill(null)
+  let keys: string[] = Array(capacity).fill("")
   let head = 0
   let count = 0
   const shell = createStructureShell(
@@ -311,6 +343,10 @@ export function mountDeque(root: HTMLElement, config: DequeConfig): MountHandle 
     "Interactive double-ended circular deque",
   )
   const board = createIndexedBoard(shell.stage, capacity, "Deque circular backing array")
+  shell.legend(
+    [{ label: "Occupied Slot", mark: "contiguous-active", shape: "box" }],
+    "Deque state legend",
+  )
   const input = shell.input("Value to push", "Value")
   const pushFront = shell.button("Push front", true)
   const pushBack = shell.button("Push back", true)
@@ -323,10 +359,13 @@ export function mountDeque(root: HTMLElement, config: DequeConfig): MountHandle 
     if (capacity === maxCapacity) return false
     const nextCapacity = capacity * 2
     const next: Array<string | null> = Array(nextCapacity).fill(null)
+    const nextKeys: string[] = Array(nextCapacity).fill("")
     ringOrder(head, count, capacity).forEach((index, offset) => {
       next[offset] = slots[index]
+      nextKeys[offset] = keys[index]
     })
     slots = next
+    keys = nextKeys
     head = 0
     capacity = nextCapacity
     board.resize(capacity)
@@ -342,6 +381,7 @@ export function mountDeque(root: HTMLElement, config: DequeConfig): MountHandle 
         const isBack = count > 0 && index === back
         return {
           value,
+          key: keys[index],
           active: order.includes(index),
           head: isFront,
           tail: isBack,
@@ -379,6 +419,7 @@ export function mountDeque(root: HTMLElement, config: DequeConfig): MountHandle 
     if (count === capacity) return
     head = (head - 1 + capacity) % capacity
     slots[head] = value()
+    keys[head] = nextKey()
     count++
     render(
       `Pushed ${slots[head]} at the front${grew ? ` after growing and relinearizing to ${capacity} slots` : ""}.`,
@@ -390,6 +431,7 @@ export function mountDeque(root: HTMLElement, config: DequeConfig): MountHandle 
     if (grew && !grow()) return
     const index = (head + count) % capacity
     slots[index] = value()
+    keys[index] = nextKey()
     count++
     render(
       `Pushed ${slots[index]} at the back${grew ? ` after growing and relinearizing to ${capacity} slots` : ""}.`,
@@ -418,6 +460,7 @@ export function mountDeque(root: HTMLElement, config: DequeConfig): MountHandle 
   function onReset() {
     capacity = config.capacity
     slots = Array(capacity).fill(null)
+    keys = Array(capacity).fill("")
     head = 0
     count = 0
     board.resize(capacity)
@@ -440,6 +483,8 @@ export function mountDynamicArray(root: HTMLElement, config: DynamicArrayConfig)
   const initial = config.values.slice()
   let capacity = Math.max(config.capacity, initial.length)
   const values = initial.slice()
+  const initialKeys = initial.map(nextKey)
+  const keys = initialKeys.slice()
   const shell = createStructureShell(
     root,
     "dynamic-array",
@@ -447,6 +492,10 @@ export function mountDynamicArray(root: HTMLElement, config: DynamicArrayConfig)
     "Interactive geometrically growing dynamic array",
   )
   const board = createIndexedBoard(shell.stage, capacity, "Dynamic array backing storage")
+  shell.legend(
+    [{ label: "Occupied Slot", mark: "contiguous-active", shape: "box" }],
+    "Dynamic array state legend",
+  )
   const input = shell.input("Value to append", "Value")
   const append = shell.button("Append", true)
   const remove = shell.button("Remove last")
@@ -457,6 +506,7 @@ export function mountDynamicArray(root: HTMLElement, config: DynamicArrayConfig)
     board.paint(
       Array.from({ length: capacity }, (_, index) => ({
         value: values[index] ?? null,
+        key: keys[index],
         active: index < values.length,
         ariaLabel: `index ${index}, ${index < values.length ? `value ${values[index]}` : "unused capacity"}`,
       })),
@@ -478,6 +528,7 @@ export function mountDynamicArray(root: HTMLElement, config: DynamicArrayConfig)
       board.resize(capacity)
     }
     values.push(value)
+    keys.push(nextKey())
     input.value = ""
     render(
       grew
@@ -489,11 +540,13 @@ export function mountDynamicArray(root: HTMLElement, config: DynamicArrayConfig)
   function onRemove() {
     if (!values.length) return
     const removed = values.pop()
+    keys.pop()
     render(`Removed last value ${removed}. Capacity remains ${capacity}.`)
   }
 
   function onReset() {
     values.splice(0, values.length, ...initial)
+    keys.splice(0, keys.length, ...initialKeys)
     capacity = Math.max(config.capacity, initial.length)
     board.resize(capacity)
     input.value = ""
@@ -511,6 +564,8 @@ export function mountDynamicArray(root: HTMLElement, config: DynamicArrayConfig)
 export function mountSpan(root: HTMLElement, config: SpanConfig): MountHandle {
   const initial = config.values.slice()
   const values = initial.slice()
+  const initialKeys = initial.map(nextKey)
+  const keys = initialKeys.slice()
   let start = config.start
   let length = config.length
   const shell = createStructureShell(
@@ -520,6 +575,7 @@ export function mountSpan(root: HTMLElement, config: SpanConfig): MountHandle {
     "Interactive span view over shared backing storage",
   )
   const board = createIndexedBoard(shell.stage, values.length, "Backing array with span overlay")
+  shell.legend([{ label: "Span View", mark: "contiguous-view", shape: "box" }], "Span state legend")
   const startInput = shell.input("Span start index", "Start", 2)
   const lengthInput = shell.input("Span length", "Length", 2)
   const offsetInput = shell.input("Span write offset", "Offset", 2)
@@ -535,6 +591,7 @@ export function mountSpan(root: HTMLElement, config: SpanConfig): MountHandle {
         const inView = index >= start && index < start + length
         return {
           value,
+          key: keys[index],
           view: inView,
           label: inView ? `SPAN ${index - start}` : String(index),
           ariaLabel: `backing index ${index}, value ${value}${inView ? `, span offset ${index - start}` : ""}`,
@@ -548,7 +605,9 @@ export function mountSpan(root: HTMLElement, config: SpanConfig): MountHandle {
 
   function onSlice() {
     const nextStart = numericIndex(startInput, values.length)
-    const nextLength = Number(lengthInput.value)
+    const nextLength = lengthInput.value.trim()
+      ? Number(lengthInput.value)
+      : Math.floor(Math.random() * (values.length - (nextStart ?? 0))) + 1
     if (
       nextStart == null ||
       !Number.isInteger(nextLength) ||
@@ -572,12 +631,14 @@ export function mountSpan(root: HTMLElement, config: SpanConfig): MountHandle {
     const value = valueInput.value.trim() || randomValue()
     const backingIndex = start + offset
     values[backingIndex] = value
+    keys[backingIndex] = nextKey()
     valueInput.value = ""
     render(`span[${offset}] wrote ${value} through to backing[${backingIndex}].`)
   }
 
   function onReset() {
     values.splice(0, values.length, ...initial)
+    keys.splice(0, keys.length, ...initialKeys)
     start = config.start
     length = config.length
     for (const input of [startInput, lengthInput, offsetInput, valueInput]) input.value = ""

@@ -20,30 +20,43 @@
 }
 .steptrace__edge {
   stroke: var(--_neutral);
-  stroke-width: 2;
+  stroke-width: var(--_graph-line-width);
+  vector-effect: non-scaling-stroke;
   transition: stroke var(--_tween) ease;
 }
 /* Once the algorithm has committed edges (a shortest path, an MST), every edge it
    passed over goes dashed — the solid run is then only the answer. Ordering is
    load-bearing: --active and --selected tie on specificity and must win. */
-.steptrace__edge[data-dim="true"] {
-  stroke-dasharray: 4 4;
+.steptrace__graph .steptrace__edge[data-dim="true"] {
+  stroke-dasharray: var(--_dash-edge);
 }
-.steptrace__edge[data-active="true"] {
+.steptrace__graph .steptrace__edge[data-active="true"] {
   stroke: var(--_blue);
-  stroke-dasharray: 3 3;
+  stroke-width: var(--_graph-emphasis-width);
+  stroke-dasharray: var(--_dash-edge);
 }
-.steptrace__edge[data-selected="true"] {
+.steptrace__graph .steptrace__edge[data-selected="true"] {
   stroke: var(--_green);
+  stroke-width: var(--_graph-emphasis-width);
   stroke-dasharray: none;
 }
-.steptrace__edge-label {
+.steptrace .steptrace__edge-label {
+  --_edge-label-scale: var(--_graph-text-scale, var(--_gs-text-scale, 1));
+  pointer-events: none;
   fill: var(--_muted);
-  font: var(--_weight-strong) var(--_type-xs) var(--_font-mono);
+  stroke: var(--st-page, var(--_surface));
+  stroke-width: calc(var(--_stroke-strong) * var(--_edge-label-scale));
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: var(--_meta-font);
+  font-size: calc(var(--_type-xs) * var(--_edge-label-scale));
+  text-anchor: middle;
+  dominant-baseline: central;
 }
 .steptrace__node .steptrace__nback {
   fill: var(--st-page, var(--_surface));
   stroke: none;
+  stroke-width: var(--_graph-line-width);
 }
 .steptrace__node .steptrace__ncirc {
   fill: var(--_graph-node-fill);
@@ -61,24 +74,31 @@
 /* search goal (bfs/dfs target): a static dashed halo around the node */
 .steptrace__node .steptrace__d {
   fill: var(--_muted);
-  font: var(--_weight-strong) var(--_type-xs) var(--_font-mono);
+  font: var(--_meta-font);
 }
-.steptrace__node[data-state="visited"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_green) 20%, transparent);
-  stroke: var(--_green);
+.steptrace .steptrace__legend-swatch[data-mark^="graph-"] {
+  --_mark-width: var(--_graph-node-stroke-width);
 }
-.steptrace__node[data-state="frontier"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_amber) 18%, transparent);
-  stroke: var(--_amber);
-  stroke-dasharray: 3 2;
+.steptrace__node[data-state="visited"],
+.steptrace .steptrace__legend-swatch[data-mark="graph-visited"] {
+  --_mark-fill: color-mix(in srgb, var(--_green) 20%, transparent);
+  --_mark-stroke: var(--_green);
 }
-.steptrace__node[data-state="current"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_blue) 22%, transparent);
-  stroke: var(--_blue);
+.steptrace__node[data-state="frontier"],
+.steptrace .steptrace__legend-swatch[data-mark="graph-frontier"] {
+  --_mark-fill: color-mix(in srgb, var(--_amber) 18%, transparent);
+  --_mark-stroke: var(--_amber);
+  --_mark-dash: var(--_dash-node);
+}
+.steptrace__node[data-state="current"],
+.steptrace .steptrace__legend-swatch[data-mark="graph-current"] {
+  --_mark-fill: color-mix(in srgb, var(--_blue) 22%, transparent);
+  --_mark-stroke: var(--_blue);
+  --_mark-width: var(--_graph-emphasis-width);
 }
 .steptrace__node[data-target="true"] .steptrace__ncirc {
   stroke: var(--_violet);
-  stroke-width: var(--_stroke-emphasis);
+  stroke-width: var(--_graph-emphasis-width);
 }
 .steptrace__aside {
   flex: 0 1 auto;
@@ -90,13 +110,4 @@
 .steptrace__legend-row {
   font: var(--_weight-strong) var(--_type-sm) var(--_font-body);
   color: var(--_muted);
-}
-.steptrace__swatch--current {
-  background: var(--_blue);
-}
-.steptrace__swatch--frontier {
-  background: var(--_amber);
-}
-.steptrace__swatch--visited {
-  background: var(--_green);
 }

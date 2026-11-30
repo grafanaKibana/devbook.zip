@@ -140,18 +140,9 @@ export function makePrefixSumView(
 
   const legend = makeLegend(
     [
-      {
-        label: "Running Total",
-        swatchClass: "steptrace__prefix-sum-swatch steptrace__prefix-sum-swatch--build",
-      },
-      {
-        label: "Cancelled Prefix",
-        swatchClass: "steptrace__prefix-sum-swatch steptrace__prefix-sum-swatch--cancel",
-      },
-      {
-        label: "Requested Range",
-        swatchClass: "steptrace__prefix-sum-swatch steptrace__prefix-sum-swatch--range",
-      },
+      { label: "Running Total", mark: "prefix-sum-build", shape: "box" },
+      { label: "Cancelled Prefix", mark: "prefix-sum-cancel", shape: "box" },
+      { label: "Requested Range", mark: "prefix-sum-range", shape: "box" },
     ],
     "Prefix sum state legend",
     "steptrace__prefix-sum-legend",

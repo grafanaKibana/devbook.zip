@@ -189,6 +189,7 @@ Non-integer or unbounded keys cannot name a finite cell in `count`. They need a 
 >     return output;
 > }
 > ```
+>
 > The `k + 1` size includes the endpoint `k`. The guards reject keys outside `[0, k]` and ranges that cannot be allocated before indexing the counter array. A practical caller should usually impose a much smaller memory budget. With a nonzero minimum, subtract `min` from each key and allocate `max - min + 1` counters after checking that span in a wider integer type.
 
 # References

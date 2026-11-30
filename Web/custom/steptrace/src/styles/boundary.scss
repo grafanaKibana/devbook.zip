@@ -1,6 +1,6 @@
 .steptrace .steptrace__boundary {
-  --_boundary-radius: var(--_radius-container);
-  --_boundary-border: var(--st-table-border, var(--_border));
+  --_boundary-radius: var(--_array-radius);
+  --_boundary-border: var(--_chrome-border);
   --_boundary-cell: var(--st-table-cell, var(--st-page, var(--_surface)));
   display: grid;
   grid-template-rows: auto auto;
@@ -29,7 +29,7 @@
 .steptrace .steptrace__boundary-section-value,
 .steptrace .steptrace__boundary-verdict {
   color: var(--_context-text);
-  font: var(--_weight-strong) var(--_type-xs) / var(--_leading-readable) var(--_font-mono);
+  font: var(--_meta-font);
   font-variant-numeric: tabular-nums;
 }
 
@@ -41,13 +41,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-.steptrace .steptrace__boundary-strip .steptrace__pcell[data-state="infeasible"] {
+.steptrace .steptrace__boundary-strip .steptrace__pcell[data-state="infeasible"],
+.steptrace .steptrace__legend-swatch[data-mark="boundary-infeasible"] {
   --_cell-tone: var(--_red);
 }
 
 .steptrace
   .steptrace__boundary-strip
-  .steptrace__pcell:is([data-state="feasible"], [data-state="answer"]) {
+  .steptrace__pcell:is([data-state="feasible"], [data-state="answer"]),
+.steptrace .steptrace__legend-swatch[data-mark="boundary-feasible"] {
   --_cell-tone: var(--_green);
 }
 
@@ -57,7 +59,8 @@
 
 .steptrace
   .steptrace__boundary-strip
-  .steptrace__pcell[data-current="true"]:not([data-state="answer"]) {
+  .steptrace__pcell[data-current="true"]:not([data-state="answer"]),
+.steptrace .steptrace__legend-swatch[data-mark="boundary-probe"] {
   --_cell-ring: var(--_blue);
 }
 
@@ -86,7 +89,7 @@
   gap: var(--_space-3);
   min-width: 0;
   padding: var(--_space-3);
-  border: var(--_stroke-hair) solid var(--_boundary-border);
+  border: var(--_cell-rule);
   border-radius: var(--_boundary-radius);
   background: var(--_boundary-cell);
 }
@@ -96,6 +99,7 @@
 }
 
 .steptrace .steptrace__boundary-lane--overflow {
+  --_field-color: color-mix(in srgb, var(--_amber) 45%, var(--_chrome-border));
   grid-template-rows: auto repeat(var(--steptrace-boundary-overflow-rows, 1), minmax(0, 1fr));
   border-color: color-mix(in srgb, var(--_amber) 50%, var(--_boundary-border));
   background: color-mix(in srgb, var(--_amber) 7%, var(--_boundary-cell));
@@ -111,7 +115,7 @@
 
 .steptrace .steptrace__boundary-overflow-row {
   min-height: 1.9rem;
-  border-top: var(--_stroke-hair) solid var(--_boundary-border);
+  border-top: var(--_field-rule);
   padding-top: var(--_space-2);
 }
 
@@ -126,7 +130,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--_context-text);
-  font: var(--_weight-regular) var(--_type-xs)/var(--_leading-readable) var(--_font-mono);
+  font: var(--_meta-font);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -142,13 +146,13 @@
 
 .steptrace .steptrace__boundary-package {
   display: inline-grid;
-  min-width: 1.55rem;
-  min-height: 1.55rem;
+  min-width: var(--_item-block);
+  min-height: var(--_item-block);
   place-items: center;
   border: var(--_stroke-hair) solid color-mix(in srgb, var(--_blue) 42%, var(--_boundary-border));
-  border-radius: var(--_radius-xs);
+  border-radius: var(--_item-radius);
   background: color-mix(in srgb, var(--_blue) 10%, var(--_boundary-cell));
-  font: var(--_weight-strong) var(--_type-sm)/var(--_leading-solid) var(--_font-mono);
+  font: var(--_glyph-font);
 }
 
 .steptrace .steptrace__boundary-empty {
@@ -171,16 +175,9 @@
   transition: width var(--_tween) var(--_spring);
 }
 
-.steptrace .steptrace__boundary-legend-swatch[data-state="infeasible"] {
-  background: var(--_red);
-}
-
-.steptrace .steptrace__boundary-legend-swatch[data-state="feasible"] {
-  background: var(--_green);
-}
-
-.steptrace .steptrace__boundary-legend-swatch[data-state="probe"] {
-  background: var(--_blue);
+.steptrace .steptrace__legend-swatch[data-mark^="boundary-"]:not([data-mark="boundary-probe"]) {
+  --_mark-stroke: var(--_chrome-border);
+  --_mark-width: var(--_stroke-hair);
 }
 
 @container steptrace-boundary (min-width: 44rem) {

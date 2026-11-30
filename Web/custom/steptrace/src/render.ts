@@ -691,9 +691,9 @@ export function makeBoundarySearchView(frames, descriptor: BoundarySearchViewDes
       ["feasible", "Known Feasible"],
       ["probe", "Current Check"],
     ].map(([state, label]) => ({
-      state,
       label,
-      swatchClass: "steptrace__boundary-legend-swatch",
+      mark: `boundary-${state}`,
+      shape: "box",
     })),
     "Monotone boundary states",
     "steptrace__boundary-legend",
@@ -795,9 +795,7 @@ export function makeMatchView(frames) {
   const tcells = []
   for (let k = 0; k < text.length; k++) {
     const c = el("div", "steptrace__cell")
-    const value = el("span", "steptrace__cell-value")
-    value.textContent = text[k]
-    c.append(value)
+    c.textContent = text[k]
     textRow.append(c)
     tcells.push(c)
   }
@@ -1498,11 +1496,21 @@ function makeCoinChangeStoryView(frames) {
             ["best", "Best Exact Change"],
           ]
   const legend = makeLegend(
-    legendItems.map(([state, label]) => ({
-      state,
-      label,
-      swatchClass: "steptrace__swatch steptrace__dp-story-swatch",
-    })),
+    legendItems.map(([state, label]) => {
+      const part =
+        first.approach === "tabulation"
+          ? "amount"
+          : state === "active" || state === "selected"
+            ? "coin"
+            : first.approach === "memoization"
+              ? "memo"
+              : "attempt"
+      return {
+        label,
+        mark: `dp-story-${part}-${state}`,
+        shape: part === "coin" ? "dot" : "box",
+      }
+    }),
     "Dynamic-programming state legend",
   )
 
@@ -1722,6 +1730,7 @@ function makeGridPathStoryView(frames) {
     const rowCells = []
     for (let column = 0; column < first.costs[row].length; column++) {
       const cell = document.createElement("td")
+      const value = el("div", "steptrace__warehouse-cell-value")
       const place = el("span", "steptrace__warehouse-cell-name")
       const cost = el("span", "steptrace__warehouse-cell-cost")
       const stored = el("span", "steptrace__warehouse-cell-stored")
@@ -1732,7 +1741,8 @@ function makeGridPathStoryView(frames) {
             ? "GOAL"
             : `R${row + 1}C${column + 1}`
       cost.textContent = `cost ${first.costs[row][column]}`
-      cell.append(place, cost, stored)
+      value.append(cost, stored)
+      cell.append(value, place)
       tableRow.append(cell)
       rowCells.push({ cell, stored })
     }
@@ -1776,9 +1786,9 @@ function makeGridPathStoryView(frames) {
           ]
   const legend = makeLegend(
     legendItems.map(([state, label]) => ({
-      state,
       label,
-      swatchClass: "steptrace__swatch steptrace__dp-story-swatch",
+      mark: `dp-story-warehouse-${state}`,
+      shape: "box",
     })),
     "Dynamic-programming state legend",
   )
@@ -1999,13 +2009,16 @@ export function makeDPView(frames, semantics = lcsMatrixGridSemantics) {
   wrap.append(table)
   const legend = roleLegend.length
     ? makeLegend(
-        roleLegend.map((descriptor) => ({
-          label: descriptor.label,
-          swatchClass: "steptrace__matrix-role-badge",
-          role: descriptor.role,
-          marker:
-            descriptor.badge === "success" ? undefined : document.createTextNode(descriptor.badge),
-        })),
+        roleLegend.map((descriptor) =>
+          descriptor.badge === "success"
+            ? { label: descriptor.label, mark: `matrix-${descriptor.role}`, shape: "box" }
+            : {
+                label: descriptor.label,
+                swatchClass: "steptrace__matrix-role-badge",
+                role: descriptor.role,
+                marker: document.createTextNode(descriptor.badge),
+              },
+        ),
         "Matrix role legend",
         "steptrace__matrix-role-legend",
       )
@@ -2540,14 +2553,10 @@ export function makeBacktrackView(frames) {
 
   const treeLegend = makeLegend(
     [
-      { label: "Branch", state: "split", swatchClass: "steptrace__swatch steptrace__rtswatch" },
-      { label: "Prune", state: "prune", swatchClass: "steptrace__swatch steptrace__rtswatch" },
-      { label: "Return", state: "return", swatchClass: "steptrace__swatch steptrace__rtswatch" },
-      {
-        label: "Solution",
-        state: "combine",
-        swatchClass: "steptrace__swatch steptrace__rtswatch",
-      },
+      { label: "Branch", mark: "rt-split" },
+      { label: "Prune", mark: "rt-prune" },
+      { label: "Return", mark: "rt-return" },
+      { label: "Solution", mark: "rt-combine" },
     ],
     "Decision tree state legend",
     "steptrace__bt-tree-legend",
@@ -2840,14 +2849,18 @@ export function centerVisibleTree(rects, canvasWidth, canvasHeight) {
   }
 }
 
-export function tieredArrayCells(values, width) {
-  const cellWidth = width / Math.max(1, values.length)
+export function tieredArrayCells(values, width, fitContent = false) {
+  const weights = values.map((value) => (fitContent ? Math.max(3, String(value).length) : 1))
+  const unit =
+    width /
+    Math.max(
+      1,
+      weights.reduce((total, weight) => total + weight, 0),
+    )
+  const edges = weights.reduce((acc, weight) => [...acc, acc.at(-1) + weight * unit], [-width / 2])
   return {
-    cells: values.map((value, index) => ({
-      value,
-      x: -width / 2 + cellWidth * (index + 0.5),
-    })),
-    separators: values.slice(1).map((_, index) => -width / 2 + cellWidth * (index + 1)),
+    cells: values.map((value, index) => ({ value, x: (edges[index] + edges[index + 1]) / 2 })),
+    separators: edges.slice(1, -1),
   }
 }
 
@@ -2999,7 +3012,6 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
       surface.setAttribute("y", String(-halfHeight))
       surface.setAttribute("width", String(width))
       surface.setAttribute("height", String(descriptor.nodeHeight))
-      surface.setAttribute("rx", "7")
     }
 
     const label = document.createElementNS(SVGNS, "text")
@@ -3009,6 +3021,8 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
     const divider = tiered ? document.createElementNS(SVGNS, "line") : null
     const valueTier = tiered ? document.createElementNS(SVGNS, "g") : null
     const valueCells = []
+    const separators = []
+    let tierValues = []
     label.setAttribute("class", "steptrace__rtlabel")
     detail.setAttribute("class", "steptrace__rtdetail")
     result.setAttribute("class", "steptrace__rtval")
@@ -3038,10 +3052,8 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
       divider?.setAttribute("y1", String(split))
       divider?.setAttribute("y2", String(split))
       valueTier?.setAttribute("class", "steptrace__rtarray")
-      const tier = tieredArrayCells(
-        valuesOnTop ? node.values : String(secondaryLine || "").split("\u2002"),
-        width,
-      )
+      tierValues = valuesOnTop ? node.values : String(secondaryLine || "").split("\u2002")
+      const tier = tieredArrayCells(tierValues, width, Boolean(descriptor.detailCells))
       for (const x of tier.separators) {
         const separator = document.createElementNS(SVGNS, "line")
         separator.setAttribute("class", "steptrace__rtcell-separator")
@@ -3050,6 +3062,7 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
         separator.setAttribute("y1", String(cellTop))
         separator.setAttribute("y2", String(cellBottom))
         valueTier?.append(separator)
+        separators.push(separator)
       }
       for (const cell of tier.cells) {
         const value = document.createElementNS(SVGNS, "text")
@@ -3080,6 +3093,9 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
       result,
       secondaryLine,
       valueCells,
+      divider,
+      separators,
+      tierValues,
     }
   }
 
@@ -3106,8 +3122,8 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
   const legend = makeLegend(
     descriptor.legend.map((item) => ({
       label: item.label,
-      state: item.state,
-      swatchClass: "steptrace__swatch steptrace__rtswatch",
+      mark: `rt-${item.state}`,
+      shape: descriptor.shape === "card" ? "box" : "dot",
     })),
     `${descriptor.ariaLabel} state legend`,
   )
@@ -3122,20 +3138,22 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
   wrap.append(svg)
 
   function responsiveTreeLayout(availableWidth) {
+    const compact = typeof matchMedia === "function" && matchMedia("(max-width: 560px)").matches
     if (
       !descriptor.responsiveLayout ||
       !Number.isFinite(availableWidth) ||
       availableWidth <= 0 ||
-      typeof matchMedia !== "function" ||
-      !matchMedia("(max-width: 560px)").matches
+      (!compact && availableWidth >= desktopLayout.width)
     )
       return desktopLayout
 
-    const width = Math.max(280, Math.floor(availableWidth))
-    const gap = descriptor.detailCells ? 4 : 8
-    const fittedWidth = Math.floor((width - 24 - gap * (maxTierSize - 1)) / maxTierSize)
-    const compactWidth = Math.max(36, Math.min(descriptor.nodeWidth, fittedWidth))
-    return tierLayout(width, compactWidth, gap)
+    const available = Math.max(280, Math.floor(availableWidth))
+    const gap = compact ? (descriptor.detailCells ? 4 : 8) : desktopGap
+    const fittedWidth = Math.floor((available - 24 - gap * (maxTierSize - 1)) / maxTierSize)
+    const minimumWidth = compact ? 36 : Math.ceil(descriptor.nodeWidth * 0.75)
+    const nodeWidth = Math.max(minimumWidth, Math.min(descriptor.nodeWidth, fittedWidth))
+    const width = Math.max(available, 24 + maxTierSize * nodeWidth + gap * (maxTierSize - 1))
+    return { ...tierLayout(width, nodeWidth, gap), compact }
   }
 
   let lastAvailableWidth = -1
@@ -3145,7 +3163,7 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
     lastAvailableWidth = availableWidth
     const next = responsiveTreeLayout(availableWidth)
     layout = next
-    wrap.dataset.compact = layout === desktopLayout ? "false" : "true"
+    wrap.dataset.compact = "compact" in layout && layout.compact ? "true" : "false"
     svg.setAttribute("viewBox", `0 0 ${layout.width} ${layout.height}`)
     svg.style.setProperty("--steptrace-tree-width", `${layout.width}px`)
     for (const node of nodes) {
@@ -3159,6 +3177,16 @@ export function makeExecutionTreeView(frames, descriptor: ExecutionTreeViewDescr
       } else {
         elements.surface.setAttribute("x", String(-halfWidth))
         elements.surface.setAttribute("width", String(width))
+        elements.divider?.setAttribute("x1", String(-halfWidth + 1))
+        elements.divider?.setAttribute("x2", String(halfWidth - 1))
+        const tier = tieredArrayCells(elements.tierValues, width, Boolean(descriptor.detailCells))
+        tier.separators.forEach((x, index) => {
+          elements.separators[index].setAttribute("x1", String(x))
+          elements.separators[index].setAttribute("x2", String(x))
+        })
+        tier.cells.forEach((cell, index) =>
+          elements.valueCells[index]?.setAttribute("x", String(cell.x)),
+        )
       }
     }
     for (const edge of edgeElements) {
@@ -3340,8 +3368,7 @@ export function makeGraphView(frames, graph, frontierLabel) {
       const label = document.createElementNS(SVGNS, "text")
       label.setAttribute("class", "steptrace__edge-label")
       label.setAttribute("x", String((a.x + b.x) / 2))
-      label.setAttribute("y", String((a.y + b.y) / 2 - 4))
-      label.setAttribute("text-anchor", "middle")
+      label.setAttribute("y", String((a.y + b.y) / 2 - 7))
       label.textContent = String(e.weight)
       svg.append(label)
     }
@@ -3388,9 +3415,9 @@ export function makeGraphView(frames, graph, frontierLabel) {
   // watch() below), matching the other renderers' rails.
   const legend = makeLegend(
     [
-      { label: "Current", swatchClass: "steptrace__swatch steptrace__swatch--current" },
-      { label: "Frontier", swatchClass: "steptrace__swatch steptrace__swatch--frontier" },
-      { label: "Visited", swatchClass: "steptrace__swatch steptrace__swatch--visited" },
+      { label: "Current", mark: "graph-current" },
+      { label: "Frontier", mark: "graph-frontier" },
+      { label: "Visited", mark: "graph-visited" },
     ],
     "Graph state legend",
   )
@@ -3405,6 +3432,7 @@ export function makeGraphView(frames, graph, frontierLabel) {
       coordinates: "absolute",
     })),
     (unitsPerCssPixel) => {
+      svg.style.setProperty("--_graph-text-scale", String(unitsPerCssPixel))
       const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel
       const targetRadius = (GRAPH_NODE_RADIUS_PX + (graph.directed ? 3 : 0)) * unitsPerCssPixel
       for (const edge of edgeEls) {
@@ -3541,11 +3569,35 @@ export function makeLegend(items, ariaLabel, extraClass = "") {
     if (item.role) swatch.dataset.role = item.role
     if (item.carrier) swatch.dataset.carrier = item.carrier
     if (item.color) swatch.style.setProperty("--_legend-color", item.color)
+    if (item.mark) {
+      swatch.dataset.mark = item.mark
+      swatch.dataset.shape = item.shape ?? "dot"
+      swatch.append(markGlyph(item.shape ?? "dot"))
+    }
     if (item.marker) swatch.append(item.marker)
     row.append(swatch, document.createTextNode(item.label))
     legend.append(row)
   }
   return legend
+}
+
+const SVG_NS = "http://www.w3.org/2000/svg"
+const MARK_GLYPHS = {
+  dot: ["circle", { cx: "8", cy: "8", r: "6.5" }],
+  box: ["rect", { x: "1.5", y: "1.5", width: "13", height: "13", rx: "3" }],
+  line: ["line", { x1: "1", y1: "8", x2: "19", y2: "8" }],
+}
+
+function markGlyph(shape) {
+  const [tag, attrs] = MARK_GLYPHS[shape]
+  const svg = document.createElementNS(SVG_NS, "svg")
+  svg.setAttribute("viewBox", shape === "line" ? "0 0 20 16" : "0 0 16 16")
+  svg.setAttribute("aria-hidden", "true")
+  const glyph = document.createElementNS(SVG_NS, tag)
+  for (const [name, value] of Object.entries(attrs)) glyph.setAttribute(name, value)
+  glyph.setAttribute("class", "steptrace__mark")
+  svg.append(glyph)
+  return svg
 }
 
 export function el(tag, cls = "") {
@@ -3584,7 +3636,7 @@ export const ICON = {
     '<svg class="steptrace__cue-compare" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 16-4-4 4-4"/><path d="M3 12h18"/><path d="m17 8 4 4-4 4"/></svg>',
   swap: '<svg class="steptrace__cue-swap" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></svg>',
   search:
-    '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 4.8 4.8"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m15.2 15.2 4.8 4.8"/></svg>',
   chessQueen:
     '<svg class="lucide lucide-chess-queen" viewBox="0 0 24 24"><path d="M4 20a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="m12.474 5.943 1.567 5.34a1 1 0 0 0 1.75.328l2.616-3.402"/><path d="m20 9-3 9"/><path d="m5.594 8.209 2.615 3.403a1 1 0 0 0 1.75-.329l1.567-5.34"/><path d="M7 18 4 9"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="7" r="2"/><circle cx="4" cy="7" r="2"/></svg>',
 }

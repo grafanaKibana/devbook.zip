@@ -1,0 +1,115 @@
+/* ---- geohash: the current parent cell split into its 32 base-32 cells, the
+      remaining range halving with each bit, and the bit and character strips
+      the bisections produce. ---- */
+.steptrace[data-structure="geohash"] {
+  container: steptrace-geohash / inline-size;
+}
+
+.steptrace .steptrace__geohash {
+  display: grid;
+  gap: var(--_space-2);
+}
+
+.steptrace .steptrace__geohash-map {
+  display: block;
+  inline-size: 100%;
+  block-size: 15rem;
+  overflow: hidden;
+  border: var(--_cell-rule);
+  border-radius: var(--_array-radius);
+  background: var(--st-page, var(--_surface));
+  cursor: crosshair;
+}
+
+.steptrace .steptrace__geohash-cell-box {
+  fill: var(--_mark-fill, transparent);
+  stroke: var(--_chrome-border);
+  stroke-width: var(--_stroke-hair);
+  vector-effect: non-scaling-stroke;
+}
+
+.steptrace .steptrace__geohash-cell[data-state="excluded"] .steptrace__geohash-cell-box,
+.steptrace .steptrace__legend-swatch[data-mark="geohash-excluded"] {
+  --_mark-fill: color-mix(in srgb, var(--_muted) 16%, transparent);
+  --_mark-stroke: transparent;
+}
+
+.steptrace .steptrace__geohash-cell[data-state="found"] .steptrace__geohash-cell-box,
+.steptrace .steptrace__legend-swatch[data-mark="geohash-found"] {
+  --_mark-fill: color-mix(in srgb, var(--_green) 16%, transparent);
+  --_mark-stroke: transparent;
+}
+
+.steptrace .steptrace__geohash-cell[data-state="break"] .steptrace__geohash-cell-box,
+.steptrace .steptrace__legend-swatch[data-mark="geohash-break"] {
+  --_mark-fill: color-mix(in srgb, var(--_amber) 16%, transparent);
+  --_mark-stroke: transparent;
+}
+
+.steptrace .steptrace__geohash-range-box,
+.steptrace .steptrace__legend-swatch[data-mark="geohash-range"] {
+  --_mark-fill: none;
+  --_mark-stroke: var(--_blue);
+  --_mark-width: var(--_graph-emphasis-width);
+}
+
+.steptrace .steptrace__geohash-range-box {
+  fill: var(--_mark-fill);
+  stroke: var(--_mark-stroke);
+  stroke-width: var(--_mark-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.steptrace .steptrace__geohash-char {
+  fill: var(--_muted);
+  font: var(--_meta-font);
+}
+
+.steptrace .steptrace__geohash-label[data-role="hash"] .steptrace__geohash-char {
+  fill: var(--_text);
+  font: var(--_glyph-font);
+}
+
+.steptrace .steptrace__geohash-dot,
+.steptrace .steptrace__legend-swatch[data-mark="geohash-point"] {
+  --_mark-fill: var(--_blue);
+  --_mark-stroke: transparent;
+}
+
+.steptrace .steptrace__geohash-dot {
+  r: calc(var(--_map-point-size) / 2);
+  fill: var(--_mark-fill);
+  stroke: var(--st-page, var(--_surface));
+  stroke-width: var(--_graph-line-width);
+}
+
+.steptrace .steptrace__geohash-point,
+.steptrace .steptrace__geohash-labels {
+  pointer-events: none;
+}
+
+.steptrace .steptrace__geohash-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--_space-3);
+}
+
+.steptrace .steptrace__geohash-group {
+  display: grid;
+  gap: var(--_space-1);
+}
+
+.steptrace .steptrace__geohash-bits .steptrace__contiguous-cell[data-state="current"] {
+  --_cell-tone: var(--_blue);
+  --_cell-ring: var(--_blue);
+}
+
+.steptrace .steptrace__geohash-char-cell .steptrace__contiguous-cell[data-state="found"] {
+  --_cell-tone: var(--_green);
+}
+
+@container steptrace-geohash (min-width: 36rem) {
+  .steptrace .steptrace__geohash-map {
+    block-size: 17rem;
+  }
+}

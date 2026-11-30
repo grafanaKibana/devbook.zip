@@ -18,7 +18,7 @@ The forest can hold many trees and many equal degrees between extract-mins, and 
 
 **Core shape:** heap-ordered trees in a circular root list → min pointer → lazy insert/merge/cut now → consolidate by degree at extract-min
 
-The initial forest is replayed through public **Insert** operations. Add roots lazily, use **Extract min** to consolidate equal degrees, then decrease an existing key to see the cut rule move it to the root list. **Reset** repeats those public inserts rather than loading a hidden prebuilt forest.
+Nine inserts leave nine single-node roots, because insert never restructures. Extract-min is the first operation that links equal-degree roots, and a decrease-key that breaks heap order cuts the node back into the root list.
 
 %% tabs %%
 
@@ -264,6 +264,7 @@ The mark-and-cascading-cut machinery is easy to get wrong. Failing to clear a ma
 >   classDef min fill:#2b6,stroke:#161,color:#fff
 >   classDef cut fill:#c33,stroke:#611,color:#fff
 > ```
+>
 > `*` marks a node that has already lost one child. Decreasing `30` to `2` cuts it to the root list. Because its parent `21` was already marked, the cut cascades and `21` is cut up as well.
 
 # References

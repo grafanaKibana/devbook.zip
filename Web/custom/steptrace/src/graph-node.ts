@@ -1,5 +1,6 @@
 export const GRAPH_NODE_SIZE_PX = 26
 export const GRAPH_NODE_RADIUS_PX = GRAPH_NODE_SIZE_PX / 2
+export const NODE_META_OFFSET_PX = GRAPH_NODE_RADIUS_PX + 4
 export const GRAPH_NODE_HALO_GAP_PX = 4.5
 export const GRAPH_EDGE_ARROW_GAP_PX = 3
 

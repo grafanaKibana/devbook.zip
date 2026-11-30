@@ -171,6 +171,7 @@ An array-backed stack can still stall on the push that doubles its [[Home/Comput
 >     // not reached — the stack is now empty
 > }
 > ```
+>
 > `Pop`/`Peek` throw `InvalidOperationException` on an empty stack. `TryPop`/`TryPeek` return `false` instead. `new Stack<T>(capacity)` pre-sizes the backing array to avoid resize spikes when the depth is known.
 
 # References

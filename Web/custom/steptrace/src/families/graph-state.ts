@@ -103,6 +103,7 @@ const NODE_TAG_OFFSETS: Record<NodeTagSide, readonly [number, number]> = {
   below: [0, 18],
 }
 const FRONTIER_WATCH_LIMIT = 3
+const MAP_POINT_RADIUS_PX = 5
 // Characters that stay on the key's line in the 312px wide-mode rail.
 const WATCH_LIST_CHARS = 26
 
@@ -972,84 +973,100 @@ export function edgeRelaxationWatch(frame: GraphStateFrame): WatchRow[] {
   ]
 }
 
-function graphStateLegend(detail: GraphStateDetail) {
+interface GraphStateLegendItem {
+  label: string
+  mark: string
+  shape: "dot" | "line"
+}
+
+function graphStateLegend(
+  detail: GraphStateDetail,
+  componentCount: number,
+): GraphStateLegendItem[] {
+  const components = Array.from({ length: componentCount }, (_, index) => ({
+    label: componentCount === 1 ? "Component" : `Component ${index + 1}`,
+    mark: `gs-group-${index + 1}`,
+    shape: "dot" as const,
+  }))
   switch (detail.kind) {
     case "heuristic-search":
       return [
-        ["Current", "current"],
-        ["Open", "open"],
-        ["Closed / Path", "closed"],
-        ["Goal", "goal"],
-      ] as const
+        { label: "Current", mark: "gs-current", shape: "dot" },
+        { label: "Open", mark: "gs-open", shape: "dot" },
+        { label: "Closed / Path", mark: "gs-closed", shape: "dot" },
+        { label: "Goal", mark: "gs-goal", shape: "dot" },
+      ]
     case "dual-search":
       return [
-        ["Current", "current"],
-        ["Frontiers", "open"],
-        ["Visited / Path", "closed"],
-        ["Meeting", "goal"],
-      ] as const
+        { label: "Current", mark: "gs-current", shape: "dot" },
+        { label: "Frontiers", mark: "gs-open", shape: "dot" },
+        { label: "Path", mark: "gs-path", shape: "dot" },
+        { label: "Target", mark: "gs-goal", shape: "dot" },
+      ]
     case "edge-relaxation":
       return detail.policy === "dijkstra"
-        ? ([
-            ["Current", "current"],
-            ["Frontier", "open"],
-            ["Settled / Path", "closed"],
-            ["Target", "goal"],
-          ] as const)
-        : ([
-            ["Active Edge", "current"],
-            ["Reached", "closed"],
-          ] as const)
+        ? [
+            { label: "Current", mark: "gs-current", shape: "dot" },
+            { label: "Frontier", mark: "gs-open", shape: "dot" },
+            { label: "Settled / Path", mark: "gs-closed", shape: "dot" },
+            { label: "Target", mark: "gs-goal", shape: "dot" },
+          ]
+        : [
+            { label: "Active Edge", mark: "gs-edge-active", shape: "line" },
+            { label: "Reached", mark: "gs-closed", shape: "dot" },
+          ]
     case "component-flood":
       return [
-        ["Current", "current"],
-        ["Frontier", "open"],
-        ["Component", "closed"],
-        ["Seed", "goal"],
-      ] as const
+        { label: "Current", mark: "gs-current", shape: "dot" },
+        { label: "Frontier", mark: "gs-open", shape: "dot" },
+        ...components,
+      ]
     case "low-link-cuts":
       return [
-        ["Current", "current"],
-        ["DFS Frontier", "open"],
-        ["Visited", "closed"],
-        ["Cut", "goal"],
-      ] as const
+        { label: "Current", mark: "gs-current", shape: "dot" },
+        { label: "Visited", mark: "gs-closed", shape: "dot" },
+        { label: "Cut Vertex", mark: "gs-cut", shape: "dot" },
+        { label: "Bridge", mark: "gs-edge-cut", shape: "line" },
+      ]
     case "low-link-components":
       return [
-        ["Current", "current"],
-        ["Stack", "open"],
-        ["Component", "closed"],
-        ["Root", "goal"],
-      ] as const
+        { label: "Current", mark: "gs-current", shape: "dot" },
+        { label: "Stack", mark: "gs-open", shape: "dot" },
+        ...components,
+      ]
     case "mst-scan":
+      return [
+        { label: "Active Edge", mark: "gs-edge-active", shape: "line" },
+        { label: "Tree", mark: "gs-edge-accepted", shape: "line" },
+        { label: "Rejected", mark: "gs-edge-rejected", shape: "line" },
+      ]
     case "mst-round":
       return [
-        ["Active Edge", "current"],
-        ["Candidate", "open"],
-        ["Tree", "closed"],
-        ["Rejected", "rejected"],
-      ] as const
+        { label: "Active Edge", mark: "gs-edge-active", shape: "line" },
+        { label: "Candidate", mark: "gs-edge-candidate", shape: "line" },
+        { label: "Tree", mark: "gs-edge-accepted", shape: "line" },
+      ]
     case "path-backtrack":
       return [
-        ["Current", "current"],
-        ["Candidate", "open"],
-        ["Path", "closed"],
-        ["Rejected", "rejected"],
-      ] as const
+        { label: "Current", mark: "gs-current", shape: "dot" },
+        { label: "Candidate", mark: "gs-open", shape: "dot" },
+        { label: "Path", mark: "gs-path", shape: "dot" },
+        { label: "Rejected", mark: "gs-rejected", shape: "dot" },
+      ]
     case "residual-flow":
       return [
-        ["Active Edge", "current"],
-        ["Residual", "open"],
-        ["Flow", "closed"],
-        ["Cut", "goal"],
-      ] as const
+        { label: "Active Edge", mark: "gs-edge-active", shape: "line" },
+        { label: "Residual", mark: "gs-edge-residual", shape: "line" },
+        { label: "Flow", mark: "gs-edge-accepted", shape: "line" },
+        { label: "Sink", mark: "gs-goal", shape: "dot" },
+      ]
     case "acyclic-dfs":
       return [
-        ["Current", "current"],
-        ["On Stack", "open"],
-        ["Finished", "closed"],
-        ["Back Edge", "rejected"],
-      ] as const
+        { label: "Current", mark: "gs-current", shape: "dot" },
+        { label: "On Stack", mark: "gs-open", shape: "dot" },
+        { label: "Finished", mark: "gs-closed", shape: "dot" },
+        { label: "Back Edge", mark: "gs-edge-rejected", shape: "line" },
+      ]
   }
 }
 
@@ -1111,8 +1128,7 @@ export function makeGraphStateView(
   const positions = new Map(first.nodes.map((node) => [node.id, node]))
   const compactMapNodes = first.profile === "building-floor" || first.profile === "midtown-map"
   const mapMarkers = first.profile === "ukraine-cities" || compactMapNodes
-  const nodeRadius =
-    first.profile === "ukraine-cities" ? 5 : compactMapNodes ? 6 : GRAPH_NODE_RADIUS_PX
+  const nodeRadius = mapMarkers ? MAP_POINT_RADIUS_PX : GRAPH_NODE_RADIUS_PX
   // Twenty-five cities leave no room for weights at the label floor; Trace and
   // Watch carry the cost of every edge the current step uses.
   const weighted =
@@ -1136,7 +1152,7 @@ export function makeGraphStateView(
     const at = edge.labelAt ?? 0.5
     const label = weighted
       ? svgElement("text", {
-          class: "steptrace__gs-edge-label",
+          class: "steptrace__edge-label",
           x: from.x + (to.x - from.x) * at,
           y: from.y + (to.y - from.y) * at - 7,
         })
@@ -1188,7 +1204,7 @@ export function makeGraphStateView(
     }
   }
   const geometry = mapMarkers
-    ? (applyEdgeGeometry(nodeRadius, false), null)
+    ? null
     : observeFixedSvgNodes(
         svg,
         first.nodes.map((node) => ({
@@ -1201,13 +1217,14 @@ export function makeGraphStateView(
       )
   const textScale = observeFixedSvgNodes(svg, [], (unitsPerCssPixel) => {
     svg.style.setProperty("--_gs-text-scale", String(unitsPerCssPixel))
+    if (mapMarkers) applyEdgeGeometry(MAP_POINT_RADIUS_PX * unitsPerCssPixel, false)
   })
 
   const legend = makeLegend(
-    graphStateLegend(first.detail).map(([label, state]) => ({
-      label,
-      swatchClass: `steptrace__gs-swatch steptrace__gs-swatch--${state}`,
-    })),
+    graphStateLegend(
+      first.detail,
+      Math.min(4, Math.max(...frames.map((frame) => graphStateGroups(frame.detail).length))),
+    ),
     "Graph state legend",
     "steptrace__gs-legend",
   )
@@ -1236,7 +1253,9 @@ export function makeGraphStateView(
           : role === "active"
             ? "current"
             : role === "accepted" && !component
-              ? "path"
+              ? frame.detail.kind === "low-link-cuts"
+                ? "cut"
+                : "path"
               : role === "closed"
                 ? "closed"
                 : role === "rejected"

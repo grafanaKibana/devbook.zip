@@ -1,0 +1,85 @@
+/* ---- spatial partition: a PR quadtree drawn as its leaf regions over the
+      2D domain; state paints regions and points, never their geometry. ---- */
+.steptrace .steptrace__quadtree {
+  display: grid;
+  place-items: center;
+  min-block-size: 15rem;
+}
+
+.steptrace .steptrace__quadtree-frame {
+  inline-size: min(100%, 22rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: var(--_cell-rule);
+  border-radius: var(--_array-radius);
+  background: var(--st-page, var(--_surface));
+}
+
+.steptrace .steptrace__quadtree-map {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.steptrace .steptrace__quadtree-region {
+  fill: transparent;
+  stroke: var(--_chrome-border);
+  stroke-width: var(--_stroke-hair);
+  vector-effect: non-scaling-stroke;
+  transition: fill var(--_dur-quick) ease;
+}
+
+.steptrace .steptrace__quadtree-region[data-state="split"] {
+  fill: color-mix(in srgb, var(--_amber) 16%, transparent);
+}
+
+.steptrace .steptrace__quadtree-region[data-state="visited"] {
+  fill: color-mix(in srgb, var(--_blue) 14%, transparent);
+}
+
+.steptrace .steptrace__quadtree-region[data-state="pruned"] {
+  fill: color-mix(in srgb, var(--_muted) 12%, transparent);
+}
+
+.steptrace .steptrace__quadtree-query,
+.steptrace .steptrace__legend-swatch[data-mark="quadtree-query"] {
+  --_mark-fill: none;
+  --_mark-stroke: var(--_violet);
+  --_mark-width: var(--_graph-emphasis-width);
+  --_mark-dash: var(--_dash-edge);
+}
+
+.steptrace .steptrace__quadtree-query {
+  fill: var(--_mark-fill);
+  stroke: var(--_mark-stroke);
+  stroke-width: var(--_mark-width);
+  stroke-dasharray: var(--_mark-dash);
+  vector-effect: non-scaling-stroke;
+}
+
+.steptrace .steptrace__quadtree-query-layer[data-exiting="1"] {
+  pointer-events: none;
+}
+
+.steptrace .steptrace__quadtree-point {
+  r: calc(var(--_map-point-size) / 2 * var(--_quadtree-scale, 1));
+  fill: var(--_mark-fill, var(--_text));
+  stroke: var(--st-page, var(--_surface));
+  stroke-width: var(--_graph-line-width);
+  vector-effect: non-scaling-stroke;
+  transition: fill var(--_dur-quick) ease;
+}
+
+.steptrace .steptrace__quadtree-point[data-state="new"],
+.steptrace .steptrace__legend-swatch[data-mark="quadtree-new"] {
+  --_mark-fill: var(--_blue);
+  --_mark-stroke: transparent;
+}
+
+.steptrace .steptrace__quadtree-point[data-state="hit"],
+.steptrace .steptrace__legend-swatch[data-mark="quadtree-hit"] {
+  --_mark-fill: var(--_green);
+  --_mark-stroke: transparent;
+}

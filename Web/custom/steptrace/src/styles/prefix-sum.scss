@@ -27,29 +27,20 @@
   --_cell-ink: var(--_muted);
 }
 
-.steptrace .steptrace__prefix-sum-strip .steptrace__pcell[data-state="build"] {
+.steptrace .steptrace__prefix-sum-strip .steptrace__pcell[data-state="build"],
+.steptrace .steptrace__legend-swatch[data-mark="prefix-sum-build"] {
   --_cell-tone: var(--_blue);
   --_cell-ring: var(--_blue);
 }
 
-.steptrace .steptrace__prefix-sum-strip .steptrace__pcell[data-state="cancel"] {
+.steptrace .steptrace__prefix-sum-strip .steptrace__pcell[data-state="cancel"],
+.steptrace .steptrace__legend-swatch[data-mark="prefix-sum-cancel"] {
   --_cell-tone: var(--_violet);
 }
 
-.steptrace .steptrace__prefix-sum-strip .steptrace__pcell[data-state="range"] {
+.steptrace .steptrace__prefix-sum-strip .steptrace__pcell[data-state="range"],
+.steptrace .steptrace__legend-swatch[data-mark="prefix-sum-range"] {
   --_cell-tone: var(--_green);
-}
-
-.steptrace .steptrace__prefix-sum-swatch--build {
-  background: var(--_blue);
-}
-
-.steptrace .steptrace__prefix-sum-swatch--cancel {
-  background: var(--_violet);
-}
-
-.steptrace .steptrace__prefix-sum-swatch--range {
-  background: var(--_green);
 }
 
 @container steptrace-prefix-sum (max-width: 36rem) {

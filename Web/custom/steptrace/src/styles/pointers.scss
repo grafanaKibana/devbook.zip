@@ -1,13 +1,13 @@
 /* ---- array pointers: segmented strip + tinted window + [ ] brackets ---- */
 .steptrace__pwrap {
   position: relative;
-  height: 46px;
+  height: calc(var(--_cell-block) + 2 * var(--_stroke-hair));
   margin: var(--_space-6) 0;
 }
 .steptrace__pcells {
   display: flex;
   height: 100%;
-  border: var(--_stroke-hair) solid var(--_chrome-border);
+  border: var(--_cell-rule);
 }
 .steptrace__pcell {
   flex: 1 1 0;
@@ -15,8 +15,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font: var(--_weight-strong) var(--_type-xl) var(--_font-mono);
-  border-right: var(--_stroke-hair) solid var(--_divider);
+  font: var(--_glyph-font);
+  border-right: var(--_cell-rule);
 }
 .steptrace__pcell:last-child {
   border-right: 0;
@@ -42,7 +42,7 @@
   top: 4px;
   bottom: 4px;
   width: 7px;
-  border: 2.5px solid transparent;
+  border: var(--_stroke-emphasis) solid transparent;
   transition:
     left var(--_dur-settle) var(--_spring),
     border-color var(--_dur-settle) ease;
@@ -58,10 +58,10 @@
   border-color: var(--_violet);
 }
 .steptrace__pbr--l[data-round="1"] {
-  border-radius: var(--_radius-sm) 0 0 var(--_radius-sm);
+  border-radius: var(--_item-radius) 0 0 var(--_item-radius);
 }
 .steptrace__pbr--r[data-round="1"] {
-  border-radius: 0 var(--_radius-sm) var(--_radius-sm) 0;
+  border-radius: 0 var(--_item-radius) var(--_item-radius) 0;
 }
 .steptrace__pbrackets[data-match="1"] .steptrace__pbr {
   border-color: var(--_green);

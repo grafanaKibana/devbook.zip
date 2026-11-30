@@ -315,6 +315,7 @@ Every inserted value normally brings a node allocation. A detached `LinkedListNo
 >     node = node.Next;
 > }
 > ```
+>
 > A node from another list passed to `AddAfter`/`Remove` throws: node identity is scoped to its owning list.
 
 # References

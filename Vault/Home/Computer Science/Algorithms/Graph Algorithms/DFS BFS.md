@@ -140,6 +140,7 @@ Cycle detection in a *directed* graph needs more than a visited flag. A back edg
 >   B5 --> B3
 >   B1 -->|Yes| B6[Done]
 > ```
+>
 > ```mermaid
 > flowchart TD
 >   D0[Mark source visited, push source] --> D1{Stack empty}
@@ -204,6 +205,7 @@ Cycle detection in a *directed* graph needs more than a visited flag. A back edg
 >     return order;
 > }
 > ```
+>
 > Both implementations mark on discovery, so each node enters its frontier once. DFS pushes neighbours in reverse to preserve the adjacency-list order on tree-shaped branches. Cross edges can still make an eager explicit-stack order differ from recursive DFS.
 
 # Comparison

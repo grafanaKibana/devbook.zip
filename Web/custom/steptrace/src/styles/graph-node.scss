@@ -2,8 +2,8 @@
   --_graph-node-size: 1.625rem;
   --_graph-node-fill: color-mix(in srgb, var(--_neutral) 16%, var(--_surface));
   --_graph-node-stroke: var(--_neutral);
-  --_graph-node-stroke-width: 1.6px;
-  --_graph-node-font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+  --_graph-node-stroke-width: var(--_graph-line-width);
+  --_graph-node-font: var(--_glyph-font);
 }
 
 .steptrace
@@ -12,9 +12,10 @@
     .steptrace__gs-node-circle,
     .steptrace__graph-rep-node circle
   ) {
-  fill: var(--_graph-node-fill);
-  stroke: var(--_graph-node-stroke);
-  stroke-width: var(--_graph-node-stroke-width);
+  fill: var(--_mark-fill, var(--_graph-node-fill));
+  stroke: var(--_mark-stroke, var(--_graph-node-stroke));
+  stroke-width: var(--_mark-width, var(--_graph-node-stroke-width));
+  stroke-dasharray: var(--_mark-dash, none);
 }
 
 .steptrace
@@ -25,15 +26,15 @@
   dominant-baseline: central;
 }
 
-/* A node value shrinks with its glyph count inside the fixed circle instead of
-   touching the stroke; one glyph keeps the full label size. */
+/* A node value keeps the glyph size a cell uses for up to two glyphs and
+   shrinks only when more glyphs would touch the stroke of the fixed circle. */
 .steptrace
   :is(.steptrace__node .steptrace__id, .steptrace__gs-node-label, .steptrace__graph-rep-node text),
 .steptrace text[style*="--_glyphs"] {
   /* steptrace-exception: node-label-glyph-fit | category=geometry | rationale=fits multi-glyph values inside fixed node circles with padding | evidence=Web/custom/steptrace/src/graph-node.ts */
   font-size: clamp(
     0.5625rem,
-    calc(var(--_graph-node-size) * 0.54 / (var(--_glyphs, 1) * 0.6)),
-    var(--_type-xs)
+    calc(var(--_graph-node-size) * 0.86 / (var(--_glyphs, 1) * 0.6)),
+    var(--_type-sm)
   );
 }

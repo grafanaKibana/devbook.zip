@@ -24,7 +24,7 @@ A heap gets that speed by maintaining less order than a sorted list. It guarante
 {"algorithm":"heap","array":[3,5,8,9]}
 ```
 
-Use the controls to insert and extract repeatedly. The visualizer preserves the current heap between operations, highlights the active sift path, and restores `[3, 5, 8, 9]` on reset.
+Extract-min on `[3, 5, 8, 9]` returns `3`, moves the last element `9` into the root, and sifts it down past the smaller child `5`, leaving `[5, 9, 8]`. Every insert or extract repairs order along one such root-to-leaf path.
 
 #### Representation and Invariants
 
@@ -231,6 +231,7 @@ The array holds a partial order, not a sorted sequence. That single boundary exp
 >   C --> F
 >   C --> G
 > ```
+>
 > The same state stored linearly: `[1, 3, 5, 8, 9, 6, 7]`. Node `idx 1` (value `3`) has children at `2·1+1 = 3` and `2·1+2 = 4`.
 
 > [!EXAMPLE]- C# implementation
@@ -313,6 +314,7 @@ The array holds a partial order, not a sorted sequence. That single boundary exp
 >     }
 > }
 > ```
+>
 > `Build` starts sift-down at index `Count / 2 - 1` — the last internal node — because every index beyond it is a leaf that already satisfies heap order. A decrease-key or arbitrary remove needs stable unique item handles and a parallel handle-to-index dictionary updated inside both sift loops. Mapping by value alone fails when duplicate values occupy different indices.
 
 # References

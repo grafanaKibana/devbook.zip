@@ -49,6 +49,7 @@ export type VisualFamilyId =
   | "binary-tree"
   | "multiway-tree"
   | "union-find"
+  | "spatial-partition"
 
 export interface AlgorithmMeta {
   label: string

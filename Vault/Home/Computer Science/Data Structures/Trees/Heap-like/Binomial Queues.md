@@ -18,7 +18,7 @@ What the forest gives up is compactness and locality. Nodes are separate allocat
 
 **Core shape:** items → forest of heap-ordered binomial trees, one per order → orders present = binary digits of `n` → meld = binary addition of orders
 
-Use **Meld** to combine the canonical 3-value forest with a singleton. The forest slots expose the two equal-order links and the carry into `B₂`. **Reset** restores both source forests.
+Melding a 3-item queue (orders 1 and 0, `11₂`) with a singleton is the addition `11₂ + 1₂ = 100₂`. The two order-0 trees link into a carry, and that carry links with the existing order-1 tree into a single `B₂`.
 
 %% tabs %%
 
@@ -28,7 +28,7 @@ Use **Meld** to combine the canonical 3-value forest with a singleton. The fores
 {"algorithm":"binomial-queue"}
 ```
 
-Insert, extract-min, and union all reduce to one primitive: **meld**. Walk both forests from the lowest order upward. That new tree is a **carry** into the next order, propagated exactly as when adding two binary numbers.
+Insert, extract-min, and union all reduce to one primitive: **meld**. Meld walks both forests from the lowest order upward. When both hold a tree of the same order, the two trees link with the larger root under the smaller, and that new tree is a **carry** into the next order, propagated exactly as when adding two binary numbers.
 
 ```text
 13 items: orders {3,2,0}   +   6 items: orders {2,1}
@@ -396,6 +396,7 @@ Find-min degrades the moment the min-pointer is dropped. Without it, the minimum
 >     }
 > }
 > ```
+>
 > `Meld` defers a link when three consecutive roots share a degree, letting the trailing pair carry on the next iteration — this is the case a naive equal-degree link would corrupt.
 
 # References

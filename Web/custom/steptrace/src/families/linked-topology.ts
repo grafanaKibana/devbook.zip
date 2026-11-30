@@ -6,7 +6,12 @@ import {
 } from "../graph-node"
 import { el, makeLegend, setRailLabel, statusEl } from "../render"
 import type { MountHandle, StepTraceView, VisualFamily, WatchRow } from "../types"
-import { createIndexedBoard, createStructureShell, onEnter } from "./interactive-structure"
+import {
+  createIndexedBoard,
+  createItemMotion,
+  createStructureShell,
+  onEnter,
+} from "./interactive-structure"
 
 let linkedTopologyViewId = 0
 export const LINKED_LIST_MAX_NODES = 6
@@ -25,70 +30,118 @@ function linkedAddress(index: number, base = 0x1000) {
   return `0x${(base + index * 0x20).toString(16).toUpperCase()}`
 }
 
-function createAddressChain(stage: HTMLElement, variant: "singly" | "doubly") {
+interface AddressChainState {
+  appended?: string
+  moved?: string
+  marked?: string
+  relinked?: string
+  entered?: string
+}
+
+interface AddressCard {
+  node: HTMLElement
+  value: HTMLElement
+  ownAddress: HTMLElement
+  next: HTMLElement
+  prev: HTMLElement | null
+  nextLink: HTMLElement
+  prevLink: HTMLElement | null
+}
+
+function pointerField(name: "next" | "prev") {
+  const field = el("span", "steptrace__linked-list-pointer")
+  field.dataset.pointer = name
+  const label = el("span", "steptrace__linked-list-pointer-name")
+  label.textContent = name
+  const address = el("span", "steptrace__linked-list-pointer-address")
+  field.append(label, address)
+  return { field, address }
+}
+
+function pointerLink(name: "next" | "prev") {
+  const link = el("span", "steptrace__linked-list-link")
+  link.dataset.pointer = name
+  link.setAttribute("aria-hidden", "true")
+  return link
+}
+
+function createAddressChain(stage: HTMLElement, variant: "singly" | "doubly", slots: number) {
   const board = el("div", "steptrace__linked-list-board")
   board.dataset.variant = variant
+  board.style.setProperty("--steptrace-linked-slots", String(slots))
   board.setAttribute("role", "list")
   stage.append(board)
+  const motion = createItemMotion(board)
+  let cards = new Map<string, AddressCard>()
 
-  function paint(
-    nodes: readonly AddressChainNode[],
-    state: { appended?: string; moved?: string; relinked?: string } = {},
-  ) {
-    board.replaceChildren(
-      ...nodes.map((item, index) => {
-        const node = el("div", "steptrace__linked-list-node-card")
-        node.dataset.appended = item.address === state.appended ? "1" : "0"
-        node.dataset.moved = item.address === state.moved ? "1" : "0"
-        node.dataset.relinked = item.address === state.relinked ? "1" : "0"
-        node.setAttribute("role", "listitem")
-        const array = el("div", "steptrace__contiguous-array")
-        array.style.setProperty("--steptrace-capacity", "1")
-        const cell = el("div", "steptrace__contiguous-cell steptrace__linked-list-cell")
-        cell.dataset.empty = "0"
-        const valueField = el(
-          "span",
-          "steptrace__contiguous-value steptrace__linked-list-value-field",
-        )
-        const valueText = el("span", "steptrace__linked-list-value")
-        valueText.textContent = item.value
-        const ownAddress = el("span", "steptrace__linked-list-address")
-        ownAddress.textContent = item.address
-        valueField.append(valueText, ownAddress)
-        const nextAddress = nodes[index + 1]?.address ?? null
-        const nextField = el("span", "steptrace__linked-list-pointer")
-        nextField.dataset.pointer = "next"
-        nextField.textContent = `next ${nextAddress ?? "null"}`
-        if (variant === "doubly") {
-          const previousAddress = nodes[index - 1]?.address ?? null
-          const previousField = el("span", "steptrace__linked-list-pointer")
-          previousField.dataset.pointer = "prev"
-          previousField.textContent = `prev ${previousAddress ?? "null"}`
-          cell.append(valueField, previousField, nextField)
-        } else cell.append(valueField, nextField)
-        array.append(cell)
-        node.append(array)
-        if (nextAddress) {
-          const nextLink = el("span", "steptrace__linked-list-link")
-          nextLink.dataset.pointer = "next"
-          nextLink.setAttribute("aria-hidden", "true")
-          node.append(nextLink)
-        }
-        if (variant === "doubly" && index > 0) {
-          const previousLink = el("span", "steptrace__linked-list-link")
-          previousLink.dataset.pointer = "prev"
-          previousLink.setAttribute("aria-hidden", "true")
-          node.append(previousLink)
-        }
-        node.setAttribute(
-          "aria-label",
-          `${index === 0 ? "Head" : index === nodes.length - 1 ? "Tail" : `Node ${index}`}, address ${item.address}, value ${item.value}, ${
-            variant === "doubly" ? `prev ${nodes[index - 1]?.address ?? "null"}, ` : ""
-          }next ${nextAddress ?? "null"}`,
-        )
-        return node
-      }),
+  function card(): AddressCard {
+    const node = el("div", "steptrace__linked-list-node-card")
+    node.setAttribute("role", "listitem")
+    node.setAttribute("data-motion-item", "")
+    const array = el("div", "steptrace__contiguous-array")
+    array.style.setProperty("--steptrace-capacity", "1")
+    const cell = el("div", "steptrace__contiguous-cell steptrace__linked-list-cell")
+    cell.dataset.empty = "0"
+    const valueField = el("span", "steptrace__contiguous-value steptrace__linked-list-value-field")
+    const value = el("span", "steptrace__linked-list-value")
+    const ownAddress = el("span", "steptrace__linked-list-address")
+    valueField.append(value, ownAddress)
+    const next = pointerField("next")
+    const prev = variant === "doubly" ? pointerField("prev") : null
+    cell.append(valueField, ...(prev ? [prev.field] : []), next.field)
+    array.append(cell)
+    const nextLink = pointerLink("next")
+    const prevLink = variant === "doubly" ? pointerLink("prev") : null
+    node.append(array, nextLink, ...(prevLink ? [prevLink] : []))
+    return {
+      node,
+      value,
+      ownAddress,
+      next: next.address,
+      prev: prev?.address ?? null,
+      nextLink,
+      prevLink,
+    }
+  }
+
+  function paint(nodes: readonly AddressChainNode[], state: AddressChainState = {}) {
+    const before = motion.measure(
+      Array.from(cards, ([address, item]) => (address === state.entered ? null : item.node)).filter(
+        (node): node is HTMLElement => node != null,
+      ),
     )
+    const next = new Map<string, AddressCard>()
+    const entering: HTMLElement[] = []
+    nodes.forEach((item, index) => {
+      let target = cards.get(item.address)
+      if (!target) target = card()
+      if (!cards.has(item.address) || item.address === state.entered) entering.push(target.node)
+      next.set(item.address, target)
+      const { node } = target
+      node.dataset.appended = item.address === state.appended ? "1" : "0"
+      node.dataset.moved = item.address === state.moved ? "1" : "0"
+      node.dataset.marked = item.address === state.marked ? "1" : "0"
+      node.dataset.relinked = item.address === state.relinked ? "1" : "0"
+      target.value.textContent = item.value
+      target.ownAddress.textContent = item.address
+      const nextAddress = nodes[index + 1]?.address ?? null
+      const previousAddress = nodes[index - 1]?.address ?? null
+      target.next.textContent = nextAddress ?? "null"
+      if (target.prev) target.prev.textContent = previousAddress ?? "null"
+      target.nextLink.hidden = !nextAddress
+      if (target.prevLink) target.prevLink.hidden = index === 0
+      node.setAttribute(
+        "aria-label",
+        `${index === 0 ? "Head" : index === nodes.length - 1 ? "Tail" : `Node ${index}`}, address ${item.address}, value ${item.value}, ${
+          variant === "doubly" ? `prev ${previousAddress ?? "null"}, ` : ""
+        }next ${nextAddress ?? "null"}`,
+      )
+    })
+    for (const [address, item] of cards) if (!next.has(address)) motion.exit(item.node, board)
+    board.append(...Array.from(next.values(), (item) => item.node))
+    cards = next
+    for (const node of entering) motion.enter(node)
+    motion.glide(before)
   }
   return { paint }
 }
@@ -108,7 +161,11 @@ export function mountLinkedList(root: HTMLElement, config: LinkedListConfig): Mo
   let appended: number | null = null
   let relinked: number | null = null
 
-  const chain = createAddressChain(shell.stage, config.variant)
+  const chain = createAddressChain(shell.stage, config.variant, LINKED_LIST_MAX_NODES)
+  shell.legend(
+    [{ label: "Appended or Relinked", mark: "linked-marked", shape: "box" }],
+    "Linked list state legend",
+  )
   const input = shell.input("Value to append", "Value", 8)
   input.type = "number"
   input.step = "1"
@@ -193,7 +250,7 @@ function mountLinkedListReverse(root: HTMLElement, config: LinkedListConfig): Mo
     address: linkedAddress(index),
   }))
   let nodes = initial.slice()
-  const chain = createAddressChain(shell.stage, "singly")
+  const chain = createAddressChain(shell.stage, "singly", initial.length)
   const reverse = shell.button("Reverse", true)
   const reset = shell.button("Reset")
   shell.controls.append(reverse, reset)
@@ -228,23 +285,25 @@ interface LruEntry {
 }
 
 export function mountLruCache(root: HTMLElement): MountHandle {
-  const capacity = 4
+  const capacity = 6
   const initial: LruEntry[] = [
     { key: "A", value: "10", address: linkedAddress(0, 0x2000) },
     { key: "B", value: "20", address: linkedAddress(1, 0x2000) },
     { key: "C", value: "30", address: linkedAddress(2, 0x2000) },
   ]
   let entries = initial.map((entry) => ({ ...entry }))
-  let mapSlots: Array<string | null> = ["A", "B", "C", null]
+  let mapSlots: Array<string | null> = ["A", "B", "C", null, null, null]
   let nextAddress = 3
   let moved: string | undefined
+  let marked: string | undefined
+  let entered: string | undefined
   let accessedKey: string | undefined
   let changedMapSlot: number | undefined
   const shell = createStructureShell(
     root,
     "lru-cache",
     "LRU cache",
-    "Interactive capacity-four least recently used cache",
+    "Interactive capacity-six least recently used cache",
     "linked-topology",
     "steptrace__lru-cache",
   )
@@ -255,8 +314,16 @@ export function mountLruCache(root: HTMLElement): MountHandle {
   const chainLabel = el("div", "steptrace__rail-label")
   setRailLabel(chainLabel, "Recency", "MRU → LRU")
   const chainWrap = el("div", "steptrace__lru-chain")
-  const chain = createAddressChain(chainWrap, "doubly")
+  const chain = createAddressChain(chainWrap, "doubly", capacity)
   shell.stage.append(mapLabel, mapWrap, chainLabel, chainWrap)
+  shell.legend(
+    [
+      { label: "Accessed Key", mark: "lru-accessed", shape: "box" },
+      { label: "Changed Map Slot", mark: "contiguous-changed", shape: "box" },
+      { label: "Moved to MRU", mark: "linked-marked", shape: "box" },
+    ],
+    "LRU cache state legend",
+  )
   const keyInput = shell.input("Cache key", "Key", 4)
   const valueInput = shell.input("Cache value", "Value", 8)
   valueInput.type = "number"
@@ -289,7 +356,7 @@ export function mountLruCache(root: HTMLElement): MountHandle {
         address: entry.address,
         value: `${entry.key}:${entry.value}`,
       })),
-      { moved },
+      { moved, marked, entered },
     )
     shell.setCounter(String(entries.length), ` / ${capacity}`)
     shell.status.textContent =
@@ -304,10 +371,14 @@ export function mountLruCache(root: HTMLElement): MountHandle {
   }
 
   function onGet() {
-    const target = key()
+    const target = keyInput.value.trim()
+      ? key()
+      : (entries[Math.floor(Math.random() * (entries.length - 1)) + 1]?.key ?? entries[0].key)
+    entered = undefined
     const index = entries.findIndex((entry) => entry.key === target)
     keyInput.value = ""
     changedMapSlot = undefined
+    marked = undefined
     if (index < 0) {
       moved = undefined
       accessedKey = undefined
@@ -331,6 +402,9 @@ export function mountLruCache(root: HTMLElement): MountHandle {
     if (index >= 0) {
       entries[index].value = rawValue
       const entry = promote(index)
+      moved = undefined
+      marked = entry.address
+      entered = entry.address
       accessedKey = target
       changedMapSlot = undefined
       message = `Put ${target}:${rawValue}: updated ${entry.address} and promoted it to MRU.`
@@ -346,7 +420,9 @@ export function mountLruCache(root: HTMLElement): MountHandle {
       }
       entries.unshift(entry)
       mapSlots[slot] = target
-      moved = entry.address
+      moved = undefined
+      entered = undefined
+      marked = entry.address
       accessedKey = undefined
       changedMapSlot = slot
       message = evicted
@@ -360,9 +436,11 @@ export function mountLruCache(root: HTMLElement): MountHandle {
 
   function onReset() {
     entries = initial.map((entry) => ({ ...entry }))
-    mapSlots = ["A", "B", "C", null]
+    mapSlots = ["A", "B", "C", null, null, null]
     nextAddress = 3
     moved = undefined
+    marked = undefined
+    entered = undefined
     accessedKey = undefined
     changedMapSlot = undefined
     keyInput.value = ""
@@ -525,16 +603,16 @@ export function makeLinkedTopologyView(
       const id = `${markerBaseId}-${role}`
       const arrow = document.createElementNS("http://www.w3.org/2000/svg", "marker")
       arrow.setAttribute("id", id)
-      arrow.setAttribute("viewBox", "0 0 10 10")
-      arrow.setAttribute("refX", "8")
-      arrow.setAttribute("refY", "5")
+      arrow.setAttribute("viewBox", "0 0 6 6")
+      arrow.setAttribute("refX", "6")
+      arrow.setAttribute("refY", "3")
       arrow.setAttribute("markerWidth", "5")
       arrow.setAttribute("markerHeight", "5")
       arrow.setAttribute("orient", "auto-start-reverse")
       const arrowPath = document.createElementNS("http://www.w3.org/2000/svg", "path")
       arrowPath.setAttribute("class", "steptrace__linked-arrow")
       arrowPath.setAttribute("data-role", role)
-      arrowPath.setAttribute("d", "M 0 0 L 10 5 L 0 10 z")
+      arrowPath.setAttribute("d", "M 0 0 L 6 3 L 0 6 Z")
       arrow.append(arrowPath)
       defs.append(arrow)
       return [role, id] as const
@@ -588,21 +666,12 @@ export function makeLinkedTopologyView(
     [
       {
         label: "Slow / Cycle Pointer",
-        swatchClass: "steptrace__linked-swatch steptrace__linked-swatch--slow",
+        mark: "linked-slow",
+        shape: "box",
       },
-      {
-        label: "Fast / Head Pointer",
-        swatchClass: "steptrace__linked-swatch steptrace__linked-swatch--fast",
-      },
-      {
-        label: "Cycle Edge",
-        swatchClass: "steptrace__linked-swatch steptrace__linked-swatch--cycle",
-        carrier: "path",
-      },
-      {
-        label: "Cycle Entry",
-        swatchClass: "steptrace__linked-swatch steptrace__linked-swatch--entry",
-      },
+      { label: "Fast / Head Pointer", mark: "linked-fast", shape: "box" },
+      { label: "Cycle Edge", mark: "linked-cycle-edge", shape: "line" },
+      { label: "Cycle Entry", mark: "linked-entry", shape: "dot" },
     ],
     "Linked topology state legend",
     "steptrace__linked-legend",

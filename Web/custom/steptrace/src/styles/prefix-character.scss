@@ -49,22 +49,20 @@
 
 .steptrace__prefix-edge {
   fill: none;
-  stroke: var(--_neutral);
-  stroke-width: 2;
+  stroke: var(--_mark-stroke, var(--_neutral));
+  stroke-width: var(--_mark-width, var(--_graph-line-width));
+  vector-effect: non-scaling-stroke;
 }
 
 .steptrace__prefix-edge--failure {
   stroke: color-mix(in srgb, var(--_violet) 58%, var(--_neutral));
-  stroke-dasharray: 4 5;
-  stroke-width: 1.4;
+  stroke-dasharray: var(--_dash-edge);
 }
 
 .steptrace__prefix-edge-role {
   fill: var(--_muted);
-  font-family: var(--_font-mono);
-  /* steptrace-exception: prefix-edge-label-fit | category=responsive | rationale=fits edge roles across graph widths | evidence=.omx/evidence/steptrace-design-system-refactor/visual/candidate/g005-candidate-k/summary.json */
-  font-size: clamp(var(--_type-xs), 2.5vw, var(--_type-sm));
-  font-weight: var(--_weight-strong);
+  font: var(--_meta-font);
+  font-size: calc(var(--_type-xs) * var(--_prefix-text-scale, 1));
 }
 
 .steptrace__prefix-edge-role[data-state="active"] {
@@ -73,13 +71,13 @@
 
 .steptrace__prefix-edge[data-state="fallback"] {
   stroke: var(--_blue);
-  stroke-width: 2.2;
+  stroke-width: var(--_graph-emphasis-width);
 }
 
 .steptrace__prefix-node circle {
-  fill: color-mix(in srgb, var(--_neutral) 16%, var(--_surface));
-  stroke: var(--_neutral);
-  stroke-width: 1.6;
+  fill: var(--_mark-fill, var(--_graph-node-fill));
+  stroke: var(--_mark-stroke, var(--_graph-node-stroke));
+  stroke-width: var(--_mark-width, var(--_graph-node-stroke-width));
   transition:
     fill var(--_dur-quick) var(--_ease-decelerate),
     stroke var(--_dur-quick) var(--_ease-decelerate);
@@ -87,40 +85,56 @@
 
 .steptrace__prefix-node > text {
   fill: var(--_text);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+  font: var(--_graph-node-font);
 }
 
-.steptrace__prefix-edge[data-state="active"],
-.steptrace__prefix-node[data-state="active"] circle {
-  stroke: var(--_blue);
+.steptrace__prefix-node > .steptrace__prefix-root-label {
+  fill: var(--_muted);
+  font: var(--_meta-font);
 }
 
-.steptrace__prefix-edge[data-state="reused"],
-.steptrace__prefix-node[data-state="reused"] circle {
-  stroke: var(--_green);
+/* The walk, including the existing edge it reuses this step, is blue; a node
+   the insert creates is green, like every tree's produced result. */
+.steptrace__prefix-edge:is([data-state="active"], [data-state="reused"]),
+.steptrace__prefix-node:is([data-state="active"], [data-state="reused"]) circle,
+.steptrace .steptrace__legend-swatch[data-mark="prefix-active"] {
+  --_mark-stroke: var(--_blue);
+  --_mark-width: var(--_graph-emphasis-width);
+}
+
+.steptrace .steptrace__legend-swatch:is([data-mark="prefix-active"], [data-mark="prefix-created"]) {
+  --_mark-fill: var(--_graph-node-fill);
 }
 
 .steptrace__prefix-edge[data-state="created"],
-.steptrace__prefix-node[data-state="created"] circle {
-  stroke: var(--_amber);
+.steptrace__prefix-node[data-state="created"] circle,
+.steptrace .steptrace__legend-swatch[data-mark="prefix-created"] {
+  --_mark-stroke: var(--_green);
+  --_mark-width: var(--_graph-emphasis-width);
 }
 
-.steptrace__prefix-node[data-state="terminal"] circle {
-  stroke: var(--_green);
+.steptrace__prefix-node[data-state="terminal"] circle,
+.steptrace .steptrace__legend-swatch[data-mark="prefix-terminal"] {
+  --_mark-stroke: var(--_green);
+  --_mark-width: var(--_graph-node-stroke-width);
 }
 
 /* A terminal key keeps one outline and fills green, so it reads apart from a
    node that is only on the reused path. */
-.steptrace__prefix-node[data-terminal="1"] circle {
-  fill: color-mix(in srgb, var(--_green) 22%, var(--_surface));
+.steptrace__prefix-node[data-terminal="1"] circle,
+.steptrace .steptrace__legend-swatch[data-mark="prefix-terminal"] {
+  --_mark-fill: color-mix(in srgb, var(--_green) 22%, var(--_surface));
 }
 
 .steptrace__prefix-text {
   display: flex;
   justify-content: center;
-  gap: var(--_space-1);
-  min-height: 1.8rem;
+  max-inline-size: 100%;
   margin-bottom: var(--_space-1);
+  border: var(--_cell-rule);
+  border-radius: var(--_array-radius);
+  overflow: clip;
+  overflow-clip-margin: var(--_stroke-hair);
   transition: opacity var(--_dur-quick) var(--_ease-decelerate);
 }
 
@@ -131,41 +145,26 @@
 
 .steptrace__prefix-text-cell {
   display: grid;
-  width: 1.55rem;
-  height: 1.55rem;
+  flex: 0 1 auto;
+  inline-size: var(--_cell-block);
+  min-inline-size: 0;
+  block-size: var(--_cell-block);
   place-items: center;
-  border: var(--_stroke-hair) solid var(--_chrome-border);
-  border-radius: var(--_radius-xs);
-  font: var(--_weight-strong) var(--_type-sm)/var(--_leading-solid) var(--_font-mono);
-  transition:
-    background var(--_dur-quick) var(--_ease-decelerate),
-    border-color var(--_dur-quick) var(--_ease-decelerate);
+  border-right: var(--_cell-rule);
+  font: var(--_glyph-font);
+}
+
+.steptrace__prefix-text-cell:last-child {
+  border-right: 0;
 }
 
 .steptrace__prefix-text-cell[data-active="1"] {
-  border-color: var(--_blue);
-  background: color-mix(in srgb, var(--_blue) 10%, transparent);
+  --_cell-tone: var(--_blue);
+  --_cell-ring: var(--_blue);
 }
 
 .steptrace__prefix-text-cell[data-matched="1"] {
-  border-color: var(--_green);
-  background: color-mix(in srgb, var(--_green) 10%, transparent);
-}
-
-.steptrace__prefix-swatch[data-state="active"] {
-  background: var(--_blue);
-}
-
-.steptrace__prefix-swatch[data-state="reused"] {
-  background: var(--_green);
-}
-
-.steptrace__prefix-swatch[data-state="created"] {
-  background: var(--_amber);
-}
-
-.steptrace__prefix-swatch[data-state="terminal"] {
-  background: var(--_green);
+  --_cell-tone: var(--_green);
 }
 
 @media (max-width: 560px) {

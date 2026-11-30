@@ -24,9 +24,9 @@ Each slot owns one precisely sized block. In a 1-indexed array, slot `i` aggrega
 {"algorithm":"fenwick-tree","array":[3,1,4,1,5,9,2,6]}
 ```
 
-The interactive view aligns every stored Fenwick slot over the source range it summarizes. Wide blocks sit above their narrower children: `BIT[8]` spans `[1..8]`, while `BIT[5]` spans only `[5..5]`. The source row remains mutable beneath them.
+Each stored slot summarizes a source range whose width is its lowest set bit. `BIT[8]` spans `[1..8]`, while `BIT[5]` spans only `[5..5]`.
 
-Use `Add delta` to change one source value and highlight every aggregate block containing it. `Range sum` marks the stored blocks used by `Prefix(r)` and `Prefix(l - 1)` before subtracting them. Source updates persist until reset; the latest operation's highlights remain until the next operation or reset.
+For the source array `[3, 1, 4, 1, 5, 9, 2, 6]`, a change at position `5` rewrites `BIT[5]`, `BIT[6]` and `BIT[8]`, the only blocks that contain it. The range sum over `[3..6]` reads `BIT[6] + BIT[4]` for `Prefix(6) = 23` and `BIT[2]` for `Prefix(2) = 4`, then subtracts them to get `19`.
 
 Both operations derive their next index from the lowest set bit:
 
@@ -202,6 +202,7 @@ Two implementation errors recur. `Update` accepts a **delta**, not an assignment
 >   S6 --> S5
 >   S2 --> S1
 > ```
+>
 > An update at position `i` walks upward along these parent links (`i += i & -i`). A prefix query at `i` walks the complementary downward chain (`i -= i & -i`).
 
 > [!EXAMPLE]- C# implementation
@@ -255,6 +256,7 @@ Two implementation errors recur. `Update` accepts a **delta**, not an assignment
 >     }
 > }
 > ```
+>
 > `Update` applies a delta rather than assigning a value. Setting position `i` to `v` means `Update(i, v - current[i])` with `current` tracked by the caller.
 
 # References

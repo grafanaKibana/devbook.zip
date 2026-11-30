@@ -1,13 +1,9 @@
 import { adjacency, normalizeGraph } from "../graph"
-import {
-  GRAPH_NODE_RADIUS_PX,
-  observeFixedSvgNodes,
-  setGraphNodeLabel,
-  trimGraphEdge,
-} from "../graph-node"
+import { GRAPH_EDGE_ARROW_GAP_PX, GRAPH_NODE_RADIUS_PX } from "../graph-node"
 import { el } from "../render"
 import type { MountHandle } from "../types"
-import { createStructureShell } from "./interactive-structure"
+import { createIndexedBoard, createItemMotion, createStructureShell } from "./interactive-structure"
+import { createTreeView } from "./tree-view"
 
 const SVG_NS = "http://www.w3.org/2000/svg"
 const VERTICES = ["0", "1", "2", "3"] as const
@@ -18,6 +14,9 @@ const INITIAL_EDGES = [
   ["2", "3"],
 ] as const
 const CHANGE_MS = 520
+const VIEW_WIDTH = 580
+const VIEW_HEIGHT = 136
+const INSET = GRAPH_NODE_RADIUS_PX + 8
 let graphRepresentationId = 0
 
 function svgElement<K extends keyof SVGElementTagNameMap>(
@@ -53,7 +52,7 @@ export function mountGraphRepresentation(root: HTMLElement): MountHandle {
   topology.setAttribute("aria-label", "Directed graph topology")
   const svg = svgElement("svg", {
     class: "steptrace__graph-rep-svg",
-    viewBox: "0 0 580 210",
+    viewBox: `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`,
     role: "img",
     "aria-label": "Directed graph with vertices 0 through 3",
   })
@@ -61,22 +60,28 @@ export function mountGraphRepresentation(root: HTMLElement): MountHandle {
   const marker = svgElement("marker", {
     id: markerId,
     viewBox: "0 0 6 6",
-    refX: 5,
+    refX: 6,
     refY: 3,
-    markerWidth: 7,
-    markerHeight: 7,
+    markerWidth: 5,
+    markerHeight: 5,
     markerUnits: "strokeWidth",
-    orient: "auto",
+    orient: "auto-start-reverse",
   })
   marker.append(
     svgElement("path", { class: "steptrace__graph-rep-arrow", d: "M 0 0 L 6 3 L 0 6 Z" }),
   )
   const defs = svgElement("defs")
   defs.append(marker)
-  const edgeLayer = svgElement("g", { class: "steptrace__graph-rep-edges" })
-  const nodeLayer = svgElement("g", { class: "steptrace__graph-rep-nodes" })
-  svg.append(defs, edgeLayer, nodeLayer)
+  svg.append(defs)
   topology.append(svg)
+  const view = createTreeView(svg, {
+    nodeClass: "steptrace__graph-rep-node",
+    edgeClass: "steptrace__graph-rep-edge",
+    targetGap: GRAPH_EDGE_ARROW_GAP_PX,
+    reducedMotion: () => shell.reducedMotion(),
+  })
+  let viewWidth = VIEW_WIDTH
+  let viewHeight = VIEW_HEIGHT
 
   const layout = normalizeGraph({
     directed: true,
@@ -84,60 +89,23 @@ export function mountGraphRepresentation(root: HTMLElement): MountHandle {
     nodes: VERTICES.map((id) => ({ id })),
     edges: INITIAL_EDGES.map(([from, to]) => ({ from, to })),
   })
-  const positions = new Map(
-    layout.nodes.map((node) => [node.id, { ...node, y: Math.round(105 + (node.y - 150) * 0.63) }]),
-  )
-  const topologyEdges = new Map<string, SVGLineElement>()
-  for (const from of VERTICES) {
-    for (const to of VERTICES) {
-      if (from === to) continue
-      const start = positions.get(from)!
-      const end = positions.get(to)!
-      const line = svgElement("line", {
-        class: "steptrace__graph-rep-edge",
-        x1: start.x,
-        y1: start.y,
-        x2: end.x,
-        y2: end.y,
-        "marker-end": `url(#${markerId})`,
-      })
-      line.dataset.edge = edgeKey(from, to)
-      edgeLayer.append(line)
-      topologyEdges.set(edgeKey(from, to), line)
+  const xs = layout.nodes.map((node) => node.x)
+  const ys = layout.nodes.map((node) => node.y)
+  const [minX, maxX, minY, maxY] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ]
+  const place = (value: number, min: number, max: number, extent: number) =>
+    max > min ? INSET + ((value - min) / (max - min)) * (extent - 2 * INSET) : extent / 2
+  const positionOf = (vertex: string) => {
+    const node = layout.nodes.find((candidate) => candidate.id === vertex)!
+    return {
+      x: place(node.x, minX, maxX, viewWidth),
+      y: place(node.y, minY, maxY, viewHeight),
     }
   }
-  const topologyNodes = new Map<string, SVGGElement>()
-  for (const vertex of VERTICES) {
-    const position = positions.get(vertex)!
-    const node = svgElement("g", {
-      class: "steptrace__graph-rep-node",
-      transform: `translate(${position.x} ${position.y})`,
-    })
-    const circle = svgElement("circle", { r: GRAPH_NODE_RADIUS_PX })
-    const label = svgElement("text")
-    setGraphNodeLabel(label, vertex)
-    node.append(circle, label)
-    nodeLayer.append(node)
-    topologyNodes.set(vertex, node)
-  }
-  const geometry = observeFixedSvgNodes(
-    svg,
-    VERTICES.map((vertex) => ({
-      element: topologyNodes.get(vertex)!,
-      point: positions.get(vertex)!,
-    })),
-    (unitsPerCssPixel) => {
-      const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel
-      for (const [key, line] of topologyEdges) {
-        const [from, to] = key.split("|")
-        const trimmed = trimGraphEdge(positions.get(from)!, positions.get(to)!, radius)
-        line.setAttribute("x1", String(trimmed.x1))
-        line.setAttribute("y1", String(trimmed.y1))
-        line.setAttribute("x2", String(trimmed.x2))
-        line.setAttribute("y2", String(trimmed.y2))
-      }
-    },
-  )
 
   const storage = el("div", "steptrace__graph-rep-storage")
   const matrixPanel = el("section", "steptrace__graph-rep-group steptrace__graph-rep-matrix")
@@ -154,25 +122,8 @@ export function mountGraphRepresentation(root: HTMLElement): MountHandle {
   panel(matrixPanel, "0 / 1 matrix", "Adjacency matrix representation")
   panel(edgePanel, "Edge list", "Ordered edge list representation")
 
-  const list = el("div", "steptrace__contiguous-array steptrace__graph-rep-list-body")
-  list.style.setProperty("--steptrace-capacity", "4")
-  list.setAttribute("role", "list")
-  const listRows = new Map<
-    string,
-    { row: HTMLElement; neighbors: HTMLElement; neighborCell: HTMLElement }
-  >()
-  for (const vertex of VERTICES) {
-    const row = el("div", "steptrace__contiguous-cell steptrace__graph-rep-list-row")
-    row.setAttribute("role", "listitem")
-    row.dataset.empty = "0"
-    const neighbors = el("span", "steptrace__contiguous-value")
-    const vertexIndex = el("span", "steptrace__contiguous-index")
-    vertexIndex.textContent = String(vertex)
-    row.append(neighbors, vertexIndex)
-    list.append(row)
-    listRows.set(vertex, { row, neighbors, neighborCell: row })
-  }
-  listPanel.append(list)
+  const list = createIndexedBoard(listPanel, VERTICES.length, "Adjacency list rows by vertex")
+  list.element.classList.add("steptrace__graph-rep-list-body")
 
   const matrixWrap = el("div", "steptrace__dp-wrap steptrace__graph-rep-matrix-wrap")
   const matrix = el("table", "steptrace__dp steptrace__graph-rep-matrix-table")
@@ -207,7 +158,9 @@ export function mountGraphRepresentation(root: HTMLElement): MountHandle {
     for (const to of VERTICES) {
       const cell = el("td", "steptrace__graph-rep-matrix-cell")
       cell.setAttribute("aria-label", `edge ${from} to ${to}`)
-      cell.append(el("span", "steptrace__dp-value"))
+      const value = el("span", "steptrace__dp-value")
+      value.dataset.motionItem = ""
+      cell.append(value)
       row.append(cell)
       matrixCells.set(edgeKey(from, to), cell)
     }
@@ -217,29 +170,19 @@ export function mountGraphRepresentation(root: HTMLElement): MountHandle {
   matrixWrap.append(matrix)
   matrixPanel.append(matrixWrap)
 
-  const edgeList = el(
-    "div",
-    "steptrace__contiguous-array steptrace__graph-rep-edge-list-body steptrace__graph-rep-edge-strip",
-  )
-  edgeList.style.setProperty("--steptrace-capacity", "12")
-  edgeList.setAttribute("role", "list")
-  const edgeRows = Array.from({ length: VERTICES.length * (VERTICES.length - 1) }, (_, index) => {
-    const row = el("div", "steptrace__contiguous-cell steptrace__graph-rep-edge-row")
-    row.setAttribute("role", "listitem")
-    const value = el("span", "steptrace__contiguous-value")
-    const indexLabel = el("span", "steptrace__contiguous-index")
-    indexLabel.textContent = String(index)
-    row.append(value, indexLabel)
-    edgeList.append(row)
-    return { row, value }
-  })
-  edgePanel.append(edgeList)
+  const edgeCapacity = VERTICES.length * (VERTICES.length - 1)
+  const edgeList = createIndexedBoard(edgePanel, edgeCapacity, "Ordered edge list")
+  edgeList.element.classList.add("steptrace__graph-rep-edge-list-body")
   lists.append(listPanel, edgePanel)
   storage.append(matrixPanel, lists)
   shell.stage.append(topology, storage)
+  shell.legend(
+    [{ label: "Changed Edge", mark: "graph-rep-changed", shape: "line" }],
+    "Graph representation state legend",
+  )
 
-  const from = shell.select("From vertex", "From", VERTICES)
-  const to = shell.select("To vertex", "To", VERTICES)
+  const from = shell.select("From vertex", "From", VERTICES, "0")
+  const to = shell.select("To vertex", "To", VERTICES, "3")
   from.classList.add("steptrace__graph-rep-select")
   to.classList.add("steptrace__graph-rep-select")
   const add = shell.button("Add edge", true)
@@ -252,45 +195,80 @@ export function mountGraphRepresentation(root: HTMLElement): MountHandle {
     return edges.some((edge) => edge.from === source && edge.to === target)
   }
 
+  const matrixMotion = createItemMotion(matrix)
+
+  function write(target: HTMLElement, text: string) {
+    if (target.textContent === text) return
+    const first = target.textContent !== ""
+    target.textContent = text
+    if (first) matrixMotion.enter(target)
+  }
+
   function paint() {
     const graph = normalizeGraph({
       directed: true,
       start: "0",
-      nodes: VERTICES.map((id) => ({ id, ...positions.get(id)! })),
+      nodes: VERTICES.map((id) => ({ id, ...positionOf(id) })),
       edges,
     })
     const neighbors = adjacency(graph)
     const present = new Set(edges.map((edge) => edgeKey(edge.from, edge.to)))
 
-    for (const [key, line] of topologyEdges) {
-      line.dataset.present = present.has(key) ? "1" : "0"
-      line.dataset.changed = changedEdge === key && present.has(key) ? "1" : "0"
-    }
-    for (const vertex of VERTICES) {
-      const { row, neighbors: values, neighborCell } = listRows.get(vertex)!
-      values.textContent = neighbors[vertex].length ? neighbors[vertex].join(", ") : "∅"
-      neighborCell.dataset.changed = changedEdge?.startsWith(`${vertex}|`) ? "1" : "0"
-      row.setAttribute(
-        "aria-label",
-        `vertex ${vertex}, neighbors ${neighbors[vertex].length ? neighbors[vertex].join(", ") : "none"}`,
-      )
-    }
+    view.render(
+      VERTICES.map((vertex) => ({
+        key: vertex,
+        ...positionOf(vertex),
+        label: vertex,
+        ariaLabel: `vertex ${vertex}`,
+      })),
+      edges.map((edge) => {
+        const key = edgeKey(edge.from, edge.to)
+        return {
+          key,
+          from: edge.from,
+          to: edge.to,
+          data: { changed: changedEdge === key ? "1" : "0" },
+        }
+      }),
+    )
+    for (const line of svg.querySelectorAll(".steptrace__graph-rep-edge"))
+      line.setAttribute("marker-end", `url(#${markerId})`)
+    list.paint(
+      VERTICES.map((vertex) => {
+        const text = neighbors[vertex].length ? neighbors[vertex].join(", ") : "∅"
+        return {
+          value: text,
+          key: `${vertex}:${text}`,
+          label: vertex,
+          state: changedEdge?.startsWith(`${vertex}|`) ? "changed" : "",
+          ariaLabel: `vertex ${vertex}, neighbors ${
+            neighbors[vertex].length ? neighbors[vertex].join(", ") : "none"
+          }`,
+        }
+      }),
+    )
     for (const fromVertex of VERTICES) {
       for (const toVertex of VERTICES) {
         const key = edgeKey(fromVertex, toVertex)
         const cell = matrixCells.get(key)!
-        cell.children[0].textContent = present.has(key) ? "1" : "0"
+        write(cell.children[0] as HTMLElement, present.has(key) ? "1" : "0")
         cell.dataset.value = present.has(key) ? "1" : "0"
         cell.dataset.changed = changedEdge === key ? "1" : "0"
       }
     }
-    edgeRows.forEach(({ row, value }, index) => {
-      const edge = edges[index]
-      value.textContent = edge ? `${edge.from} → ${edge.to}` : "·"
-      row.dataset.empty = edge ? "0" : "1"
-      row.dataset.changed = edge && changedEdge === edgeKey(edge.from, edge.to) ? "1" : "0"
-      row.setAttribute("aria-hidden", edge ? "false" : "true")
-    })
+    edgeList.paint(
+      Array.from({ length: edgeCapacity }, (_, index) => {
+        const edge = edges[index]
+        if (!edge) return { value: null, ariaLabel: `edge slot ${index}, empty` }
+        const key = edgeKey(edge.from, edge.to)
+        return {
+          value: `${edge.from} → ${edge.to}`,
+          key,
+          state: changedEdge === key ? "changed" : "",
+          ariaLabel: `edge slot ${index}, ${edge.from} to ${edge.to}`,
+        }
+      }),
+    )
     shell.setCounter(String(edges.length), " edges")
   }
 
@@ -365,12 +343,26 @@ export function mountGraphRepresentation(root: HTMLElement): MountHandle {
   shell.listen(reset, "click", resetGraph)
   paint()
   shell.status.textContent = "Add or remove an edge to inspect each representation."
+  const syncView = () => {
+    const box = svg.getBoundingClientRect()
+    const width = Math.round(box.width)
+    const height = Math.round(box.height)
+    if (width <= 0 || height <= 0 || (width === viewWidth && height === viewHeight)) return
+    viewWidth = width
+    viewHeight = height
+    svg.setAttribute("viewBox", `0 0 ${viewWidth} ${viewHeight}`)
+    paint()
+  }
+  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(syncView)
+  syncView()
+  observer?.observe(topology)
 
   const handle = shell.finish()
   return {
     destroy() {
       if (changeTimer) clearTimeout(changeTimer)
-      geometry.destroy()
+      observer?.disconnect()
+      view.destroy()
       handle.destroy()
     },
   }

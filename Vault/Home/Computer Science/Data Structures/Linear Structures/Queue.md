@@ -180,6 +180,7 @@ A fixed-capacity circular queue has a hard ceiling. Once every slot is live, the
 >   H[head] --> S1
 >   T[tail] --> S4
 > ```
+>
 > `head` marks the next element to dequeue. `tail` marks the next free slot to enqueue. Both advance modulo capacity, wrapping from slot 5 back to slot 0.
 
 > [!EXAMPLE]- C# usage of `Queue<T>`
@@ -198,6 +199,7 @@ A fixed-capacity circular queue has a hard ceiling. Once every slot is live, the
 >     // Dequeue/Peek throw on an empty queue.
 > }
 > ```
+>
 > `Queue<T>` is the growable circular buffer described above. `Dequeue` and `Peek` throw `InvalidOperationException` when empty, so a `Count` guard or the `Try*` variants are required at boundaries where the queue can drain.
 
 # References
