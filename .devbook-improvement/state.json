@@ -41674,7 +41674,7 @@
       "prepared_source_version": 1,
       "prepared_at": "2026-11-29T21:04:25.208922Z",
       "phase": "pr_updated",
-      "updated_at": "2026-11-30T08:47:24Z",
+      "updated_at": "2026-11-30T08:51:10Z",
       "evidence": {
         "commit_sha": "243398739cafb0d3f21a816376328a275fb540a0",
         "branch_sha": "243398739cafb0d3f21a816376328a275fb540a0",
@@ -41710,7 +41710,16 @@
         "validation_attempts": 1,
         "validation_last_dispatch_at": "2026-11-30T08:47:14Z",
         "export_validation_dispatch_attempted_at": "2026-11-30T08:47:14Z",
-        "export_checks_dispatched_at": "2026-11-30T08:47:24Z"
+        "export_checks_dispatched_at": "2026-11-30T08:47:24Z",
+        "export_checks": {
+          "pr-title": "success",
+          "ci": "success",
+          "major-approval": "success",
+          "pr-title-workflow": "success"
+        },
+        "export_vault_validation": "success",
+        "export_pr_title_run_id": 46310336687,
+        "export_check_status": "success"
       }
     }
   },
