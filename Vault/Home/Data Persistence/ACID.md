@@ -9,7 +9,7 @@ qard-deck: "Data Persistence"
 qard-topic: "ACID"
 flashcard_uid: "72457a79"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-01T02:46:43.724Z"
 published: "2026-07-08T13:14:17.348Z"
 ---
 
@@ -23,7 +23,7 @@ These guarantees stop at the participating database and the isolation and durabi
 
 Atomicity gives the transaction one final outcome: all of its writes commit, or none of them do. A failed transaction must not leave a subset of its writes committed. Whether another transaction can observe tentative writes before that outcome is an isolation question, not an atomicity guarantee.
 
-**Example**: transferring $100 from Account A to Account B requires two writes: debit A and credit B. If the debit succeeds but the credit fails (crash, constraint violation), the transaction rolls back — Account A is not debited.
+**Example**: transferring $100 from Account A to Account B requires two writes: debit A and credit B. If the debit succeeds but the credit fails (crash, constraint violation), the transaction rolls back and Account A is not debited.
 
 ```sql
 BEGIN TRANSACTION;
@@ -37,7 +37,7 @@ The useful test is a failure trace, not the happy path:
 | Event | Without one transaction | With one transaction |
 | --- | --- | --- |
 | Debit A from $500 to $400 | Visible immediately | Tentative change owned by the transaction |
-| Process crashes before crediting B | A stays at $400; $100 disappeared | Recovery aborts the uncommitted transaction. A returns to $500 |
+| Process crashes before crediting B | A stays at $400 and $100 disappeared | Recovery aborts the uncommitted transaction. A returns to $500 |
 | Both writes finish and `COMMIT` succeeds | Two unrelated writes happened to finish | Debit and credit become one committed outcome |
 
 Atomicity does not make the transfer request safe to repeat. If the client times out after the server commits, retrying the same transaction can transfer another $100. An idempotency key or transfer ID stored under a uniqueness constraint lets a retry return the first result instead of applying the business operation again.
@@ -71,7 +71,7 @@ Engines implement isolation with **locking**, **MVCC/versioning**, or a combinat
 
 MVCC removes much ordinary reader-writer blocking. It does not remove contention. Writers still conflict with writers, explicit locks can block, and schema changes may need stronger protection. Old versions also remain until no active snapshot needs them. PostgreSQL cleans dead tuples through `VACUUM`. SQL Server keeps row versions in its version store.
 
-### Write Skew — the Anomaly the Table Misses
+### Write Skew: the Anomaly the Table Misses
 
 The familiar dirty-read, non-repeatable-read, and phantom list misses some invalid histories. **Snapshot isolation can permit write skew**:
 
@@ -90,14 +90,14 @@ Durability begins when the engine acknowledges commit under its configured polic
 > [!NOTE]
 > Durability is a configured contract. Group commit can preserve local durability while several transactions share one log flush. PostgreSQL `synchronous_commit = off` may acknowledge before local WAL is flushed and accepts a bounded crash-loss window for lower commit latency. Replication is a separate choice about surviving node loss and availability: asynchronous replicas may lag, while synchronous replication adds a remote acknowledgement to the commit path. See [[Home/Data Persistence/SQL/Replication|Replication]].
 
-A committed row can still disappear when storage hardware lies about flush completion, a controller is misconfigured, or an operator restores an older backup. ACID defines the database protocol; the end-to-end durability claim also depends on the storage stack and recovery procedure.
+A committed row can still disappear when storage hardware lies about flush completion, a controller is misconfigured, or an operator restores an older backup. ACID defines the database protocol, but the end-to-end durability claim also depends on the storage stack and recovery procedure.
 
 # Beyond a Single Database
 
 A local database owns its commit decision. Once one operation spans **two databases or services**, no participant can provide atomicity by itself:
 
-- **Two-Phase Commit (2PC)** — a coordinator asks every participant to *prepare* (vote), then *commit* or *abort* all together. A participant that has prepared but cannot learn the coordinator's decision may have to retain locks and recovery state until the decision becomes available. Presumed-abort/commit variants, replicated coordinators, and timeout policies change the operational boundary but do not let a prepared participant decide independently.
-- **Saga pattern** — instead of one distributed transaction, run a sequence of *local* ACID transactions, each with a compensating action or forward-recovery step when later work fails. This trades one atomic commit for explicit intermediate states, idempotency, compensation limits, and eventual completion. It fits only when the business operation can tolerate those semantics. See [[Home/Software Architecture/Distributed Systems/Distributed Transactions|Distributed Transactions]].
+- **Two-Phase Commit (2PC)**: a coordinator asks every participant to *prepare* (vote), then *commit* or *abort* all together. A participant that has prepared but cannot learn the coordinator's decision may have to retain locks and recovery state until the decision becomes available. Presumed-abort/commit variants, replicated coordinators, and timeout policies change the operational boundary but do not let a prepared participant decide independently.
+- **Saga pattern**: instead of one distributed transaction, run a sequence of *local* ACID transactions, each with a compensating action or forward-recovery step when later work fails. This trades one atomic commit for explicit intermediate states, idempotency, compensation limits, and eventual completion. It fits only when the business operation can tolerate those semantics. See [[Home/Software Architecture/Distributed Systems/Distributed Transactions|Distributed Transactions]].
 
 Concurrent transactions can also deadlock when each holds a resource the other needs. The engine chooses a victim and rolls it back, so transactional code needs a bounded retry policy. [[Home/Programming/NET/CSharp/Concurrency and Parallelism/Deadlocks|Deadlocks]] covers the wait cycle. A retry is safe only when an ambiguous commit result cannot apply the business operation twice.
 
@@ -148,7 +148,7 @@ Read Committed is a common starting point for independent point operations, thou
 
 ```csharp
 // Optimistic concurrency for one row: not a substitute for Serializable on cross-row or predicate invariants
-// EF Core: a rowversion token detects a concurrent change to this row, preventing a lost update there; the UPDATE still takes normal write locks
+// EF Core: a rowversion token detects a concurrent change to this row, preventing a lost update there. The UPDATE still takes normal write locks
 public sealed class Account
 {
     public int Id { get; set; }
@@ -158,7 +158,7 @@ public sealed class Account
 }
 
 // If another transaction committed between our read and write,
-// EF throws DbUpdateConcurrencyException — retry or surface conflict to user
+// EF throws DbUpdateConcurrencyException, so retry or surface the conflict to the user
 await db.SaveChangesAsync();
 ```
 

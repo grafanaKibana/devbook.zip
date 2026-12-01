@@ -9,7 +9,7 @@ qard-deck: "Data Persistence"
 qard-topic: "NoSQL/Elasticsearch"
 flashcard_uid: "97b928ee"
 created: "2026-07-18T07:07:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-01T02:58:13.229Z"
 published: "2026-07-16T14:10:17.836Z"
 ---
 
@@ -41,7 +41,7 @@ An analyzer runs a character-filter, tokenizer, and token-filter pipeline at ind
 
 # Segments, Refresh, and Shards
 
-Each Elasticsearch index has primary shards. Every primary is one Lucene index. A document ID is routed to one primary shard, indexed there, then copied to configured replica shards. More shards add parallelism and distribution options, but every shard also consumes heap, file handles, metadata, recovery time, and merge capacity. Shard count follows measured data size, indexing rate, recovery targets, and node capacity—not node count alone.
+Each Elasticsearch index has primary shards. Every primary is one Lucene index. A document ID is routed to one primary shard, indexed there, then copied to configured replica shards. More shards add parallelism and distribution options, but every shard also consumes heap, file handles, metadata, recovery time, and merge capacity. Shard count follows measured data size, indexing rate, recovery targets, and node capacity, not node count alone.
 
 Lucene segments are immutable. New and updated documents first enter in-memory indexing buffers and the transaction log. A **refresh** opens newly written segments for search, which is why Elasticsearch is near real-time rather than instantaneously searchable. A **flush** commits Lucene state and starts a new transaction-log generation. Background **merges** combine segments and discard obsolete document versions. Aggressive refreshes create many small segments and increase merge pressure.
 
