@@ -24997,11 +24997,11 @@
     "version": 1,
     "id": "d1e21fbc14e24084b26a4077acb025cf",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 765.2469981000002,
+    "elapsed_seconds": 791.3636977000002,
     "calls_reserved": 13,
-    "responses_received": 12,
+    "responses_received": 13,
     "attempted_paths": [
       "Vault/Home/Data Persistence/SQL/Replication.md",
       "Vault/Home/Data Persistence/ACID.md",
@@ -27457,7 +27457,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:52:47.940484Z",
+    "checkpoint_at": "2026-12-01T02:53:14.057183Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -69331,6 +69331,70 @@
       "Vault/Home/Data Persistence/Connection Pooling.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-01T02:52:41.641815Z"
+    "prepared_at": "2026-12-01T02:52:41.641815Z",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The single edit removes a real em dash from the tradeoff table without changing meaning. The rest of the note and both cards were audited and are accurate and compliant.",
+      "notes": [
+        {
+          "path": "Vault/Home/Data Persistence/Connection Pooling.md",
+          "verdict": "CLEAN",
+          "summary": "The whole note was read. The mechanism, defaults, per-configuration pool separation, sizing heuristic, fleet arithmetic and PgBouncer caveats are accurate and consistent with both cards. The only defect was an em dash in the tradeoff table, and the edit fixes it with no loss of meaning.",
+          "page_type": "Concept note under Data Persistence. Optional Questions and References are present. Qard IDs and the qard-deck and qard-topic metadata are protected and unchanged.",
+          "current_text_evidence": [
+            {
+              "quote": "| DB server load | Low (few backends) | High, can saturate `max_connections` and memory |",
+              "line_start": 82,
+              "reason": "The em dash is gone and the claim is unchanged, which satisfies the no-long-dashes rule."
+            },
+            {
+              "quote": "Fifty pods with a maximum of 100 connections each expose 5,000 possible sessions",
+              "line_start": 60,
+              "reason": "The arithmetic is correct and the fleet-multiplication point is sound."
+            },
+            {
+              "quote": "Pools are separated by connection configuration.",
+              "line_start": 34,
+              "reason": "This matches SqlClient and Npgsql behavior. The explanation order runs from mechanism to example, sizing, pitfalls and poolers, so it reads coherently."
+            },
+            {
+              "quote": "<!-- qard-id: c0535519-685c-48e5-9c02-919ec55d53c3 -->",
+              "line_start": 90,
+              "reason": "The ID is retained. Both cards each test one dependent explanation and carry answer-side primary sources."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: pooling mechanics, sizing and server-side poolers are one coherent topic, and each section depends on the others.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "The rejected proposal renamed a variable in Tarjan's algorithm. This edit is a punctuation fix in a different note."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "The rejected proposal was a card rewrite in the NoSQL note. This edit is a different note and a different change."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash in the table violates the no-long-dashes rule. The comma and conjunction preserve the meaning that a large pool can saturate max_connections and memory, and no IDs or metadata are touched."
+        }
+      ]
+    }
   }
 }
