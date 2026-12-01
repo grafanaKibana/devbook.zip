@@ -4162,12 +4162,17 @@
     const reduced = () => Boolean(scope.closest(".steptrace--reduced"));
     const presence = createPresence(reduced);
     return {
-      enter(element) {
+      // A re-entering element must commit its hidden state before it fades back
+      // in, which costs a forced layout. A fresh element has no earlier style to
+      // transition from, so it skips that layout.
+      enter(element, fresh = false) {
         if (reduced()) return;
-        element.style.transition = "none";
-        element.dataset.entering = "1";
-        void element.offsetWidth;
-        element.style.transition = "";
+        if (!fresh) {
+          element.style.transition = "none";
+          element.dataset.entering = "1";
+          void element.offsetWidth;
+          element.style.transition = "";
+        }
         presence.enter(element);
       },
       exit(element, pin) {
@@ -4214,7 +4219,7 @@
       }
     };
   }
-  function createIndexedBoard(stage, capacity, ariaLabel) {
+  function createIndexedBoard(stage, capacity, ariaLabel, { glide = true } = {}) {
     const board = el("div", "steptrace__contiguous-array");
     board.setAttribute("role", "list");
     board.setAttribute("aria-label", ariaLabel);
@@ -4224,7 +4229,7 @@
     let pending = null;
     let cells = [];
     function resize(nextCapacity) {
-      pending ?? (pending = motion.measure(glyphs.values()));
+      if (glide) pending ?? (pending = motion.measure(glyphs.values()));
       board.style.setProperty("--steptrace-capacity", String(nextCapacity));
       board.replaceChildren();
       cells = Array.from({ length: nextCapacity }, (_, index) => {
@@ -4242,7 +4247,7 @@
       });
     }
     function paint(states) {
-      const before = pending ?? motion.measure(glyphs.values());
+      const before = pending ?? (glide ? motion.measure(glyphs.values()) : /* @__PURE__ */ new Map());
       pending = null;
       if (states.length !== cells.length) resize(states.length);
       pending = null;
@@ -4257,7 +4262,7 @@
           glyph.setAttribute("data-motion-item", "");
           glyph.dataset.placeholder = state.value == null ? "1" : "0";
           target.value.append(glyph);
-          motion.enter(glyph);
+          motion.enter(glyph, true);
         } else if (glyph.parentElement !== target.value) target.value.append(glyph);
         glyph.textContent = state.value ?? "·";
         next.set(key4, glyph);
@@ -4267,7 +4272,7 @@
           next2.setAttribute("data-motion-item", "");
           next2.textContent = label;
           target.index.append(next2);
-          motion.enter(next2);
+          motion.enter(next2, true);
           motion.exit(target.label);
           target.label = next2;
         }
@@ -4285,7 +4290,7 @@
       });
       for (const [key4, glyph] of glyphs) if (next.get(key4) !== glyph) motion.exit(glyph);
       glyphs = next;
-      motion.glide(before);
+      if (glide) motion.glide(before);
     }
     resize(capacity);
     pending = null;
@@ -19791,6 +19796,71 @@
   var GEOHASH_BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz";
   var WORLD = { west: -180, east: 180, south: -90, north: 90 };
   var MAP_PAD = 12;
+  var ZOOM_MS = 640;
+  var OUTLINE_MS = 180;
+  var CLIP_MARGIN = 24;
+  function cameraMatrix({ turn, kx, ky, cx, cy, sx, sy }) {
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    const a = kx * cos;
+    const b = kx * sin;
+    const c = -ky * sin;
+    const d = ky * cos;
+    return { a, b, c, d, e: sx - (a * cx + c * cy), f: sy - (b * cx + d * cy) };
+  }
+  function clipPolygon(points, minX, minY, maxX, maxY) {
+    const edges5 = [
+      [
+        (p) => p.x >= minX,
+        (p, q) => ({ x: minX, y: p.y + (q.y - p.y) * (minX - p.x) / (q.x - p.x) })
+      ],
+      [
+        (p) => p.x <= maxX,
+        (p, q) => ({ x: maxX, y: p.y + (q.y - p.y) * (maxX - p.x) / (q.x - p.x) })
+      ],
+      [
+        (p) => p.y >= minY,
+        (p, q) => ({ x: p.x + (q.x - p.x) * (minY - p.y) / (q.y - p.y), y: minY })
+      ],
+      [
+        (p) => p.y <= maxY,
+        (p, q) => ({ x: p.x + (q.x - p.x) * (maxY - p.y) / (q.y - p.y), y: maxY })
+      ]
+    ];
+    let shape = points;
+    for (const [inside, cross] of edges5) {
+      const next = [];
+      shape.forEach((current, index) => {
+        const previous = shape[(index + shape.length - 1) % shape.length];
+        if (inside(current)) {
+          if (!inside(previous)) next.push(cross(previous, current));
+          next.push(current);
+        } else if (inside(previous)) next.push(cross(previous, current));
+      });
+      shape = next;
+      if (!shape.length) break;
+    }
+    return shape;
+  }
+  var ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  function blendCamera(from, to, t) {
+    const e = ease(t);
+    const kx = from.kx * (to.kx / from.kx) ** e;
+    const ky = from.ky * (to.ky / from.ky) ** e;
+    const s0 = Math.sqrt(from.kx * from.ky);
+    const s1 = Math.sqrt(to.kx * to.ky);
+    const s = Math.sqrt(kx * ky);
+    const w = Math.abs(s1 - s0) < 1e-9 ? e : (1 / s0 - 1 / s) / (1 / s0 - 1 / s1);
+    return {
+      turn: from.turn + (to.turn - from.turn) * e,
+      kx,
+      ky,
+      cx: from.cx + (to.cx - from.cx) * w,
+      cy: from.cy + (to.cy - from.cy) * w,
+      sx: from.sx + (to.sx - from.sx) * e,
+      sy: from.sy + (to.sy - from.sy) * e
+    };
+  }
   var NEIGHBOUR_MARGIN = 0.18;
   function svgEl6(name2, className) {
     const node2 = document.createElementNS(SVG_NS9, name2);
@@ -19836,6 +19906,7 @@
   function subcells(prefix) {
     return [...GEOHASH_BASE32].map((char) => ({
       key: prefix + char,
+      layer: prefix,
       box: cellOf(prefix + char),
       label: char,
       state: ""
@@ -19845,22 +19916,28 @@
     const scenes = [];
     const bits = [];
     let prefix = "";
-    let previous = [];
+    let context = [];
     for (let char = 0; char < precision; char++) {
       const frame = cellOf(prefix);
       const cells = subcells(prefix);
-      const zoomFrom = previous.map(
-        (cell) => cell.key === prefix ? { ...cell, label: "", state: "found" } : { ...cell, state: "excluded" }
-      );
-      scenes.push({
+      const around = context.map((cell) => ({ ...cell, label: "" }));
+      const level = {
         frame,
-        cells: [...zoomFrom, ...cells],
+        rotated: prefix.length % 2 === 1,
+        parent: frame,
+        place: prefix || "world"
+      };
+      const zoom = {
+        ...level,
+        cells: [...around, ...cells],
         range: frame,
         bits: [...bits],
         current: null,
         chars: prefix,
         detail: prefix ? `zoom into cell ${prefix}` : "whole world"
-      });
+      };
+      scenes.push(zoom);
+      if (prefix) scenes.push(zoom);
       let range = frame;
       let value = 0;
       for (let bit = 0; bit < 5; bit++) {
@@ -19874,20 +19951,26 @@
         bits.push(upper ? 1 : 0);
         const done = bit === 4;
         const shown = range;
+        const chars = done ? prefix + GEOHASH_BASE32[value] : prefix;
+        const born = done && char + 1 < precision ? subcells(chars).map((cell) => ({ ...cell, label: "" })) : [];
         scenes.push({
-          frame,
-          cells: cells.map((cell) => ({
-            ...cell,
-            state: within(cell.box, shown) ? done ? "found" : "" : "excluded"
-          })),
+          ...level,
+          cells: [
+            ...around,
+            ...cells.map((cell) => ({
+              ...cell,
+              state: within(cell.box, shown) ? done ? "found" : "" : "excluded"
+            })),
+            ...born
+          ],
           range: shown,
           bits: [...bits],
           current: index,
-          chars: done ? prefix + GEOHASH_BASE32[value] : prefix,
+          chars,
           detail: `bit ${index} · ${lonAxis ? "lon" : "lat"} ${format(coordinate)} ${upper ? "≥" : "<"} ${format(mid)} → ${upper ? 1 : 0}`
         });
       }
-      previous = cells;
+      context = cells;
       prefix += GEOHASH_BASE32[value];
     }
     return scenes;
@@ -19922,12 +20005,15 @@
         if (broken) breaks++;
         cells.push({
           key: neighbour,
+          layer: `cover ${hash}`,
           box,
           label: neighbour,
           meta: isCenter ? "point" : `prefix ${shared}`,
           state: isCenter ? "found" : broken ? "break" : ""
         });
       }
+    const covered = new Set(cells.map((cell) => cell.key));
+    const siblings = subcells(hash.slice(0, -1)).map((cell) => ({ ...cell, label: "" }));
     const margin = Math.max(width, height2) * NEIGHBOUR_MARGIN;
     const frame = {
       west: Math.min(...cells.map((cell) => cell.box.west)) - margin,
@@ -19941,13 +20027,17 @@
     });
     return {
       frame,
-      cells,
+      rotated: false,
+      place: `around ${hash}`,
+      cells: [...siblings, ...cells],
       range: null,
+      parent: cellOf(hash.slice(0, -1)),
       bits,
       current: null,
       chars: hash,
       detail: `3 × 3 cover around ${hash}`,
-      breaks
+      breaks,
+      neighbours: covered.size - 1
     };
   }
   function mountGeohash(root, config) {
@@ -19963,29 +20053,34 @@
     const mapLabel = el("div", "steptrace__rail-label");
     const svg = svgEl6("svg", "steptrace__geohash-map");
     svg.setAttribute("role", "img");
+    const camera = svgEl6("g", "steptrace__geohash-camera");
     const cellLayer = svgEl6("g", "steptrace__geohash-cells");
-    const rangeLayer = svgEl6("g", "steptrace__geohash-ranges");
+    const outlineLayer = svgEl6("g", "steptrace__geohash-outlines");
+    camera.append(cellLayer);
     const labelLayer = svgEl6("g", "steptrace__geohash-labels");
-    const pointView = svgEl6("g", "steptrace__node steptrace__geohash-point");
+    const pointView = svgEl6("g", "steptrace__geohash-point");
     const pointDot = svgEl6("circle", "steptrace__geohash-dot");
     pointView.append(pointDot);
-    svg.append(cellLayer, rangeLayer, labelLayer, pointView);
+    svg.append(camera, outlineLayer, labelLayer, pointView);
     const bitsLabel = el("div", "steptrace__rail-label");
     const groupsWrap = el("div", "steptrace__geohash-groups");
     shell.stage.append(mapLabel, svg, bitsLabel, groupsWrap);
     const groups = Array.from({ length: precision }, (_, char) => {
       const column = el("div", "steptrace__geohash-group");
       groupsWrap.append(column);
-      const bits = createIndexedBoard(column, 5, `Bits ${char * 5} to ${char * 5 + 4}`);
-      const letter = createIndexedBoard(column, 1, `Character ${char + 1}`);
+      const bits = createIndexedBoard(column, 5, `Bits ${char * 5} to ${char * 5 + 4}`, {
+        glide: false
+      });
+      const letter = createIndexedBoard(column, 1, `Character ${char + 1}`, { glide: false });
       bits.element.classList.add("steptrace__geohash-bits");
       letter.element.classList.add("steptrace__geohash-char-cell");
-      return { bits, char: letter };
+      return { bits, char: letter, shown: "" };
     });
     shell.legend(
       [
         { label: "Point", mark: "geohash-point", shape: "dot" },
         { label: "Remaining Range", mark: "geohash-range", shape: "box" },
+        { label: "Parent Cell", mark: "geohash-parent", shape: "box" },
         { label: "Excluded Half", mark: "geohash-excluded", shape: "box" },
         { label: "Encoded Cell", mark: "geohash-found", shape: "box" },
         { label: "Shorter Shared Prefix", mark: "geohash-break", shape: "box" }
@@ -20004,15 +20099,33 @@
     shell.controls.append(lonInput, latInput, encode, neighbours, reset);
     const presence = createPresence(shell.reducedMotion);
     const player = createStepPlayer(shell.reducedMotion);
-    const cellViews = /* @__PURE__ */ new Map();
+    const levelViews = /* @__PURE__ */ new Map();
+    const cellSizes = /* @__PURE__ */ new WeakMap();
     const labelViews = /* @__PURE__ */ new Map();
-    const rangeViews = /* @__PURE__ */ new Map();
+    const outlines = /* @__PURE__ */ new Map();
+    const fading = /* @__PURE__ */ new Set();
     let point = { lon: config.lon, lat: config.lat };
     let scene = encodeScenes(point.lon, point.lat, precision)[0];
-    let mapping = { scale: 1, x: 0, y: 0 };
-    const place = (element, transform) => {
-      element.style.transform = transform;
+    let shown = null;
+    let target = null;
+    let zoom = null;
+    let frame = 0;
+    const anchors = /* @__PURE__ */ new Map();
+    let size = { width: 0, height: 0 };
+    const written = /* @__PURE__ */ new WeakMap();
+    const write = (target2, name2, value, apply) => {
+      const record = written.get(target2) ?? {};
+      if (record[name2] === value) return;
+      record[name2] = value;
+      written.set(target2, record);
+      apply();
     };
+    const setText = (element, text) => write(element, "text", text, () => {
+      element.textContent = text;
+    });
+    const setData2 = (element, name2, value) => write(element, name2, value, () => {
+      element.dataset[name2] = value;
+    });
     function keyed(views, keys, layer, build) {
       const kept = new Set(keys);
       for (const [key4, view] of views) {
@@ -20023,7 +20136,7 @@
       return keys.map((key4) => {
         let view = views.get(key4);
         if (!view) {
-          view = build();
+          view = build(key4);
           layer.append(view.group);
           views.set(key4, view);
           presence.enter(view.group);
@@ -20031,77 +20144,233 @@
         return view;
       });
     }
-    const unitRect = (className) => {
-      const rect = svgEl6("rect", className);
-      rect.setAttribute("width", "1");
-      rect.setAttribute("height", "1");
-      return rect;
+    const outlineBox = (outline, now) => {
+      const t = Math.min(1, Math.max(0, (now - outline.start) / OUTLINE_MS));
+      const e = 1 - (1 - t) ** 3;
+      const mix = (from2, to2) => from2 + (to2 - from2) * e;
+      const { from, to } = outline;
+      return {
+        west: mix(from.west, to.west),
+        east: mix(from.east, to.east),
+        south: mix(from.south, to.south),
+        north: mix(from.north, to.north)
+      };
     };
+    function applyCamera(view, now) {
+      const { a, b, c, d, e, f } = cameraMatrix(view);
+      camera.style.transform = `matrix(${a}, ${b}, ${c}, ${d}, ${e}, ${f})`;
+      const at = (lon, lat) => ({
+        x: a * lon - c * lat + e,
+        y: b * lon - d * lat + f
+      });
+      for (const [text, anchor] of anchors) {
+        if (!text.isConnected) {
+          anchors.delete(text);
+          continue;
+        }
+        const spot = at(anchor.lon, anchor.lat);
+        const [label, meta] = text.children;
+        label.setAttribute("x", String(spot.x));
+        label.setAttribute("y", String(spot.y - anchor.lift));
+        meta.setAttribute("x", String(spot.x));
+        meta.setAttribute("y", String(spot.y + anchor.lift + 2));
+        const room = Math.min(view.kx * anchor.width, view.ky * anchor.height);
+        text.style.opacity = String(
+          Math.min(1, Math.max(0, (room - anchor.fits * 0.7) / (anchor.fits * 0.3)))
+        );
+      }
+      const limit = 8 * Math.max(size.width, size.height, 1);
+      for (const level of cellLayer.children) {
+        const cell = cellSizes.get(level);
+        if (!cell) continue;
+        const room = Math.min(view.kx * cell.width, view.ky * cell.height);
+        const hidden = room < 2 || room > limit ? "none" : "";
+        if (level.style.display !== hidden)
+          level.style.display = hidden;
+      }
+      for (const outline of [...outlines.values(), ...fading]) {
+        if (!outline.group.isConnected) {
+          fading.delete(outline);
+          continue;
+        }
+        const box = outlineBox(outline, now);
+        const shape = clipPolygon(
+          [
+            at(box.west, box.north),
+            at(box.east, box.north),
+            at(box.east, box.south),
+            at(box.west, box.south)
+          ],
+          -CLIP_MARGIN,
+          -CLIP_MARGIN,
+          size.width + CLIP_MARGIN,
+          size.height + CLIP_MARGIN
+        );
+        outline.path.setAttribute(
+          "d",
+          shape.length > 2 ? `M ${shape.map(({ x, y }) => `${x} ${y}`).join(" L ")} Z` : ""
+        );
+      }
+      const dot = at(point.lon, point.lat);
+      pointView.style.transform = `translate(${dot.x}px, ${dot.y}px)`;
+    }
+    const moving = (now) => zoom != null || fading.size > 0 || [...outlines.values()].some((outline) => now - outline.start < OUTLINE_MS);
+    function render(now) {
+      frame = 0;
+      if (zoom) {
+        const t = Math.min(1, (now - zoom.start) / ZOOM_MS);
+        shown = blendCamera(zoom.from, zoom.to, t);
+        if (t >= 1) zoom = null;
+      }
+      if (!shown) return;
+      applyCamera(shown, now);
+      if (moving(now) && globalThis.requestAnimationFrame) frame = requestAnimationFrame(render);
+    }
+    const sameCamera = (one, two) => one != null && Object.keys(two).every(
+      (name2) => Math.abs(one[name2] - two[name2]) < 1e-9
+    );
+    function moveCamera(goal, animate) {
+      const now = performance.now();
+      if (!sameCamera(target, goal)) {
+        target = goal;
+        if (animate && shown) zoom = { from: shown, to: goal, start: now };
+        else {
+          zoom = null;
+          shown = goal;
+        }
+      }
+      if (frame) return;
+      if (animate && moving(now)) frame = requestAnimationFrame(render);
+      else render(now);
+    }
+    let resizing = false;
     function draw(next) {
       scene = next;
-      const box = svg.getBoundingClientRect();
-      const width = Math.round(box.width) || 640;
-      const height2 = Math.round(box.height) || 240;
-      svg.setAttribute("viewBox", `0 0 ${width} ${height2}`);
+      if (!size.width) {
+        size = { width: svg.clientWidth, height: svg.clientHeight };
+      }
+      const width = size.width || 640;
+      const height2 = size.height || 240;
+      write(
+        svg,
+        "viewBox",
+        `${width}x${height2}`,
+        () => svg.setAttribute("viewBox", `0 0 ${width} ${height2}`)
+      );
       const frameWidth = next.frame.east - next.frame.west;
       const frameHeight = next.frame.north - next.frame.south;
-      const scale = Math.min((width - 2 * MAP_PAD) / frameWidth, (height2 - 2 * MAP_PAD) / frameHeight);
-      mapping = {
-        scale,
-        x: (width - frameWidth * scale) / 2 - next.frame.west * scale,
-        y: (height2 - frameHeight * scale) / 2 + next.frame.north * scale
+      const fit = next.rotated ? Math.min((width - 2 * MAP_PAD) / (2 * frameHeight), (height2 - 2 * MAP_PAD) / frameWidth) : Math.min((width - 2 * MAP_PAD) / frameWidth, (height2 - 2 * MAP_PAD) / frameHeight);
+      const goal = {
+        turn: next.rotated ? Math.PI / 2 : 0,
+        kx: fit,
+        ky: next.rotated ? 2 * fit : fit,
+        cx: (next.frame.west + next.frame.east) / 2,
+        cy: -(next.frame.south + next.frame.north) / 2,
+        sx: width / 2,
+        sy: height2 / 2
       };
-      const at = (lon, lat) => ({
-        x: mapping.x + lon * scale,
-        y: mapping.y - lat * scale
-      });
-      const boxTransform = (cell) => {
-        const corner = at(cell.west, cell.north);
-        return `translate(${corner.x}px, ${corner.y}px) scale(${(cell.east - cell.west) * scale}, ${(cell.north - cell.south) * scale})`;
+      const byLayer = /* @__PURE__ */ new Map();
+      const labelled = /* @__PURE__ */ new Map();
+      for (const cell of next.cells) {
+        byLayer.set(cell.layer, [...byLayer.get(cell.layer) ?? [], cell]);
+        if (cell.label) labelled.set(cell.layer, [...labelled.get(cell.layer) ?? [], cell]);
+      }
+      const group = () => {
+        const node2 = svgEl6("g", "steptrace__geohash-layer");
+        node2.dataset.motionItem = "";
+        return { group: node2, items: /* @__PURE__ */ new Map() };
       };
-      const keys = next.cells.map((cell) => cell.key);
-      const cells = keyed(cellViews, keys, cellLayer, () => {
-        const group = svgEl6("g", "steptrace__node steptrace__geohash-cell");
-        const rect = unitRect("steptrace__geohash-cell-box");
-        group.append(rect);
-        return { group, rect };
-      });
-      const labels = keyed(labelViews, keys, labelLayer, () => {
-        const group = svgEl6("g", "steptrace__node steptrace__geohash-label");
-        const label = svgEl6("text", "steptrace__geohash-char");
-        const meta = svgEl6("text", "steptrace__node-meta steptrace__geohash-meta");
-        for (const text of [label, meta]) {
-          text.setAttribute("text-anchor", "middle");
-          text.setAttribute("dominant-baseline", "central");
+      const levels = keyed(levelViews, [...byLayer.keys()], cellLayer, group);
+      [...byLayer.values()].forEach((cells, index) => {
+        const view = levels[index];
+        for (const cell of cells) {
+          let rect = view.items.get(cell.key);
+          if (!rect) {
+            rect = svgEl6("rect", "steptrace__geohash-cell-box");
+            rect.setAttribute("x", String(cell.box.west));
+            rect.setAttribute("y", String(-cell.box.north));
+            rect.setAttribute("width", String(cell.box.east - cell.box.west));
+            rect.setAttribute("height", String(cell.box.north - cell.box.south));
+            view.group.append(rect);
+            view.items.set(cell.key, rect);
+            cellSizes.set(view.group, {
+              width: cell.box.east - cell.box.west,
+              height: cell.box.north - cell.box.south
+            });
+          }
+          setData2(rect, "state", cell.state);
         }
-        group.append(label, meta);
-        return { group, label, meta };
       });
-      next.cells.forEach((cell, index) => {
-        const view = cells[index];
-        place(view.rect, boxTransform(cell.box));
-        view.group.dataset.state = cell.state;
-        const center = at((cell.box.west + cell.box.east) / 2, (cell.box.south + cell.box.north) / 2);
-        const text = labels[index];
-        text.group.dataset.state = cell.state;
-        text.group.dataset.role = cell.meta ? "hash" : "char";
-        text.label.textContent = cell.label;
-        text.meta.textContent = cell.meta ?? "";
-        const lift = cell.meta ? 9 : 0;
-        place(text.label, `translate(${center.x}px, ${center.y - lift}px)`);
-        place(text.meta, `translate(${center.x}px, ${center.y + lift + 2}px)`);
+      const labels = keyed(labelViews, [...labelled.keys()], labelLayer, group);
+      [...labelled.values()].forEach((cells, index) => {
+        const view = labels[index];
+        for (const cell of cells) {
+          let text = view.items.get(cell.key);
+          if (!text) {
+            text = svgEl6("text", "steptrace__geohash-char");
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("dominant-baseline", "central");
+            const label2 = svgEl6("tspan", "steptrace__geohash-name");
+            const meta2 = svgEl6("tspan", "steptrace__node-meta steptrace__geohash-meta");
+            text.append(label2, meta2);
+            view.group.append(text);
+            view.items.set(cell.key, text);
+          }
+          const [label, meta] = text.children;
+          const lon = (cell.box.west + cell.box.east) / 2;
+          const lat = (cell.box.south + cell.box.north) / 2;
+          const lift = cell.meta ? 9 : 0;
+          setData2(text, "role", cell.meta ? "hash" : "char");
+          setText(label, cell.label);
+          setText(meta, cell.meta ?? "");
+          anchors.set(text, {
+            lon,
+            lat,
+            lift,
+            width: cell.box.east - cell.box.west,
+            height: cell.box.north - cell.box.south,
+            fits: cell.meta ? 52 : 18
+          });
+        }
       });
-      const ranges = keyed(rangeViews, next.range ? ["range"] : [], rangeLayer, () => {
-        const group = svgEl6("g", "steptrace__node steptrace__geohash-range");
-        const rect = unitRect("steptrace__geohash-range-box");
-        group.append(rect);
-        return { group, rect };
-      });
-      if (next.range) place(ranges[0].rect, boxTransform(next.range));
-      const dot = at(point.lon, point.lat);
-      place(pointView, `translate(${dot.x}px, ${dot.y}px)`);
-      groups.forEach((group, char) => {
-        group.bits.paint(
+      const animate = !resizing && !shell.reducedMotion();
+      const now = performance.now();
+      for (const [kind, box] of [
+        ["parent", next.parent],
+        ["range", next.range]
+      ]) {
+        const outline = outlines.get(kind);
+        if (!box) {
+          if (!outline) continue;
+          outlines.delete(kind);
+          fading.add(outline);
+          presence.exit(outline.group);
+          continue;
+        }
+        if (!outline) {
+          const group2 = svgEl6("g", `steptrace__node steptrace__geohash-${kind}`);
+          const path = svgEl6("path", "steptrace__geohash-outline");
+          group2.append(path);
+          outlineLayer.append(group2);
+          presence.enter(group2);
+          outlines.set(kind, { group: group2, path, from: box, to: box, start: -Infinity });
+          continue;
+        }
+        if (Object.keys(box).every((side) => outline.to[side] === box[side]))
+          continue;
+        outline.from = animate ? outlineBox(outline, now) : box;
+        outline.to = box;
+        outline.start = animate ? now : -Infinity;
+      }
+      moveCamera(goal, animate);
+      groups.forEach((group2, char) => {
+        const bits = next.bits.slice(char * 5, char * 5 + 5).join("");
+        const letter = next.chars[char];
+        const current = next.current != null && Math.floor(next.current / 5) === char ? next.current % 5 : -1;
+        const changed = `${bits}|${current}|${letter ?? ""}`;
+        if (group2.shown === changed) return;
+        group2.shown = changed;
+        group2.bits.paint(
           Array.from({ length: 5 }, (_, offset) => {
             const index = char * 5 + offset;
             const bit = next.bits[index];
@@ -20115,24 +20384,37 @@
             };
           })
         );
-        const letter = next.chars[char];
-        group.char.paint([
+        group2.char.paint([
           {
             value: letter ?? null,
             key: `c${char}`,
             label: letter ? `= ${GEOHASH_BASE32.indexOf(letter)}` : "",
-            state: letter ? "found" : "",
+            state: next.current === char * 5 + 4 ? "found" : "",
             ariaLabel: `character ${char + 1}, ${letter ? `${letter}, value ${GEOHASH_BASE32.indexOf(letter)}` : "not encoded"}`
           }
         ]);
       });
-      setRailLabel(mapLabel, "Cell", next.chars || "world");
-      setRailLabel(bitsLabel, "Bits → base-32", next.detail);
-      svg.setAttribute(
-        "aria-label",
-        `Geohash map of cell ${next.chars || "world"} with point ${format(point.lon)}, ${format(point.lat)}`
+      const axes = next.rotated ? "lat →, lon ↓" : "lon →, lat ↑";
+      write(
+        mapLabel,
+        "rail",
+        `${next.place}|${axes}`,
+        () => setRailLabel(mapLabel, "Cell", `${next.place} · ${axes}`)
       );
-      shell.setCounter(String(next.chars.length), ` / ${precision} chars`);
+      write(
+        bitsLabel,
+        "rail",
+        next.detail,
+        () => setRailLabel(bitsLabel, "Bits → base-32", next.detail)
+      );
+      const description = `Geohash map, ${next.place}, with point ${format(point.lon)}, ${format(point.lat)}`;
+      write(svg, "aria", description, () => svg.setAttribute("aria-label", description));
+      write(
+        shell,
+        "counter",
+        next.chars,
+        () => shell.setCounter(String(next.chars.length), ` / ${precision} chars`)
+      );
     }
     function readPoint() {
       const rawLon = lonInput.value.trim();
@@ -20163,7 +20445,7 @@
       if (!next) return;
       point = next;
       const cover = neighbourScene(point.lon, point.lat, precision);
-      shell.status.textContent = `${cover.chars} and its ${cover.cells.length - 1} neighbours. ${cover.breaks ? `${cover.breaks} share a shorter prefix because a cell boundary lies between them` : "All share its parent prefix"}, so a radius query scans every cell in the cover and filters by distance.`;
+      shell.status.textContent = `${cover.chars} and its ${cover.neighbours} neighbours. ${cover.breaks ? `${cover.breaks} share a shorter prefix because a cell boundary lies between them` : "All share its parent prefix"}, so a radius query scans every cell in the cover and filters by distance.`;
       player.play([() => draw(cover)]);
     }
     function onReset() {
@@ -20176,28 +20458,40 @@
     shell.listen(svg, "click", (event) => {
       const pointer = event;
       const box = svg.getBoundingClientRect();
-      if (!box.width) return;
-      const x = pointer.clientX - box.left;
-      const y = pointer.clientY - box.top;
-      const lon = (x - mapping.x) / mapping.scale;
-      const lat = (mapping.y - y) / mapping.scale;
+      if (!box.width || !shown) return;
+      const { a, b, c, d, e, f } = cameraMatrix(shown);
+      const x = pointer.clientX - box.left - svg.clientLeft - e;
+      const y = pointer.clientY - box.top - svg.clientTop - f;
+      const det = a * d - b * c;
+      const lon = (d * x - c * y) / det;
+      const lat = -(a * y - b * x) / det;
       if (lon < -180 || lon >= 180 || lat < -90 || lat > 90) return;
       lonInput.value = format(lon);
       latInput.value = format(lat);
-      onEncode();
     });
     shell.listen(encode, "click", onEncode);
     shell.listen(neighbours, "click", onNeighbours);
     shell.listen(reset, "click", onReset);
     onEnter(shell, lonInput, onEncode);
     onEnter(shell, latInput, onEncode);
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => draw(scene));
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(([entry]) => {
+      const next = {
+        width: Math.round(entry.contentRect.width),
+        height: Math.round(entry.contentRect.height)
+      };
+      if (next.width === size.width && next.height === size.height) return;
+      size = next;
+      resizing = true;
+      draw(scene);
+      resizing = false;
+    });
     observer?.observe(svg);
     onReset();
     const handle = shell.finish();
     return {
       destroy() {
         observer?.disconnect();
+        globalThis.cancelAnimationFrame?.(frame);
         player.destroy();
         presence.destroy();
         handle.destroy();

@@ -350,12 +350,17 @@ export function createItemMotion(scope: HTMLElement) {
   const reduced = () => Boolean(scope.closest(".steptrace--reduced"))
   const presence = createPresence(reduced)
   return {
-    enter(element: HTMLElement) {
+    // A re-entering element must commit its hidden state before it fades back
+    // in, which costs a forced layout. A fresh element has no earlier style to
+    // transition from, so it skips that layout.
+    enter(element: HTMLElement, fresh = false) {
       if (reduced()) return
-      element.style.transition = "none"
-      element.dataset.entering = "1"
-      void element.offsetWidth
-      element.style.transition = ""
+      if (!fresh) {
+        element.style.transition = "none"
+        element.dataset.entering = "1"
+        void element.offsetWidth
+        element.style.transition = ""
+      }
       presence.enter(element)
     },
     exit(element: HTMLElement, pin?: HTMLElement) {
@@ -403,7 +408,14 @@ export function createItemMotion(scope: HTMLElement) {
   }
 }
 
-export function createIndexedBoard(stage: HTMLElement, capacity: number, ariaLabel: string) {
+// A board whose values never travel between cells passes glide: false and skips
+// the layout reads that FLIP motion needs.
+export function createIndexedBoard(
+  stage: HTMLElement,
+  capacity: number,
+  ariaLabel: string,
+  { glide = true }: { glide?: boolean } = {},
+) {
   const board = el("div", "steptrace__contiguous-array")
   board.setAttribute("role", "list")
   board.setAttribute("aria-label", ariaLabel)
@@ -419,7 +431,7 @@ export function createIndexedBoard(stage: HTMLElement, capacity: number, ariaLab
   }> = []
 
   function resize(nextCapacity: number) {
-    pending ??= motion.measure(glyphs.values())
+    if (glide) pending ??= motion.measure(glyphs.values())
     board.style.setProperty("--steptrace-capacity", String(nextCapacity))
     board.replaceChildren()
     cells = Array.from({ length: nextCapacity }, (_, index) => {
@@ -438,7 +450,7 @@ export function createIndexedBoard(stage: HTMLElement, capacity: number, ariaLab
   }
 
   function paint(states: readonly CellPaint[]) {
-    const before = pending ?? motion.measure(glyphs.values())
+    const before = pending ?? (glide ? motion.measure(glyphs.values()) : new Map())
     pending = null
     if (states.length !== cells.length) resize(states.length)
     pending = null
@@ -454,7 +466,7 @@ export function createIndexedBoard(stage: HTMLElement, capacity: number, ariaLab
         glyph.setAttribute("data-motion-item", "")
         glyph.dataset.placeholder = state.value == null ? "1" : "0"
         target.value.append(glyph)
-        motion.enter(glyph)
+        motion.enter(glyph, true)
       } else if (glyph.parentElement !== target.value) target.value.append(glyph)
       glyph.textContent = state.value ?? "·"
       next.set(key, glyph)
@@ -464,7 +476,7 @@ export function createIndexedBoard(stage: HTMLElement, capacity: number, ariaLab
         next.setAttribute("data-motion-item", "")
         next.textContent = label
         target.index.append(next)
-        motion.enter(next)
+        motion.enter(next, true)
         motion.exit(target.label)
         target.label = next
       }
@@ -483,7 +495,7 @@ export function createIndexedBoard(stage: HTMLElement, capacity: number, ariaLab
     })
     for (const [key, glyph] of glyphs) if (next.get(key) !== glyph) motion.exit(glyph)
     glyphs = next
-    motion.glide(before)
+    if (glide) motion.glide(before)
   }
 
   resize(capacity)

@@ -36,11 +36,11 @@
 }
 
 .steptrace .steptrace__quadtree-region[data-state="visited"] {
-  fill: color-mix(in srgb, var(--_blue) 14%, transparent);
+  fill: color-mix(in srgb, var(--_blue) 16%, transparent);
 }
 
 .steptrace .steptrace__quadtree-region[data-state="pruned"] {
-  fill: color-mix(in srgb, var(--_muted) 12%, transparent);
+  fill: color-mix(in srgb, var(--_muted) 16%, transparent);
 }
 
 .steptrace .steptrace__quadtree-query,

@@ -6609,10 +6609,10 @@ tspan.steptrace__sep {
   fill: color-mix(in srgb, var(--_amber) 16%, transparent);
 }
 .steptrace .steptrace__quadtree-region[data-state=visited] {
-  fill: color-mix(in srgb, var(--_blue) 14%, transparent);
+  fill: color-mix(in srgb, var(--_blue) 16%, transparent);
 }
 .steptrace .steptrace__quadtree-region[data-state=pruned] {
-  fill: color-mix(in srgb, var(--_muted) 12%, transparent);
+  fill: color-mix(in srgb, var(--_muted) 16%, transparent);
 }
 .steptrace .steptrace__quadtree-query,
 .steptrace .steptrace__legend-swatch[data-mark=quadtree-query] {
@@ -6665,45 +6665,55 @@ tspan.steptrace__sep {
   border-radius: var(--_array-radius);
   background: var(--st-page, var(--_surface));
   cursor: crosshair;
+  contain: strict;
 }
 .steptrace .steptrace__geohash-cell-box {
   fill: var(--_mark-fill, transparent);
   stroke: var(--_chrome-border);
   stroke-width: var(--_stroke-hair);
   vector-effect: non-scaling-stroke;
+  transition: fill var(--_dur-quick) ease;
 }
-.steptrace .steptrace__geohash-cell[data-state=excluded] .steptrace__geohash-cell-box,
+.steptrace .steptrace__geohash-cell-box[data-state=excluded],
 .steptrace .steptrace__legend-swatch[data-mark=geohash-excluded] {
   --_mark-fill: color-mix(in srgb, var(--_muted) 16%, transparent);
   --_mark-stroke: transparent;
 }
-.steptrace .steptrace__geohash-cell[data-state=found] .steptrace__geohash-cell-box,
+.steptrace .steptrace__geohash-cell-box[data-state=found],
 .steptrace .steptrace__legend-swatch[data-mark=geohash-found] {
   --_mark-fill: color-mix(in srgb, var(--_green) 16%, transparent);
   --_mark-stroke: transparent;
 }
-.steptrace .steptrace__geohash-cell[data-state=break] .steptrace__geohash-cell-box,
+.steptrace .steptrace__geohash-cell-box[data-state=break],
 .steptrace .steptrace__legend-swatch[data-mark=geohash-break] {
   --_mark-fill: color-mix(in srgb, var(--_amber) 16%, transparent);
   --_mark-stroke: transparent;
 }
-.steptrace .steptrace__geohash-range-box,
+.steptrace .steptrace__geohash-range,
 .steptrace .steptrace__legend-swatch[data-mark=geohash-range] {
   --_mark-fill: none;
   --_mark-stroke: var(--_blue);
   --_mark-width: var(--_graph-emphasis-width);
 }
-.steptrace .steptrace__geohash-range-box {
-  fill: var(--_mark-fill);
+.steptrace .steptrace__geohash-parent,
+.steptrace .steptrace__legend-swatch[data-mark=geohash-parent] {
+  --_mark-fill: none;
+  --_mark-stroke: var(--_muted);
+  --_mark-width: var(--_graph-line-width);
+  --_mark-dash: var(--_dash-edge);
+}
+.steptrace .steptrace__geohash-outline {
+  fill: none;
   stroke: var(--_mark-stroke);
   stroke-width: var(--_mark-width);
+  stroke-dasharray: var(--_mark-dash, none);
   vector-effect: non-scaling-stroke;
 }
-.steptrace .steptrace__geohash-char {
+.steptrace .steptrace__geohash-name {
   fill: var(--_muted);
   font: var(--_meta-font);
 }
-.steptrace .steptrace__geohash-label[data-role=hash] .steptrace__geohash-char {
+.steptrace .steptrace__geohash-char[data-role=hash] .steptrace__geohash-name {
   fill: var(--_text);
   font: var(--_glyph-font);
 }
@@ -6724,6 +6734,7 @@ tspan.steptrace__sep {
 }
 .steptrace .steptrace__geohash-groups {
   display: grid;
+  contain: layout paint;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--_space-3);
 }
