@@ -43,9 +43,10 @@
 }
 
 @container steptrace-execution-tree (max-width: 36rem) {
+  .steptrace .steptrace__rectree[data-compact="true"] .steptrace__rtdetail,
   .steptrace
-    .steptrace__rectree[data-compact="true"]
-    :is(.steptrace__rtdetail, .steptrace__rtbadge) {
+    .steptrace__rectree[data-profile="branch-and-bound"][data-compact="true"]
+    :is(.steptrace__rtarray, .steptrace__rtdivider) {
     display: none;
   }
 
@@ -56,7 +57,7 @@
   .steptrace
     .steptrace__rectree[data-profile="branch-and-bound"][data-compact="true"]
     .steptrace__rtlabel {
-    transform: translateY(11px);
+    transform: translateY(13.5px);
   }
 }
 
@@ -94,7 +95,7 @@
 
 .steptrace .steptrace__rtedge {
   stroke: var(--_neutral);
-  stroke-width: 1.25;
+  stroke-width: var(--_graph-line-width);
   transition:
     stroke var(--_tween) ease,
     opacity var(--_tween) ease;
@@ -106,10 +107,12 @@
 
 .steptrace .steptrace__rtedge[data-path="true"] {
   stroke: var(--_violet);
+  stroke-width: var(--_graph-emphasis-width);
 }
 
 .steptrace .steptrace__rectree[data-profile="merge-sort"] .steptrace__rtedge[data-related="true"] {
   stroke: var(--_green);
+  stroke-width: var(--_graph-emphasis-width);
 }
 
 .steptrace .steptrace__rtedge[data-collapsed="true"] {
@@ -145,167 +148,141 @@
 .steptrace .steptrace__rtnode .steptrace__rtcirc {
   fill: var(--st-page, var(--_surface));
   stroke: var(--_chrome-border);
-  stroke-width: var(--_stroke-hair);
+  stroke-width: var(--_mark-width, var(--_graph-line-width));
+  rx: var(--_array-radius);
   transition:
     fill var(--_tween) ease,
     stroke var(--_tween) ease;
 }
 
-.steptrace .steptrace__rtdivider {
-  stroke: var(--_hair);
-  stroke-width: var(--_stroke-hair);
+.steptrace .steptrace__rtnode {
+  --_field-color: color-mix(
+    in srgb,
+    var(--_rt-tone, var(--_chrome-border)) 45%,
+    var(--_chrome-border)
+  );
 }
 
+.steptrace .steptrace__rtdivider,
 .steptrace .steptrace__rtcell-separator {
-  stroke: color-mix(in srgb, var(--_text) 13%, transparent);
+  stroke: var(--_field-color);
   stroke-width: var(--_stroke-hair);
+  stroke-dasharray: var(--_dash-field);
 }
 
 .steptrace .steptrace__rtcell-value {
   fill: var(--_text);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
-}
-
-.steptrace .steptrace__rtnode .steptrace__rtring {
-  fill: none;
-  stroke: var(--_violet);
-  stroke-width: 1.5;
-  opacity: 0;
-  transition: opacity var(--_tween) ease;
-}
-
-.steptrace .steptrace__rtnode[data-active="true"] .steptrace__rtring {
-  opacity: 1;
+  font: var(--_glyph-font);
 }
 
 .steptrace .steptrace__rtnode .steptrace__rtlabel {
   fill: var(--_text);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+  font: var(--_glyph-font);
 }
 
 .steptrace .steptrace__rtnode .steptrace__rtdetail {
   fill: var(--_muted);
-  font: var(--_weight-regular) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+  font: var(--_meta-font);
 }
 
 .steptrace .steptrace__rectree[data-profile="merge-sort"] .steptrace__rtnode .steptrace__rtlabel {
   fill: var(--_muted);
-  font: var(--_weight-regular) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+  font: var(--_meta-font);
 }
 
 .steptrace .steptrace__rtnode .steptrace__rtval {
   fill: var(--_text);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
-}
-
-.steptrace .steptrace__rtnode .steptrace__rtbadge {
-  fill: var(--_muted);
-  font: var(--_weight-strong) var(--_type-xs) / var(--_leading-solid) var(--_font-body);
-  letter-spacing: var(--_tracking-label);
-  text-transform: uppercase;
+  font: var(--_meta-font);
 }
 
 .steptrace .steptrace__rtnode[data-shape="circle"] .steptrace__rtdetail,
-.steptrace .steptrace__rtnode[data-shape="circle"] .steptrace__rtbadge {
+.steptrace .steptrace__rtnode[data-shape="card"] .steptrace__rtval {
   display: none;
 }
 
-.steptrace .steptrace__rtnode[data-shape="card"] .steptrace__rtval,
-.steptrace .steptrace__rtnode[data-shape="card"] .steptrace__rtbadge {
-  display: none;
+.steptrace .steptrace__rtnode:is([data-state="call"], [data-state="compute"]),
+.steptrace .steptrace__legend-swatch[data-mark="rt-call"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-compute"] {
+  --_rt-tone: var(--_neutral);
 }
 
-.steptrace .steptrace__rtnode[data-state="call"] .steptrace__rtcirc,
-.steptrace .steptrace__rtnode[data-state="compute"] .steptrace__rtcirc {
-  fill: color-mix(in srgb, var(--_neutral) 18%, var(--st-page, var(--_surface)));
-  stroke: var(--_neutral);
+.steptrace .steptrace__rtnode[data-state="split"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-split"] {
+  --_rt-tone: var(--_blue);
 }
 
-.steptrace .steptrace__rtnode[data-state="split"] .steptrace__rtcirc {
-  fill: color-mix(in srgb, var(--_blue) 12%, var(--st-page, var(--_surface)));
-  stroke: var(--_blue);
+.steptrace .steptrace__rtnode:is([data-state="base"], [data-state="miss"]),
+.steptrace .steptrace__legend-swatch[data-mark="rt-base"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-miss"] {
+  --_rt-tone: var(--_amber);
 }
 
-.steptrace .steptrace__rtnode[data-state="base"] .steptrace__rtcirc,
-.steptrace .steptrace__rtnode[data-state="miss"] .steptrace__rtcirc {
-  fill: color-mix(in srgb, var(--_amber) 13%, var(--st-page, var(--_surface)));
-  stroke: var(--_amber);
-}
-
-.steptrace .steptrace__rtnode[data-state="return"] .steptrace__rtcirc {
-  fill: color-mix(in srgb, var(--_violet) 11%, var(--st-page, var(--_surface)));
-  stroke: var(--_violet);
-}
-
-.steptrace .steptrace__rtnode[data-state="combine"] .steptrace__rtcirc,
-.steptrace .steptrace__rtnode[data-state="store"] .steptrace__rtcirc,
-.steptrace .steptrace__rtnode[data-state="hit"] .steptrace__rtcirc,
-.steptrace .steptrace__rtnode[data-state="incumbent"] .steptrace__rtcirc {
-  fill: color-mix(in srgb, var(--_green) 14%, var(--st-page, var(--_surface)));
-  stroke: var(--_green);
+.steptrace .steptrace__rtnode:is([data-state="return"], [data-state="cache"]),
+.steptrace .steptrace__legend-swatch[data-mark="rt-return"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-cache"] {
+  --_rt-tone: var(--_violet);
 }
 
 .steptrace
-  .steptrace__rectree[data-profile="merge-sort"]
-  .steptrace__rtnode[data-related="true"]
-  .steptrace__rtcirc {
-  fill: color-mix(in srgb, var(--_green) 10%, var(--st-page, var(--_surface)));
-  stroke: var(--_green);
+  .steptrace__rtnode:is(
+    [data-state="combine"],
+    [data-state="store"],
+    [data-state="hit"],
+    [data-state="incumbent"]
+  ),
+.steptrace .steptrace__rectree[data-profile="merge-sort"] .steptrace__rtnode[data-related="true"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-combine"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-store"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-hit"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-incumbent"] {
+  --_rt-tone: var(--_green);
 }
 
-.steptrace .steptrace__rtnode[data-state="cache"] .steptrace__rtcirc {
-  fill: color-mix(in srgb, var(--_violet) 12%, var(--st-page, var(--_surface)));
-  stroke: var(--_violet);
+.steptrace .steptrace__rtnode[data-state="prune"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-prune"] {
+  --_rt-tone: var(--_muted);
 }
 
-.steptrace .steptrace__rtnode[data-state="prune"] .steptrace__rtcirc {
-  fill: color-mix(in srgb, var(--_muted) 9%, var(--st-page, var(--_surface)));
-  stroke: var(--_muted);
-  stroke-dasharray: 3 2;
+.steptrace .steptrace__rtnode[data-state="infeasible"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-infeasible"] {
+  --_rt-tone: var(--_red);
 }
 
-.steptrace .steptrace__rtnode[data-state="infeasible"] .steptrace__rtcirc {
-  fill: color-mix(in srgb, var(--_red) 9%, var(--st-page, var(--_surface)));
-  stroke: var(--_red);
-  stroke-dasharray: 2 2;
+.steptrace .steptrace__rtnode[data-state],
+.steptrace .steptrace__legend-swatch[data-mark^="rt-"] {
+  --_mark-fill: color-mix(
+    in srgb,
+    var(--_rt-tone, transparent) 12%,
+    var(--st-page, var(--_surface))
+  );
+  --_mark-stroke: var(--_rt-tone, var(--_chrome-border));
+  --_mark-width: var(--_graph-line-width);
 }
 
-.steptrace
-  .steptrace__rectree[data-profile="branch-and-bound"]
-  .steptrace__rtnode[data-shape="card"]
-  .steptrace__rtbadge {
-  display: block;
+.steptrace .steptrace__rtnode[data-shape="card"],
+.steptrace .steptrace__legend-swatch[data-mark^="rt-"][data-shape="box"] {
+  --_mark-width: var(--_stroke-hair);
 }
 
-.steptrace .steptrace__rtswatch[data-state="split"] {
-  background: var(--_blue);
+/* One outline per node: the step's node thickens its own stroke instead of
+   gaining a second ring. */
+.steptrace .steptrace__rtnode[data-active="true"] {
+  --_mark-width: var(--_graph-emphasis-width);
 }
 
-.steptrace .steptrace__rtswatch[data-state="base"],
-.steptrace .steptrace__rtswatch[data-state="miss"] {
-  background: var(--_amber);
+.steptrace .steptrace__rtnode[data-shape="card"][data-active="true"] {
+  --_mark-width: var(--_stroke-emphasis);
 }
 
-.steptrace .steptrace__rtswatch[data-state="return"],
-.steptrace .steptrace__rtswatch[data-state="compute"] {
-  background: var(--_violet);
+.steptrace .steptrace__rtnode[data-state="prune"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-prune"],
+.steptrace .steptrace__rtnode[data-state="infeasible"],
+.steptrace .steptrace__legend-swatch[data-mark="rt-infeasible"] {
+  --_mark-dash: var(--_dash-node);
 }
 
-.steptrace .steptrace__rtswatch[data-state="combine"],
-.steptrace .steptrace__rtswatch[data-state="store"],
-.steptrace .steptrace__rtswatch[data-state="hit"],
-.steptrace .steptrace__rtswatch[data-state="incumbent"] {
-  background: var(--_green);
-}
-
-.steptrace .steptrace__rtswatch[data-state="cache"] {
-  background: var(--_violet);
-}
-
-.steptrace .steptrace__rtswatch[data-state="prune"] {
-  background: var(--_muted);
-}
-
-.steptrace .steptrace__rtswatch[data-state="infeasible"] {
-  background: var(--_red);
+.steptrace .steptrace__rtnode[data-state] .steptrace__rtcirc {
+  fill: var(--_mark-fill);
+  stroke: var(--_mark-stroke);
+  stroke-dasharray: var(--_mark-dash, none);
 }

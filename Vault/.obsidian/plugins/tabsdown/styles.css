@@ -593,7 +593,8 @@ body.tabsdown-radius-custom {
 }
 
 .tabsdown__tablist {
-	--tabsdown-rail-tab-radius: max(0px, calc(var(--tabsdown-resolved-radius) - var(--tabsdown-rail-track-padding)));
+	--tabsdown-rail-tab-radius: var(--tabsdown-resolved-radius);
+	--tabsdown-rail-track-radius: calc(var(--tabsdown-resolved-radius) + var(--tabsdown-rail-track-padding));
 	display: flex;
 	align-items: stretch;
 	justify-content: flex-start;
@@ -1122,7 +1123,7 @@ body.tabsdown-palette-secondary .tabsdown {
 	--tabsdown-tab-selected-border: var(--background-modifier-border-hover);
 	--tabsdown-tab-selected-color: var(--text-normal);
 	--tabsdown-tab-underline-color: var(--text-normal);
-	--tabsdown-rail-selected-background: var(--background-primary);
+	--tabsdown-rail-selected-background: var(--background-modifier-border);
 }
 
 body.tabsdown-alignment-start .tabsdown > .tabsdown__tablist {
@@ -1211,7 +1212,7 @@ body.tabsdown-personality-separator .tabsdown__tab[aria-expanded="true"] {
 body.tabsdown-personality-rail .tabsdown__tablist {
 	--tabsdown-tab-min-block-size: var(--tabsdown-rail-tab-min-block-size);
 	padding: var(--tabsdown-rail-track-padding);
-	border-radius: var(--tabsdown-resolved-radius);
+	border-radius: var(--tabsdown-rail-track-radius);
 	background-color: var(--background-secondary);
 }
 
@@ -1300,7 +1301,7 @@ body.tabsdown-top-palette-secondary .tabsdown--top {
 	--tabsdown-tab-selected-border: var(--background-modifier-border-hover);
 	--tabsdown-tab-selected-color: var(--text-normal);
 	--tabsdown-tab-underline-color: var(--text-normal);
-	--tabsdown-rail-selected-background: var(--background-primary);
+	--tabsdown-rail-selected-background: var(--background-modifier-border);
 }
 
 body.tabsdown-top-alignment-start .tabsdown--top > .tabsdown__tablist {
@@ -1434,7 +1435,7 @@ body.tabsdown-bottom-palette-secondary .tabsdown--bottom {
 	--tabsdown-tab-selected-border: var(--background-modifier-border-hover);
 	--tabsdown-tab-selected-color: var(--text-normal);
 	--tabsdown-tab-underline-color: var(--text-normal);
-	--tabsdown-rail-selected-background: var(--background-primary);
+	--tabsdown-rail-selected-background: var(--background-modifier-border);
 }
 
 body.tabsdown-bottom-alignment-start .tabsdown--bottom > .tabsdown__tablist {
@@ -1568,7 +1569,7 @@ body.tabsdown-left-palette-secondary .tabsdown--left {
 	--tabsdown-tab-selected-border: var(--background-modifier-border-hover);
 	--tabsdown-tab-selected-color: var(--text-normal);
 	--tabsdown-tab-underline-color: var(--text-normal);
-	--tabsdown-rail-selected-background: var(--background-primary);
+	--tabsdown-rail-selected-background: var(--background-modifier-border);
 }
 
 body.tabsdown-left-alignment-start .tabsdown--left > .tabsdown__tablist {
@@ -1702,7 +1703,7 @@ body.tabsdown-right-palette-secondary .tabsdown--right {
 	--tabsdown-tab-selected-border: var(--background-modifier-border-hover);
 	--tabsdown-tab-selected-color: var(--text-normal);
 	--tabsdown-tab-underline-color: var(--text-normal);
-	--tabsdown-rail-selected-background: var(--background-primary);
+	--tabsdown-rail-selected-background: var(--background-modifier-border);
 }
 
 /* Nested tabs always use the neutral Secondary palette, independently of the
@@ -1718,7 +1719,7 @@ body .tabsdown--nested-even.tabsdown {
 	--tabsdown-tab-selected-border: var(--background-modifier-border-hover);
 	--tabsdown-tab-selected-color: var(--text-normal);
 	--tabsdown-tab-underline-color: var(--text-normal);
-	--tabsdown-rail-selected-background: var(--background-primary);
+	--tabsdown-rail-selected-background: var(--background-modifier-border);
 }
 
 body.tabsdown-right-alignment-start .tabsdown--right > .tabsdown__tablist {
@@ -1876,7 +1877,7 @@ body.tabsdown-left-personality-rail .tabsdown--left > .tabsdown__tablist,
 body.tabsdown-right-personality-rail .tabsdown--right > .tabsdown__tablist {
 	--tabsdown-tab-min-block-size: var(--tabsdown-rail-tab-min-block-size);
 	padding: var(--tabsdown-rail-track-padding);
-	border-radius: var(--tabsdown-resolved-radius);
+	border-radius: var(--tabsdown-rail-track-radius);
 	background-color: var(--background-secondary);
 }
 
@@ -2099,7 +2100,7 @@ body .tabsdown.tabsdown--palette-secondary {
 	--tabsdown-tab-selected-border: var(--background-modifier-border-hover);
 	--tabsdown-tab-selected-color: var(--text-normal);
 	--tabsdown-tab-underline-color: var(--text-normal);
-	--tabsdown-rail-selected-background: var(--background-primary);
+	--tabsdown-rail-selected-background: var(--background-modifier-border);
 }
 
 /* Repeating the root class keeps authored settings above global and position
@@ -2188,7 +2189,7 @@ body .tabsdown.tabsdown--personality-rail.tabsdown.tabsdown.tabsdown.tabsdown > 
 body .tabsdown.tabsdown--personality-rail.tabsdown.tabsdown.tabsdown.tabsdown > .tabsdown__tablist {
 	--tabsdown-tab-min-block-size: var(--tabsdown-rail-tab-min-block-size);
 	padding: var(--tabsdown-rail-track-padding);
-	border-radius: var(--tabsdown-resolved-radius);
+	border-radius: var(--tabsdown-rail-track-radius);
 	background-color: var(--background-secondary);
 }
 

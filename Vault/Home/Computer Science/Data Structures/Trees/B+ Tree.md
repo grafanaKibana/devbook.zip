@@ -20,7 +20,7 @@ Internal nodes carry no values, so each routing page packs more separators than 
 
 **Core shape:** all `(key, value)` pairs in the leaves → internal nodes are a routing key index → leaves linked in sorted order → one descent then a sequential leaf walk answers a range
 
-Inserting the prefilled `25` splits a leaf. The first key in the new right leaf is copied into the parent and remains in the leaf. A **Range scan** for `[15, 40]` then descends to the first match and follows the green links across the remaining leaves.
+Inserting `25` splits a leaf. The first key in the new right leaf is copied into the parent and remains in the leaf. A range scan for `[15, 40]` then descends once to the first match and follows the leaf chain across the remaining leaves.
 
 %% tabs %%
 

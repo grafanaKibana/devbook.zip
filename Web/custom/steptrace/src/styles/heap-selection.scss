@@ -34,25 +34,24 @@
   position: relative;
 }
 
-.steptrace .steptrace__heap-stream .steptrace__pcell[data-state="current"] {
-  --steptrace-array-outline: var(--_blue);
-
-  color: var(--_blue);
-  font-weight: var(--_weight-strong);
+.steptrace .steptrace__heap-stream .steptrace__pcell[data-state="current"],
+.steptrace .steptrace__legend-swatch[data-mark="heap-incoming"] {
+  --_cell-tone: var(--_blue);
+  --_cell-ring: var(--_blue);
 }
 
-.steptrace .steptrace__heap-stream .steptrace__pcell[data-state="winner"] {
-  background: color-mix(in srgb, var(--_green) 18%, transparent);
+.steptrace .steptrace__heap-stream .steptrace__pcell[data-state="winner"],
+.steptrace .steptrace__legend-swatch[data-mark="heap-stream-winner"] {
+  --_cell-tone: var(--_green);
 }
 
-.steptrace .steptrace__heap-stream .steptrace__pcell[data-state="rejected"] {
-  color: var(--_red);
-  background: color-mix(in srgb, var(--_red) 8%, transparent);
+.steptrace .steptrace__heap-stream .steptrace__pcell[data-state="rejected"],
+.steptrace .steptrace__legend-swatch[data-mark="heap-rejected"] {
+  --_cell-tone: var(--_red);
 }
 
 .steptrace .steptrace__heap-stream .steptrace__pcell[data-state="seen"] {
-  color: var(--_muted);
-  opacity: 0.72;
+  --_cell-ink: var(--_muted);
 }
 
 .steptrace .steptrace__heap-tree {
@@ -63,33 +62,31 @@
 
 .steptrace .steptrace__heap-structure {
   display: grid;
-  grid-template-rows: auto minmax(8rem, 1fr) auto auto;
+  grid-template-rows: auto auto auto auto;
   min-block-size: 0;
 }
 
 .steptrace .steptrace__heap-structure-tree {
-  min-block-size: 8rem;
+  block-size: 16.25rem;
   display: grid;
   place-items: center;
 }
 
+.steptrace .steptrace__heap-structure-tree :is(.steptrace__heap-svg, .steptrace__heap-empty) {
+  grid-area: 1 / 1;
+}
+
 .steptrace .steptrace__heap-structure-tree .steptrace__heap-svg {
-  min-block-size: 8rem;
-}
-
-.steptrace .steptrace__heap-variant {
-  grid-template-rows: auto minmax(12rem, 1fr) auto auto;
-}
-
-.steptrace .steptrace__heap-node-meta {
-  fill: var(--_muted);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+  inline-size: 100%;
+  block-size: 100%;
+  max-block-size: none;
+  overflow: visible;
 }
 
 .steptrace .steptrace__heap-mark {
   fill: var(--_violet);
   stroke: var(--_surface);
-  stroke-width: 1.5;
+  stroke-width: var(--_graph-line-width);
 }
 
 .steptrace .steptrace__heap-rule {
@@ -106,16 +103,20 @@
 }
 
 .steptrace .steptrace__merge-heap {
-  grid-template-rows: auto minmax(12rem, 1fr) auto;
+  grid-template-rows: auto auto auto;
 }
 
 .steptrace .steptrace__heap-edge[data-path="1"] {
-  stroke: var(--_green);
-  stroke-width: 2.4;
+  stroke: var(--_blue);
+  stroke-width: var(--_graph-emphasis-width);
 }
 
-.steptrace .steptrace__heap-variant .steptrace__heap-edge[data-path="1"] {
-  stroke: var(--_blue);
+/* The array slot of a settled or linked root carries the tree's green. */
+.steptrace:is([data-structure="heap"], [data-structure="binomial-queue"])
+  .steptrace__contiguous-cell[data-changed="1"] {
+  --steptrace-array-outline: var(--_green);
+  --_cell-ring: var(--_green);
+  --_field-color: color-mix(in srgb, var(--_green) 45%, var(--_chrome-border));
 }
 
 .steptrace .steptrace__heap-array-label {
@@ -125,82 +126,81 @@
 
 .steptrace .steptrace__heap-empty {
   color: var(--_muted);
-  font: var(--_weight-strong) var(--_type-xs) / var(--_leading-solid) var(--_font-mono);
+  font: var(--_meta-font);
 }
 
 .steptrace .steptrace__heap-svg {
   display: block;
-  inline-size: min(100%, 20rem);
-  block-size: 100%;
-  max-block-size: 12rem;
+  inline-size: 100%;
+  block-size: 12rem;
   overflow: hidden;
 }
 
-.steptrace .steptrace__heap-forest-svg {
-  inline-size: min(100%, 34rem);
-  max-block-size: 15rem;
+.steptrace .steptrace__heap-svg[data-levels="2"] {
+  block-size: 7.75rem;
 }
 
 .steptrace .steptrace__heap-edge {
-  stroke-width: 1.6;
+  stroke-width: var(--_graph-line-width);
+}
+
+.steptrace .steptrace__heap-selection .steptrace__heap-edge {
   transition:
     opacity var(--_dur-quick) ease,
     visibility var(--_dur-quick) step-end;
 }
 
-.steptrace .steptrace__heap-node .steptrace__ncirc {
+.steptrace .steptrace__heap-selection .steptrace__heap-node .steptrace__ncirc {
   transition:
     fill var(--_dur-quick) ease,
-    stroke var(--_dur-quick) ease;
+    stroke var(--_dur-quick) ease,
+    stroke-width var(--_dur-quick) ease;
 }
 
-.steptrace .steptrace__heap-node[data-state="winner"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_green) 18%, var(--_surface));
-  stroke: var(--_green);
+.steptrace .steptrace__heap-node[data-state="winner"] .steptrace__ncirc,
+.steptrace .steptrace__legend-swatch[data-mark="heap-winner"] {
+  --_mark-fill: color-mix(in srgb, var(--_green) 18%, var(--_surface));
+  --_mark-stroke: var(--_green);
 }
 
-.steptrace .steptrace__heap-node[data-state="weakest"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_amber) 20%, var(--_surface));
-  stroke: var(--_amber);
+.steptrace .steptrace__heap-node[data-state="weakest"] .steptrace__ncirc,
+.steptrace .steptrace__legend-swatch[data-mark="heap-weakest"] {
+  --_mark-fill: color-mix(in srgb, var(--_amber) 20%, var(--_surface));
+  --_mark-stroke: var(--_amber);
 }
 
-.steptrace .steptrace__heap-node[data-state="compare"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_blue) 20%, var(--_surface));
-  stroke: var(--_blue);
-}
-
-.steptrace .steptrace__heap-node[data-state="settled"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_neutral) 16%, var(--_surface));
-  stroke: var(--_neutral);
-}
-
-.steptrace .steptrace__heap-node[data-state="swap"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_blue) 20%, var(--_surface));
-  stroke: var(--_blue);
+.steptrace .steptrace__heap-node:is([data-state="compare"], [data-state="swap"]) .steptrace__ncirc,
+.steptrace .steptrace__legend-swatch[data-mark="heap-compare"] {
+  --_mark-fill: color-mix(in srgb, var(--_blue) 20%, var(--_surface));
+  --_mark-stroke: var(--_blue);
 }
 
 .steptrace[data-structure="heap"] .steptrace__heap-node[data-state="settled"] .steptrace__ncirc,
 .steptrace[data-structure="binomial-queue"]
   .steptrace__heap-node[data-state="settled"]
-  .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_green) 18%, var(--_surface));
-  stroke: var(--_green);
+  .steptrace__ncirc,
+.steptrace .steptrace__legend-swatch[data-mark="heap-linked"] {
+  --_mark-fill: color-mix(in srgb, var(--_green) 18%, var(--_surface));
+  --_mark-stroke: var(--_green);
 }
 
 .steptrace[data-structure="fibonacci-heap"]
   .steptrace__heap-node[data-state="settled"]
-  .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_amber) 20%, var(--_surface));
-  stroke: var(--_amber);
+  .steptrace__ncirc,
+.steptrace .steptrace__merge-heap .steptrace__heap-node[data-state="settled"] .steptrace__ncirc,
+.steptrace .steptrace__legend-swatch[data-mark="heap-restructured"] {
+  --_mark-fill: color-mix(in srgb, var(--_amber) 20%, var(--_surface));
+  --_mark-stroke: var(--_amber);
 }
 
-.steptrace .steptrace__merge-heap .steptrace__heap-node[data-state="settled"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_blue) 20%, var(--_surface));
-  stroke: var(--_blue);
+.steptrace .steptrace__legend-swatch[data-mark="heap-marked"] {
+  --_mark-fill: var(--_violet);
+  --_mark-stroke: var(--_surface);
+  --_mark-width: var(--_graph-line-width);
 }
 
-.steptrace .steptrace__heap-node,
-.steptrace .steptrace__heap-root-label {
+.steptrace .steptrace__heap-selection .steptrace__heap-node,
+.steptrace :is(.steptrace__heap-root-label, .steptrace__heap-node-meta, .steptrace__heap-mark) {
   transition:
     opacity var(--_dur-quick) ease,
     visibility var(--_dur-quick) step-end;
@@ -208,69 +208,19 @@
 
 .steptrace .steptrace__heap-node[data-visible="0"],
 .steptrace .steptrace__heap-edge[data-visible="0"],
-.steptrace .steptrace__heap-root-label[data-visible="0"] {
+.steptrace
+  :is(
+    .steptrace__heap-root-label,
+    .steptrace__heap-node-meta,
+    .steptrace__heap-mark
+  )[data-visible="0"] {
   opacity: 0;
   visibility: hidden;
-}
-
-.steptrace .steptrace__heap-root-label {
-  fill: var(--_muted);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-body);
-}
-
-.steptrace .steptrace__heap-selection:not(.steptrace__two-heaps) .steptrace__heap-root-label {
-  fill: var(--_amber-text);
-}
-
-.steptrace .steptrace__heap-swatch {
-  color: var(--_surface);
-}
-
-.steptrace .steptrace__heap-swatch svg {
-  inline-size: 0.42rem;
-  block-size: 0.42rem;
-}
-
-.steptrace .steptrace__heap-swatch > span {
-  display: grid;
-  inline-size: 100%;
-  block-size: 100%;
-  place-items: center;
-  line-height: 0;
-}
-
-.steptrace .steptrace__heap-swatch--current {
-  background: var(--_blue);
-}
-
-.steptrace .steptrace__heap-swatch--winner {
-  background: var(--_green);
-}
-
-.steptrace .steptrace__heap-swatch--weakest {
-  background: var(--_amber);
-}
-
-.steptrace .steptrace__heap-swatch--rejected {
-  background: var(--_red);
 }
 
 @container steptrace-heap-selection (max-width: 36rem) {
   .steptrace .steptrace__two-heaps-grid {
     grid-template-columns: 1fr;
-  }
-
-  .steptrace .steptrace__heap-structure {
-    grid-template-rows: auto minmax(7rem, 1fr) auto auto;
-  }
-
-  .steptrace .steptrace__heap-svg {
-    inline-size: min(100%, 17rem);
-  }
-
-  .steptrace .steptrace__heap-variant,
-  .steptrace .steptrace__merge-heap {
-    grid-template-rows: auto minmax(10rem, 1fr) auto auto;
   }
 
   .steptrace .steptrace__heap-variant .steptrace__structure-controls {
@@ -283,10 +233,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .steptrace .steptrace__heap-node,
-  .steptrace .steptrace__heap-edge,
-  .steptrace .steptrace__heap-root-label,
-  .steptrace .steptrace__heap-node .steptrace__ncirc {
+  .steptrace .steptrace__heap-selection :is(.steptrace__heap-node, .steptrace__heap-edge),
+  .steptrace :is(.steptrace__heap-root-label, .steptrace__heap-node-meta, .steptrace__heap-mark),
+  .steptrace .steptrace__heap-selection .steptrace__heap-node .steptrace__ncirc {
     transition-duration: var(--_dur-instant);
   }
 }

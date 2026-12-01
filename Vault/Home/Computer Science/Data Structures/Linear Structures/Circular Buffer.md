@@ -193,6 +193,7 @@ The ring **does not grow**. Reaching capacity never triggers a resize. Bounded m
 >   S3 --> S4["4: b"]
 >   S4 --> S0
 > ```
+>
 > `capacity = 5`, `head = 3`, `count = 3`. Live elements `a, b, c` occupy indices `3, 4, 0`. `tail = 1`.
 
 > [!EXAMPLE]- C# implementation
@@ -248,6 +249,7 @@ The ring **does not grow**. Reaching capacity never triggers a resize. Bounded m
 >     }
 > }
 > ```
+>
 > The `count` field is what disambiguates `head == tail`. Clearing the dequeued slot matters when `T` is a reference type or contains references: otherwise the backing array keeps objects that are logically gone alive, causing avoidable retention in a long-lived ring.
 
 # References

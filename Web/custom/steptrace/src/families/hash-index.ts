@@ -1,6 +1,6 @@
 import { el } from "../render"
 import type { MountHandle } from "../types"
-import { createStructureShell, onEnter } from "./interactive-structure"
+import { createItemMotion, createStructureShell, onEnter } from "./interactive-structure"
 
 export type HashMapStrategy = "closed-addressing" | "open-addressing" | "buckets"
 
@@ -43,6 +43,7 @@ const BUCKET_SIZE = 3
 const CHAIN_CAPACITY = 3
 const HOP_MS = 320
 const FINISH_MS = 180
+const MORPH_MS = 380
 const RETURN_MS = 180
 // The first two keys share home cell 2 (mod 12) and bucket 2 (mod 4), so every
 // strategy opens on a resolved collision instead of an empty table.
@@ -138,6 +139,17 @@ function createHashIndexSurface(root: HTMLElement, options: HashIndexSurfaceOpti
     return { cell, value }
   })
 
+  const motion = createItemMotion(boardWrap)
+  const contents = [...cells.map(({ value }) => value), ...chainSlots.flat()]
+  for (const item of contents) item.dataset.motionItem = ""
+  function trackChanges() {
+    const before = contents.map((item) => item.textContent)
+    return () =>
+      contents.forEach((item, index) => {
+        if (item.textContent !== before[index]) motion.enter(item)
+      })
+  }
+
   return {
     shell,
     operation,
@@ -150,6 +162,7 @@ function createHashIndexSurface(root: HTMLElement, options: HashIndexSurfaceOpti
     chainSlots,
     chainColumns,
     cells,
+    trackChanges,
   }
 }
 
@@ -183,6 +196,7 @@ function mountHashTable(
   let tokenY = 0
   let tokenWidth = 0
   let tokenHeight = 0
+  let landingBox: HTMLElement | null = null
   let destroyed = false
 
   const label =
@@ -209,6 +223,7 @@ function mountHashTable(
     chainSlots,
     chainColumns,
     cells,
+    trackChanges,
   } = createHashIndexSurface(root, {
     id: content === "map" ? "hash-map" : "hash-set",
     label,
@@ -221,6 +236,19 @@ function mountHashTable(
     calculation: initialCalculation,
   })
 
+  shell.legend(
+    [
+      { label: "Current Cell", mark: "hash-current", shape: "box" as const },
+      { label: "Probed", mark: "hash-visited", shape: "box" as const },
+      ...(config.strategy === "closed-addressing"
+        ? []
+        : [{ label: "Collision", mark: "hash-collision", shape: "box" as const }]),
+      ...(config.strategy === "open-addressing"
+        ? [{ label: "Tombstone", mark: "hash-tombstone", shape: "box" as const }]
+        : []),
+    ],
+    `${label} state legend`,
+  )
   const keyInput = shell.input(content === "map" ? "Hash map key" : "Hash set key", "Key", 12)
   keyInput.type = "number"
   keyInput.setAttribute("inputmode", "numeric")
@@ -297,7 +325,8 @@ function mountHashTable(
     })
   }
 
-  function paint() {
+  function paint(fade = false) {
+    const settle = fade ? trackChanges() : null
     paintChains()
     cells.forEach(({ cell, value }, index) => {
       const entry = config.strategy === "closed-addressing" ? null : slots[index]
@@ -345,6 +374,7 @@ function mountHashTable(
               : `cell ${index}, empty`,
       )
     })
+    settle?.()
   }
 
   function lock(value: boolean) {
@@ -386,6 +416,10 @@ function mountHashTable(
       "--steptrace-token-y",
       "--steptrace-token-width",
       "--steptrace-token-height",
+      "--steptrace-token-margin-inline",
+      "--steptrace-token-margin-block",
+      "--steptrace-token-radius",
+      "--steptrace-token-font",
     ])
       token.style.removeProperty(property)
   }
@@ -394,9 +428,10 @@ function mountHashTable(
     node: HTMLElement,
     keyframes: Keyframe[],
     duration: number,
+    fill: FillMode = "none",
   ): Animation | null {
     return typeof node.animate === "function"
-      ? node.animate(keyframes, { duration, easing: "cubic-bezier(.2,.8,.2,1)" })
+      ? node.animate(keyframes, { duration, easing: "cubic-bezier(.16,1,.3,1)", fill })
       : null
   }
 
@@ -476,41 +511,110 @@ function mountHashTable(
     })
   }
 
-  function arriveToken(target: HTMLElement, tokenOrigin: DOMRect, done: () => void) {
-    const next = tokenFrame(target, tokenOrigin)
-    const fromWidth = tokenWidth || tokenOrigin.width
-    const fromHeight = tokenHeight || tokenOrigin.height
+  // A put reshapes the token into its landing box on the way to the index
+  // cell, probes as the entry it will become, then settles into that box.
+  function shapeStep(
+    anchor: HTMLElement,
+    landing: HTMLElement,
+    kind: "cell" | "chain",
+    tokenOrigin: DOMRect,
+    step: { morph: boolean; land: boolean },
+    duration: number,
+    done: () => void,
+  ) {
+    const size = landing.getBoundingClientRect()
+    const anchorRect = anchor.getBoundingClientRect()
+    const next = {
+      x: anchorRect.left + anchorRect.width / 2 - tokenOrigin.left - size.width / 2,
+      y: anchorRect.top + anchorRect.height / 2 - tokenOrigin.top - size.height / 2,
+    }
+    const current = getComputedStyle(token)
+    const paintFrom = {
+      borderColor: current.borderTopColor,
+      backgroundColor: current.backgroundColor,
+      boxShadow: current.boxShadow,
+      borderRadius: current.borderRadius,
+      fontSize: current.fontSize,
+    }
+    const target = getComputedStyle(landing)
+    // Negative trailing margins keep the token's layout footprint fixed while
+    // its box changes size, so the operation row never reflows mid-flight.
+    const box = (x: number, y: number, width: number, height: number) => ({
+      transform: `translate3d(${x}px, ${y}px, 0)`,
+      width: `${width}px`,
+      height: `${height}px`,
+      marginInlineEnd: `${tokenOrigin.width - width}px`,
+      marginBlockEnd: `${tokenOrigin.height - height}px`,
+    })
+    const nextBox = box(next.x, next.y, size.width, size.height)
     setTokenPosition(next.x, next.y)
-    token.style.setProperty("--steptrace-token-width", `${next.width}px`)
-    token.style.setProperty("--steptrace-token-height", `${next.height}px`)
-    token.dataset.motion = "arrival"
-    const geometry = nativeAnimation(
-      token,
-      [
-        {
-          transform: `translate3d(${tokenX}px, ${tokenY}px, 0)`,
-          width: `${fromWidth}px`,
-          height: `${fromHeight}px`,
-          opacity: 0.92,
-        },
-        {
-          transform: `translate3d(${next.x}px, ${next.y}px, 0)`,
-          width: `${next.width}px`,
-          height: `${next.height}px`,
-          opacity: 0.78,
-        },
-      ],
-      FINISH_MS,
-    )
-    const inlineFade = nativeAnimation(tokenInline, [{ opacity: 1 }, { opacity: 0 }], FINISH_MS)
-    const storedFade = nativeAnimation(tokenStored, [{ opacity: 0 }, { opacity: 1 }], FINISH_MS)
-    waitForMotion([geometry, inlineFade, storedFade], FINISH_MS, () => {
+    token.style.setProperty("--steptrace-token-width", nextBox.width)
+    token.style.setProperty("--steptrace-token-height", nextBox.height)
+    token.style.setProperty("--steptrace-token-margin-inline", nextBox.marginInlineEnd)
+    token.style.setProperty("--steptrace-token-margin-block", nextBox.marginBlockEnd)
+    token.style.setProperty("--steptrace-token-radius", target.borderRadius)
+    token.style.setProperty("--steptrace-token-font", target.fontSize)
+    token.dataset.motion = "shaped"
+    token.dataset.morph = kind
+    const shaped = getComputedStyle(token)
+    const paintTo = step.land
+      ? {
+          borderColor:
+            parseFloat(target.borderTopWidth) > 0 ? target.borderTopColor : "transparent",
+          backgroundColor: target.backgroundColor,
+          boxShadow: "none",
+        }
+      : {
+          borderColor: shaped.borderTopColor,
+          backgroundColor: shaped.backgroundColor,
+          boxShadow: shaped.boxShadow,
+        }
+    const animations = [
+      nativeAnimation(
+        token,
+        [
+          { ...box(tokenX, tokenY, tokenWidth, tokenHeight), ...paintFrom },
+          {
+            ...nextBox,
+            ...paintTo,
+            borderRadius: target.borderRadius,
+            fontSize: target.fontSize,
+          },
+        ],
+        duration,
+        step.land ? "forwards" : "none",
+      ),
+      ...(step.morph
+        ? [
+            nativeAnimation(
+              tokenInline,
+              [{ opacity: 1 }, { opacity: 0, offset: 0.45 }, { opacity: 0 }],
+              duration,
+            ),
+            nativeAnimation(
+              tokenStored,
+              [{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }],
+              duration,
+            ),
+          ]
+        : []),
+    ]
+    waitForMotion(animations, duration, () => {
       tokenX = next.x
       tokenY = next.y
-      tokenWidth = next.width
-      tokenHeight = next.height
+      tokenWidth = size.width
+      tokenHeight = size.height
+      if (step.land) {
+        releaseLanding()
+        for (const animation of animations) animation?.cancel()
+      }
       done()
     })
+  }
+
+  function releaseLanding() {
+    if (landingBox) delete landingBox.dataset.landing
+    landingBox = null
   }
 
   function finishEffect(
@@ -549,6 +653,7 @@ function mountHashTable(
     tokenWidth = 0
     tokenHeight = 0
     clearTokenMotionStyles()
+    delete token.dataset.morph
     token.dataset.motion = hidden ? "handoff" : "idle"
   }
 
@@ -565,6 +670,7 @@ function mountHashTable(
     motionTimer = null
     for (const animation of activeAnimations) animation.cancel()
     activeAnimations = []
+    releaseLanding()
     settleToken()
   }
 
@@ -652,10 +758,31 @@ function mountHashTable(
         : plan.target != null
           ? cells[plan.target].value
           : null
+    const landing = plan.finish === "put" ? destination() : null
+    const kind = plan.chainTarget ? "chain" : "cell"
+    const anchorFor = (index: number) => (kind === "cell" ? cells[index].value : cells[index].cell)
     const finish = () => {
       const target = destination()
-      if (plan.finish === "put" && target) {
-        arriveToken(target, tokenOrigin, () => finishPlan(plan, tokenOrigin, false, true))
+      if (landing) {
+        if (plan.target != null && !plan.chainTarget) {
+          activePath = plan.path
+          selected = plan.target
+        }
+        landingBox = landing
+        landing.dataset.landing = "pending"
+        plan.commit?.()
+        plan.commit = undefined
+        paint()
+        const morph = probePath.length === 0
+        shapeStep(
+          landing,
+          landing,
+          kind,
+          tokenOrigin,
+          { morph, land: true },
+          morph ? MORPH_MS : HOP_MS,
+          () => finishPlan(plan, tokenOrigin, false, true),
+        )
         return
       }
       if (plan.finish === "search-hit" && target) {
@@ -686,22 +813,33 @@ function mountHashTable(
       }
       finishPlan(plan, tokenOrigin)
     }
-    const probePath = plan.finish === "put" ? plan.path.slice(0, -1) : plan.path
+    const probePath =
+      plan.finish === "put" && !plan.chainTarget && plan.path.at(-1) === plan.target
+        ? plan.path.slice(0, -1)
+        : plan.path
     const advance = () => {
       activePath = probePath.slice(0, hop + 1)
       selected = probePath[hop] ?? plan.target
       paint()
-      moveToken(
-        selected == null ? null : cells[selected].cell,
-        "travel",
-        HOP_MS,
-        tokenOrigin,
-        () => {
-          hop++
-          if (hop < probePath.length) advance()
-          else finish()
-        },
-      )
+      const next = () => {
+        hop++
+        if (hop < probePath.length) advance()
+        else finish()
+      }
+      if (landing && selected != null) {
+        const morph = hop === 0
+        shapeStep(
+          anchorFor(selected),
+          landing,
+          kind,
+          tokenOrigin,
+          { morph, land: false },
+          morph ? MORPH_MS : HOP_MS,
+          next,
+        )
+        return
+      }
+      moveToken(selected == null ? null : cells[selected].cell, "travel", HOP_MS, tokenOrigin, next)
     }
     if (probePath.length) advance()
     else {
@@ -1102,7 +1240,7 @@ function mountHashTable(
       content === "map"
         ? `${label[0].toUpperCase()}${label.slice(1)} table reset to its seeded entries.`
         : "Hash set reset."
-    paint()
+    paint(true)
   }
 
   shell.listen(put, "click", onPut)
@@ -1146,9 +1284,8 @@ export function mountBloomFilter(root: HTMLElement, _config: BloomFilterConfig):
   let previousGeneratedValue: string | null = null
   let destroyed = false
   const initialCalculation = "three hashes select bits in the 10-bit array"
-  const { shell, operation, token, tokenInline, calculation, cells } = createHashIndexSurface(
-    root,
-    {
+  const { shell, operation, token, tokenInline, calculation, cells, trackChanges } =
+    createHashIndexSurface(root, {
       id: "bloom-filter",
       label: "Bloom filter",
       ariaLabel: "Interactive 10-bit Bloom filter",
@@ -1156,9 +1293,16 @@ export function mountBloomFilter(root: HTMLElement, _config: BloomFilterConfig):
       size: 10,
       tokenText: "item",
       calculation: initialCalculation,
-    },
-  )
+    })
 
+  shell.legend(
+    [
+      { label: "Current Hash", mark: "hash-current", shape: "box" },
+      { label: "Checked Bit", mark: "hash-visited", shape: "box" },
+      { label: "Set Bit", mark: "hash-filled", shape: "box" },
+    ],
+    "Bloom filter state legend",
+  )
   const valueInput = shell.input("Bloom filter value", "Value", 16)
   const add = shell.button("Add", true)
   const query = shell.button("Query")
@@ -1172,13 +1316,15 @@ export function mountBloomFilter(root: HTMLElement, _config: BloomFilterConfig):
   shell.controls.append(fields, actions)
   const interactive = [valueInput, add, query, reset]
 
-  function paint() {
+  function paint(fade = false) {
+    const settle = fade ? trackChanges() : null
     cells.forEach(({ cell, value }, index) => {
       value.textContent = bits[index] ? "1" : "0"
       cell.dataset.empty = bits[index] ? "0" : "1"
       cell.dataset.probe = selected === index ? "current" : visited.includes(index) ? "visited" : ""
       cell.setAttribute("aria-label", `bit ${index}, ${bits[index] ? "set to 1" : "set to 0"}`)
     })
+    settle?.()
   }
 
   function lock(value: boolean) {
@@ -1237,7 +1383,7 @@ export function mountBloomFilter(root: HTMLElement, _config: BloomFilterConfig):
       selected = index
       visited = [...positions.slice(0, step + 1)]
       if (kind === "add") bits[index] = true
-      paint()
+      paint(true)
 
       const completeStep = () => {
         if (destroyed) return
@@ -1268,7 +1414,7 @@ export function mountBloomFilter(root: HTMLElement, _config: BloomFilterConfig):
     delete operation.dataset.outcome
     lock(false)
     shell.status.textContent = "Bloom filter reset."
-    paint()
+    paint(true)
   }
 
   shell.listen(add, "click", () => run("add"))

@@ -16,7 +16,7 @@ The **ordering invariant** applies at every node: all keys in the left subtree a
 
 **Core shape:** keys → nodes with `left`/`right` ordered smaller/larger → each comparison discards one subtree
 
-Inserting the prefilled `80` adds a deeper right branch to the balanced seven-key start. Further increasing keys stretch the same branch: order remains valid, but nothing repairs the height.
+Inserting `80` into the balanced seven-key tree adds a fourth level below `70`. Further increasing keys stretch the same right branch: order remains valid, but nothing repairs the height.
 
 %% tabs %%
 
@@ -313,6 +313,7 @@ No delete case repairs the overall shape. The base structure preserves order and
 >     return node;
 > }
 > ```
+>
 > `Find` is iterative so a degenerate chain of a million nodes cannot overflow the stack. The recursive `Insert`/`Delete` are safe only because production keys go into a balanced variant. .NET ships no plain BST — `SortedSet<T>` and `SortedDictionary<TKey, TValue>` are red-black trees.
 
 # Comparison

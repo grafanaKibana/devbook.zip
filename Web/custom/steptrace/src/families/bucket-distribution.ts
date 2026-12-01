@@ -313,10 +313,6 @@ function tokenLabel(value: number) {
   return Number.isInteger(value) ? String(value) : value.toFixed(2)
 }
 
-function bucketColumnCount(itemCount: number) {
-  return Math.min(3, Math.max(1, Math.ceil(itemCount / 3)))
-}
-
 export function makeBucketDistributionView(frames: readonly BucketDistributionFrame[]) {
   const first = frames[0]
   const original = first.source.slice().sort((a, b) => a.origin - b.origin)
@@ -365,9 +361,9 @@ export function makeBucketDistributionView(frames: readonly BucketDistributionFr
   )
   const legend = makeLegend(
     [
-      { label: "Active Bucket", color: "var(--_blue)" },
-      { label: "Local Comparison", color: "var(--_blue)" },
-      { label: "Gathered Output", color: "var(--_green)" },
+      { label: "Active Bucket", mark: "distribution-active", shape: "box" },
+      { label: "Local Comparison", mark: "distribution-compare", shape: "box" },
+      { label: "Gathered Output", mark: "distribution-gather", shape: "box" },
     ],
     "Distribution state legend",
     "steptrace__distribution-legend",
@@ -391,7 +387,6 @@ export function makeBucketDistributionView(frames: readonly BucketDistributionFr
     lanes.forEach(({ lane, body, bucketIndex }) => {
       const bucket = frame.buckets[bucketIndex]
       body.textContent = ""
-      body.style.setProperty("--_bucket-columns", String(bucketColumnCount(bucket.length)))
       bucket.forEach((token, itemIndex) => {
         const chip = el("span", "steptrace__distribution-token")
         chip.textContent = labels[token.origin] ?? tokenLabel(token.value)

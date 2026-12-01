@@ -79,6 +79,8 @@ import { linearSearch } from "./linear-search"
 import { linkedList } from "./linked-list"
 import { lruCache } from "./lru-cache"
 import { leftistHeap } from "./leftist-heap"
+import { quadtree } from "./quadtree"
+import { geohash } from "./geohash"
 import { mergeSort } from "./merge-sort"
 import { mergeSortTree } from "./merge-sort-tree"
 import { mergeIntervals } from "./merge-intervals"
@@ -107,6 +109,7 @@ import { skewHeap } from "./skew-heap"
 import { topologicalSort } from "./topological-sort"
 import { topKElements } from "./top-k-elements"
 import { stronglyConnectedComponents } from "./strongly-connected-components"
+import { dagCheck } from "./dag-check"
 import { trie } from "./trie"
 import { twoPointers } from "./two-pointers"
 import { twoHeaps } from "./two-heaps"
@@ -164,6 +167,7 @@ export const builtInAlgorithms = [
   kruskal,
   maximumFlow,
   stronglyConnectedComponents,
+  dagCheck,
   familyAdapter(bubbleSort, legacyArraySortFamily),
   cocktailShakerSort,
   gnomeSort,
@@ -242,6 +246,8 @@ export const interactiveStructures = [
   hashMap,
   hashSet,
   leftistHeap,
+  quadtree,
+  geohash,
   linkedList,
   lruCache,
   queue,

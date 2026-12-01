@@ -211,6 +211,7 @@ Where it breaks is balance. Randomising insertion order gives only the expected 
 >   B -->|eq| A2["a"]
 >   A2 -->|eq| T2["t ✓ bat"]
 > ```
+>
 > `eq` links (vertical) advance one character. `lo`/`hi` links stay at the same position and order the alternatives. `car` sits in the `lo` subtree of the `t` node because `r < t` at position 2. `cup` branches to `hi` at position 1 because `u > a`.
 
 > [!EXAMPLE]- C# implementation
@@ -263,6 +264,7 @@ Where it breaks is balance. Randomising insertion order gives only the expected 
 >     }
 > }
 > ```
+>
 > Only the `else` branch — a matched character with more key remaining — recurses on `Eq` and advances `d`. `Contains` and `StartsWith` share the same walk. `Contains` also demands the terminal node's `IsEnd` flag.
 
 # Comparison

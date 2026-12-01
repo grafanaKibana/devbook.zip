@@ -27,6 +27,12 @@ group into five-bit values → base-32 geohash
 
 A shared prefix means two points occupy the same cell at that precision. The converse is false: physically adjacent points can sit on opposite sides of a cell boundary and share no useful prefix.
 
+```steptrace
+{"algorithm":"geohash"}
+```
+
+The Royal Observatory at `(-0.0015, 51.4778)` encodes to `gcpuz`. Its first bit is `0` because the longitude falls just below the midpoint `0`, so the point lands in the western half of the world. The adjacent five-character cell to the east lies on the other side of the prime meridian and encodes to `u10hb`, sharing no prefix with `gcpuz` even though the two cells touch.
+
 A radius query therefore has two phases:
 
 1. **Generate candidates.** Choose a precision whose cell size is near the query radius, cover the center and neighboring cells that intersect the search shape, then scan each prefix or numeric score range.

@@ -1,4 +1,5 @@
-import { el, makeLegend, setStatus, statusEl, successMarker } from "../render"
+import { GRAPH_NODE_RADIUS_PX, observeFixedSvgNodes, setGraphNodeLabel } from "../graph-node"
+import { el, makeLegend, setStatus, statusEl } from "../render"
 import type { StepTraceConfig, StepTraceView, VisualFamily } from "../types"
 
 export type PrefixCharacterOperation = "insert" | "prefix" | "search" | "build failures" | "scan"
@@ -97,7 +98,14 @@ function layoutNodes(
     }
   }
   visitDepth("root")
-  const leaves = [...labels.keys()].filter((id) => (children.get(id)?.length || 0) === 0)
+  // Leaves in depth-first order keep each subtree contiguous, so parents never cross.
+  const leaves: string[] = []
+  const collectLeaves = (id: string) => {
+    const next = children.get(id) || []
+    if (!next.length) leaves.push(id)
+    for (const child of next) collectLeaves(child)
+  }
+  collectLeaves("root")
   const leafStep = leaves.length > 1 ? 270 / (leaves.length - 1) : 0
   const leafX = new Map(leaves.map((id, index) => [id, 35 + index * leafStep]))
   const xFor = (id: string): number => {
@@ -375,6 +383,7 @@ export function makePrefixCharacterView(
     string,
     { element: SVGGeometryElement; role: SVGTextElement | null }
   >()
+  const edgeGeometry: Array<(inset: number) => void> = []
   for (const edge of topology.edges) {
     const from = positions.get(edge.from)!
     const to = positions.get(edge.to)!
@@ -389,19 +398,23 @@ export function makePrefixCharacterView(
         x: (from.x + to.x) / 2 + bend,
         y: (from.y + to.y) / 2,
       }
-      const start = insetPoint(from, control, 18)
-      const end = insetPoint(to, control, 18)
-      element.setAttribute(
-        "d",
-        `M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`,
-      )
+      edgeGeometry.push((inset) => {
+        const start = insetPoint(from, control, inset)
+        const end = insetPoint(to, control, inset)
+        element.setAttribute(
+          "d",
+          `M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`,
+        )
+      })
     } else {
-      const start = insetPoint(from, to, 18)
-      const end = insetPoint(to, from, 18)
-      element.setAttribute("x1", String(start.x))
-      element.setAttribute("y1", String(start.y))
-      element.setAttribute("x2", String(end.x))
-      element.setAttribute("y2", String(end.y))
+      edgeGeometry.push((inset) => {
+        const start = insetPoint(from, to, inset)
+        const end = insetPoint(to, from, inset)
+        element.setAttribute("x1", String(start.x))
+        element.setAttribute("y1", String(start.y))
+        element.setAttribute("x2", String(end.x))
+        element.setAttribute("y2", String(end.y))
+      })
     }
     element.setAttribute("aria-hidden", "true")
     element.setAttribute("focusable", "false")
@@ -418,54 +431,46 @@ export function makePrefixCharacterView(
     edgeElements.set(edge.id, { element, role })
   }
 
-  const nodeElements = new Map<string, { group: SVGGElement; terminal: SVGSVGElement }>()
+  const nodeElements = new Map<string, { group: SVGGElement }>()
   for (const node of topology.nodes) {
     const group = document.createElementNS(SVGNS, "g")
     const circle = document.createElementNS(SVGNS, "circle")
     const label = document.createElementNS(SVGNS, "text")
-    const terminal = successMarker("steptrace__prefix-terminal")
     group.setAttribute("class", "steptrace__prefix-node")
     group.setAttribute("transform", `translate(${node.x} ${node.y})`)
     group.setAttribute("aria-hidden", "true")
     group.setAttribute("focusable", "false")
-    circle.setAttribute("r", "18")
+    circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX))
     label.setAttribute("text-anchor", "middle")
     label.setAttribute("dominant-baseline", "central")
-    label.setAttribute("dy", "0.04em")
-    label.textContent = node.label
-    terminal.setAttribute("x", "10")
-    terminal.setAttribute("y", "-22")
-    terminal.setAttribute("width", "13.2")
-    terminal.setAttribute("height", "13.2")
-    group.append(circle, label, terminal)
+    setGraphNodeLabel(label, node.id === "root" ? "" : node.label)
+    group.append(circle, label)
+    if (node.id === "root") {
+      const rootLabel = document.createElementNS(SVGNS, "text")
+      rootLabel.setAttribute("class", "steptrace__prefix-root-label")
+      rootLabel.setAttribute("x", String(GRAPH_NODE_RADIUS_PX + 6))
+      rootLabel.setAttribute("dominant-baseline", "central")
+      rootLabel.textContent = node.label
+      group.append(rootLabel)
+    }
     svg.append(group)
-    nodeElements.set(node.id, { group, terminal })
+    nodeElements.set(node.id, { group })
   }
   root.append(textRow, svg)
+  const geometry = observeFixedSvgNodes(
+    svg,
+    topology.nodes.map((node) => ({ element: nodeElements.get(node.id)!.group, point: node })),
+    (unitsPerCssPixel) => {
+      svg.style.setProperty("--_prefix-text-scale", String(unitsPerCssPixel))
+      for (const apply of edgeGeometry) apply(GRAPH_NODE_RADIUS_PX * unitsPerCssPixel)
+    },
+  )
 
   const legend = makeLegend(
     [
-      {
-        state: "active",
-        label: "Active Path",
-        swatchClass: "steptrace__swatch steptrace__prefix-swatch",
-      },
-      {
-        state: "reused",
-        label: "Reused Edge",
-        swatchClass: "steptrace__swatch steptrace__prefix-swatch",
-      },
-      {
-        state: "created",
-        label: "New Node",
-        swatchClass: "steptrace__swatch steptrace__prefix-swatch",
-      },
-      {
-        state: "terminal",
-        label: "Terminal Key",
-        swatchClass: "steptrace__swatch steptrace__prefix-swatch",
-        marker: successMarker(),
-      },
+      { label: "Active Path", mark: "prefix-active", shape: "dot" },
+      { label: "New Node", mark: "prefix-created", shape: "dot" },
+      { label: "Terminal Key", mark: "prefix-terminal", shape: "dot" },
     ],
     "Prefix character state legend",
   )
@@ -510,7 +515,7 @@ export function makePrefixCharacterView(
               : terminals.has(node.id)
                 ? "terminal"
                 : "settled"
-      elements.terminal.dataset.visible = terminals.has(node.id) ? "1" : "0"
+      elements.group.dataset.terminal = terminals.has(node.id) ? "1" : "0"
     }
     for (const edge of topology.edges) {
       const elements = edgeElements.get(edge.id)!
@@ -523,7 +528,8 @@ export function makePrefixCharacterView(
             ? "active"
             : "settled"
       elements.element.dataset.vis = visibleEdges.has(edge.id) ? "1" : "0"
-      elements.element.dataset.state = frame.type === "fallback" ? "fallback" : state
+      elements.element.dataset.state =
+        frame.type === "fallback" && frame.activeEdge === edge.id ? "fallback" : state
       if (elements.role) {
         elements.role.dataset.vis = visibleEdges.has(edge.id) ? "1" : "0"
         elements.role.dataset.state = state
@@ -571,6 +577,7 @@ export function makePrefixCharacterView(
     stableStage: true,
     paint,
     watch,
+    destroy: geometry.destroy,
   }
 }
 

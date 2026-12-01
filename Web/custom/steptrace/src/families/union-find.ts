@@ -1,6 +1,8 @@
+import { GRAPH_EDGE_ARROW_GAP_PX, GRAPH_NODE_RADIUS_PX } from "../graph-node"
 import { el } from "../render"
 import type { MountHandle } from "../types"
 import { createIndexedBoard, createStructureShell } from "./interactive-structure"
+import { createTreeView } from "./tree-view"
 
 export interface UnionFindConfig {
   size: number
@@ -8,10 +10,10 @@ export interface UnionFindConfig {
 
 const SVG_NS = "http://www.w3.org/2000/svg"
 const WIDTH = 700
-const HEIGHT = 220
-const TOP = 34
-const LEVEL_GAP = 66
-const NODE_RADIUS = 18
+const HEIGHT = 208
+const INSET = GRAPH_NODE_RADIUS_PX + 8
+const ROOT_LABEL_Y = -(GRAPH_NODE_RADIUS_PX + 10)
+const TOP = INSET - ROOT_LABEL_Y
 let markerSerial = 0
 
 function svgElement<K extends keyof SVGElementTagNameMap>(
@@ -37,6 +39,8 @@ export function mountUnionFind(root: HTMLElement, config: UnionFindConfig): Moun
   let highlighted = new Set<number>()
   let activeRoot: number | null = null
   let layoutWidth = WIDTH
+  let layoutHeight = HEIGHT
+  const levels = Math.floor(Math.log2(config.size)) + 1
 
   const forest = el("section", "steptrace__union-find-forest")
   forest.setAttribute("aria-label", "Disjoint-set parent forest")
@@ -50,43 +54,41 @@ export function mountUnionFind(root: HTMLElement, config: UnionFindConfig): Moun
   const marker = svgElement("marker", {
     id: markerId,
     viewBox: "0 0 6 6",
-    refX: 5,
+    refX: 6,
     refY: 3,
-    markerWidth: 6,
-    markerHeight: 6,
-    orient: "auto",
+    markerWidth: 5,
+    markerHeight: 5,
+    markerUnits: "strokeWidth",
+    orient: "auto-start-reverse",
   })
-  marker.append(svgElement("path", { d: "M 0 0 L 6 3 L 0 6 Z" }))
+  marker.append(
+    svgElement("path", { class: "steptrace__union-find-arrow", d: "M 0 0 L 6 3 L 0 6 Z" }),
+  )
   const defs = svgElement("defs")
   defs.append(marker)
-  const edges = svgElement("g", { class: "steptrace__union-find-edges" })
-  const nodes = svgElement("g", { class: "steptrace__union-find-nodes" })
-  svg.append(defs, edges, nodes)
+  svg.append(defs)
   forest.append(svg)
-
-  const edgeNodes = Array.from({ length: config.size }, () => {
-    const edge = svgElement("path", {
-      class: "steptrace__union-find-edge",
-      "marker-end": `url(#${markerId})`,
-    })
-    edges.append(edge)
-    return edge
-  })
-  const nodeNodes = Array.from({ length: config.size }, (_, index) => {
-    const group = svgElement("g", { class: "steptrace__union-find-node" })
-    const circle = svgElement("circle", { r: NODE_RADIUS })
-    const value = svgElement("text", { "text-anchor": "middle", "dominant-baseline": "central" })
-    const rootLabel = svgElement("text", {
-      class: "steptrace__union-find-root-label",
-      x: 0,
-      y: 31,
-      "text-anchor": "middle",
-    })
-    value.textContent = String(index)
-    rootLabel.textContent = "root"
-    group.append(circle, value, rootLabel)
-    nodes.append(group)
-    return { group, rootLabel }
+  const view = createTreeView(svg, {
+    nodeClass: "steptrace__union-find-node",
+    edgeClass: "steptrace__union-find-edge",
+    targetGap: GRAPH_EDGE_ARROW_GAP_PX,
+    reducedMotion: () => shell.reducedMotion(),
+    build({ group }) {
+      const rootLabel = svgElement("text", {
+        class: "steptrace__node-meta steptrace__union-find-root-label",
+        x: 0,
+        y: ROOT_LABEL_Y,
+        "text-anchor": "middle",
+        "dominant-baseline": "central",
+      })
+      rootLabel.textContent = "root"
+      group.append(rootLabel)
+    },
+    update({ group }, node) {
+      group
+        .querySelector(".steptrace__union-find-root-label")
+        ?.toggleAttribute("hidden", node.data?.root !== "true")
+    },
   })
 
   const parentLabel = el("div", "steptrace__rail-label steptrace__union-find-parent-label")
@@ -94,6 +96,19 @@ export function mountUnionFind(root: HTMLElement, config: UnionFindConfig): Moun
   const parentWrap = el("div", "steptrace__union-find-parent")
   const parentBoard = createIndexedBoard(parentWrap, config.size, "Parent index for each element")
   shell.stage.append(forest, parentLabel, parentWrap)
+  const rootMark = el("span")
+  rootMark.textContent = "R"
+  shell.legend(
+    [
+      { label: "Find Path", mark: "union-find-path", shape: "line" },
+      {
+        label: "Representative",
+        swatchClass: "steptrace__union-find-root-swatch",
+        marker: rootMark,
+      },
+    ],
+    "Union-find state legend",
+  )
 
   const values = Array.from({ length: config.size }, (_, index) => String(index))
   const first = shell.select("First element", "Element A", values, "0")
@@ -139,10 +154,11 @@ export function mountUnionFind(root: HTMLElement, config: UnionFindConfig): Moun
     const gap = 0.45
     const total = roots.reduce((sum, root) => sum + measure(root), 0) + gap * (roots.length - 1)
     const positions = Array.from({ length: config.size }, () => ({ x: 0, y: 0 }))
+    const levelGap = levels > 1 ? (layoutHeight - TOP - INSET) / (levels - 1) : 0
     const place = (node: number, start: number, depth: number) => {
       positions[node] = {
-        x: 35 + ((start + widths[node] / 2) / total) * (layoutWidth - 70),
-        y: TOP + depth * LEVEL_GAP,
+        x: INSET + ((start + widths[node] / 2) / total) * (layoutWidth - 2 * INSET),
+        y: TOP + depth * levelGap,
       }
       let cursor = start
       for (const child of children[node]) {
@@ -161,48 +177,43 @@ export function mountUnionFind(root: HTMLElement, config: UnionFindConfig): Moun
   function paint(message = "") {
     const { positions, roots } = layout()
     const selected = new Set([Number(first.value), Number(second.value)])
-    nodeNodes.forEach(({ group, rootLabel }, index) => {
-      const position = positions[index]
-      const root = rootOf(index)
-      group.setAttribute("transform", `translate(${position.x} ${position.y})`)
-      group.dataset.root = String(parent[index] === index)
-      group.dataset.active = String(highlighted.has(index))
-      group.dataset.selected = String(selected.has(index))
-      group.dataset.representative = String(activeRoot === index)
-      group.style.setProperty("--steptrace-uf-set", `var(--steptrace-uf-set-${root})`)
-      group.setAttribute(
-        "aria-label",
-        `element ${index}, parent ${parent[index]}, representative ${root}${
+    view.render(
+      positions.map((position, index) => ({
+        key: String(index),
+        x: position.x,
+        y: position.y,
+        label: String(index),
+        ariaLabel: `element ${index}, parent ${parent[index]}, representative ${rootOf(index)}${
           parent[index] === index ? ", root" : ""
         }`,
-      )
-      rootLabel.toggleAttribute("hidden", parent[index] !== index)
-
-      const edge = edgeNodes[index]
-      if (parent[index] === index) {
-        edge.toggleAttribute("hidden", true)
-        return
-      }
-      const target = positions[parent[index]]
-      const dx = target.x - position.x
-      const dy = target.y - position.y
-      const distance = Math.hypot(dx, dy)
-      const startX = position.x + (dx * NODE_RADIUS) / distance
-      const startY = position.y + (dy * NODE_RADIUS) / distance
-      const endX = target.x - (dx * (NODE_RADIUS + 5)) / distance
-      const endY = target.y - (dy * (NODE_RADIUS + 5)) / distance
-      edge.toggleAttribute("hidden", false)
-      edge.dataset.active = String(highlighted.has(index))
-      edge.setAttribute(
-        "d",
-        `M ${startX} ${startY} C ${startX} ${(startY + endY) / 2}, ${endX} ${(startY + endY) / 2}, ${endX} ${endY}`,
-      )
-    })
+        data: {
+          root: String(parent[index] === index),
+          active: String(highlighted.has(index)),
+          selected: String(selected.has(index)),
+          representative: String(activeRoot === index),
+          set: String(rootOf(index)),
+        },
+      })),
+      parent.flatMap((target, index) =>
+        target === index
+          ? []
+          : [
+              {
+                key: String(index),
+                from: String(index),
+                to: String(target),
+                data: { path: String(highlighted.has(index)) },
+              },
+            ],
+      ),
+    )
+    for (const edge of svg.querySelectorAll(".steptrace__union-find-edge"))
+      edge.setAttribute("marker-end", `url(#${markerId})`)
     parentBoard.paint(
       parent.map((value, index) => ({
         value: String(value),
-        active: parent[index] === index,
-        changed: highlighted.has(index),
+        active: highlighted.has(index),
+        changed: activeRoot === index,
         ariaLabel: `element ${index}, parent ${value}`,
       })),
     )
@@ -286,12 +297,14 @@ export function mountUnionFind(root: HTMLElement, config: UnionFindConfig): Moun
   shell.listen(second, "change", (() => paint()) as EventListener)
   paint()
   const syncWidth = () => {
-    const measured = Math.round(forest.getBoundingClientRect().width)
-    if (measured <= 0) return
-    const next = Math.max(320, Math.min(WIDTH, measured))
-    if (next === layoutWidth) return
-    layoutWidth = next
-    svg.setAttribute("viewBox", `0 0 ${layoutWidth} ${HEIGHT}`)
+    const box = svg.getBoundingClientRect()
+    const width = Math.round(box.width)
+    const height = Math.round(box.height)
+    if (width <= 0 || height <= 0) return
+    if (width === layoutWidth && height === layoutHeight) return
+    layoutWidth = width
+    layoutHeight = height
+    svg.setAttribute("viewBox", `0 0 ${layoutWidth} ${layoutHeight}`)
     paint()
   }
   const observer =
@@ -302,6 +315,7 @@ export function mountUnionFind(root: HTMLElement, config: UnionFindConfig): Moun
   return {
     destroy() {
       observer?.disconnect()
+      view.destroy()
       handle.destroy()
     },
   }

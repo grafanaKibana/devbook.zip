@@ -1,6 +1,11 @@
 import { el } from "../render"
 import type { MountHandle } from "../types"
-import { createIndexedBoard, createStructureShell, onEnter } from "./interactive-structure"
+import {
+  createIndexedBoard,
+  createItemMotion,
+  createStructureShell,
+  onEnter,
+} from "./interactive-structure"
 
 export interface FenwickTreeConfig {
   values: number[]
@@ -35,6 +40,7 @@ function createRangeBlock(
   head.textContent = headText
   const operation = el("span", "steptrace__range-block-op")
   const value = el("strong", "steptrace__range-block-value")
+  value.dataset.motionItem = ""
   const range = el("span", "steptrace__range-block-range")
   range.textContent = start === end ? `[${start}]` : `[${start}..${end}]`
   block.append(head, operation, value, range)
@@ -42,9 +48,17 @@ function createRangeBlock(
   return { block, operation, value }
 }
 
-function paintRangeBlock(target: RangeBlock, value: number, role: BlockRole) {
+function paintRangeBlock(
+  target: RangeBlock,
+  value: number,
+  role: BlockRole,
+  reducedMotion: boolean,
+) {
   target.block.dataset.role = role
-  target.value.textContent = String(value)
+  const text = String(value)
+  const written = target.value.textContent !== "" && target.value.textContent !== text
+  target.value.textContent = text
+  if (written && !reducedMotion) createItemMotion(target.block).enter(target.value)
   target.operation.textContent =
     role === "update"
       ? "U"
@@ -146,6 +160,15 @@ export function mountFenwickTree(root: HTMLElement, config: FenwickTreeConfig): 
   const valuesWrap = el("div", "steptrace__fenwick-values")
   const valuesBoard = createIndexedBoard(valuesWrap, values.length, "One-based source values")
   shell.stage.append(blocksLabel, blocks, valuesLabel, valuesWrap)
+  shell.legend(
+    [
+      { label: "Update Path", mark: "range-update", shape: "box" },
+      { label: "Added Prefix", mark: "range-query", shape: "box" },
+      { label: "Subtracted Prefix", mark: "range-prefix-left", shape: "box" },
+      { label: "Cancelled", mark: "range-cancelled", shape: "box" },
+    ],
+    "Fenwick tree state legend",
+  )
 
   const options = values.map((_, index) => String(index + 1))
   const updateIndex = shell.select("Point update index", "Index", options, "5")
@@ -172,7 +195,7 @@ export function mountFenwickTree(root: HTMLElement, config: FenwickTreeConfig): 
     )
     blockNodes.forEach(({ block, operation, value, start, index }) => {
       const role = roles.get(index) ?? "idle"
-      paintRangeBlock({ block, operation, value }, tree[index], role)
+      paintRangeBlock({ block, operation, value }, tree[index], role, shell.reducedMotion())
       block.setAttribute(
         "aria-label",
         `BIT slot ${index}, value ${tree[index]}, summarizes source values ${start} through ${index}${
@@ -352,6 +375,13 @@ export function mountSegmentTree(root: HTMLElement, config: SegmentTreeConfig): 
   const valuesWrap = el("div", "steptrace__segment-values")
   const valuesBoard = createIndexedBoard(valuesWrap, values.length, "One-based source values")
   shell.stage.append(treeLabel, blocks, valuesLabel, valuesWrap)
+  shell.legend(
+    [
+      { label: "Update Path", mark: "range-update", shape: "box" },
+      { label: "Query Cover", mark: "range-query", shape: "box" },
+    ],
+    "Segment tree state legend",
+  )
 
   const options = values.map((_, index) => String(index + 1))
   const updateIndex = shell.select("Point update index", "Index", options, "4")
@@ -379,7 +409,7 @@ export function mountSegmentTree(root: HTMLElement, config: SegmentTreeConfig): 
     for (const { node, target } of blockNodes) {
       const role = roles.get(node.index) ?? "idle"
       const value = rangeTotal(values, node.start, node.end)
-      paintRangeBlock(target, value, role)
+      paintRangeBlock(target, value, role, shell.reducedMotion())
       target.block.setAttribute(
         "aria-label",
         `segment ${node.start} through ${node.end}, sum ${value}${

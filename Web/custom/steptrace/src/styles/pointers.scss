@@ -1,13 +1,13 @@
 /* ---- array pointers: segmented strip + tinted window + [ ] brackets ---- */
 .steptrace__pwrap {
   position: relative;
-  height: 46px;
+  height: calc(var(--_cell-block) + 2 * var(--_stroke-hair));
   margin: var(--_space-6) 0;
 }
 .steptrace__pcells {
   display: flex;
   height: 100%;
-  border: var(--_stroke-hair) solid var(--_chrome-border);
+  border: var(--_cell-rule);
 }
 .steptrace__pcell {
   flex: 1 1 0;
@@ -15,45 +15,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font: var(--_weight-strong) var(--_type-xl) var(--_font-mono);
-  color: var(--_text);
-  border-right: var(--_stroke-hair) solid var(--_divider);
-  transition:
-    background var(--_tween) ease,
-    color var(--_dur-move) ease,
-    font-weight var(--_dur-move) ease;
+  font: var(--_glyph-font);
+  border-right: var(--_cell-rule);
 }
 .steptrace__pcell:last-child {
   border-right: 0;
 }
 .steptrace__pcell[data-state="window"] {
-  background: color-mix(in srgb, var(--_accent) 15%, transparent);
+  --_cell-tone: var(--_accent);
 }
-.steptrace__pcell[data-state="match"] {
-  background: color-mix(in srgb, var(--_green) 22%, transparent);
-}
-.steptrace__pcell[data-state="entering"] {
-  background: color-mix(in srgb, var(--_green) 22%, transparent);
+.steptrace__pcell:is([data-state="match"], [data-state="entering"]) {
+  --_cell-tone: var(--_green);
 }
 .steptrace__pcell[data-state="duplicate"] {
-  background: color-mix(in srgb, var(--_red) 22%, transparent);
-}
-.steptrace__pcell[data-end="l"] {
-  color: var(--_blue);
-  font-weight: var(--_weight-strong);
-}
-.steptrace__pcell[data-end="r"] {
-  color: var(--_violet);
-  font-weight: var(--_weight-strong);
-}
-.steptrace__pcell[data-state="match"][data-end] {
-  color: var(--_green);
-}
-.steptrace__pcell[data-state="entering"][data-end] {
-  color: var(--_green);
-}
-.steptrace__pcell[data-state="duplicate"][data-end] {
-  color: var(--_red);
+  --_cell-tone: var(--_red);
 }
 /* [ ] brackets: overlaid at the window ends, nested a few px inside, square
    unless they sit on the strip's own rounded end cell (data-round="1"). */
@@ -67,7 +42,7 @@
   top: 4px;
   bottom: 4px;
   width: 7px;
-  border: 2.5px solid transparent;
+  border: var(--_stroke-emphasis) solid transparent;
   transition:
     left var(--_dur-settle) var(--_spring),
     border-color var(--_dur-settle) ease;
@@ -83,10 +58,10 @@
   border-color: var(--_violet);
 }
 .steptrace__pbr--l[data-round="1"] {
-  border-radius: var(--_radius-sm) 0 0 var(--_radius-sm);
+  border-radius: var(--_item-radius) 0 0 var(--_item-radius);
 }
 .steptrace__pbr--r[data-round="1"] {
-  border-radius: 0 var(--_radius-sm) var(--_radius-sm) 0;
+  border-radius: 0 var(--_item-radius) var(--_item-radius) 0;
 }
 .steptrace__pbrackets[data-match="1"] .steptrace__pbr {
   border-color: var(--_green);

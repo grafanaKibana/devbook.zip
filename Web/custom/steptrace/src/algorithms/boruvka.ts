@@ -10,10 +10,10 @@ import type {
 } from "../types"
 
 const nodes: GraphStateNode[] = [
-  { id: "A", label: "A", x: 110, y: 80 },
-  { id: "B", label: "B", x: 260, y: 55 },
-  { id: "C", label: "C", x: 360, y: 190 },
-  { id: "D", label: "D", x: 510, y: 120 },
+  { id: "A", label: "A", x: 100, y: 125 },
+  { id: "B", label: "B", x: 310, y: 40 },
+  { id: "C", label: "C", x: 310, y: 210 },
+  { id: "D", label: "D", x: 520, y: 125 },
 ]
 const edges: GraphStateEdge[] = [
   { from: "A", to: "B", weight: 1, label: "1" },

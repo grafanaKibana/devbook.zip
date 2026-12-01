@@ -1,123 +1,70 @@
 .steptrace .steptrace__boundary {
-  --_boundary-radius: var(--_radius-container);
-  --_boundary-border: var(--st-table-border, var(--_border));
+  --_boundary-radius: var(--_array-radius);
+  --_boundary-border: var(--_chrome-border);
   --_boundary-cell: var(--st-table-cell, var(--st-page, var(--_surface)));
-  --_boundary-head: var(--st-table-header, var(--_surface));
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--_space-4);
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: var(--_space-6);
   width: 100%;
-  min-height: 23rem;
   container: steptrace-boundary / inline-size;
 }
 
-.steptrace .steptrace__boundary-domain,
-.steptrace .steptrace__boundary-evaluation {
+.steptrace .steptrace__boundary-section {
   min-width: 0;
-  overflow: hidden;
-  border: var(--_stroke-hair) solid var(--_boundary-border);
-  border-radius: var(--_boundary-radius);
-  background: var(--_boundary-cell);
-}
-
-.steptrace .steptrace__boundary-evaluation {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
 }
 
 .steptrace .steptrace__boundary-section-head {
   display: flex;
-  min-height: 2.5rem;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--_space-4);
-  padding: var(--_space-3) var(--_space-4);
-  border-bottom: var(--_stroke-hair) solid var(--_boundary-border);
-  background: var(--_boundary-head);
-  font: var(--_weight-strong) var(--_type-xs) / var(--_leading-readable) var(--_font-body);
+  margin-bottom: var(--_space-3);
 }
 
-.steptrace .steptrace__boundary-section-label,
-.steptrace .steptrace__boundary-section-value {
+.steptrace .steptrace__boundary-section-head > .steptrace__rail-label {
+  margin-bottom: 0;
+}
+
+.steptrace .steptrace__boundary-section-value,
+.steptrace .steptrace__boundary-verdict {
   color: var(--_context-text);
-}
-
-.steptrace .steptrace__boundary-section-value {
-  font-family: var(--_font-mono);
+  font: var(--_meta-font);
   font-variant-numeric: tabular-nums;
 }
 
-.steptrace .steptrace__boundary-ticks {
-  display: grid;
-  grid-template-columns: repeat(var(--steptrace-boundary-ticks), minmax(0, 1fr));
-  min-height: 4rem;
+.steptrace .steptrace__boundary-strip {
+  margin: 0;
 }
 
-.steptrace .steptrace__boundary-tick {
-  position: relative;
-  display: grid;
-  min-width: 0;
-  place-items: center;
-  border-right: var(--_stroke-hair) solid var(--_boundary-border);
-  background: var(--_boundary-cell);
-  color: var(--_text);
-  /* steptrace-exception: boundary-cell-label-fit | category=responsive | rationale=fits values inside container-sized boundary cells | evidence=.omx/evidence/steptrace-design-system-refactor/visual/candidate/g005-candidate-k/summary.json */
-  font: var(--_weight-strong) clamp(var(--_type-xs), 1.8cqi, var(--_type-sm)) /
-    var(--_leading-solid) var(--_font-mono);
+.steptrace .steptrace__boundary-strip .steptrace__pcell {
   font-variant-numeric: tabular-nums;
-  transition:
-    background-color var(--_motion-state, var(--_dur-base)) ease,
-    color var(--_motion-state, var(--_dur-base)) ease,
-    opacity var(--_motion-state, var(--_dur-base)) ease;
 }
 
-.steptrace .steptrace__boundary-tick:last-child {
-  border-right: 0;
+.steptrace .steptrace__boundary-strip .steptrace__pcell[data-state="infeasible"],
+.steptrace .steptrace__legend-swatch[data-mark="boundary-infeasible"] {
+  --_cell-tone: var(--_red);
 }
 
-.steptrace .steptrace__boundary-tick[data-state="infeasible"] {
-  background:
-    repeating-linear-gradient(
-      135deg,
-      transparent 0 0.35rem,
-      color-mix(in srgb, var(--_red) 14%, transparent) 0.35rem 0.42rem
-    ),
-    color-mix(in srgb, var(--_red) 8%, var(--_boundary-cell));
-  color: var(--_strong-fill-text);
+.steptrace
+  .steptrace__boundary-strip
+  .steptrace__pcell:is([data-state="feasible"], [data-state="answer"]),
+.steptrace .steptrace__legend-swatch[data-mark="boundary-feasible"] {
+  --_cell-tone: var(--_green);
 }
 
-.steptrace .steptrace__boundary-tick[data-state="feasible"] {
-  background: color-mix(in srgb, var(--_green) 14%, var(--_boundary-cell));
+.steptrace .steptrace__boundary-strip .steptrace__pcell[data-state="answer"] {
+  --_cell-ring: var(--_green);
 }
 
-.steptrace .steptrace__boundary-tick[data-state="answer"] {
-  background: color-mix(in srgb, var(--_green) 24%, var(--_boundary-cell));
-  color: var(--_text);
-  font-weight: var(--_weight-strong);
-}
-.steptrace .steptrace__boundary-answer-marker {
-  position: absolute;
-  inset-block-start: var(--_space-1);
-  inset-inline-end: var(--_space-1);
-  display: none;
-  inline-size: 0.8rem;
-  block-size: 0.8rem;
-}
-.steptrace .steptrace__boundary-tick[data-state="answer"] .steptrace__boundary-answer-marker {
-  display: block;
-}
-
-.steptrace .steptrace__boundary-tick[data-current="true"]:not([data-state="answer"])::after {
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--_blue);
-  content: "";
-  pointer-events: none;
+.steptrace
+  .steptrace__boundary-strip
+  .steptrace__pcell[data-current="true"]:not([data-state="answer"]),
+.steptrace .steptrace__legend-swatch[data-mark="boundary-probe"] {
+  --_cell-ring: var(--_blue);
 }
 
 .steptrace .steptrace__boundary-verdict {
-  min-width: 8.5rem;
-  color: var(--_context-text);
   text-align: right;
 }
 
@@ -133,8 +80,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--_space-4);
-  align-content: stretch;
-  padding: var(--_space-4);
+  align-content: start;
 }
 
 .steptrace .steptrace__boundary-lane {
@@ -143,7 +89,7 @@
   gap: var(--_space-3);
   min-width: 0;
   padding: var(--_space-3);
-  border: var(--_stroke-hair) solid var(--_boundary-border);
+  border: var(--_cell-rule);
   border-radius: var(--_boundary-radius);
   background: var(--_boundary-cell);
 }
@@ -153,6 +99,7 @@
 }
 
 .steptrace .steptrace__boundary-lane--overflow {
+  --_field-color: color-mix(in srgb, var(--_amber) 45%, var(--_chrome-border));
   grid-template-rows: auto repeat(var(--steptrace-boundary-overflow-rows, 1), minmax(0, 1fr));
   border-color: color-mix(in srgb, var(--_amber) 50%, var(--_boundary-border));
   background: color-mix(in srgb, var(--_amber) 7%, var(--_boundary-cell));
@@ -168,7 +115,7 @@
 
 .steptrace .steptrace__boundary-overflow-row {
   min-height: 1.9rem;
-  border-top: var(--_stroke-hair) solid var(--_boundary-border);
+  border-top: var(--_field-rule);
   padding-top: var(--_space-2);
 }
 
@@ -183,7 +130,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--_context-text);
-  font: var(--_weight-regular) var(--_type-xs)/var(--_leading-readable) var(--_font-mono);
+  font: var(--_meta-font);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -199,13 +146,13 @@
 
 .steptrace .steptrace__boundary-package {
   display: inline-grid;
-  min-width: 1.55rem;
-  min-height: 1.55rem;
+  min-width: var(--_item-block);
+  min-height: var(--_item-block);
   place-items: center;
   border: var(--_stroke-hair) solid color-mix(in srgb, var(--_blue) 42%, var(--_boundary-border));
-  border-radius: var(--_radius-xs);
+  border-radius: var(--_item-radius);
   background: color-mix(in srgb, var(--_blue) 10%, var(--_boundary-cell));
-  font: var(--_weight-strong) var(--_type-sm)/var(--_leading-solid) var(--_font-mono);
+  font: var(--_glyph-font);
 }
 
 .steptrace .steptrace__boundary-empty {
@@ -228,16 +175,9 @@
   transition: width var(--_tween) var(--_spring);
 }
 
-.steptrace .steptrace__boundary-legend-swatch[data-state="infeasible"] {
-  background: var(--_red);
-}
-
-.steptrace .steptrace__boundary-legend-swatch[data-state="feasible"] {
-  background: var(--_green);
-}
-
-.steptrace .steptrace__boundary-legend-swatch[data-state="probe"] {
-  background: var(--_blue);
+.steptrace .steptrace__legend-swatch[data-mark^="boundary-"]:not([data-mark="boundary-probe"]) {
+  --_mark-stroke: var(--_chrome-border);
+  --_mark-width: var(--_stroke-hair);
 }
 
 @container steptrace-boundary (min-width: 44rem) {
@@ -263,16 +203,5 @@
 @container steptrace-boundary (max-width: 28rem) {
   .steptrace .steptrace__boundary-lanes {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .steptrace .steptrace__boundary-section-head {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: var(--_space-1);
-  }
-
-  .steptrace .steptrace__boundary-verdict {
-    min-width: 0;
-    text-align: left;
   }
 }

@@ -232,6 +232,7 @@ These are cost mismatches rather than correctness failures. A sparse matrix stil
 >   B --> D((3))
 >   C --> D
 > ```
+>
 > List: `0→[1,2]`, `1→[3]`, `2→[3]`, `3→[]`. Matrix rows `0…3`: `0110 / 0001 / 0001 / 0000`. Edge list: `(0,1) (0,2) (1,3) (2,3)`.
 
 > [!EXAMPLE]- C# adjacency-list graph
@@ -263,6 +264,7 @@ These are cost mismatches rather than correctness failures. A sparse matrix stil
 >         _adjacency[vertex];
 > }
 > ```
+>
 > An undirected edge is two stored entries, so removal must touch both lists.
 
 # Comparison

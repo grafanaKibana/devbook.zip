@@ -220,6 +220,7 @@ Deletion is the operation that exposes the shared-path invariant. Removing `car`
 >   RR -->|d| D["d ✓"]
 >   RR -->|e| E["e ✓"]
 > ```
+>
 > A check mark marks an end-of-word node. The `r` node is flagged (the key `car`) and also an interior node on the way to `card` and `care`.
 
 > [!EXAMPLE]- C# implementation
@@ -272,6 +273,7 @@ Deletion is the operation that exposes the shared-path invariant. Removing `car`
 >     }
 > }
 > ```
+>
 > `Search` and `StartsWith` share the same walk. The only difference is that `Search` requires the terminal node's `IsEnd` flag while `StartsWith` accepts any reached node. A `Dictionary` child map keeps memory proportional to actual branches. A `Node[26]` array is faster per step but reserves all slots.
 
 # Comparison

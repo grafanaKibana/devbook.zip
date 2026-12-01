@@ -8,6 +8,10 @@
   min-block-size: 7rem;
 }
 
+.steptrace__structure-body > .steptrace__structure-legend {
+  margin-top: var(--_space-4);
+}
+
 .steptrace__structure-controls {
   --steptrace-structure-control-size: var(--_target-size);
   --steptrace-structure-control-radius: var(--_chrome-radius);

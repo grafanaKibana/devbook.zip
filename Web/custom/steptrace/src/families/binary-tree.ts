@@ -1,7 +1,8 @@
-import { GRAPH_NODE_RADIUS_PX, observeFixedSvgNodes, trimGraphEdge } from "../graph-node"
-import { el, successMarker } from "../render"
+import { GRAPH_NODE_RADIUS_PX, NODE_META_OFFSET_PX } from "../graph-node"
+import { el } from "../render"
 import type { MountHandle, StepTraceConfig } from "../types"
 import { createStructureShell, onEnter } from "./interactive-structure"
+import { createTreeView, type TreeViewEdge, type TreeViewNode } from "./tree-view"
 
 export interface BinaryTreeConfig {
   values: number[]
@@ -39,6 +40,8 @@ interface TreeModel {
 const SVG_NS = "http://www.w3.org/2000/svg"
 const VIEW_WIDTH = 580
 const VIEW_HEIGHT = 250
+const VIEW_TOP = 28
+const VIEW_BOTTOM = 40
 const MAX_VALUES = 9
 
 export function parseBinaryTreeConfig(
@@ -755,6 +758,13 @@ const DESCRIPTIONS: Record<TreeKind, string> = {
   "splay-tree": "Interactive splay tree",
 }
 
+const REPAIR_LABELS: Record<TreeKind, string | null> = {
+  "binary-search-tree": null,
+  "avl-tree": "Rotation",
+  "red-black-tree": "Recolor or Rotation",
+  "splay-tree": "Splay Rotation",
+}
+
 export function mountBinaryTree(
   rootElement: HTMLElement,
   config: BinaryTreeConfig,
@@ -772,23 +782,50 @@ export function mountBinaryTree(
   const initial = [...config.values]
   let model = MODELS[kind](initial)
   let state = operationState()
-  let geometry: { destroy(): void } | null = null
-  const exitTimers = new Set<ReturnType<typeof setTimeout>>()
 
   const surface = el("div", "steptrace__binary-tree-surface")
   const svg = svgEl("svg", "steptrace__binary-tree-svg") as SVGSVGElement
   svg.setAttribute("viewBox", `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`)
   svg.setAttribute("role", "img")
-  const edgeLayer = svgEl("g", "steptrace__binary-tree-edges")
-  const nodeLayer = svgEl("g", "steptrace__binary-tree-nodes")
-  svg.append(edgeLayer, nodeLayer)
   surface.append(svg)
   shell.stage.append(surface)
-  const nodeViews = new Map<
-    number,
-    { group: SVGGElement; value: SVGTextElement; meta: SVGTextElement; badge: SVGSVGElement }
-  >()
-  const edgeViews = new Map<string, SVGLineElement>()
+  shell.legend(
+    [
+      { label: "Search Path", mark: "binary-tree-path", shape: "dot" },
+      ...(REPAIR_LABELS[kind]
+        ? [{ label: REPAIR_LABELS[kind], mark: "binary-tree-repair", shape: "dot" as const }]
+        : []),
+      { label: "Changed or Found", mark: "binary-tree-found", shape: "dot" },
+      ...(kind === "red-black-tree"
+        ? [
+            { label: "Red Node", mark: "binary-tree-red", shape: "dot" as const },
+            { label: "Black Node", mark: "binary-tree-black", shape: "dot" as const },
+          ]
+        : []),
+    ],
+    `${label} state legend`,
+  )
+  const metaText = new Map<string, { text: string; side: -1 | 0 | 1 }>()
+  const metaViews = new WeakMap<SVGGElement, SVGTextElement>()
+  const view = createTreeView(svg, {
+    nodeClass: "steptrace__binary-tree-node",
+    edgeClass: "steptrace__binary-tree-edge",
+    reducedMotion: shell.reducedMotion,
+    build({ group }) {
+      const meta = svgEl("text", "steptrace__node-meta") as SVGTextElement
+      group.append(meta)
+      metaViews.set(group, meta)
+    },
+    update({ group }, node) {
+      const meta = metaViews.get(group)!
+      const { text, side } = metaText.get(node.key) ?? { text: "", side: 0 }
+      meta.textContent = text
+      meta.setAttribute("x", String(side * NODE_META_OFFSET_PX))
+      meta.setAttribute("y", String(side ? 0 : NODE_META_OFFSET_PX))
+      meta.setAttribute("text-anchor", side > 0 ? "start" : side < 0 ? "end" : "middle")
+      meta.setAttribute("dominant-baseline", side ? "text-after-edge" : "hanging")
+    },
+  })
   const input = shell.input(INPUT_LABELS[kind], "Value", 8)
   input.type = "number"
   input.step = "1"
@@ -799,19 +836,18 @@ export function mountBinaryTree(
   const reset = shell.button("Reset")
   shell.controls.append(input, insert, search, remove, reset)
 
-  function positions() {
+  function positions(width: number, height: number) {
     const entries: Array<{ node: TreeNode; x: number; y: number }> = []
     const keys = orderedKeys(model.root)
-    const xByKey = new Map(
-      keys.map((key, index) => [key, ((index + 1) / (keys.length + 1)) * VIEW_WIDTH]),
-    )
+    const xByKey = new Map(keys.map((key, index) => [key, ((index + 0.5) / keys.length) * width]))
     const maxDepth = Math.max(treeHeight(model.root) - 1, 0)
+    const span = height - VIEW_TOP - VIEW_BOTTOM
     const visit = (current: TreeNode | null, depth: number) => {
       if (!current) return
       entries.push({
         node: current,
         x: xByKey.get(current.key)!,
-        y: 28 + (maxDepth ? (depth * 182) / maxDepth : 0),
+        y: VIEW_TOP + (maxDepth ? (depth * span) / maxDepth : 0),
       })
       visit(current.left, depth + 1)
       visit(current.right, depth + 1)
@@ -821,151 +857,80 @@ export function mountBinaryTree(
   }
 
   function paintTree() {
-    geometry?.destroy()
-    if (!model.root) {
-      geometry = null
-      svg.setAttribute("aria-label", `Empty ${label}`)
-      for (const view of nodeViews.values()) view.group.remove()
-      for (const line of edgeViews.values()) line.remove()
-      nodeViews.clear()
-      edgeViews.clear()
-      return
+    const rect = svg.getBoundingClientRect()
+    const width = rect.width > 0 ? rect.width : VIEW_WIDTH
+    const height = rect.height > 0 ? rect.height : VIEW_HEIGHT
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`)
+    const entries = positions(width, height)
+    svg.setAttribute(
+      "aria-label",
+      entries.length ? `${label} with ${entries.length} unique keys` : `Empty ${label}`,
+    )
+    // The compared keys end at the parent; the inserted or found key closes the route.
+    const route =
+      state.success != null && state.path.at(-1) !== state.success
+        ? [...state.path, state.success]
+        : state.path
+    const edges: TreeViewEdge[] = []
+    const childSide = new Map<number, -1 | 1>()
+    for (const { node } of entries) {
+      if (node.left) childSide.set(node.left.key, -1)
+      if (node.right) childSide.set(node.right.key, 1)
     }
-
-    const entries = positions()
-    const byNode = new Map(entries.map((entry) => [entry.node, entry]))
-    svg.setAttribute("aria-label", `${label} with ${entries.length} unique keys`)
-    const edges: Array<{
-      line: SVGLineElement
-      from: (typeof entries)[number]
-      to: (typeof entries)[number]
-    }> = []
-    const nextEdges = new Set<string>()
-
-    for (const parent of entries) {
-      for (const childNode of [parent.node.left, parent.node.right]) {
-        if (!childNode) continue
-        const child = byNode.get(childNode)!
-        const key = `${parent.node.key}:${child.node.key}`
-        nextEdges.add(key)
-        let line = edgeViews.get(key)
-        if (!line) {
-          line = svgEl("line", "steptrace__edge steptrace__binary-tree-edge") as SVGLineElement
-          line.dataset.entering = shell.reducedMotion() ? "0" : "1"
-          edgeLayer.append(line)
-          edgeViews.set(key, line)
-          globalThis.requestAnimationFrame?.(() => {
-            line!.dataset.entering = "0"
-          })
-        }
-        line.dataset.from = String(parent.node.key)
-        line.dataset.to = String(child.node.key)
-        line.dataset.side = child.node === parent.node.left ? "left" : "right"
-        const pathIndex = state.path.indexOf(parent.node.key)
-        line.dataset.state =
-          state.repairing.has(parent.node.key) && state.repairing.has(child.node.key)
-            ? "rotation"
-            : pathIndex >= 0 && state.path[pathIndex + 1] === child.node.key
-              ? "path"
-              : "neutral"
-        edges.push({ line, from: parent, to: child })
-      }
-    }
-
-    for (const [key, line] of edgeViews) {
-      if (nextEdges.has(key)) continue
-      edgeViews.delete(key)
-      if (shell.reducedMotion()) line.remove()
-      else {
-        line.dataset.exiting = "1"
-        const timer = setTimeout(() => {
-          exitTimers.delete(timer)
-          line.remove()
-        }, 180)
-        exitTimers.add(timer)
-      }
-    }
-
-    const nextNodes = new Set(entries.map((entry) => entry.node.key))
-    const nodes = entries.map((entry) => {
-      let view = nodeViews.get(entry.node.key)
-      if (!view) {
-        const group = svgEl("g", "steptrace__node steptrace__binary-tree-node") as SVGGElement
-        group.dataset.entering = shell.reducedMotion() ? "0" : "1"
-        const circle = svgEl("circle", "steptrace__ncirc")
-        circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX))
-        const value = svgEl("text", "steptrace__id") as SVGTextElement
-        value.setAttribute("text-anchor", "middle")
-        value.setAttribute("dominant-baseline", "central")
-        const meta = svgEl("text", "steptrace__binary-tree-meta") as SVGTextElement
-        meta.setAttribute("text-anchor", "middle")
-        meta.setAttribute("y", "22")
-        const badge = successMarker("steptrace__binary-tree-success")
-        badge.setAttribute("x", "7")
-        badge.setAttribute("y", "-22")
-        badge.setAttribute("width", "12")
-        badge.setAttribute("height", "12")
-        group.append(circle, value, meta, badge)
-        nodeLayer.append(group)
-        view = { group, value, meta, badge }
-        nodeViews.set(entry.node.key, view)
-        globalThis.requestAnimationFrame?.(() => {
-          group.dataset.entering = "0"
+    metaText.clear()
+    const nodes = entries.map(({ node: current, x, y }): TreeViewNode => {
+      for (const child of [current.left, current.right]) {
+        if (!child) continue
+        const pathIndex = route.indexOf(current.key)
+        edges.push({
+          key: `>${child.key}`,
+          from: String(current.key),
+          to: String(child.key),
+          data: {
+            from: String(current.key),
+            to: String(child.key),
+            side: child === current.left ? "left" : "right",
+            state:
+              state.repairing.has(current.key) && state.repairing.has(child.key)
+                ? "rotation"
+                : pathIndex >= 0 && route[pathIndex + 1] === child.key
+                  ? "path"
+                  : "neutral",
+          },
         })
       }
-      const { group, value, meta, badge } = view
-      group.dataset.state = state.repairing.has(entry.node.key)
-        ? "rotation"
-        : state.changed.has(entry.node.key)
-          ? "changed"
-          : state.path.includes(entry.node.key)
-            ? "path"
-            : "neutral"
-      group.dataset.color = kind === "red-black-tree" ? entry.node.color : ""
-      group.dataset.key = String(entry.node.key)
-      const metadata = model.meta(entry.node)
-      group.setAttribute(
-        "aria-label",
-        kind === "avl-tree"
-          ? `Key ${entry.node.key}, height ${entry.node.height}, balance factor ${balanceFactor(entry.node)}`
-          : kind === "red-black-tree"
-            ? `Key ${entry.node.key}, ${entry.node.color}`
-            : `Key ${entry.node.key}${metadata ? `, ${metadata}` : ""}`,
-      )
-      value.textContent = String(entry.node.key)
-      meta.textContent = metadata
-      badge.dataset.visible = state.success === entry.node.key ? "1" : "0"
-      return { element: group, point: { x: entry.x, y: entry.y } }
-    })
-
-    for (const [key, view] of nodeViews) {
-      if (nextNodes.has(key)) continue
-      nodeViews.delete(key)
-      if (shell.reducedMotion()) view.group.remove()
-      else {
-        view.group.dataset.exiting = "1"
-        const timer = setTimeout(() => {
-          exitTimers.delete(timer)
-          view.group.remove()
-        }, 180)
-        exitTimers.add(timer)
-      }
-    }
-
-    geometry = observeFixedSvgNodes(svg, nodes, (unitsPerCssPixel) => {
-      const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel
-      for (const { line, from, to } of edges) {
-        const edge = trimGraphEdge(from, to, radius)
-        line.setAttribute("x1", String(edge.x1))
-        line.setAttribute("y1", String(edge.y1))
-        line.setAttribute("x2", String(edge.x2))
-        line.setAttribute("y2", String(edge.y2))
-        line.style.setProperty("x1", `${edge.x1}px`)
-        line.style.setProperty("y1", `${edge.y1}px`)
-        line.style.setProperty("x2", `${edge.x2}px`)
-        line.style.setProperty("y2", `${edge.y2}px`)
+      const metadata = model.meta(current)
+      // Metadata stays off the edges: under a leaf, and above the centre line on
+      // the side away from the parent edge for a node whose edges leave below.
+      metaText.set(String(current.key), {
+        text: metadata,
+        side: current.left || current.right ? (childSide.get(current.key) ?? 1) : 0,
+      })
+      return {
+        key: String(current.key),
+        x,
+        y,
+        label: String(current.key),
+        ariaLabel:
+          kind === "avl-tree"
+            ? `Key ${current.key}, height ${current.height}, balance factor ${balanceFactor(current)}`
+            : kind === "red-black-tree"
+              ? `Key ${current.key}, ${current.color}`
+              : `Key ${current.key}${metadata ? `, ${metadata}` : ""}`,
+        data: {
+          state: state.repairing.has(current.key)
+            ? "rotation"
+            : state.changed.has(current.key)
+              ? "changed"
+              : state.path.includes(current.key)
+                ? "path"
+                : "neutral",
+          color: kind === "red-black-tree" ? current.color : "",
+          found: state.success === current.key ? "1" : "0",
+        },
       }
     })
+    view.render(nodes, edges)
   }
 
   function paint(message: string) {
@@ -1040,10 +1005,22 @@ export function mountBinaryTree(
   onEnter(shell, input, onInsert)
   paint(`Insert, search, or remove a key. ${model.invariant()}.`)
   const handle = shell.finish()
+  let measured = ""
+  const resizeObserver =
+    typeof ResizeObserver === "undefined"
+      ? null
+      : new ResizeObserver(() => {
+          const rect = svg.getBoundingClientRect()
+          const size = `${Math.round(rect.width)}x${Math.round(rect.height)}`
+          if (rect.width <= 0 || size === measured) return
+          measured = size
+          paintTree()
+        })
+  resizeObserver?.observe(svg)
   return {
     destroy() {
-      for (const timer of exitTimers) clearTimeout(timer)
-      geometry?.destroy()
+      resizeObserver?.disconnect()
+      view.destroy()
       handle.destroy()
     },
   }

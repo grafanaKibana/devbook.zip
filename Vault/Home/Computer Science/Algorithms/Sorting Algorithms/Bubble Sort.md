@@ -154,6 +154,7 @@ The asymmetry is clear on `[2, 3, 4, 5, 1]`. The `1` shifts left by one slot per
 >     } while (swapped);
 > }
 > ```
+>
 > `n--` removes the settled tail element from later scans. The `do/while` runs at least once, and `swapped` ends the sort after the first pass with no exchange.
 
 # References

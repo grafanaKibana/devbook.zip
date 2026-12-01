@@ -7,6 +7,7 @@
   // custom/steptrace/src/graph-node.ts
   var GRAPH_NODE_SIZE_PX = 26;
   var GRAPH_NODE_RADIUS_PX = GRAPH_NODE_SIZE_PX / 2;
+  var NODE_META_OFFSET_PX = GRAPH_NODE_RADIUS_PX + 4;
   var GRAPH_NODE_HALO_GAP_PX = 4.5;
   var GRAPH_EDGE_ARROW_GAP_PX = 3;
   function numericViewBox(svg) {
@@ -60,6 +61,13 @@
         observer?.disconnect();
       }
     };
+  }
+  function setGraphNodeLabel(label, text) {
+    label.textContent = text;
+    label.style.setProperty(
+      "--_glyphs",
+      String(Math.max(1, Array.from(text).length))
+    );
   }
 
   // custom/steptrace/src/motion.ts
@@ -612,29 +620,25 @@
     );
     const root = el("section", "steptrace__boundary");
     root.setAttribute("aria-label", descriptor.ariaLabel);
-    const domain = el("div", "steptrace__boundary-domain");
+    const domain = el("section", "steptrace__boundary-section");
     const domainHead = el("div", "steptrace__boundary-section-head");
-    const domainLabel = el("span", "steptrace__boundary-section-label");
+    const domainLabel = el("span", "steptrace__rail-label");
     const domainRange = el("span", "steptrace__boundary-section-value");
     domainLabel.textContent = descriptor.rangeLabel;
     domainHead.append(domainLabel, domainRange);
-    const tickList = el("div", "steptrace__boundary-ticks");
-    tickList.style.setProperty("--steptrace-boundary-ticks", String(ticks.length));
-    tickList.setAttribute("role", "list");
-    const tickNodes = ticks.map((value) => {
-      const tick = el("div", "steptrace__boundary-tick");
+    const strip = makeArrayStrip(ticks);
+    strip.wrap.classList.add("steptrace__boundary-strip");
+    strip.wrap.setAttribute("role", "list");
+    const tickNodes = ticks.map((value, index) => {
+      const tick = strip.cells[index];
       tick.setAttribute("role", "listitem");
       tick.dataset.value = String(value);
-      const label = el("span", "steptrace__boundary-tick-label");
-      label.textContent = String(value);
-      tick.append(label, successMarker("steptrace__boundary-answer-marker"));
-      tickList.append(tick);
       return { value, tick };
     });
-    domain.append(domainHead, tickList);
-    const evaluation = el("div", "steptrace__boundary-evaluation");
+    domain.append(domainHead, strip.wrap);
+    const evaluation = el("section", "steptrace__boundary-section");
     const evaluationHead = el("div", "steptrace__boundary-section-head");
-    const evaluationLabel = el("span", "steptrace__boundary-section-label");
+    const evaluationLabel = el("span", "steptrace__rail-label");
     const verdict = el("span", "steptrace__boundary-verdict");
     evaluationLabel.textContent = descriptor.evaluationLabel;
     evaluationHead.append(evaluationLabel, verdict);
@@ -680,9 +684,9 @@
         ["feasible", "Known Feasible"],
         ["probe", "Current Check"]
       ].map(([state, label]) => ({
-        state,
         label,
-        swatchClass: "steptrace__boundary-legend-swatch"
+        mark: `boundary-${state}`,
+        shape: "box"
       })),
       "Monotone boundary states",
       "steptrace__boundary-legend"
@@ -762,9 +766,7 @@
     const tcells = [];
     for (let k = 0; k < text.length; k++) {
       const c = el("div", "steptrace__cell");
-      const value = el("span", "steptrace__cell-value");
-      value.textContent = text[k];
-      c.append(value, successMarker("steptrace__cell-success"));
+      c.textContent = text[k];
       textRow.append(c);
       tcells.push(c);
     }
@@ -830,13 +832,7 @@
       );
       const value = el("span", "steptrace__bm-char");
       value.textContent = character;
-      const cue = el("span", "steptrace__bm-compare-icon");
-      cue.setAttribute("aria-hidden", "true");
-      const mismatchIcon = el("span", "steptrace__bm-icon steptrace__bm-icon--mismatch");
-      mismatchIcon.innerHTML = ICON.x;
-      mismatchIcon.setAttribute("aria-hidden", "true");
-      cue.append(mismatchIcon);
-      cell.append(value, cue, successMarker("steptrace__cell-success"));
+      cell.append(value);
       return cell;
     };
     const patternRow = el("div", "steptrace__cells steptrace__cells--pat steptrace__bm-pattern");
@@ -978,7 +974,7 @@
       const cell = el("div", "steptrace__cell steptrace__z-cell steptrace__z-cell--value");
       const value = el("span", "steptrace__z-value-text");
       value.textContent = "·";
-      cell.append(value, successMarker("steptrace__cell-success"));
+      cell.append(value);
       zRow.append(cell);
       zCells.push(cell);
       zValueTexts.push(value);
@@ -1166,12 +1162,12 @@
         j: "var(--_violet)"
       };
       const p = frame.pointers || {};
-      const rows = ptrNames.map((name) => {
-        const idx = p[name];
+      const rows = ptrNames.map((name2) => {
+        const idx = p[name2];
         return {
-          k: name,
+          k: name2,
           v: idx != null ? `[${idx}] = ${frame.array[idx]}` : "—",
-          sw: color[name.toLowerCase()] || "var(--_muted)"
+          sw: color[name2.toLowerCase()] || "var(--_muted)"
         };
       });
       if (!sliding) return rows;
@@ -1306,7 +1302,7 @@
         const value = el("span", "steptrace__amount-value");
         label.textContent = `${amount}¢`;
         value.textContent = "—";
-        cell.append(label, value, successMarker("steptrace__dp-story-success"));
+        cell.append(label, value);
         amountBoard.append(cell);
         amountCells.push({ cell, value, amount });
       }
@@ -1329,12 +1325,14 @@
       ["best", "Best Exact Change"]
     ];
     const legend = makeLegend(
-      legendItems.map(([state, label]) => ({
-        state,
-        label,
-        swatchClass: "steptrace__swatch steptrace__dp-story-swatch",
-        marker: state === "best" ? successMarker() : void 0
-      })),
+      legendItems.map(([state, label]) => {
+        const part = first.approach === "tabulation" ? "amount" : state === "active" || state === "selected" ? "coin" : first.approach === "memoization" ? "memo" : "attempt";
+        return {
+          label,
+          mark: `dp-story-${part}-${state}`,
+          shape: part === "coin" ? "dot" : "box"
+        };
+      }),
       "Dynamic-programming state legend"
     );
     function paintTray(frame) {
@@ -1360,7 +1358,6 @@
         const value = el("span", "steptrace__coin-attempt-value");
         label.textContent = attempt.label;
         value.textContent = attempt.value;
-        value.append(successMarker("steptrace__row-success"));
         row.append(label, value);
         attempts.append(row);
       }
@@ -1526,12 +1523,14 @@
       const rowCells = [];
       for (let column = 0; column < first.costs[row].length; column++) {
         const cell = document.createElement("td");
+        const value = el("div", "steptrace__warehouse-cell-value");
         const place = el("span", "steptrace__warehouse-cell-name");
         const cost = el("span", "steptrace__warehouse-cell-cost");
         const stored = el("span", "steptrace__warehouse-cell-stored");
         place.textContent = row === 0 && column === 0 ? "START" : row === first.costs.length - 1 && column === first.costs[row].length - 1 ? "GOAL" : `R${row + 1}C${column + 1}`;
         cost.textContent = `cost ${first.costs[row][column]}`;
-        cell.append(place, cost, stored, successMarker("steptrace__dp-story-success"));
+        value.append(cost, stored);
+        cell.append(value, place);
         tableRow.append(cell);
         rowCells.push({ cell, stored });
       }
@@ -1570,10 +1569,9 @@
     ];
     const legend = makeLegend(
       legendItems.map(([state, label]) => ({
-        state,
         label,
-        swatchClass: "steptrace__swatch steptrace__dp-story-swatch",
-        marker: state === "best" ? successMarker() : void 0
+        mark: `dp-story-warehouse-${state}`,
+        shape: "box"
       })),
       "Dynamic-programming state legend"
     );
@@ -1743,14 +1741,11 @@
           const target = makeMatrixRoleBadge(roleDescriptor(roleLegend, "target"));
           markers.append(operandA, operandB, target);
           td.append(value, markers);
-          rowCells.push({ td, value, target, pathMarker: null });
+          rowCells.push({ td, value, target });
         } else {
           const value = el("span", "steptrace__dp-value");
-          const pathMarker = el("span", "steptrace__dp-path-marker");
-          pathMarker.append(successMarker());
-          pathMarker.hidden = true;
-          td.append(value, pathMarker);
-          rowCells.push({ td, value, target: null, pathMarker });
+          td.append(value);
+          rowCells.push({ td, value, target: null });
         }
         tr.append(td);
       }
@@ -1762,12 +1757,14 @@
     const wrap = el("div", `steptrace__dp-wrap${guided ? " steptrace__dp-wrap--guided" : ""}`);
     wrap.append(table);
     const legend = roleLegend.length ? makeLegend(
-      roleLegend.map((descriptor) => ({
-        label: descriptor.label,
-        swatchClass: "steptrace__matrix-role-badge",
-        role: descriptor.role,
-        marker: descriptor.badge === "success" ? successMarker() : document.createTextNode(descriptor.badge)
-      })),
+      roleLegend.map(
+        (descriptor) => descriptor.badge === "success" ? { label: descriptor.label, mark: `matrix-${descriptor.role}`, shape: "box" } : {
+          label: descriptor.label,
+          swatchClass: "steptrace__matrix-role-badge",
+          role: descriptor.role,
+          marker: document.createTextNode(descriptor.badge)
+        }
+      ),
       "Matrix role legend",
       "steptrace__matrix-role-legend"
     ) : null;
@@ -1785,12 +1782,11 @@
       }
       for (let r = 0; r < R; r++) {
         for (let c = 0; c < C; c++) {
-          const { td, value, target, pathMarker } = cellEls[r][c];
+          const { td, value, target } = cellEls[r][c];
           const v = frame.grid[r][c];
           value.textContent = semantics.formatValue(v);
           const state = semantics.stateForCell(frame, r, c);
           td.dataset.state = state;
-          if (pathMarker) pathMarker.hidden = state !== "path";
           td.dataset.roles = (semantics.rolesForCell?.(frame, r, c) || []).join(" ");
           const decision = semantics.decisionForCell?.(frame, r, c) || "";
           if (decision) td.dataset.decision = decision;
@@ -1852,7 +1848,7 @@
       id.setAttribute("y", String(BASE));
       id.setAttribute("text-anchor", "middle");
       id.setAttribute("dominant-baseline", "central");
-      id.textContent = String(i);
+      setGraphNodeLabel(id, String(i));
       g.append(back, circle, id);
       svg.append(g);
       nodeEls.push({ g, circle });
@@ -2012,7 +2008,7 @@
         const glyph = el("div", "steptrace__btqueen");
         glyph.innerHTML = ICON.chessQueen;
         glyph.setAttribute("aria-hidden", "true");
-        cell.append(glyph, successMarker("steptrace__bt-success"));
+        cell.append(glyph);
         board.append(cell);
         rowCells.push(cell);
       }
@@ -2133,8 +2129,8 @@
       const depthPad = treePad;
       const positions = Object.fromEntries(
         treeNodes.map((node2) => {
-          const leaf = leafSlots.get(node2.id);
-          return [node2.id, { x: leafPad + leaf * leafGap, y: depthPad + node2.depth * depthGap }];
+          const leaf2 = leafSlots.get(node2.id);
+          return [node2.id, { x: leafPad + leaf2 * leafGap, y: depthPad + node2.depth * depthGap }];
         })
       );
       return {
@@ -2227,7 +2223,6 @@
     const nodeElements = /* @__PURE__ */ new Map();
     for (const node2 of treeNodes) {
       const group = svgNode("g");
-      const ring = svgNode("circle");
       const surface = svgNode("circle");
       const label = svgNode("text");
       group.setAttribute("class", "steptrace__node steptrace__rtnode steptrace__bt-tree-node");
@@ -2235,14 +2230,12 @@
       group.setAttribute("focusable", "false");
       group.dataset.kind = node2.kind;
       group.dataset.node = node2.id;
-      ring.setAttribute("class", "steptrace__rtring");
-      ring.setAttribute("r", String(GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX));
       surface.setAttribute("class", "steptrace__ncirc steptrace__rtcirc");
       surface.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
       label.setAttribute("class", "steptrace__id steptrace__rtlabel steptrace__bt-tree-node-label");
       label.setAttribute("text-anchor", "middle");
       label.setAttribute("dominant-baseline", "central");
-      group.append(ring, surface, label);
+      group.append(surface, label);
       nodeLayer.append(group);
       nodeElements.set(node2.id, { group, label });
     }
@@ -2250,15 +2243,10 @@
     treeCanvas.append(treeSvg);
     const treeLegend = makeLegend(
       [
-        { label: "Branch", state: "split", swatchClass: "steptrace__swatch steptrace__rtswatch" },
-        { label: "Prune", state: "prune", swatchClass: "steptrace__swatch steptrace__rtswatch" },
-        { label: "Return", state: "return", swatchClass: "steptrace__swatch steptrace__rtswatch" },
-        {
-          label: "Solution",
-          state: "combine",
-          swatchClass: "steptrace__swatch steptrace__rtswatch",
-          marker: successMarker()
-        }
+        { label: "Branch", mark: "rt-split" },
+        { label: "Prune", mark: "rt-prune" },
+        { label: "Return", mark: "rt-return" },
+        { label: "Solution", mark: "rt-combine" }
       ],
       "Decision tree state legend",
       "steptrace__bt-tree-legend"
@@ -2423,15 +2411,15 @@
         elements.group.dataset.returnSource = returning ? "true" : "false";
         elements.group.dataset.collapsed = visible && !onPath && !onSolution && !returning && node2.id !== activeNode2 ? "true" : "false";
         elements.group.dataset.state = node2.kind === "prune" ? "prune" : returning ? "return" : node2.kind === "solution" ? "combine" : node2.kind === "decision" ? "split" : "compute";
-        if (!visible) elements.label.textContent = "";
-        else if (node2.kind === "root") elements.label.textContent = "R";
-        else if (node2.kind === "decision") elements.label.textContent = String(node2.column);
-        else if (node2.kind === "solution") elements.label.textContent = "S";
+        if (!visible) setGraphNodeLabel(elements.label, "");
+        else if (node2.kind === "root") setGraphNodeLabel(elements.label, "R");
+        else if (node2.kind === "decision") setGraphNodeLabel(elements.label, String(node2.column));
+        else if (node2.kind === "solution") setGraphNodeLabel(elements.label, "S");
         else {
           const seenAttempts = node2.attempts.filter(
             (attempt) => attempt.frameIndex <= frameIndex
           ).length;
-          elements.label.textContent = `×${seenAttempts}`;
+          setGraphNodeLabel(elements.label, `×${seenAttempts}`);
         }
       }
       for (const edge of edgeElements) {
@@ -2478,14 +2466,16 @@
       y: canvasHeight / 2 - (top + bottom) / 2
     };
   }
-  function tieredArrayCells(values, width) {
-    const cellWidth = width / Math.max(1, values.length);
+  function tieredArrayCells(values, width, fitContent = false) {
+    const weights = values.map((value) => fitContent ? Math.max(3, String(value).length) : 1);
+    const unit = width / Math.max(
+      1,
+      weights.reduce((total, weight) => total + weight, 0)
+    );
+    const edges5 = weights.reduce((acc, weight) => [...acc, acc.at(-1) + weight * unit], [-width / 2]);
     return {
-      cells: values.map((value, index) => ({
-        value,
-        x: -width / 2 + cellWidth * (index + 0.5)
-      })),
-      separators: values.slice(1).map((_, index) => -width / 2 + cellWidth * (index + 1))
+      cells: values.map((value, index) => ({ value, x: (edges5[index] + edges5[index + 1]) / 2 })),
+      separators: edges5.slice(1, -1)
     };
   }
   function makeExecutionTreeView(frames, descriptor) {
@@ -2610,39 +2600,31 @@
       group.setAttribute("aria-hidden", "true");
       group.setAttribute("focusable", "false");
       group.dataset.shape = descriptor.shape;
-      const ring = document.createElementNS(SVGNS, descriptor.shape === "circle" ? "circle" : "rect");
-      ring.setAttribute("class", "steptrace__rtring");
       const surface = document.createElementNS(
         SVGNS,
         descriptor.shape === "circle" ? "circle" : "rect"
       );
       surface.setAttribute("class", "steptrace__rtcirc");
       if (descriptor.shape === "circle") {
-        ring.setAttribute("r", String(halfWidth + 3));
         surface.setAttribute("r", String(halfWidth));
       } else {
         surface.setAttribute("x", String(-halfWidth));
         surface.setAttribute("y", String(-halfHeight));
         surface.setAttribute("width", String(width));
         surface.setAttribute("height", String(descriptor.nodeHeight));
-        surface.setAttribute("rx", "7");
-        ring.setAttribute("x", String(-halfWidth - 2));
-        ring.setAttribute("y", String(-halfHeight - 2));
-        ring.setAttribute("width", String(width + 4));
-        ring.setAttribute("height", String(descriptor.nodeHeight + 4));
-        ring.setAttribute("rx", "9");
       }
       const label = document.createElementNS(SVGNS, "text");
       const detail = document.createElementNS(SVGNS, "text");
       const result = document.createElementNS(SVGNS, "text");
-      const badge = document.createElementNS(SVGNS, "text");
-      const divider = descriptor.tieredCards ? document.createElementNS(SVGNS, "line") : null;
-      const valueTier = descriptor.tieredCards ? document.createElementNS(SVGNS, "g") : null;
+      const tiered = descriptor.tieredCards || descriptor.detailCells;
+      const divider = tiered ? document.createElementNS(SVGNS, "line") : null;
+      const valueTier = tiered ? document.createElementNS(SVGNS, "g") : null;
       const valueCells = [];
+      const separators = [];
+      let tierValues = [];
       label.setAttribute("class", "steptrace__rtlabel");
       detail.setAttribute("class", "steptrace__rtdetail");
       result.setAttribute("class", "steptrace__rtval");
-      badge.setAttribute("class", "steptrace__rtbadge");
       for (const element of [label, detail, result]) element.setAttribute("text-anchor", "middle");
       const [primaryLine, secondaryLine] = descriptor.nodeLines(node2);
       label.textContent = primaryLine;
@@ -2651,30 +2633,39 @@
         label.setAttribute("y", "0");
         label.setAttribute("dominant-baseline", "central");
         result.setAttribute("y", String(halfHeight + 9));
-      } else if (descriptor.tieredCards) {
-        label.setAttribute("y", "13");
+      } else if (tiered) {
+        const valuesOnTop = Boolean(descriptor.tieredCards);
+        const split2 = valuesOnTop ? 6 : -2;
+        const cellTop = valuesOnTop ? -halfHeight + 1 : split2;
+        const cellBottom = valuesOnTop ? split2 : halfHeight - 1;
+        label.setAttribute(
+          "y",
+          String(valuesOnTop ? (split2 + halfHeight) / 2 : (-halfHeight + split2) / 2)
+        );
         label.setAttribute("dominant-baseline", "central");
         divider?.setAttribute("class", "steptrace__rtdivider");
         divider?.setAttribute("x1", String(-halfWidth + 1));
         divider?.setAttribute("x2", String(halfWidth - 1));
-        divider?.setAttribute("y1", "6");
-        divider?.setAttribute("y2", "6");
+        divider?.setAttribute("y1", String(split2));
+        divider?.setAttribute("y2", String(split2));
         valueTier?.setAttribute("class", "steptrace__rtarray");
-        const tier = tieredArrayCells(node2.values, width);
+        tierValues = valuesOnTop ? node2.values : String(secondaryLine || "").split(" ");
+        const tier = tieredArrayCells(tierValues, width, Boolean(descriptor.detailCells));
         for (const x of tier.separators) {
           const separator = document.createElementNS(SVGNS, "line");
           separator.setAttribute("class", "steptrace__rtcell-separator");
           separator.setAttribute("x1", String(x));
           separator.setAttribute("x2", String(x));
-          separator.setAttribute("y1", String(-halfHeight + 1));
-          separator.setAttribute("y2", "6");
+          separator.setAttribute("y1", String(cellTop));
+          separator.setAttribute("y2", String(cellBottom));
           valueTier?.append(separator);
+          separators.push(separator);
         }
         for (const cell of tier.cells) {
           const value = document.createElementNS(SVGNS, "text");
           value.setAttribute("class", "steptrace__rtcell-value");
           value.setAttribute("x", String(cell.x));
-          value.setAttribute("y", "-7");
+          value.setAttribute("y", String((cellTop + cellBottom) / 2));
           value.setAttribute("text-anchor", "middle");
           value.setAttribute("dominant-baseline", "central");
           value.textContent = String(cell.value);
@@ -2682,29 +2673,26 @@
           valueCells.push(value);
         }
       } else {
-        label.setAttribute("y", descriptor.showStateBadge ? "-11" : "-5");
-        detail.setAttribute("y", descriptor.showStateBadge ? "3" : "10");
-        if (descriptor.showStateBadge) {
-          badge.setAttribute("y", "17");
-          badge.setAttribute("text-anchor", "middle");
-        }
+        label.setAttribute("y", "-5");
+        detail.setAttribute("y", "10");
       }
-      group.append(ring, surface);
+      group.append(surface);
       if (divider) group.append(divider);
       if (valueTier) group.append(valueTier);
       group.append(label);
-      if (!descriptor.tieredCards) group.append(detail);
-      group.append(result, badge);
+      if (!tiered) group.append(detail);
+      group.append(result);
       treeLayer.append(group);
       nodeElements[node2.id] = {
         group,
-        ring,
         surface,
         detail,
         result,
-        badge,
         secondaryLine,
-        valueCells
+        valueCells,
+        divider,
+        separators,
+        tierValues
       };
     }
     function centerTransform(visibleIds) {
@@ -2726,8 +2714,8 @@
     const legend = makeLegend(
       descriptor.legend.map((item) => ({
         label: item.label,
-        state: item.state,
-        swatchClass: "steptrace__swatch steptrace__rtswatch"
+        mark: `rt-${item.state}`,
+        shape: descriptor.shape === "card" ? "box" : "dot"
       })),
       `${descriptor.ariaLabel} state legend`
     );
@@ -2740,13 +2728,16 @@
     wrap.tabIndex = 0;
     wrap.append(svg);
     function responsiveTreeLayout(availableWidth) {
-      if (!descriptor.responsiveLayout || !Number.isFinite(availableWidth) || availableWidth <= 0 || typeof matchMedia !== "function" || !matchMedia("(max-width: 560px)").matches)
+      const compact = typeof matchMedia === "function" && matchMedia("(max-width: 560px)").matches;
+      if (!descriptor.responsiveLayout || !Number.isFinite(availableWidth) || availableWidth <= 0 || !compact && availableWidth >= desktopLayout.width)
         return desktopLayout;
-      const width = Math.max(280, Math.floor(availableWidth));
-      const gap = descriptor.showStateBadge ? 4 : 8;
-      const fittedWidth = Math.floor((width - 24 - gap * (maxTierSize - 1)) / maxTierSize);
-      const compactWidth = Math.max(36, Math.min(descriptor.nodeWidth, fittedWidth));
-      return tierLayout(width, compactWidth, gap);
+      const available = Math.max(280, Math.floor(availableWidth));
+      const gap = compact ? descriptor.detailCells ? 4 : 8 : desktopGap;
+      const fittedWidth = Math.floor((available - 24 - gap * (maxTierSize - 1)) / maxTierSize);
+      const minimumWidth = compact ? 36 : Math.ceil(descriptor.nodeWidth * 0.75);
+      const nodeWidth2 = Math.max(minimumWidth, Math.min(descriptor.nodeWidth, fittedWidth));
+      const width = Math.max(available, 24 + maxTierSize * nodeWidth2 + gap * (maxTierSize - 1));
+      return { ...tierLayout(width, nodeWidth2, gap), compact };
     }
     let lastAvailableWidth = -1;
     function applyTreeLayout() {
@@ -2755,7 +2746,7 @@
       lastAvailableWidth = availableWidth;
       const next = responsiveTreeLayout(availableWidth);
       layout = next;
-      wrap.dataset.compact = layout === desktopLayout ? "false" : "true";
+      wrap.dataset.compact = "compact" in layout && layout.compact ? "true" : "false";
       svg.setAttribute("viewBox", `0 0 ${layout.width} ${layout.height}`);
       svg.style.setProperty("--steptrace-tree-width", `${layout.width}px`);
       for (const node2 of nodes5) {
@@ -2765,13 +2756,20 @@
         const halfWidth = width / 2;
         elements.group.setAttribute("transform", `translate(${point.x} ${point.y})`);
         if (descriptor.shape === "circle") {
-          elements.ring.setAttribute("r", String(halfWidth + 3));
           elements.surface.setAttribute("r", String(halfWidth));
         } else {
           elements.surface.setAttribute("x", String(-halfWidth));
           elements.surface.setAttribute("width", String(width));
-          elements.ring.setAttribute("x", String(-halfWidth - 2));
-          elements.ring.setAttribute("width", String(width + 4));
+          elements.divider?.setAttribute("x1", String(-halfWidth + 1));
+          elements.divider?.setAttribute("x2", String(halfWidth - 1));
+          const tier = tieredArrayCells(elements.tierValues, width, Boolean(descriptor.detailCells));
+          tier.separators.forEach((x, index) => {
+            elements.separators[index].setAttribute("x1", String(x));
+            elements.separators[index].setAttribute("x2", String(x));
+          });
+          tier.cells.forEach(
+            (cell, index) => elements.valueCells[index]?.setAttribute("x", String(cell.x))
+          );
         }
       }
       for (const edge of edgeElements) {
@@ -2821,10 +2819,8 @@
             );
           }
           elements.result.textContent = "";
-          elements.badge.textContent = descriptor.showStateBadge ? descriptor.stateLabels[state] || "" : "";
         } else {
           elements.result.textContent = resultText ? `→ ${resultText}` : "";
-          elements.badge.textContent = descriptor.stateLabels[state] || "";
         }
       }
       for (const edge of edgeElements) {
@@ -2854,7 +2850,6 @@
     nodeWidth: 32,
     nodeHeight: 32,
     minSvgWidth: 320,
-    stateLabels: {},
     legend: [
       { state: "compute", label: "Compute" },
       { state: "miss", label: "Store (Miss)" },
@@ -2927,8 +2922,7 @@
         const label = document.createElementNS(SVGNS, "text");
         label.setAttribute("class", "steptrace__edge-label");
         label.setAttribute("x", String((a.x + b.x) / 2));
-        label.setAttribute("y", String((a.y + b.y) / 2 - 4));
-        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("y", String((a.y + b.y) / 2 - 7));
         label.textContent = String(e.weight);
         svg.append(label);
       }
@@ -2948,44 +2942,28 @@
       circle.setAttribute("cx", p.x);
       circle.setAttribute("cy", p.y);
       circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
-      if (frames[0] && frames[0].target === n.id) {
-        const halo = document.createElementNS(SVGNS, "circle");
-        halo.setAttribute("class", "steptrace__ntarget");
-        halo.setAttribute("cx", p.x);
-        halo.setAttribute("cy", p.y);
-        halo.setAttribute("r", String(GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX));
-        g.append(halo);
-      }
+      if (frames[0] && frames[0].target === n.id) g.dataset.target = "true";
       const id = document.createElementNS(SVGNS, "text");
       id.setAttribute("class", "steptrace__id");
       id.setAttribute("x", p.x);
       id.setAttribute("y", p.y);
       id.setAttribute("text-anchor", "middle");
       id.setAttribute("dominant-baseline", "central");
-      id.textContent = n.id;
+      setGraphNodeLabel(id, n.id);
       const dist = document.createElementNS(SVGNS, "text");
       dist.setAttribute("class", "steptrace__d");
       dist.setAttribute("x", p.x);
       dist.setAttribute("y", String(p.y - GRAPH_NODE_RADIUS_PX - 5));
       dist.setAttribute("text-anchor", "middle");
-      const mark = document.createElementNS(SVGNS, "svg");
-      mark.setAttribute("class", "steptrace__nmark");
-      mark.setAttribute("x", String(p.x - 6));
-      mark.setAttribute("y", String(p.y + GRAPH_NODE_RADIUS_PX + 5));
-      mark.setAttribute("width", "12");
-      mark.setAttribute("height", "12");
-      mark.setAttribute("viewBox", "0 0 24 24");
-      mark.setAttribute("aria-hidden", "true");
-      mark.innerHTML = '<rect data-state-icon="current" x="6" y="6" width="12" height="12" rx="2"/><path data-state-icon="frontier" d="m12 3 9 9-9 9-9-9Z"/>';
-      g.append(back, circle, id, dist, mark);
+      g.append(back, circle, id, dist);
       svg.append(g);
-      nodeEls[n.id] = { g, dist, mark };
+      nodeEls[n.id] = { g, dist };
     }
     const legend = makeLegend(
       [
-        { label: "Current", swatchClass: "steptrace__swatch steptrace__swatch--current" },
-        { label: "Frontier", swatchClass: "steptrace__swatch steptrace__swatch--frontier" },
-        { label: "Visited", swatchClass: "steptrace__swatch steptrace__swatch--visited" }
+        { label: "Current", mark: "graph-current" },
+        { label: "Frontier", mark: "graph-frontier" },
+        { label: "Visited", mark: "graph-visited" }
       ],
       "Graph state legend"
     );
@@ -2999,6 +2977,7 @@
         coordinates: "absolute"
       })),
       (unitsPerCssPixel) => {
+        svg.style.setProperty("--_graph-text-scale", String(unitsPerCssPixel));
         const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel;
         const targetRadius = (GRAPH_NODE_RADIUS_PX + (graph.directed ? 3 : 0)) * unitsPerCssPixel;
         for (const edge of edgeEls) {
@@ -3021,7 +3000,6 @@
         if (frontier.has(n.id)) state = "frontier";
         if (frame.current === n.id) state = "current";
         ne.g.dataset.state = state;
-        ne.mark.dataset.state = state;
         const d = frame.dist[n.id];
         ne.dist.textContent = d == null ? "" : `d:${d}`;
       }
@@ -3116,11 +3094,33 @@
       if (item.role) swatch.dataset.role = item.role;
       if (item.carrier) swatch.dataset.carrier = item.carrier;
       if (item.color) swatch.style.setProperty("--_legend-color", item.color);
+      if (item.mark) {
+        swatch.dataset.mark = item.mark;
+        swatch.dataset.shape = item.shape ?? "dot";
+        swatch.append(markGlyph(item.shape ?? "dot"));
+      }
       if (item.marker) swatch.append(item.marker);
       row.append(swatch, document.createTextNode(item.label));
       legend.append(row);
     }
     return legend;
+  }
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var MARK_GLYPHS = {
+    dot: ["circle", { cx: "8", cy: "8", r: "6.5" }],
+    box: ["rect", { x: "1.5", y: "1.5", width: "13", height: "13", rx: "3" }],
+    line: ["line", { x1: "1", y1: "8", x2: "19", y2: "8" }]
+  };
+  function markGlyph(shape) {
+    const [tag, attrs] = MARK_GLYPHS[shape];
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", shape === "line" ? "0 0 20 16" : "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    const glyph = document.createElementNS(SVG_NS, tag);
+    for (const [name2, value] of Object.entries(attrs)) glyph.setAttribute(name2, value);
+    glyph.setAttribute("class", "steptrace__mark");
+    svg.append(glyph);
+    return svg;
   }
   function el(tag, cls = "") {
     const n = document.createElement(tag);
@@ -3152,7 +3152,7 @@
     x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>',
     compare: '<svg class="steptrace__cue-compare" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 16-4-4 4-4"/><path d="M3 12h18"/><path d="m17 8 4 4-4 4"/></svg>',
     swap: '<svg class="steptrace__cue-swap" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></svg>',
-    search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 4.8 4.8"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m15.2 15.2 4.8 4.8"/></svg>',
     chessQueen: '<svg class="lucide lucide-chess-queen" viewBox="0 0 24 24"><path d="M4 20a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="m12.474 5.943 1.567 5.34a1 1 0 0 0 1.75.328l2.616-3.402"/><path d="m20 9-3 9"/><path d="m5.594 8.209 2.615 3.403a1 1 0 0 0 1.75-.329l1.567-5.34"/><path d="M7 18 4 9"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="7" r="2"/><circle cx="4" cy="7" r="2"/></svg>'
   };
   function iconBtn(label, svg, extra = "") {
@@ -3747,7 +3747,8 @@
     const legend = makeLegend(
       legendItems.map(([label, state]) => ({
         label,
-        swatchClass: `steptrace__interval-swatch steptrace__interval-swatch--${state}`
+        mark: `interval-${state}`,
+        shape: "box"
       })),
       "Interval state legend",
       "steptrace__interval-legend"
@@ -3972,9 +3973,9 @@
       return null;
     return restoreOperationFocus(controls, trigger, label);
   }
-  function createStructureShell(root, id, label, ariaLabel, family11 = "contiguous-storage", stageClass = "steptrace__contiguous") {
+  function createStructureShell(root, id, label, ariaLabel, family12 = "contiguous-storage", stageClass = "steptrace__contiguous") {
     root.classList.add("steptrace", "steptrace--structure");
-    root.dataset.visualFamily = family11;
+    root.dataset.visualFamily = family12;
     root.dataset.structure = id;
     root.setAttribute("role", "group");
     root.setAttribute("aria-label", ariaLabel);
@@ -3987,9 +3988,9 @@
     kind.textContent = "data structure";
     const separator = el("span", "steptrace__crumb-sep");
     separator.textContent = "›";
-    const name = el("span", "steptrace__crumb-algo");
-    name.textContent = label;
-    crumb.append(el("span", "steptrace__crumb-dot"), kind, separator, name);
+    const name2 = el("span", "steptrace__crumb-algo");
+    name2.textContent = label;
+    crumb.append(el("span", "steptrace__crumb-dot"), kind, separator, name2);
     const counter = el("div", "steptrace__counter");
     head.append(crumb, counter);
     const body = el("div", "steptrace__body steptrace__structure-body");
@@ -4065,6 +4066,11 @@
       reducedMotion() {
         return media.matches;
       },
+      legend(items, legendLabel) {
+        const legend = makeLegend(items, legendLabel, "steptrace__structure-legend");
+        body.append(legend);
+        return legend;
+      },
       finish() {
         controls.append(status);
         return {
@@ -4081,13 +4087,149 @@
       }
     };
   }
-  function createIndexedBoard(stage, capacity, ariaLabel) {
+  var STRUCTURE_EXIT_MS = 180;
+  var STRUCTURE_STEP_MS = 360;
+  var pendingPaths = /* @__PURE__ */ new WeakMap();
+  function writePath(path, d) {
+    path.setAttribute("d", d);
+    path.style.setProperty("d", `path("${d}")`);
+  }
+  function setEdgePath(path, x1, y1, x2, y2) {
+    const d = `M ${x1} ${y1} L ${x2} ${y2}`;
+    if (path.dataset.entering !== "1") {
+      writePath(path, d);
+      return;
+    }
+    if (!pendingPaths.has(path)) writePath(path, `M ${x1} ${y1} L ${x1} ${y1}`);
+    pendingPaths.set(path, d);
+  }
+  function createPresence(reducedMotion) {
+    const timers = /* @__PURE__ */ new Set();
+    return {
+      enter(element) {
+        if (reducedMotion()) return;
+        element.dataset.entering = "1";
+        globalThis.requestAnimationFrame?.(
+          () => globalThis.requestAnimationFrame?.(() => {
+            element.dataset.entering = "0";
+            const d = pendingPaths.get(element);
+            if (d == null) return;
+            pendingPaths.delete(element);
+            writePath(element, d);
+          })
+        );
+      },
+      exit(element) {
+        if (reducedMotion() || !element.isConnected) {
+          element.remove();
+          return;
+        }
+        element.dataset.exiting = "1";
+        element.setAttribute("aria-hidden", "true");
+        const timer = setTimeout(() => {
+          timers.delete(timer);
+          element.remove();
+        }, STRUCTURE_EXIT_MS);
+        timers.add(timer);
+      },
+      destroy() {
+        for (const timer of timers) clearTimeout(timer);
+        timers.clear();
+      }
+    };
+  }
+  function createStepPlayer(reducedMotion) {
+    let pending = null;
+    const stop = () => {
+      if (pending) clearTimeout(pending);
+      pending = null;
+    };
+    return {
+      play(steps) {
+        stop();
+        const shown = reducedMotion() ? steps.slice(-1) : steps;
+        const show = (index) => {
+          shown[index]?.();
+          pending = index + 1 < shown.length ? setTimeout(() => show(index + 1), STRUCTURE_STEP_MS) : null;
+        };
+        show(0);
+      },
+      cancel: stop,
+      destroy: stop
+    };
+  }
+  function createItemMotion(scope) {
+    const reduced = () => Boolean(scope.closest(".steptrace--reduced"));
+    const presence = createPresence(reduced);
+    return {
+      // A re-entering element must commit its hidden state before it fades back
+      // in, which costs a forced layout. A fresh element has no earlier style to
+      // transition from, so it skips that layout.
+      enter(element, fresh = false) {
+        if (reduced()) return;
+        if (!fresh) {
+          element.style.transition = "none";
+          element.dataset.entering = "1";
+          void element.offsetWidth;
+          element.style.transition = "";
+        }
+        presence.enter(element);
+      },
+      exit(element, pin) {
+        if (reduced() || !element.isConnected) {
+          element.remove();
+          return;
+        }
+        if (pin) {
+          const box = element.getBoundingClientRect();
+          const frame = pin.getBoundingClientRect();
+          Object.assign(element.style, {
+            position: "absolute",
+            left: `${box.left - frame.left - pin.clientLeft}px`,
+            top: `${box.top - frame.top - pin.clientTop}px`,
+            width: `${box.width}px`
+          });
+        }
+        presence.exit(element);
+      },
+      measure(elements) {
+        return new Map(
+          Array.from(elements, (element) => [element, element.getBoundingClientRect()])
+        );
+      },
+      glide(before) {
+        if (reduced()) return;
+        const moved = [];
+        for (const [element, from] of before) {
+          if (!element.isConnected || element.dataset.exiting === "1" || !from.width) continue;
+          const to = element.getBoundingClientRect();
+          const dx = from.left - to.left;
+          const dy = from.top - to.top;
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+          element.style.transition = "none";
+          element.style.transform = `translate(${dx}px, ${dy}px)`;
+          moved.push(element);
+        }
+        if (!moved.length) return;
+        void scope.offsetWidth;
+        for (const element of moved) {
+          element.style.transition = "";
+          element.style.transform = "";
+        }
+      }
+    };
+  }
+  function createIndexedBoard(stage, capacity, ariaLabel, { glide = true } = {}) {
     const board = el("div", "steptrace__contiguous-array");
     board.setAttribute("role", "list");
     board.setAttribute("aria-label", ariaLabel);
     stage.append(board);
+    const motion = createItemMotion(board);
+    let glyphs = /* @__PURE__ */ new Map();
+    let pending = null;
     let cells = [];
     function resize(nextCapacity) {
+      if (glide) pending ?? (pending = motion.measure(glyphs.values()));
       board.style.setProperty("--steptrace-capacity", String(nextCapacity));
       board.replaceChildren();
       cells = Array.from({ length: nextCapacity }, (_, index) => {
@@ -4095,18 +4237,46 @@
         cell.setAttribute("role", "listitem");
         const value = el("span", "steptrace__contiguous-value");
         const indexLabel = el("span", "steptrace__contiguous-index");
-        indexLabel.textContent = String(index);
+        const label = el("span", "steptrace__contiguous-label");
+        label.setAttribute("data-motion-item", "");
+        label.textContent = String(index);
+        indexLabel.append(label);
         cell.append(value, indexLabel);
         board.append(cell);
-        return { cell, index: indexLabel, value };
+        return { cell, index: indexLabel, label, value };
       });
     }
     function paint(states) {
+      const before = pending ?? (glide ? motion.measure(glyphs.values()) : /* @__PURE__ */ new Map());
+      pending = null;
       if (states.length !== cells.length) resize(states.length);
+      pending = null;
+      const next = /* @__PURE__ */ new Map();
       states.forEach((state, index) => {
         const target = cells[index];
-        target.value.textContent = state.value ?? "·";
-        target.index.textContent = state.label ?? String(index);
+        let key4 = state.value == null ? `\0${index}` : state.key ?? `${index}\0${state.value}`;
+        if (next.has(key4)) key4 = `${key4}\0${index}`;
+        let glyph = glyphs.get(key4);
+        if (!glyph) {
+          glyph = el("span", "steptrace__contiguous-glyph");
+          glyph.setAttribute("data-motion-item", "");
+          glyph.dataset.placeholder = state.value == null ? "1" : "0";
+          target.value.append(glyph);
+          motion.enter(glyph, true);
+        } else if (glyph.parentElement !== target.value) target.value.append(glyph);
+        glyph.textContent = state.value ?? "·";
+        next.set(key4, glyph);
+        const label = state.label ?? String(index);
+        if (target.label.textContent !== label) {
+          const next2 = el("span", "steptrace__contiguous-label");
+          next2.setAttribute("data-motion-item", "");
+          next2.textContent = label;
+          target.index.append(next2);
+          motion.enter(next2, true);
+          motion.exit(target.label);
+          target.label = next2;
+        }
+        target.cell.dataset.state = state.state ?? "";
         target.cell.dataset.empty = state.value == null ? "1" : "0";
         target.cell.dataset.active = state.active ? "1" : "0";
         target.cell.dataset.changed = state.changed ? "1" : "0";
@@ -4118,9 +4288,13 @@
           state.ariaLabel || `slot ${index}, ${state.value == null ? "empty" : `value ${state.value}`}`
         );
       });
+      for (const [key4, glyph] of glyphs) if (next.get(key4) !== glyph) motion.exit(glyph);
+      glyphs = next;
+      if (glide) motion.glide(before);
     }
     resize(capacity);
-    return { paint, resize };
+    pending = null;
+    return { element: board, paint, resize };
   }
   function onEnter(shell, input, action) {
     shell.listen(input, "keydown", ((event) => {
@@ -4130,10 +4304,110 @@
     }));
   }
 
+  // custom/steptrace/src/families/tree-view.ts
+  var SVG_NS2 = "http://www.w3.org/2000/svg";
+  function svgEl(tag, className) {
+    const node2 = document.createElementNS(SVG_NS2, tag);
+    if (className) node2.setAttribute("class", className);
+    return node2;
+  }
+  var dataKeys = /* @__PURE__ */ new WeakMap();
+  function setData(element, data) {
+    const next = Object.keys(data ?? {});
+    for (const name2 of dataKeys.get(element) ?? []) {
+      if (!next.includes(name2)) delete element.dataset[name2];
+    }
+    for (const [name2, value] of Object.entries(data ?? {})) element.dataset[name2] = value;
+    dataKeys.set(element, next);
+  }
+  function createTreeView(svg, options) {
+    const edgeLayer = svgEl("g", "steptrace__tree-view-edges");
+    const nodeLayer = svgEl("g", "steptrace__tree-view-nodes");
+    svg.append(edgeLayer, nodeLayer);
+    const nodeViews = /* @__PURE__ */ new Map();
+    const edgeViews = /* @__PURE__ */ new Map();
+    const { enter, exit, destroy: clearPresence } = createPresence(options.reducedMotion);
+    let geometry = null;
+    function render(nodes5, edges5) {
+      geometry?.destroy();
+      const points = new Map(nodes5.map((node2) => [node2.key, node2]));
+      const keptEdges = /* @__PURE__ */ new Set();
+      const lines = edges5.flatMap((edge) => {
+        const from = points.get(edge.from);
+        const to = points.get(edge.to);
+        if (!from || !to) return [];
+        keptEdges.add(edge.key);
+        let line = edgeViews.get(edge.key);
+        if (!line) {
+          line = svgEl("path", `steptrace__edge ${options.edgeClass}`);
+          edgeLayer.append(line);
+          edgeViews.set(edge.key, line);
+          enter(line);
+        }
+        setData(line, edge.data);
+        return [{ line, from, to }];
+      });
+      for (const [key4, line] of edgeViews) {
+        if (keptEdges.has(key4)) continue;
+        edgeViews.delete(key4);
+        exit(line);
+      }
+      const fixed = nodes5.map((node2) => {
+        let parts = nodeViews.get(node2.key);
+        if (!parts) {
+          const group = svgEl("g", `steptrace__node ${options.nodeClass}`);
+          const circle = svgEl("circle", "steptrace__ncirc");
+          circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
+          const label = svgEl("text", "steptrace__id");
+          label.setAttribute("text-anchor", "middle");
+          label.setAttribute("dominant-baseline", "central");
+          group.append(circle, label);
+          parts = { group, circle, label };
+          options.build?.(parts);
+          nodeLayer.append(group);
+          nodeViews.set(node2.key, parts);
+          enter(group);
+        }
+        parts.group.dataset.key = node2.key;
+        parts.group.setAttribute("aria-label", node2.ariaLabel);
+        setData(parts.group, node2.data);
+        setGraphNodeLabel(parts.label, node2.label);
+        options.update?.(parts, node2);
+        return { element: parts.group, point: { x: node2.x, y: node2.y } };
+      });
+      for (const [key4, parts] of nodeViews) {
+        if (points.has(key4)) continue;
+        nodeViews.delete(key4);
+        exit(parts.group);
+      }
+      geometry = observeFixedSvgNodes(svg, fixed, (unitsPerCssPixel) => {
+        const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel;
+        for (const { line, from, to } of lines) {
+          const trimmed = trimGraphEdge(
+            from,
+            to,
+            radius,
+            radius + (options.targetGap ?? 0) * unitsPerCssPixel
+          );
+          setEdgePath(line, trimmed.x1, trimmed.y1, trimmed.x2, trimmed.y2);
+        }
+      });
+    }
+    return {
+      render,
+      destroy() {
+        geometry?.destroy();
+        clearPresence();
+      }
+    };
+  }
+
   // custom/steptrace/src/families/binary-tree.ts
-  var SVG_NS = "http://www.w3.org/2000/svg";
+  var SVG_NS3 = "http://www.w3.org/2000/svg";
   var VIEW_WIDTH = 580;
   var VIEW_HEIGHT = 250;
+  var VIEW_TOP = 28;
+  var VIEW_BOTTOM = 40;
   var MAX_VALUES = 9;
   function parseBinaryTreeConfig(config, algorithm, defaults, maxValues = MAX_VALUES) {
     const values = Array.isArray(config.values) && config.values.length ? config.values : defaults;
@@ -4150,8 +4424,8 @@
       throw new Error(`steptrace: ${algorithm} value must be a finite integer.`);
     return { values, value };
   }
-  function svgEl(tag, className) {
-    const node2 = document.createElementNS(SVG_NS, tag);
+  function svgEl2(tag, className) {
+    const node2 = document.createElementNS(SVG_NS3, tag);
     node2.setAttribute("class", className);
     return node2;
   }
@@ -4777,6 +5051,12 @@
     "red-black-tree": "Interactive red-black tree",
     "splay-tree": "Interactive splay tree"
   };
+  var REPAIR_LABELS = {
+    "binary-search-tree": null,
+    "avl-tree": "Rotation",
+    "red-black-tree": "Recolor or Rotation",
+    "splay-tree": "Splay Rotation"
+  };
   function mountBinaryTree(rootElement, config, kind) {
     const label = LABELS[kind];
     const shell = createStructureShell(
@@ -4790,19 +5070,45 @@
     const initial = [...config.values];
     let model = MODELS[kind](initial);
     let state = operationState();
-    let geometry = null;
-    const exitTimers = /* @__PURE__ */ new Set();
     const surface = el("div", "steptrace__binary-tree-surface");
-    const svg = svgEl("svg", "steptrace__binary-tree-svg");
+    const svg = svgEl2("svg", "steptrace__binary-tree-svg");
     svg.setAttribute("viewBox", `0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`);
     svg.setAttribute("role", "img");
-    const edgeLayer = svgEl("g", "steptrace__binary-tree-edges");
-    const nodeLayer = svgEl("g", "steptrace__binary-tree-nodes");
-    svg.append(edgeLayer, nodeLayer);
     surface.append(svg);
     shell.stage.append(surface);
-    const nodeViews = /* @__PURE__ */ new Map();
-    const edgeViews = /* @__PURE__ */ new Map();
+    shell.legend(
+      [
+        { label: "Search Path", mark: "binary-tree-path", shape: "dot" },
+        ...REPAIR_LABELS[kind] ? [{ label: REPAIR_LABELS[kind], mark: "binary-tree-repair", shape: "dot" }] : [],
+        { label: "Changed or Found", mark: "binary-tree-found", shape: "dot" },
+        ...kind === "red-black-tree" ? [
+          { label: "Red Node", mark: "binary-tree-red", shape: "dot" },
+          { label: "Black Node", mark: "binary-tree-black", shape: "dot" }
+        ] : []
+      ],
+      `${label} state legend`
+    );
+    const metaText = /* @__PURE__ */ new Map();
+    const metaViews = /* @__PURE__ */ new WeakMap();
+    const view = createTreeView(svg, {
+      nodeClass: "steptrace__binary-tree-node",
+      edgeClass: "steptrace__binary-tree-edge",
+      reducedMotion: shell.reducedMotion,
+      build({ group }) {
+        const meta = svgEl2("text", "steptrace__node-meta");
+        group.append(meta);
+        metaViews.set(group, meta);
+      },
+      update({ group }, node2) {
+        const meta = metaViews.get(group);
+        const { text, side } = metaText.get(node2.key) ?? { text: "", side: 0 };
+        meta.textContent = text;
+        meta.setAttribute("x", String(side * NODE_META_OFFSET_PX));
+        meta.setAttribute("y", String(side ? 0 : NODE_META_OFFSET_PX));
+        meta.setAttribute("text-anchor", side > 0 ? "start" : side < 0 ? "end" : "middle");
+        meta.setAttribute("dominant-baseline", side ? "text-after-edge" : "hanging");
+      }
+    });
     const input = shell.input(INPUT_LABELS[kind], "Value", 8);
     input.type = "number";
     input.step = "1";
@@ -4812,19 +5118,18 @@
     const remove = shell.button("Remove");
     const reset = shell.button("Reset");
     shell.controls.append(input, insert, search, remove, reset);
-    function positions() {
+    function positions(width, height2) {
       const entries = [];
       const keys = orderedKeys(model.root);
-      const xByKey = new Map(
-        keys.map((key4, index) => [key4, (index + 1) / (keys.length + 1) * VIEW_WIDTH])
-      );
+      const xByKey = new Map(keys.map((key4, index) => [key4, (index + 0.5) / keys.length * width]));
       const maxDepth = Math.max(treeHeight(model.root) - 1, 0);
+      const span2 = height2 - VIEW_TOP - VIEW_BOTTOM;
       const visit = (current, depth) => {
         if (!current) return;
         entries.push({
           node: current,
           x: xByKey.get(current.key),
-          y: 28 + (maxDepth ? depth * 182 / maxDepth : 0)
+          y: VIEW_TOP + (maxDepth ? depth * span2 / maxDepth : 0)
         });
         visit(current.left, depth + 1);
         visit(current.right, depth + 1);
@@ -4833,126 +5138,58 @@
       return entries;
     }
     function paintTree() {
-      geometry?.destroy();
-      if (!model.root) {
-        geometry = null;
-        svg.setAttribute("aria-label", `Empty ${label}`);
-        for (const view of nodeViews.values()) view.group.remove();
-        for (const line of edgeViews.values()) line.remove();
-        nodeViews.clear();
-        edgeViews.clear();
-        return;
-      }
-      const entries = positions();
-      const byNode = new Map(entries.map((entry) => [entry.node, entry]));
-      svg.setAttribute("aria-label", `${label} with ${entries.length} unique keys`);
+      const rect = svg.getBoundingClientRect();
+      const width = rect.width > 0 ? rect.width : VIEW_WIDTH;
+      const height2 = rect.height > 0 ? rect.height : VIEW_HEIGHT;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height2}`);
+      const entries = positions(width, height2);
+      svg.setAttribute(
+        "aria-label",
+        entries.length ? `${label} with ${entries.length} unique keys` : `Empty ${label}`
+      );
+      const route = state.success != null && state.path.at(-1) !== state.success ? [...state.path, state.success] : state.path;
       const edges5 = [];
-      const nextEdges = /* @__PURE__ */ new Set();
-      for (const parent of entries) {
-        for (const childNode of [parent.node.left, parent.node.right]) {
-          if (!childNode) continue;
-          const child = byNode.get(childNode);
-          const key4 = `${parent.node.key}:${child.node.key}`;
-          nextEdges.add(key4);
-          let line = edgeViews.get(key4);
-          if (!line) {
-            line = svgEl("line", "steptrace__edge steptrace__binary-tree-edge");
-            line.dataset.entering = shell.reducedMotion() ? "0" : "1";
-            edgeLayer.append(line);
-            edgeViews.set(key4, line);
-            globalThis.requestAnimationFrame?.(() => {
-              line.dataset.entering = "0";
-            });
-          }
-          line.dataset.from = String(parent.node.key);
-          line.dataset.to = String(child.node.key);
-          line.dataset.side = child.node === parent.node.left ? "left" : "right";
-          const pathIndex = state.path.indexOf(parent.node.key);
-          line.dataset.state = state.repairing.has(parent.node.key) && state.repairing.has(child.node.key) ? "rotation" : pathIndex >= 0 && state.path[pathIndex + 1] === child.node.key ? "path" : "neutral";
-          edges5.push({ line, from: parent, to: child });
-        }
+      const childSide = /* @__PURE__ */ new Map();
+      for (const { node: node2 } of entries) {
+        if (node2.left) childSide.set(node2.left.key, -1);
+        if (node2.right) childSide.set(node2.right.key, 1);
       }
-      for (const [key4, line] of edgeViews) {
-        if (nextEdges.has(key4)) continue;
-        edgeViews.delete(key4);
-        if (shell.reducedMotion()) line.remove();
-        else {
-          line.dataset.exiting = "1";
-          const timer = setTimeout(() => {
-            exitTimers.delete(timer);
-            line.remove();
-          }, 180);
-          exitTimers.add(timer);
-        }
-      }
-      const nextNodes = new Set(entries.map((entry) => entry.node.key));
-      const nodes5 = entries.map((entry) => {
-        let view = nodeViews.get(entry.node.key);
-        if (!view) {
-          const group2 = svgEl("g", "steptrace__node steptrace__binary-tree-node");
-          group2.dataset.entering = shell.reducedMotion() ? "0" : "1";
-          const circle = svgEl("circle", "steptrace__ncirc");
-          circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
-          const value2 = svgEl("text", "steptrace__id");
-          value2.setAttribute("text-anchor", "middle");
-          value2.setAttribute("dominant-baseline", "central");
-          const meta2 = svgEl("text", "steptrace__binary-tree-meta");
-          meta2.setAttribute("text-anchor", "middle");
-          meta2.setAttribute("y", "22");
-          const badge2 = successMarker("steptrace__binary-tree-success");
-          badge2.setAttribute("x", "7");
-          badge2.setAttribute("y", "-22");
-          badge2.setAttribute("width", "12");
-          badge2.setAttribute("height", "12");
-          group2.append(circle, value2, meta2, badge2);
-          nodeLayer.append(group2);
-          view = { group: group2, value: value2, meta: meta2, badge: badge2 };
-          nodeViews.set(entry.node.key, view);
-          globalThis.requestAnimationFrame?.(() => {
-            group2.dataset.entering = "0";
+      metaText.clear();
+      const nodes5 = entries.map(({ node: current, x, y }) => {
+        for (const child of [current.left, current.right]) {
+          if (!child) continue;
+          const pathIndex = route.indexOf(current.key);
+          edges5.push({
+            key: `>${child.key}`,
+            from: String(current.key),
+            to: String(child.key),
+            data: {
+              from: String(current.key),
+              to: String(child.key),
+              side: child === current.left ? "left" : "right",
+              state: state.repairing.has(current.key) && state.repairing.has(child.key) ? "rotation" : pathIndex >= 0 && route[pathIndex + 1] === child.key ? "path" : "neutral"
+            }
           });
         }
-        const { group, value, meta, badge } = view;
-        group.dataset.state = state.repairing.has(entry.node.key) ? "rotation" : state.changed.has(entry.node.key) ? "changed" : state.path.includes(entry.node.key) ? "path" : "neutral";
-        group.dataset.color = kind === "red-black-tree" ? entry.node.color : "";
-        group.dataset.key = String(entry.node.key);
-        const metadata = model.meta(entry.node);
-        group.setAttribute(
-          "aria-label",
-          kind === "avl-tree" ? `Key ${entry.node.key}, height ${entry.node.height}, balance factor ${balanceFactor(entry.node)}` : kind === "red-black-tree" ? `Key ${entry.node.key}, ${entry.node.color}` : `Key ${entry.node.key}${metadata ? `, ${metadata}` : ""}`
-        );
-        value.textContent = String(entry.node.key);
-        meta.textContent = metadata;
-        badge.dataset.visible = state.success === entry.node.key ? "1" : "0";
-        return { element: group, point: { x: entry.x, y: entry.y } };
+        const metadata = model.meta(current);
+        metaText.set(String(current.key), {
+          text: metadata,
+          side: current.left || current.right ? childSide.get(current.key) ?? 1 : 0
+        });
+        return {
+          key: String(current.key),
+          x,
+          y,
+          label: String(current.key),
+          ariaLabel: kind === "avl-tree" ? `Key ${current.key}, height ${current.height}, balance factor ${balanceFactor(current)}` : kind === "red-black-tree" ? `Key ${current.key}, ${current.color}` : `Key ${current.key}${metadata ? `, ${metadata}` : ""}`,
+          data: {
+            state: state.repairing.has(current.key) ? "rotation" : state.changed.has(current.key) ? "changed" : state.path.includes(current.key) ? "path" : "neutral",
+            color: kind === "red-black-tree" ? current.color : "",
+            found: state.success === current.key ? "1" : "0"
+          }
+        };
       });
-      for (const [key4, view] of nodeViews) {
-        if (nextNodes.has(key4)) continue;
-        nodeViews.delete(key4);
-        if (shell.reducedMotion()) view.group.remove();
-        else {
-          view.group.dataset.exiting = "1";
-          const timer = setTimeout(() => {
-            exitTimers.delete(timer);
-            view.group.remove();
-          }, 180);
-          exitTimers.add(timer);
-        }
-      }
-      geometry = observeFixedSvgNodes(svg, nodes5, (unitsPerCssPixel) => {
-        const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel;
-        for (const { line, from, to } of edges5) {
-          const edge = trimGraphEdge(from, to, radius);
-          line.setAttribute("x1", String(edge.x1));
-          line.setAttribute("y1", String(edge.y1));
-          line.setAttribute("x2", String(edge.x2));
-          line.setAttribute("y2", String(edge.y2));
-          line.style.setProperty("x1", `${edge.x1}px`);
-          line.style.setProperty("y1", `${edge.y1}px`);
-          line.style.setProperty("x2", `${edge.x2}px`);
-          line.style.setProperty("y2", `${edge.y2}px`);
-        }
-      });
+      view.render(nodes5, edges5);
     }
     function paint(message) {
       paintTree();
@@ -5020,10 +5257,19 @@
     onEnter(shell, input, onInsert);
     paint(`Insert, search, or remove a key. ${model.invariant()}.`);
     const handle = shell.finish();
+    let measured = "";
+    const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+      const rect = svg.getBoundingClientRect();
+      const size = `${Math.round(rect.width)}x${Math.round(rect.height)}`;
+      if (rect.width <= 0 || size === measured) return;
+      measured = size;
+      paintTree();
+    });
+    resizeObserver?.observe(svg);
     return {
       destroy() {
-        for (const timer of exitTimers) clearTimeout(timer);
-        geometry?.destroy();
+        resizeObserver?.disconnect();
+        view.destroy();
         handle.destroy();
       }
     };
@@ -5045,7 +5291,7 @@
   };
 
   // custom/steptrace/src/families/graph-state.ts
-  var SVG_NS2 = "http://www.w3.org/2000/svg";
+  var SVG_NS4 = "http://www.w3.org/2000/svg";
   var graphStateViewId = 0;
   var GRAPH_STATE_MARKER_ROLES = [
     "neutral",
@@ -5062,6 +5308,7 @@
     below: [0, 18]
   };
   var FRONTIER_WATCH_LIMIT = 3;
+  var MAP_POINT_RADIUS_PX = 5;
   var WATCH_LIST_CHARS = 26;
   function invalid(message) {
     throw new Error(`steptrace: a-star ${message}`);
@@ -5353,16 +5600,37 @@
       [295, 240, 140, 55, "ARCHIVE"],
       [435, 240, 160, 55, "OPERATIONS"]
     ];
-    const decor = rooms.flatMap(([x, y, width, height2, text]) => [
-      { kind: "rect", className: "steptrace__gs-room", x, y, width, height: height2 },
-      {
+    const decor = [];
+    for (const top of new Set(rooms.map(([, y]) => y))) {
+      const row = rooms.filter(([, y]) => y === top);
+      const [left, , , height2] = row[0];
+      const [lastX, , lastWidth] = row[row.length - 1];
+      decor.push({
+        kind: "rect",
+        className: "steptrace__gs-room",
+        x: left,
+        y: top,
+        width: lastX + lastWidth - left,
+        height: height2
+      });
+      for (const [x] of row.slice(1))
+        decor.push({
+          kind: "line",
+          className: "steptrace__gs-room-divider",
+          x1: x,
+          y1: top,
+          x2: x,
+          y2: top + height2
+        });
+    }
+    for (const [x, y, width, height2, text] of rooms)
+      decor.push({
         kind: "text",
         className: "steptrace__gs-map-label",
         x: x + width / 2,
         y: y + height2 / 2,
         text
-      }
-    ]);
+      });
     decor.push(
       {
         kind: "rect",
@@ -5626,7 +5894,7 @@
     }
   };
   function svgElement(kind, attributes = {}) {
-    const node2 = document.createElementNS(SVG_NS2, kind);
+    const node2 = document.createElementNS(SVG_NS4, kind);
     for (const [key4, value] of Object.entries(attributes)) node2.setAttribute(key4, String(value));
     return node2;
   }
@@ -5701,6 +5969,8 @@
       }
       case "residual-flow":
         return `Maximum flow ${frame.detail.totalFlow}.`;
+      case "acyclic-dfs":
+        return frame.detail.backEdge ? `Back edge ${frame.detail.backEdge.join("→")} closes a cycle, so no topological order exists.` : `Acyclic. Order ${frame.detail.order.join(" → ")}.`;
     }
   }
   function formatDistance(value) {
@@ -5763,74 +6033,88 @@
       }
     ];
   }
-  function graphStateLegend(detail) {
+  function graphStateLegend(detail, componentCount) {
+    const components = Array.from({ length: componentCount }, (_, index) => ({
+      label: componentCount === 1 ? "Component" : `Component ${index + 1}`,
+      mark: `gs-group-${index + 1}`,
+      shape: "dot"
+    }));
     switch (detail.kind) {
       case "heuristic-search":
         return [
-          ["Current", "current"],
-          ["Open", "open"],
-          ["Closed / Path", "closed"],
-          ["Goal", "goal"]
+          { label: "Current", mark: "gs-current", shape: "dot" },
+          { label: "Open", mark: "gs-open", shape: "dot" },
+          { label: "Closed / Path", mark: "gs-closed", shape: "dot" },
+          { label: "Goal", mark: "gs-goal", shape: "dot" }
         ];
       case "dual-search":
         return [
-          ["Current", "current"],
-          ["Frontiers", "open"],
-          ["Visited / Path", "closed"],
-          ["Meeting", "goal"]
+          { label: "Current", mark: "gs-current", shape: "dot" },
+          { label: "Frontiers", mark: "gs-open", shape: "dot" },
+          { label: "Path", mark: "gs-path", shape: "dot" },
+          { label: "Target", mark: "gs-goal", shape: "dot" }
         ];
       case "edge-relaxation":
         return detail.policy === "dijkstra" ? [
-          ["Current", "current"],
-          ["Frontier", "open"],
-          ["Settled / Path", "closed"],
-          ["Target", "goal"]
+          { label: "Current", mark: "gs-current", shape: "dot" },
+          { label: "Frontier", mark: "gs-open", shape: "dot" },
+          { label: "Settled / Path", mark: "gs-closed", shape: "dot" },
+          { label: "Target", mark: "gs-goal", shape: "dot" }
         ] : [
-          ["Active Edge", "current"],
-          ["Reached", "closed"]
+          { label: "Active Edge", mark: "gs-edge-active", shape: "line" },
+          { label: "Reached", mark: "gs-closed", shape: "dot" }
         ];
       case "component-flood":
         return [
-          ["Current", "current"],
-          ["Frontier", "open"],
-          ["Component", "closed"],
-          ["Seed", "goal"]
+          { label: "Current", mark: "gs-current", shape: "dot" },
+          { label: "Frontier", mark: "gs-open", shape: "dot" },
+          ...components
         ];
       case "low-link-cuts":
         return [
-          ["Current", "current"],
-          ["DFS Frontier", "open"],
-          ["Visited", "closed"],
-          ["Cut", "goal"]
+          { label: "Current", mark: "gs-current", shape: "dot" },
+          { label: "Visited", mark: "gs-closed", shape: "dot" },
+          { label: "Cut Vertex", mark: "gs-cut", shape: "dot" },
+          { label: "Bridge", mark: "gs-edge-cut", shape: "line" }
         ];
       case "low-link-components":
         return [
-          ["Current", "current"],
-          ["Stack", "open"],
-          ["Component", "closed"],
-          ["Root", "goal"]
+          { label: "Current", mark: "gs-current", shape: "dot" },
+          { label: "Stack", mark: "gs-open", shape: "dot" },
+          ...components
         ];
       case "mst-scan":
+        return [
+          { label: "Active Edge", mark: "gs-edge-active", shape: "line" },
+          { label: "Tree", mark: "gs-edge-accepted", shape: "line" },
+          { label: "Rejected", mark: "gs-edge-rejected", shape: "line" }
+        ];
       case "mst-round":
         return [
-          ["Active Edge", "current"],
-          ["Candidate", "open"],
-          ["Tree", "closed"],
-          ["Rejected", "rejected"]
+          { label: "Active Edge", mark: "gs-edge-active", shape: "line" },
+          { label: "Candidate", mark: "gs-edge-candidate", shape: "line" },
+          { label: "Tree", mark: "gs-edge-accepted", shape: "line" }
         ];
       case "path-backtrack":
         return [
-          ["Current", "current"],
-          ["Candidate", "open"],
-          ["Path", "closed"],
-          ["Rejected", "rejected"]
+          { label: "Current", mark: "gs-current", shape: "dot" },
+          { label: "Candidate", mark: "gs-open", shape: "dot" },
+          { label: "Path", mark: "gs-path", shape: "dot" },
+          { label: "Rejected", mark: "gs-rejected", shape: "dot" }
         ];
       case "residual-flow":
         return [
-          ["Active Edge", "current"],
-          ["Residual", "open"],
-          ["Flow", "closed"],
-          ["Cut", "goal"]
+          { label: "Active Edge", mark: "gs-edge-active", shape: "line" },
+          { label: "Residual", mark: "gs-edge-residual", shape: "line" },
+          { label: "Flow", mark: "gs-edge-accepted", shape: "line" },
+          { label: "Sink", mark: "gs-goal", shape: "dot" }
+        ];
+      case "acyclic-dfs":
+        return [
+          { label: "Current", mark: "gs-current", shape: "dot" },
+          { label: "On Stack", mark: "gs-open", shape: "dot" },
+          { label: "Finished", mark: "gs-closed", shape: "dot" },
+          { label: "Back Edge", mark: "gs-edge-rejected", shape: "line" }
         ];
     }
   }
@@ -5888,7 +6172,7 @@
     const positions = new Map(first.nodes.map((node2) => [node2.id, node2]));
     const compactMapNodes = first.profile === "building-floor" || first.profile === "midtown-map";
     const mapMarkers = first.profile === "ukraine-cities" || compactMapNodes;
-    const nodeRadius = first.profile === "ukraine-cities" ? 5 : compactMapNodes ? 6 : GRAPH_NODE_RADIUS_PX;
+    const nodeRadius = mapMarkers ? MAP_POINT_RADIUS_PX : GRAPH_NODE_RADIUS_PX;
     const weighted = first.profile !== "ukraine-cities" && (["heuristic-search", "edge-relaxation", "mst-scan", "mst-round", "residual-flow"].includes(
       first.detail.kind
     ) || first.edges.some((edge) => edge.weight !== 1 || edge.label != null));
@@ -5906,7 +6190,7 @@
       edgeLayer.append(line);
       const at = edge.labelAt ?? 0.5;
       const label = weighted ? svgElement("text", {
-        class: "steptrace__gs-edge-label",
+        class: "steptrace__edge-label",
         x: from.x + (to.x - from.x) * at,
         y: from.y + (to.y - from.y) * at - 7
       }) : null;
@@ -5924,17 +6208,13 @@
         });
         const title = svgElement("title");
         title.textContent = node2.label;
-        const halo = svgElement("circle", {
-          class: "steptrace__gs-target",
-          r: mapMarkers ? 13 : GRAPH_NODE_RADIUS_PX + GRAPH_NODE_HALO_GAP_PX
-        });
         const circle = svgElement("circle", {
           class: "steptrace__gs-node-circle",
           r: nodeRadius
         });
         const label = svgElement("text", { class: "steptrace__gs-node-label", x: 0, y: 0 });
-        label.textContent = node2.label;
-        group.append(title, halo, circle, label);
+        setGraphNodeLabel(label, node2.label);
+        group.append(title, circle, label);
         if (node2.tagSide) {
           const offset = NODE_TAG_OFFSETS[node2.tagSide];
           const tag = svgElement("text", {
@@ -5960,7 +6240,7 @@
         line.setAttribute("y2", String(trimmed.y2));
       }
     };
-    const geometry = mapMarkers ? (applyEdgeGeometry(nodeRadius, false), null) : observeFixedSvgNodes(
+    const geometry = mapMarkers ? null : observeFixedSvgNodes(
       svg,
       first.nodes.map((node2) => ({
         element: nodeElements.get(node2.id),
@@ -5972,12 +6252,13 @@
     );
     const textScale = observeFixedSvgNodes(svg, [], (unitsPerCssPixel) => {
       svg.style.setProperty("--_gs-text-scale", String(unitsPerCssPixel));
+      if (mapMarkers) applyEdgeGeometry(MAP_POINT_RADIUS_PX * unitsPerCssPixel, false);
     });
     const legend = makeLegend(
-      graphStateLegend(first.detail).map(([label, state]) => ({
-        label,
-        swatchClass: `steptrace__gs-swatch steptrace__gs-swatch--${state}`
-      })),
+      graphStateLegend(
+        first.detail,
+        Math.min(4, Math.max(...frames.map((frame) => graphStateGroups(frame.detail).length)))
+      ),
       "Graph state legend",
       "steptrace__gs-legend"
     );
@@ -5999,7 +6280,7 @@
         const role = frame.nodeState[id] || "neutral";
         const component = groupByNode.get(id);
         group.dataset.group = component ? String(component) : "";
-        group.dataset.state = role === "frontier" ? "open" : role === "active" ? "current" : role === "accepted" && !component ? "path" : role === "closed" ? "closed" : role === "rejected" ? "rejected" : "";
+        group.dataset.state = role === "frontier" ? "open" : role === "active" ? "current" : role === "accepted" && !component ? frame.detail.kind === "low-link-cuts" ? "cut" : "path" : role === "closed" ? "closed" : role === "rejected" ? "rejected" : "";
         group.dataset.target = String(id === frame.target);
         const node2 = positions.get(id);
         if (frame.detail.kind === "heuristic-search") {
@@ -6163,6 +6444,22 @@
               sw: "var(--_violet)"
             },
             { k: "flow", v: String(frame.detail.totalFlow), sw: "var(--_green)" }
+          );
+          break;
+        case "acyclic-dfs":
+          rows.push(
+            { k: "stack", v: frame.detail.stack.join(" → ") || "empty", sw: "var(--_amber)" },
+            {
+              k: "order",
+              v: frame.detail.order.join(", ") || "—",
+              sw: "var(--_green)",
+              hint: "Reverse finish order: every cell appears before the cells it feeds."
+            },
+            {
+              k: "cycle",
+              v: frame.detail.backEdge ? frame.detail.backEdge.join("→") : "none",
+              sw: "var(--_red)"
+            }
           );
           break;
         case "heuristic-search":
@@ -6352,9 +6649,15 @@
       }
     };
     visitDepth("root");
-    const leaves = [...labels.keys()].filter((id) => (children.get(id)?.length || 0) === 0);
-    const leafStep = leaves.length > 1 ? 270 / (leaves.length - 1) : 0;
-    const leafX = new Map(leaves.map((id, index) => [id, 35 + index * leafStep]));
+    const leaves2 = [];
+    const collectLeaves = (id) => {
+      const next = children.get(id) || [];
+      if (!next.length) leaves2.push(id);
+      for (const child of next) collectLeaves(child);
+    };
+    collectLeaves("root");
+    const leafStep = leaves2.length > 1 ? 270 / (leaves2.length - 1) : 0;
+    const leafX = new Map(leaves2.map((id, index) => [id, 35 + index * leafStep]));
     const xFor = (id) => {
       const descendants = children.get(id) || [];
       if (!descendants.length) return leafX.get(id) || 180;
@@ -6588,6 +6891,7 @@
     svg.append(title, description);
     const positions = new Map(topology2.nodes.map((node2) => [node2.id, node2]));
     const edgeElements = /* @__PURE__ */ new Map();
+    const edgeGeometry = [];
     for (const edge of topology2.edges) {
       const from = positions.get(edge.from);
       const to = positions.get(edge.to);
@@ -6602,19 +6906,23 @@
           x: (from.x + to.x) / 2 + bend,
           y: (from.y + to.y) / 2
         };
-        const start = insetPoint(from, control, 18);
-        const end = insetPoint(to, control, 18);
-        element.setAttribute(
-          "d",
-          `M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`
-        );
+        edgeGeometry.push((inset) => {
+          const start = insetPoint(from, control, inset);
+          const end = insetPoint(to, control, inset);
+          element.setAttribute(
+            "d",
+            `M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`
+          );
+        });
       } else {
-        const start = insetPoint(from, to, 18);
-        const end = insetPoint(to, from, 18);
-        element.setAttribute("x1", String(start.x));
-        element.setAttribute("y1", String(start.y));
-        element.setAttribute("x2", String(end.x));
-        element.setAttribute("y2", String(end.y));
+        edgeGeometry.push((inset) => {
+          const start = insetPoint(from, to, inset);
+          const end = insetPoint(to, from, inset);
+          element.setAttribute("x1", String(start.x));
+          element.setAttribute("y1", String(start.y));
+          element.setAttribute("x2", String(end.x));
+          element.setAttribute("y2", String(end.y));
+        });
       }
       element.setAttribute("aria-hidden", "true");
       element.setAttribute("focusable", "false");
@@ -6635,48 +6943,40 @@
       const group = document.createElementNS(SVGNS2, "g");
       const circle = document.createElementNS(SVGNS2, "circle");
       const label = document.createElementNS(SVGNS2, "text");
-      const terminal = successMarker("steptrace__prefix-terminal");
       group.setAttribute("class", "steptrace__prefix-node");
       group.setAttribute("transform", `translate(${node2.x} ${node2.y})`);
       group.setAttribute("aria-hidden", "true");
       group.setAttribute("focusable", "false");
-      circle.setAttribute("r", "18");
+      circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
       label.setAttribute("text-anchor", "middle");
       label.setAttribute("dominant-baseline", "central");
-      label.setAttribute("dy", "0.04em");
-      label.textContent = node2.label;
-      terminal.setAttribute("x", "10");
-      terminal.setAttribute("y", "-22");
-      terminal.setAttribute("width", "13.2");
-      terminal.setAttribute("height", "13.2");
-      group.append(circle, label, terminal);
+      setGraphNodeLabel(label, node2.id === "root" ? "" : node2.label);
+      group.append(circle, label);
+      if (node2.id === "root") {
+        const rootLabel = document.createElementNS(SVGNS2, "text");
+        rootLabel.setAttribute("class", "steptrace__prefix-root-label");
+        rootLabel.setAttribute("x", String(GRAPH_NODE_RADIUS_PX + 6));
+        rootLabel.setAttribute("dominant-baseline", "central");
+        rootLabel.textContent = node2.label;
+        group.append(rootLabel);
+      }
       svg.append(group);
-      nodeElements.set(node2.id, { group, terminal });
+      nodeElements.set(node2.id, { group });
     }
     root.append(textRow, svg);
+    const geometry = observeFixedSvgNodes(
+      svg,
+      topology2.nodes.map((node2) => ({ element: nodeElements.get(node2.id).group, point: node2 })),
+      (unitsPerCssPixel) => {
+        svg.style.setProperty("--_prefix-text-scale", String(unitsPerCssPixel));
+        for (const apply of edgeGeometry) apply(GRAPH_NODE_RADIUS_PX * unitsPerCssPixel);
+      }
+    );
     const legend = makeLegend(
       [
-        {
-          state: "active",
-          label: "Active Path",
-          swatchClass: "steptrace__swatch steptrace__prefix-swatch"
-        },
-        {
-          state: "reused",
-          label: "Reused Edge",
-          swatchClass: "steptrace__swatch steptrace__prefix-swatch"
-        },
-        {
-          state: "created",
-          label: "New Node",
-          swatchClass: "steptrace__swatch steptrace__prefix-swatch"
-        },
-        {
-          state: "terminal",
-          label: "Terminal Key",
-          swatchClass: "steptrace__swatch steptrace__prefix-swatch",
-          marker: successMarker()
-        }
+        { label: "Active Path", mark: "prefix-active", shape: "dot" },
+        { label: "New Node", mark: "prefix-created", shape: "dot" },
+        { label: "Terminal Key", mark: "prefix-terminal", shape: "dot" }
       ],
       "Prefix character state legend"
     );
@@ -6709,13 +7009,13 @@
         elements.group.dataset.vis = visibleNodes.has(node2.id) ? "1" : "0";
         elements.group.dataset.path = activePath.has(node2.id) ? "1" : "0";
         elements.group.dataset.state = frame.type === "create-node" && frame.activePath.at(-1) === node2.id ? "created" : frame.type === "reuse-edge" && frame.activePath.at(-1) === node2.id ? "reused" : activePath.has(node2.id) ? "active" : terminals.has(node2.id) ? "terminal" : "settled";
-        elements.terminal.dataset.visible = terminals.has(node2.id) ? "1" : "0";
+        elements.group.dataset.terminal = terminals.has(node2.id) ? "1" : "0";
       }
       for (const edge of topology2.edges) {
         const elements = edgeElements.get(edge.id);
         const state = frame.activeEdge === edge.id ? frame.type === "create-node" ? "created" : "reused" : frame.activePath.includes(edge.from) && frame.activePath.includes(edge.to) ? "active" : "settled";
         elements.element.dataset.vis = visibleEdges.has(edge.id) ? "1" : "0";
-        elements.element.dataset.state = frame.type === "fallback" ? "fallback" : state;
+        elements.element.dataset.state = frame.type === "fallback" && frame.activeEdge === edge.id ? "fallback" : state;
         if (elements.role) {
           elements.role.dataset.vis = visibleEdges.has(edge.id) ? "1" : "0";
           elements.role.dataset.state = state;
@@ -6753,7 +7053,8 @@
       stageAlignment: "center",
       stableStage: true,
       paint,
-      watch
+      watch,
+      destroy: geometry.destroy
     };
   }
   var prefixCharacterFamily = {
@@ -7039,7 +7340,6 @@
     const Y0 = 34;
     const Y1 = 266;
     const YC = (Y0 + Y1) / 2;
-    const STAG = 8;
     const ids = rawNodes.map((node2) => String(node2.id));
     const idSet = new Set(ids);
     const edges5 = (rawEdges || []).map((edge) => ({ from: String(edge.from), to: String(edge.to) })).filter((edge) => idSet.has(edge.from) && idSet.has(edge.to));
@@ -7127,11 +7427,12 @@
     }
     const coordinates = /* @__PURE__ */ new Map();
     const layerCount = layers.length;
+    const rows = Math.max(...layers.map((current) => current.length));
+    const pitch = rows > 1 ? (Y1 - Y0) / (rows - 1) : 0;
     layers.forEach((current, layerIndex) => {
       const x = layerCount === 1 ? (X0 + X1) / 2 : X0 + layerIndex * (X1 - X0) / (layerCount - 1);
-      const offset = layerIndex % 2 * STAG;
       current.forEach((id, index) => {
-        const y = current.length === 1 ? YC : Y0 + offset + index * (Y1 - Y0) / (current.length - 1);
+        const y = YC + (index - (current.length - 1) / 2) * pitch;
         coordinates.set(id, { x: Math.round(x), y: Math.round(y) });
       });
     });
@@ -8104,11 +8405,11 @@
       this.formula = null;
       this._push("init", message);
     }
-    set(r, c, val, deps, message, formula = null) {
+    set(r, c, val, deps, message, formula2 = null) {
       this.cur = [r, c];
       this.deps = (deps || []).map((d) => d.slice());
       this.grid[r][c] = val;
-      this.formula = formula;
+      this.formula = formula2;
       this._push("compute", message);
     }
     markPath(cells, message) {
@@ -8516,9 +8817,9 @@
       this._push("tree", message);
     }
     /** Enter a new phase: "memo" re-runs the SAME tree, so wipe reveal + counters. */
-    phase(name, message) {
-      this._phase = name;
-      if (name === "memo") {
+    phase(name2, message) {
+      this._phase = name2;
+      if (name2 === "memo") {
         this._vis = /* @__PURE__ */ new Set();
         this._state = {};
         this._vals = {};
@@ -8939,17 +9240,22 @@
   };
 
   // custom/steptrace/src/families/multiway-tree.ts
-  var SVG_NS3 = "http://www.w3.org/2000/svg";
+  var SVG_NS5 = "http://www.w3.org/2000/svg";
   var VIEW_WIDTH2 = 620;
-  var VIEW_HEIGHT2 = 280;
+  var VIEW_HEIGHT2 = 272;
   var MAX_KEYS = 3;
-  var MAX_VALUES2 = 10;
-  var CELL_WIDTH = 36;
-  var NODE_HEIGHT = 34;
-  var NODE_GAP = 30;
-  var NODE_RADIUS = 6;
+  var MAX_VALUES2 = 18;
+  var MAX_LEVELS = 4;
+  var CELL_WIDTH = 32;
+  var GLYPH_ADVANCE = 8;
+  var NODE_HEIGHT = GRAPH_NODE_SIZE_PX;
+  var NODE_RADIUS = 9;
+  var MIN_GAP = 14;
   var CELL_INSET = 2;
+  var ID_BLOCK = 22;
+  var META_GAP = 4;
   var VIEW_PADDING = 28;
+  var keyWidth = (key4) => Math.max(CELL_WIDTH, String(key4).length * GLYPH_ADVANCE + 8);
   function parseMultiwayTreeConfig(config, algorithm, defaults, defaultValue, defaultRange) {
     if (config.order != null && config.order !== 4)
       throw new Error(`steptrace: ${algorithm} supports fixed order 4.`);
@@ -8976,9 +9282,9 @@
       range: range ? [...range] : void 0
     };
   }
-  function svgEl2(tag, className) {
-    const node2 = document.createElementNS(SVG_NS3, tag);
-    node2.setAttribute("class", className);
+  function svgEl3(tag, className) {
+    const node2 = document.createElementNS(SVG_NS5, tag);
+    if (className) node2.setAttribute("class", className);
     return node2;
   }
   function createMultiwayTreeOperationState() {
@@ -9034,10 +9340,10 @@
       } else {
         const childIndex = kind === "b-plus-tree" ? upperBound(current.keys, key4) : lowerBound(current.keys, key4);
         if (kind === "b-tree" && current.keys[childIndex] === key4) return null;
-        const split = insertInto(current.children[childIndex], key4, state);
-        if (split) {
-          current.keys.splice(childIndex, 0, split.separator);
-          current.children.splice(childIndex + 1, 0, split.right);
+        const split2 = insertInto(current.children[childIndex], key4, state);
+        if (split2) {
+          current.keys.splice(childIndex, 0, split2.separator);
+          current.children.splice(childIndex + 1, 0, split2.right);
           state.affected.add(current.id);
         }
       }
@@ -9055,9 +9361,9 @@
             changed: false,
             detail: `The review tree is capped at ${MAX_VALUES2} records.`
           };
-        const split = insertInto(root, key4, state);
-        if (split) {
-          root = makeNode([split.separator], [root, split.right]);
+        const split2 = insertInto(root, key4, state);
+        if (split2) {
+          root = makeNode([split2.separator], [root, split2.right]);
           state.affected.add(root.id);
         }
         return {
@@ -9119,12 +9425,12 @@
       },
       keys() {
         if (kind === "b-plus-tree") {
-          let leaf = root;
-          while (leaf.children.length) leaf = leaf.children[0];
+          let leaf2 = root;
+          while (leaf2.children.length) leaf2 = leaf2.children[0];
           const keys2 = [];
-          while (leaf) {
-            keys2.push(...leaf.keys);
-            leaf = leaf.next;
+          while (leaf2) {
+            keys2.push(...leaf2.keys);
+            leaf2 = leaf2.next;
           }
           return keys2;
         }
@@ -9156,16 +9462,48 @@
     const initial = [...config.values];
     let model = createMultiwayTreeModel(kind, initial);
     let state = createMultiwayTreeOperationState();
-    const svg = svgEl2("svg", "steptrace__multiway-tree-svg");
+    const svg = svgEl3("svg", "steptrace__multiway-tree-svg");
     svg.setAttribute("viewBox", `0 0 ${VIEW_WIDTH2} ${VIEW_HEIGHT2}`);
     svg.setAttribute("role", "img");
+    const arrowMarker = svgEl3("marker", "steptrace__multiway-tree-arrow");
+    arrowMarker.id = `${kind}-next-arrow`;
+    arrowMarker.setAttribute("viewBox", "0 0 6 6");
+    arrowMarker.setAttribute("refX", "6");
+    arrowMarker.setAttribute("refY", "3");
+    arrowMarker.setAttribute("markerWidth", "5");
+    arrowMarker.setAttribute("markerHeight", "5");
+    arrowMarker.setAttribute("markerUnits", "strokeWidth");
+    arrowMarker.setAttribute("orient", "auto-start-reverse");
+    const arrow = svgEl3("path", "");
+    arrow.setAttribute("d", "M 0 0 L 6 3 L 0 6 Z");
+    arrowMarker.append(arrow);
+    const defs = svgEl3("defs", "");
+    defs.append(arrowMarker);
+    const edgeLayer = svgEl3("g", "steptrace__multiway-tree-edges");
+    const frameLayer = svgEl3("g", "steptrace__multiway-tree-nodes");
+    const keyLayer = svgEl3("g", "steptrace__multiway-tree-keys");
+    svg.append(defs, edgeLayer, frameLayer, keyLayer);
     shell.stage.append(svg);
-    let renderedWidth = VIEW_WIDTH2;
-    let renderedTopology = "";
-    const renderedEdges = [];
-    const renderedLinks = [];
-    const renderedNodes = [];
-    const renderedKeys = [];
+    shell.legend(
+      [
+        { label: "Search Path", mark: "multiway-path", shape: "box" },
+        { label: "Split or Merge", mark: "multiway-affected", shape: "box" },
+        {
+          label: kind === "b-plus-tree" ? "Copied Separator" : "Promoted Median",
+          mark: "multiway-special",
+          shape: "box"
+        },
+        { label: "Found Key", mark: "multiway-found", shape: "box" }
+      ],
+      `${label} state legend`
+    );
+    const edgeViews = /* @__PURE__ */ new Map();
+    const frameViews = /* @__PURE__ */ new Map();
+    const keyViews = /* @__PURE__ */ new Map();
+    const { enter, exit, destroy: clearPresence } = createPresence(shell.reducedMotion);
+    const place = (element, x, y) => {
+      element.style.transform = `translate(${x}px, ${y}px)`;
+    };
     const keyInput = shell.input(`${label} key`, "Key", 8);
     keyInput.type = "number";
     keyInput.step = "1";
@@ -9198,168 +9536,172 @@
         current.children.forEach((child) => visit(child, depth + 1));
       };
       visit(model.root, 0);
-      const measuredWidth = Math.round(svg.getBoundingClientRect().width);
-      if (measuredWidth > 0) renderedWidth = Math.min(measuredWidth, VIEW_WIDTH2);
-      const viewWidth = Math.max(
-        renderedWidth,
-        ...levels.map(
-          (nodes5) => nodes5.reduce((width, node2) => width + Math.max(node2.keys.length, 1) * CELL_WIDTH, 0) + Math.max(nodes5.length - 1, 0) * NODE_GAP + VIEW_PADDING * 2
-        )
-      );
-      svg.setAttribute("viewBox", `0 0 ${viewWidth} ${VIEW_HEIGHT2}`);
-      const positions = /* @__PURE__ */ new Map();
-      levels.forEach((nodes5, depth) => {
-        const y = 42 + depth * (kind === "b-plus-tree" ? 80 : 92);
-        const widths = nodes5.map((node2) => Math.max(node2.keys.length, 1) * CELL_WIDTH);
-        const levelWidth = widths.reduce((sum, width) => sum + width, 0) + Math.max(nodes5.length - 1, 0) * NODE_GAP;
-        let cursor = (viewWidth - levelWidth) / 2;
-        nodes5.forEach((node2) => {
-          const width = Math.max(node2.keys.length, 1) * CELL_WIDTH;
-          positions.set(node2.id, {
-            x: cursor + width / 2,
-            y,
-            width
-          });
-          cursor += width + NODE_GAP;
-        });
+      const rect = svg.getBoundingClientRect();
+      const stageWidth = rect.width > 0 ? rect.width : VIEW_WIDTH2;
+      const stageHeight = rect.height > 0 ? rect.height : VIEW_HEIGHT2;
+      const offsets = /* @__PURE__ */ new Map();
+      const widths = /* @__PURE__ */ new Map();
+      for (const nodes5 of levels)
+        for (const node2 of nodes5) {
+          const starts = [0];
+          for (const key4 of node2.keys) starts.push(starts.at(-1) + keyWidth(key4));
+          offsets.set(node2.id, starts);
+          widths.set(node2.id, Math.max(starts.at(-1), CELL_WIDTH));
+        }
+      const leaves2 = levels.at(-1) ?? [];
+      const leafWidth = leaves2.reduce((sum, leaf2) => sum + widths.get(leaf2.id), 0);
+      const gap = Math.max(MIN_GAP, (stageWidth - VIEW_PADDING * 2 - leafWidth) / leaves2.length);
+      const viewWidth = Math.max(stageWidth, leafWidth + gap * leaves2.length + VIEW_PADDING * 2);
+      const viewHeight = stageHeight * viewWidth / stageWidth;
+      svg.setAttribute("viewBox", `0 0 ${viewWidth} ${viewHeight}`);
+      const rowGap = (viewHeight - VIEW_PADDING - NODE_HEIGHT - ID_BLOCK) / (MAX_LEVELS - 1);
+      const centers = /* @__PURE__ */ new Map();
+      let cursor = (viewWidth - leafWidth - gap * leaves2.length) / 2 + gap / 2;
+      for (const leaf2 of leaves2) {
+        centers.set(leaf2.id, cursor + widths.get(leaf2.id) / 2);
+        cursor += widths.get(leaf2.id) + gap;
+      }
+      for (let depth = levels.length - 2; depth >= 0; depth--)
+        for (const node2 of levels[depth])
+          centers.set(
+            node2.id,
+            (centers.get(node2.children[0].id) + centers.get(node2.children.at(-1).id)) / 2
+          );
+      const box = (node2, depth) => ({
+        left: centers.get(node2.id) - widths.get(node2.id) / 2,
+        top: VIEW_PADDING / 2 + depth * rowGap,
+        width: widths.get(node2.id)
       });
-      const topology2 = JSON.stringify([
-        renderedWidth,
-        viewWidth,
-        levels.map(
-          (nodes5) => nodes5.map((node2) => [node2.id, node2.keys, node2.children.map((child) => child.id)])
-        )
-      ]);
-      if (topology2 !== renderedTopology) {
-        renderedTopology = topology2;
-        renderedEdges.length = 0;
-        renderedLinks.length = 0;
-        renderedNodes.length = 0;
-        renderedKeys.length = 0;
-        svg.replaceChildren();
-        const arrowMarker = svgEl2("marker", "steptrace__multiway-tree-arrow");
-        arrowMarker.id = `${kind}-next-arrow`;
-        arrowMarker.setAttribute("viewBox", "0 0 10 10");
-        arrowMarker.setAttribute("refX", "8");
-        arrowMarker.setAttribute("refY", "5");
-        arrowMarker.setAttribute("markerWidth", "5");
-        arrowMarker.setAttribute("markerHeight", "5");
-        arrowMarker.setAttribute("orient", "auto-start-reverse");
-        const arrow = svgEl2("path", "");
-        arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
-        arrowMarker.append(arrow);
-        const defs = svgEl2("defs", "");
-        defs.append(arrowMarker);
-        svg.append(defs);
-        for (const nodes5 of levels) {
-          for (const parent of nodes5) {
-            const from = positions.get(parent.id);
-            const left = from.x - from.width / 2;
-            const lastBoundary = Math.max(parent.children.length - 1, 1);
-            parent.children.forEach((child, index) => {
-              const to = positions.get(child.id);
-              const boundary = left + index * from.width / lastBoundary;
-              const inset = index === 0 ? NODE_RADIUS : index === lastBoundary ? -NODE_RADIUS : 0;
-              const line = svgEl2("line", "steptrace__edge steptrace__multiway-tree-edge");
-              line.setAttribute("x1", String(boundary + inset));
-              line.setAttribute("y1", String(from.y + NODE_HEIGHT / 2));
-              line.setAttribute("x2", String(to.x));
-              line.setAttribute("y2", String(to.y - NODE_HEIGHT / 2));
-              svg.append(line);
-              renderedEdges.push({ line, parentId: parent.id, childId: child.id });
-            });
-          }
-        }
-        const leaves = levels.at(-1) ?? [];
-        if (kind === "b-plus-tree") {
-          leaves.slice(0, -1).forEach((leaf, index) => {
-            const next = leaves[index + 1];
-            const from = positions.get(leaf.id);
-            const to = positions.get(next.id);
-            const path = svgEl2("path", "steptrace__multiway-tree-link");
-            path.setAttribute(
-              "d",
-              `M ${from.x + from.width / 2 + 3} ${from.y} H ${to.x - to.width / 2 - 3}`
+      const nextEdges = /* @__PURE__ */ new Set();
+      const nextFrames = /* @__PURE__ */ new Set();
+      const nextKeys = /* @__PURE__ */ new Set();
+      levels.forEach((nodes5, depth) => {
+        for (const node2 of nodes5) {
+          const from = box(node2, depth);
+          const starts = offsets.get(node2.id);
+          node2.children.forEach((child, index) => {
+            const to = box(child, depth + 1);
+            const inset = index === 0 ? NODE_RADIUS : index === node2.keys.length ? -NODE_RADIUS : 0;
+            const id = `->${child.id}`;
+            nextEdges.add(id);
+            let line = edgeViews.get(id);
+            if (!line) {
+              line = svgEl3("path", "steptrace__edge steptrace__multiway-tree-edge");
+              edgeLayer.append(line);
+              edgeViews.set(id, line);
+              enter(line);
+            }
+            setEdgePath(
+              line,
+              from.left + starts[index] + inset,
+              from.top + NODE_HEIGHT,
+              to.left + to.width / 2,
+              to.top
             );
-            path.setAttribute("marker-end", `url(#${kind}-next-arrow)`);
-            path.dataset.from = leaf.id;
-            path.dataset.to = next.id;
-            svg.append(path);
-            renderedLinks.push({ path, fromId: leaf.id, toId: next.id });
+            line.dataset.state = state.path.has(node2.id) && state.path.has(child.id) ? "path" : "neutral";
           });
-        }
-        for (const nodes5 of levels) {
-          for (const node2 of nodes5) {
-            const position = positions.get(node2.id);
-            const group = svgEl2("g", "steptrace__multiway-tree-node");
-            group.setAttribute(
-              "transform",
-              `translate(${position.x - position.width / 2} ${position.y - NODE_HEIGHT / 2})`
-            );
-            group.dataset.nodeId = node2.id;
-            group.dataset.role = node2.children.length ? "internal" : "leaf";
-            group.setAttribute(
-              "aria-label",
-              `${node2.children.length ? "Internal node" : "Leaf"} ${node2.id}, keys ${node2.keys.join(", ") || "empty"}`
-            );
-            renderedNodes.push({ group, nodeId: node2.id });
-            const frame = svgEl2("rect", "steptrace__multiway-tree-frame");
-            frame.setAttribute("width", String(position.width));
+          nextFrames.add(node2.id);
+          let view = frameViews.get(node2.id);
+          if (!view) {
+            const group = svgEl3("g", "steptrace__node steptrace__multiway-tree-node");
+            const frame = svgEl3("rect", "steptrace__multiway-tree-frame");
             frame.setAttribute("height", String(NODE_HEIGHT));
-            frame.setAttribute("rx", String(NODE_RADIUS));
-            group.append(frame);
-            const keys = node2.keys.length ? node2.keys : [null];
-            keys.forEach((key4, index) => {
-              if (index > 0) {
-                const divider = svgEl2("line", "steptrace__multiway-tree-divider");
-                divider.setAttribute("x1", String(index * CELL_WIDTH));
-                divider.setAttribute("x2", String(index * CELL_WIDTH));
-                divider.setAttribute("y2", String(NODE_HEIGHT));
-                group.append(divider);
-              }
-              const cell = svgEl2("rect", "steptrace__multiway-tree-cell");
-              cell.setAttribute("x", String(index * CELL_WIDTH + CELL_INSET));
-              cell.setAttribute("y", String(CELL_INSET));
-              cell.setAttribute("width", String(CELL_WIDTH - CELL_INSET * 2));
-              cell.setAttribute("height", String(NODE_HEIGHT - CELL_INSET * 2));
-              cell.setAttribute("rx", String(NODE_RADIUS - CELL_INSET));
-              cell.dataset.key = key4 == null ? "" : String(key4);
-              const text = svgEl2("text", "steptrace__multiway-tree-key");
-              text.setAttribute("x", String(index * CELL_WIDTH + CELL_WIDTH / 2));
+            const id = svgEl3("text", "steptrace__node-meta");
+            id.textContent = node2.id;
+            group.append(frame, id);
+            frameLayer.append(group);
+            view = { group, frame, id };
+            frameViews.set(node2.id, view);
+            enter(group);
+          }
+          place(view.group, from.left, from.top);
+          view.frame.style.width = `${from.width}px`;
+          const beside = node2.children.length > 0;
+          place(
+            view.id,
+            beside ? from.width + META_GAP : from.width / 2,
+            beside ? NODE_HEIGHT / 2 : NODE_HEIGHT + META_GAP
+          );
+          view.id.setAttribute("text-anchor", beside ? "start" : "middle");
+          view.id.setAttribute("dominant-baseline", beside ? "central" : "hanging");
+          view.group.dataset.nodeId = node2.id;
+          view.group.dataset.role = node2.children.length ? "internal" : "leaf";
+          view.group.dataset.path = state.path.has(node2.id) ? "1" : "0";
+          view.group.dataset.affected = state.affected.has(node2.id) ? "1" : "0";
+          view.group.setAttribute(
+            "aria-label",
+            `${node2.children.length ? "Internal node" : "Leaf"} ${node2.id}, keys ${node2.keys.join(", ") || "empty"}`
+          );
+          node2.keys.forEach((key4, index) => {
+            const id = `${kind === "b-plus-tree" && node2.children.length ? "s" : "k"}${key4}`;
+            nextKeys.add(id);
+            let cell = keyViews.get(id);
+            if (!cell) {
+              const group = svgEl3("g", "steptrace__multiway-tree-key-cell");
+              group.dataset.motionItem = "";
+              const width = keyWidth(key4);
+              const divider = svgEl3("line", "steptrace__multiway-tree-divider");
+              divider.setAttribute("y2", String(NODE_HEIGHT));
+              const tint = svgEl3("rect", "steptrace__multiway-tree-cell");
+              tint.setAttribute("x", String(CELL_INSET));
+              tint.setAttribute("y", String(CELL_INSET));
+              tint.setAttribute("width", String(width - CELL_INSET * 2));
+              tint.setAttribute("height", String(NODE_HEIGHT - CELL_INSET * 2));
+              const text = svgEl3("text", "steptrace__multiway-tree-key");
+              text.setAttribute("x", String(width / 2));
               text.setAttribute("y", String(NODE_HEIGHT / 2));
               text.setAttribute("text-anchor", "middle");
               text.setAttribute("dominant-baseline", "central");
-              text.textContent = key4 == null ? "·" : String(key4);
-              const marker2 = successMarker("steptrace__multiway-tree-success");
-              marker2.setAttribute("x", String(index * CELL_WIDTH + CELL_WIDTH - CELL_INSET - 12));
-              marker2.setAttribute("y", String(CELL_INSET + 1));
-              marker2.setAttribute("width", "11");
-              marker2.setAttribute("height", "11");
-              group.append(cell, text, marker2);
-              renderedKeys.push({ cell, marker: marker2, nodeId: node2.id, key: key4 });
-            });
-            const id = svgEl2("text", "steptrace__multiway-tree-id");
-            id.setAttribute("x", "-4");
-            id.setAttribute("y", "-6");
-            id.setAttribute("text-anchor", "end");
-            id.textContent = node2.id;
-            group.append(id);
-            svg.append(group);
-          }
+              text.textContent = String(key4);
+              group.append(tint, divider, text);
+              keyLayer.append(group);
+              cell = { group, text };
+              keyViews.set(id, cell);
+              enter(group);
+            }
+            place(cell.group, from.left + starts[index], from.top);
+            cell.group.dataset.key = String(key4);
+            cell.group.dataset.first = index === 0 ? "1" : "0";
+            cell.group.dataset.tone = state.affected.has(node2.id) ? "affected" : state.path.has(node2.id) ? "path" : "neutral";
+            cell.group.dataset.state = state.found.has(`${node2.id}:${key4}`) ? "found" : key4 === state.special ? "special" : "neutral";
+          });
         }
+      });
+      if (kind === "b-plus-tree")
+        leaves2.slice(0, -1).forEach((leaf2, index) => {
+          const next = leaves2[index + 1];
+          const from = box(leaf2, levels.length - 1);
+          const to = box(next, levels.length - 1);
+          const id = `=>${leaf2.id}`;
+          nextEdges.add(id);
+          let path = edgeViews.get(id);
+          if (!path) {
+            path = svgEl3("path", "steptrace__edge steptrace__multiway-tree-link");
+            path.setAttribute("marker-end", `url(#${kind}-next-arrow)`);
+            edgeLayer.append(path);
+            edgeViews.set(id, path);
+            enter(path);
+          }
+          const y = from.top + NODE_HEIGHT / 2;
+          setEdgePath(path, from.left + from.width + 3, y, to.left - 3, y);
+          path.dataset.from = leaf2.id;
+          path.dataset.to = next.id;
+          path.dataset.state = state.links.has(`${leaf2.id}->${next.id}`) ? "active" : "neutral";
+        });
+      for (const [id, line] of edgeViews) {
+        if (nextEdges.has(id)) continue;
+        edgeViews.delete(id);
+        exit(line);
       }
-      for (const { line, parentId, childId } of renderedEdges)
-        line.dataset.state = state.path.has(parentId) && state.path.has(childId) ? "path" : "neutral";
-      for (const { path, fromId, toId } of renderedLinks)
-        path.dataset.state = state.links.has(`${fromId}->${toId}`) ? "active" : "neutral";
-      for (const { group, nodeId } of renderedNodes) {
-        group.dataset.path = state.path.has(nodeId) ? "1" : "0";
-        group.dataset.affected = state.affected.has(nodeId) ? "1" : "0";
+      for (const [id, view] of frameViews) {
+        if (nextFrames.has(id)) continue;
+        frameViews.delete(id);
+        exit(view.group);
       }
-      for (const { cell, marker: marker2, nodeId, key: key4 } of renderedKeys) {
-        const found = key4 != null && state.found.has(`${nodeId}:${key4}`);
-        cell.dataset.state = found ? "found" : key4 === state.special ? "special" : "neutral";
-        marker2.dataset.state = found ? "found" : "neutral";
+      for (const [id, cell] of keyViews) {
+        if (nextKeys.has(id)) continue;
+        keyViews.delete(id);
+        exit(cell.group);
       }
       svg.setAttribute(
         "aria-label",
@@ -9382,6 +9724,12 @@
       return null;
     }
     function onInsert() {
+      if (!keyInput.value.trim()) {
+        const taken = new Set(model.keys());
+        let random = Math.floor(Math.random() * 90) + 10;
+        while (taken.has(random)) random = random === 99 ? 10 : random + 1;
+        keyInput.value = String(random);
+      }
       const key4 = integerFrom(keyInput, "Key");
       if (key4 == null) return;
       state = createMultiwayTreeOperationState();
@@ -9390,6 +9738,7 @@
       paint(result.detail);
     }
     function onSearch() {
+      if (!keyInput.value.trim()) keyInput.value = String(model.root.keys[0] ?? "");
       const key4 = integerFrom(keyInput, "Key");
       if (key4 == null) return;
       state = createMultiwayTreeOperationState();
@@ -9427,16 +9776,19 @@
       `Insert or search a key${kind === "b-plus-tree" ? ", or scan a range" : ""}. Order 4 means at most 3 keys per node.`
     );
     const handle = shell.finish();
+    let measured = "";
     const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
-      const nextWidth = Math.min(Math.round(svg.getBoundingClientRect().width), VIEW_WIDTH2);
-      if (nextWidth <= 0 || nextWidth === renderedWidth) return;
-      renderedWidth = nextWidth;
+      const rect = svg.getBoundingClientRect();
+      const size = `${Math.round(rect.width)}x${Math.round(rect.height)}`;
+      if (rect.width <= 0 || size === measured) return;
+      measured = size;
       paintTree();
     });
     resizeObserver?.observe(svg);
     return {
       destroy() {
         resizeObserver?.disconnect();
+        clearPresence();
         handle.destroy();
       }
     };
@@ -9470,6 +9822,7 @@
   var CHAIN_CAPACITY = 3;
   var HOP_MS = 320;
   var FINISH_MS = 180;
+  var MORPH_MS = 380;
   var RETURN_MS = 180;
   var MAP_SEED = [
     { key: 14, value: "A" },
@@ -9544,6 +9897,15 @@
       board.append(cell);
       return { cell, value };
     });
+    const motion = createItemMotion(boardWrap);
+    const contents = [...cells.map(({ value }) => value), ...chainSlots.flat()];
+    for (const item of contents) item.dataset.motionItem = "";
+    function trackChanges() {
+      const before = contents.map((item) => item.textContent);
+      return () => contents.forEach((item, index) => {
+        if (item.textContent !== before[index]) motion.enter(item);
+      });
+    }
     return {
       shell,
       operation,
@@ -9555,7 +9917,8 @@
       calculation,
       chainSlots,
       chainColumns,
-      cells
+      cells,
+      trackChanges
     };
   }
   function mountHashMap(root, config) {
@@ -9582,6 +9945,7 @@
     let tokenY = 0;
     let tokenWidth = 0;
     let tokenHeight = 0;
+    let landingBox = null;
     let destroyed = false;
     const label = content === "set" ? "open-addressed hash set" : config.strategy === "closed-addressing" ? "closed addressing" : config.strategy === "open-addressing" ? "open addressing" : "bucket hashing";
     const initialCalculation = config.strategy === "buckets" ? "key % 4 selects one 3-cell bucket" : "key % 12 selects the home cell";
@@ -9596,7 +9960,8 @@
       calculation,
       chainSlots,
       chainColumns,
-      cells
+      cells,
+      trackChanges
     } = createHashIndexSurface(root, {
       id: content === "map" ? "hash-map" : "hash-set",
       label,
@@ -9607,6 +9972,15 @@
       tokenText: content === "map" ? "k:v" : "key",
       calculation: initialCalculation
     });
+    shell.legend(
+      [
+        { label: "Current Cell", mark: "hash-current", shape: "box" },
+        { label: "Probed", mark: "hash-visited", shape: "box" },
+        ...config.strategy === "closed-addressing" ? [] : [{ label: "Collision", mark: "hash-collision", shape: "box" }],
+        ...config.strategy === "open-addressing" ? [{ label: "Tombstone", mark: "hash-tombstone", shape: "box" }] : []
+      ],
+      `${label} state legend`
+    );
     const keyInput = shell.input(content === "map" ? "Hash map key" : "Hash set key", "Key", 12);
     keyInput.type = "number";
     keyInput.setAttribute("inputmode", "numeric");
@@ -9674,7 +10048,8 @@
         }
       });
     }
-    function paint() {
+    function paint(fade = false) {
+      const settle = fade ? trackChanges() : null;
       paintChains();
       cells.forEach(({ cell, value }, index) => {
         const entry = config.strategy === "closed-addressing" ? null : slots[index];
@@ -9707,6 +10082,7 @@
           config.strategy === "closed-addressing" ? `bucket index ${index}, ${chains[index].length ? `points to key ${chains[index][0].key}, chain length ${chains[index].length}` : "empty"}` : entry ? content === "map" ? `cell ${index}, key ${entry.key}, value ${entry.value}${entry.next == null ? "" : `, next cell ${entry.next}`}` : `cell ${index}, key ${entry.key}` : tombstones[index] ? `cell ${index}, tombstone` : `cell ${index}, empty`
         );
       });
+      settle?.();
     }
     function lock(value) {
       operation.dataset.busy = value ? "1" : "0";
@@ -9742,12 +10118,16 @@
         "--steptrace-token-x",
         "--steptrace-token-y",
         "--steptrace-token-width",
-        "--steptrace-token-height"
+        "--steptrace-token-height",
+        "--steptrace-token-margin-inline",
+        "--steptrace-token-margin-block",
+        "--steptrace-token-radius",
+        "--steptrace-token-font"
       ])
         token.style.removeProperty(property);
     }
-    function nativeAnimation(node2, keyframes, duration) {
-      return typeof node2.animate === "function" ? node2.animate(keyframes, { duration, easing: "cubic-bezier(.2,.8,.2,1)" }) : null;
+    function nativeAnimation(node2, keyframes, duration, fill = "none") {
+      return typeof node2.animate === "function" ? node2.animate(keyframes, { duration, easing: "cubic-bezier(.16,1,.3,1)", fill }) : null;
     }
     function waitForMotion(animations, duration, done) {
       const running = animations.filter((animation) => animation != null);
@@ -9811,41 +10191,92 @@
         done();
       });
     }
-    function arriveToken(target, tokenOrigin, done) {
-      const next = tokenFrame(target, tokenOrigin);
-      const fromWidth = tokenWidth || tokenOrigin.width;
-      const fromHeight = tokenHeight || tokenOrigin.height;
+    function shapeStep(anchor, landing, kind, tokenOrigin, step, duration, done) {
+      const size = landing.getBoundingClientRect();
+      const anchorRect = anchor.getBoundingClientRect();
+      const next = {
+        x: anchorRect.left + anchorRect.width / 2 - tokenOrigin.left - size.width / 2,
+        y: anchorRect.top + anchorRect.height / 2 - tokenOrigin.top - size.height / 2
+      };
+      const current = getComputedStyle(token);
+      const paintFrom = {
+        borderColor: current.borderTopColor,
+        backgroundColor: current.backgroundColor,
+        boxShadow: current.boxShadow,
+        borderRadius: current.borderRadius,
+        fontSize: current.fontSize
+      };
+      const target = getComputedStyle(landing);
+      const box = (x, y, width, height2) => ({
+        transform: `translate3d(${x}px, ${y}px, 0)`,
+        width: `${width}px`,
+        height: `${height2}px`,
+        marginInlineEnd: `${tokenOrigin.width - width}px`,
+        marginBlockEnd: `${tokenOrigin.height - height2}px`
+      });
+      const nextBox = box(next.x, next.y, size.width, size.height);
       setTokenPosition(next.x, next.y);
-      token.style.setProperty("--steptrace-token-width", `${next.width}px`);
-      token.style.setProperty("--steptrace-token-height", `${next.height}px`);
-      token.dataset.motion = "arrival";
-      const geometry = nativeAnimation(
-        token,
-        [
-          {
-            transform: `translate3d(${tokenX}px, ${tokenY}px, 0)`,
-            width: `${fromWidth}px`,
-            height: `${fromHeight}px`,
-            opacity: 0.92
-          },
-          {
-            transform: `translate3d(${next.x}px, ${next.y}px, 0)`,
-            width: `${next.width}px`,
-            height: `${next.height}px`,
-            opacity: 0.78
-          }
-        ],
-        FINISH_MS
-      );
-      const inlineFade = nativeAnimation(tokenInline, [{ opacity: 1 }, { opacity: 0 }], FINISH_MS);
-      const storedFade = nativeAnimation(tokenStored, [{ opacity: 0 }, { opacity: 1 }], FINISH_MS);
-      waitForMotion([geometry, inlineFade, storedFade], FINISH_MS, () => {
+      token.style.setProperty("--steptrace-token-width", nextBox.width);
+      token.style.setProperty("--steptrace-token-height", nextBox.height);
+      token.style.setProperty("--steptrace-token-margin-inline", nextBox.marginInlineEnd);
+      token.style.setProperty("--steptrace-token-margin-block", nextBox.marginBlockEnd);
+      token.style.setProperty("--steptrace-token-radius", target.borderRadius);
+      token.style.setProperty("--steptrace-token-font", target.fontSize);
+      token.dataset.motion = "shaped";
+      token.dataset.morph = kind;
+      const shaped = getComputedStyle(token);
+      const paintTo = step.land ? {
+        borderColor: parseFloat(target.borderTopWidth) > 0 ? target.borderTopColor : "transparent",
+        backgroundColor: target.backgroundColor,
+        boxShadow: "none"
+      } : {
+        borderColor: shaped.borderTopColor,
+        backgroundColor: shaped.backgroundColor,
+        boxShadow: shaped.boxShadow
+      };
+      const animations = [
+        nativeAnimation(
+          token,
+          [
+            { ...box(tokenX, tokenY, tokenWidth, tokenHeight), ...paintFrom },
+            {
+              ...nextBox,
+              ...paintTo,
+              borderRadius: target.borderRadius,
+              fontSize: target.fontSize
+            }
+          ],
+          duration,
+          step.land ? "forwards" : "none"
+        ),
+        ...step.morph ? [
+          nativeAnimation(
+            tokenInline,
+            [{ opacity: 1 }, { opacity: 0, offset: 0.45 }, { opacity: 0 }],
+            duration
+          ),
+          nativeAnimation(
+            tokenStored,
+            [{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }],
+            duration
+          )
+        ] : []
+      ];
+      waitForMotion(animations, duration, () => {
         tokenX = next.x;
         tokenY = next.y;
-        tokenWidth = next.width;
-        tokenHeight = next.height;
+        tokenWidth = size.width;
+        tokenHeight = size.height;
+        if (step.land) {
+          releaseLanding();
+          for (const animation of animations) animation?.cancel();
+        }
         done();
       });
+    }
+    function releaseLanding() {
+      if (landingBox) delete landingBox.dataset.landing;
+      landingBox = null;
     }
     function finishEffect(target, motion, tokenOrigin, done) {
       const next = centeredTokenFrame(target, tokenOrigin);
@@ -9875,6 +10306,7 @@
       tokenWidth = 0;
       tokenHeight = 0;
       clearTokenMotionStyles();
+      delete token.dataset.morph;
       token.dataset.motion = hidden ? "handoff" : "idle";
     }
     function restoreGenericToken() {
@@ -9889,6 +10321,7 @@
       motionTimer = null;
       for (const animation of activeAnimations) animation.cancel();
       activeAnimations = [];
+      releaseLanding();
       settleToken();
     }
     function applyPlanState(plan) {
@@ -9927,7 +10360,7 @@
         lock(false);
       });
     }
-    function run7(plan) {
+    function run8(plan) {
       if (motionTimer != null || activeAnimations.length) return;
       calculation.textContent = plan.calculation;
       tokenInline.textContent = content === "map" ? `${plan.key}:${plan.value || "?"}` : String(plan.key);
@@ -9959,10 +10392,31 @@
       }
       let hop = 0;
       const destination = () => plan.chainTarget ? chainSlots[plan.chainTarget.bucket][plan.chainTarget.index] : plan.target != null ? cells[plan.target].value : null;
+      const landing = plan.finish === "put" ? destination() : null;
+      const kind = plan.chainTarget ? "chain" : "cell";
+      const anchorFor = (index) => kind === "cell" ? cells[index].value : cells[index].cell;
       const finish = () => {
         const target = destination();
-        if (plan.finish === "put" && target) {
-          arriveToken(target, tokenOrigin, () => finishPlan(plan, tokenOrigin, false, true));
+        if (landing) {
+          if (plan.target != null && !plan.chainTarget) {
+            activePath = plan.path;
+            selected = plan.target;
+          }
+          landingBox = landing;
+          landing.dataset.landing = "pending";
+          plan.commit?.();
+          plan.commit = void 0;
+          paint();
+          const morph = probePath.length === 0;
+          shapeStep(
+            landing,
+            landing,
+            kind,
+            tokenOrigin,
+            { morph, land: true },
+            morph ? MORPH_MS : HOP_MS,
+            () => finishPlan(plan, tokenOrigin, false, true)
+          );
           return;
         }
         if (plan.finish === "search-hit" && target) {
@@ -9993,22 +10447,30 @@
         }
         finishPlan(plan, tokenOrigin);
       };
-      const probePath = plan.finish === "put" ? plan.path.slice(0, -1) : plan.path;
+      const probePath = plan.finish === "put" && !plan.chainTarget && plan.path.at(-1) === plan.target ? plan.path.slice(0, -1) : plan.path;
       const advance = () => {
         activePath = probePath.slice(0, hop + 1);
         selected = probePath[hop] ?? plan.target;
         paint();
-        moveToken(
-          selected == null ? null : cells[selected].cell,
-          "travel",
-          HOP_MS,
-          tokenOrigin,
-          () => {
-            hop++;
-            if (hop < probePath.length) advance();
-            else finish();
-          }
-        );
+        const next = () => {
+          hop++;
+          if (hop < probePath.length) advance();
+          else finish();
+        };
+        if (landing && selected != null) {
+          const morph = hop === 0;
+          shapeStep(
+            anchorFor(selected),
+            landing,
+            kind,
+            tokenOrigin,
+            { morph, land: false },
+            morph ? MORPH_MS : HOP_MS,
+            next
+          );
+          return;
+        }
+        moveToken(selected == null ? null : cells[selected].cell, "travel", HOP_MS, tokenOrigin, next);
       };
       if (probePath.length) advance();
       else {
@@ -10223,8 +10685,8 @@
       const bucket = indexFor(key4, SIZE / BUCKET_SIZE);
       const path = Array.from({ length: SIZE }, (_, offset) => {
         const groupOffset = Math.floor(offset / BUCKET_SIZE);
-        const within = offset % BUCKET_SIZE;
-        return (bucket + groupOffset) % (SIZE / BUCKET_SIZE) * BUCKET_SIZE + within;
+        const within2 = offset % BUCKET_SIZE;
+        return (bucket + groupOffset) % (SIZE / BUCKET_SIZE) * BUCKET_SIZE + within2;
       });
       return { bucket, path };
     }
@@ -10281,7 +10743,7 @@
       const key4 = suppliedPutKey();
       if (key4 == null) return;
       const value = content === "map" ? suppliedPutValue() : "";
-      run7(putPlan(key4, value));
+      run8(putPlan(key4, value));
     }
     function onSearch(removeEntry = false) {
       const key4 = content === "map" ? suppliedKey(true) : (() => {
@@ -10290,7 +10752,7 @@
         return generated;
       })();
       if (key4 == null) return;
-      run7(
+      run8(
         config.strategy === "closed-addressing" ? closedSearch(key4, removeEntry) : config.strategy === "open-addressing" ? openSearch(key4, removeEntry) : bucketSearch(key4, removeEntry)
       );
     }
@@ -10308,7 +10770,7 @@
       restoreGenericToken();
       settleToken();
       shell.status.textContent = content === "map" ? `${label[0].toUpperCase()}${label.slice(1)} table reset to its seeded entries.` : "Hash set reset.";
-      paint();
+      paint(true);
     }
     shell.listen(put, "click", onPut);
     shell.listen(search, "click", () => onSearch(false));
@@ -10348,17 +10810,22 @@
     let previousGeneratedValue = null;
     let destroyed = false;
     const initialCalculation = "three hashes select bits in the 10-bit array";
-    const { shell, operation, token, tokenInline, calculation, cells } = createHashIndexSurface(
-      root,
-      {
-        id: "bloom-filter",
-        label: "Bloom filter",
-        ariaLabel: "Interactive 10-bit Bloom filter",
-        strategy: "bits",
-        size: 10,
-        tokenText: "item",
-        calculation: initialCalculation
-      }
+    const { shell, operation, token, tokenInline, calculation, cells, trackChanges } = createHashIndexSurface(root, {
+      id: "bloom-filter",
+      label: "Bloom filter",
+      ariaLabel: "Interactive 10-bit Bloom filter",
+      strategy: "bits",
+      size: 10,
+      tokenText: "item",
+      calculation: initialCalculation
+    });
+    shell.legend(
+      [
+        { label: "Current Hash", mark: "hash-current", shape: "box" },
+        { label: "Checked Bit", mark: "hash-visited", shape: "box" },
+        { label: "Set Bit", mark: "hash-filled", shape: "box" }
+      ],
+      "Bloom filter state legend"
     );
     const valueInput = shell.input("Bloom filter value", "Value", 16);
     const add = shell.button("Add", true);
@@ -10372,13 +10839,15 @@
     shell.controls.dataset.mode = "bloom";
     shell.controls.append(fields, actions);
     const interactive = [valueInput, add, query, reset];
-    function paint() {
+    function paint(fade = false) {
+      const settle = fade ? trackChanges() : null;
       cells.forEach(({ cell, value }, index) => {
         value.textContent = bits[index] ? "1" : "0";
         cell.dataset.empty = bits[index] ? "0" : "1";
         cell.dataset.probe = selected === index ? "current" : visited.includes(index) ? "visited" : "";
         cell.setAttribute("aria-label", `bit ${index}, ${bits[index] ? "set to 1" : "set to 0"}`);
       });
+      settle?.();
     }
     function lock(value) {
       operation.dataset.busy = value ? "1" : "0";
@@ -10410,7 +10879,7 @@
       paint();
       lock(false);
     }
-    function run7(kind) {
+    function run8(kind) {
       if (timer != null) return;
       const value = suppliedValue();
       const positions = bloomPositions(value);
@@ -10425,7 +10894,7 @@
         selected = index;
         visited = [...positions.slice(0, step + 1)];
         if (kind === "add") bits[index] = true;
-        paint();
+        paint(true);
         const completeStep = () => {
           if (destroyed) return;
           if (kind === "query" && !bits[index]) {
@@ -10453,12 +10922,12 @@
       delete operation.dataset.outcome;
       lock(false);
       shell.status.textContent = "Bloom filter reset.";
-      paint();
+      paint(true);
     }
-    shell.listen(add, "click", () => run7("add"));
-    shell.listen(query, "click", () => run7("query"));
+    shell.listen(add, "click", () => run8("add"));
+    shell.listen(query, "click", () => run8("query"));
     shell.listen(reset, "click", onReset);
-    onEnter(shell, valueInput, () => run7("add"));
+    onEnter(shell, valueInput, () => run8("add"));
     shell.status.textContent = "Fixed 10-bit Bloom filter ready.";
     paint();
     const base = shell.finish();
@@ -10487,474 +10956,99 @@
     mount: mountBloomFilter
   };
 
-  // custom/steptrace/src/families/heap-selection.ts
-  var TwoHeapsRecorder = class {
-    constructor(config) {
-      __publicField(this, "config", config);
-      __publicField(this, "frames", []);
-      __publicField(this, "lower", []);
-      __publicField(this, "upper", []);
-      __publicField(this, "cursor", null);
-    }
-    init(message) {
-      this.record("init", message);
-    }
-    insert(index, message) {
-      this.cursor = index;
-      const entry = { value: this.config.array[index], source: index };
-      if (!this.lower.length || entry.value <= this.lower[0].value) this.lower.push(entry);
-      else this.upper.push(entry);
-      this.lower.sort((left, right) => right.value - left.value || left.source - right.source);
-      this.upper.sort((left, right) => left.value - right.value || left.source - right.source);
-      if (this.lower.length > this.upper.length + 1) this.upper.push(this.lower.shift());
-      if (this.upper.length > this.lower.length) this.lower.push(this.upper.shift());
-      this.lower.sort((left, right) => right.value - left.value || left.source - right.source);
-      this.upper.sort((left, right) => left.value - right.value || left.source - right.source);
-      this.record("insert", message);
-    }
-    done(message) {
-      this.cursor = null;
-      this.record("done", message);
-    }
-    record(type, message) {
-      let median;
-      if (this.lower.length === this.upper.length) {
-        if (!this.lower.length) median = null;
-        else {
-          const lower = this.lower[0].value;
-          const upper = this.upper[0].value;
-          median = lower < 0 === upper < 0 ? lower + (upper - lower) / 2 : (lower + upper) / 2;
-        }
-      } else {
-        median = this.lower[0].value;
-      }
-      this.frames.push(
-        Object.freeze({
-          type,
-          profile: this.config.profile,
-          array: this.config.array,
-          cursor: this.cursor,
-          lower: this.lower.map((entry) => ({ ...entry })),
-          upper: this.upper.map((entry) => ({ ...entry })),
-          median,
-          message
-        })
-      );
-    }
-  };
-  var HeapSelectionRecorder = class {
-    constructor(config) {
-      __publicField(this, "config", config);
-      __publicField(this, "frames", []);
-      __publicField(this, "cursor", null);
-      __publicField(this, "heap", []);
-      __publicField(this, "compared", null);
-      __publicField(this, "rejected", []);
-      __publicField(this, "evicted", []);
-      __publicField(this, "decision", "fill the heap");
-      __publicField(this, "comparisons", 0);
-      __publicField(this, "swaps", 0);
-    }
-    init(message) {
-      this.record("init", message);
-    }
-    read(index, message) {
-      this.cursor = index;
-      this.compared = null;
-      this.decision = this.heap.length < this.config.k ? "fill" : "compare with root";
-      this.record("read", message);
-    }
-    insert(index, message) {
-      this.heap.push({ value: this.config.array[index], source: index });
-      this.compared = null;
-      this.decision = "insert";
-      this.record("insert", message);
-    }
-    compareParent(child, parent, message) {
-      this.compared = [child, parent];
-      this.comparisons++;
-      this.decision = "repair upward";
-      this.record("compare-parent", message);
-    }
-    swapUp(child, parent, message) {
-      ;
-      [this.heap[parent], this.heap[child]] = [this.heap[child], this.heap[parent]];
-      this.compared = [child, parent];
-      this.swaps++;
-      this.decision = "swap upward";
-      this.record("swap-up", message);
-    }
-    compareRoot(index, message) {
-      this.cursor = index;
-      this.compared = this.heap.length ? [0, 0] : null;
-      this.comparisons++;
-      this.decision = `${this.config.array[index]} vs root ${this.heap[0]?.value ?? "—"}`;
-      this.record("compare-root", message);
-    }
-    reject(index, message) {
-      this.rejected.push(index);
-      this.compared = null;
-      this.decision = "reject";
-      this.record("reject", message);
-    }
-    replaceRoot(index, message) {
-      const previous = this.heap[0];
-      if (!previous) throw new Error("steptrace: cannot replace the root of an empty top-k heap.");
-      this.evicted.push(previous.source);
-      this.heap[0] = { value: this.config.array[index], source: index };
-      this.compared = [0, 0];
-      this.decision = "replace root";
-      this.record("replace-root", message);
-    }
-    compareChildren(left, right, message) {
-      this.compared = [left, right];
-      this.comparisons++;
-      this.decision = "choose weaker child";
-      this.record("compare-children", message);
-    }
-    compareDown(parent, child, message) {
-      this.compared = [parent, child];
-      this.comparisons++;
-      this.decision = "repair downward";
-      this.record("compare-down", message);
-    }
-    swapDown(parent, child, message) {
-      ;
-      [this.heap[parent], this.heap[child]] = [this.heap[child], this.heap[parent]];
-      this.compared = [parent, child];
-      this.swaps++;
-      this.decision = "swap downward";
-      this.record("swap-down", message);
-    }
-    done(message) {
-      this.cursor = null;
-      this.compared = null;
-      this.decision = "top k retained, heap order";
-      this.record("done", message);
-    }
-    record(type, message) {
-      this.frames.push(
-        Object.freeze({
-          type,
-          profile: this.config.profile,
-          array: this.config.array,
-          k: this.config.k,
-          cursor: this.cursor,
-          heap: this.heap.map((entry) => ({ ...entry })),
-          compared: this.compared ? [...this.compared] : null,
-          rejected: this.rejected.slice(),
-          evicted: this.evicted.slice(),
-          decision: this.decision,
-          comparisons: this.comparisons,
-          swaps: this.swaps,
-          message
-        })
-      );
-    }
-  };
-  var SVG_NS4 = "http://www.w3.org/2000/svg";
-  function heapPosition(index) {
+  // custom/steptrace/src/families/heap-structure.ts
+  var SVG_NS6 = "http://www.w3.org/2000/svg";
+  var HEAP_MAX_KEYS = 31;
+  var FIBONACCI_MAX_KEYS = 20;
+  var HEAP_LEVELS = 5;
+  var FOREST_LEVELS = 4;
+  var STAGE_FALLBACK_WIDTH = 640;
+  var STAGE_FALLBACK_HEIGHT = 260;
+  var STAGE_PAD_X = 24;
+  var HEAP_PAD_Y = 22;
+  var FOREST_PAD_TOP = 40;
+  var FOREST_PAD_BOTTOM = 34;
+  function svgEl4(tag, className) {
+    const node2 = document.createElementNS(SVG_NS6, tag);
+    node2.setAttribute("class", className);
+    return node2;
+  }
+  function heapSlot(index, width, height2) {
     const depth = Math.floor(Math.log2(index + 1));
     const offset = index - (2 ** depth - 1);
-    const count = 2 ** depth;
+    const row = (height2 - 2 * HEAP_PAD_Y) / (HEAP_LEVELS - 1);
     return {
-      x: 300 * (2 * offset + 1) / (2 * count),
-      y: 32 + depth * 68
+      x: STAGE_PAD_X + (width - 2 * STAGE_PAD_X) * (2 * offset + 1) / 2 ** (depth + 1),
+      y: HEAP_PAD_Y + depth * row
     };
   }
-  function svgEl3(tag, className) {
-    const node2 = document.createElementNS(SVG_NS4, tag);
-    node2.setAttribute("class", className);
-    return node2;
-  }
-  function createTwoHeapTree(capacity, label, rootLabel) {
-    const wrap = el("div", "steptrace__heap-tree");
-    const svg = svgEl3("svg", "steptrace__heap-svg");
-    svg.setAttribute("viewBox", `0 0 300 ${capacity > 3 ? 192 : 124}`);
+  function createHeapCanvas(target, reducedMotion) {
+    const svg = svgEl4("svg", "steptrace__heap-svg");
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", label);
-    const positions = Array.from({ length: capacity }, (_, index) => heapPosition(index));
-    const edges5 = [];
-    for (let index = 1; index < capacity; index++) {
-      const parent = Math.floor((index - 1) / 2);
-      const edge = trimGraphEdge(positions[parent], positions[index], GRAPH_NODE_RADIUS_PX);
-      const line = svgEl3("line", "steptrace__edge steptrace__heap-edge");
-      line.setAttribute("x1", String(edge.x1));
-      line.setAttribute("y1", String(edge.y1));
-      line.setAttribute("x2", String(edge.x2));
-      line.setAttribute("y2", String(edge.y2));
-      svg.append(line);
-      edges5.push({ line, child: index });
-    }
-    const nodes5 = positions.map((position, index) => {
-      const group = svgEl3("g", "steptrace__node steptrace__heap-node");
-      group.setAttribute("transform", `translate(${position.x} ${position.y})`);
-      const circle = svgEl3("circle", "steptrace__ncirc");
-      circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
-      const value = svgEl3("text", "steptrace__id");
-      value.setAttribute("text-anchor", "middle");
-      value.setAttribute("dominant-baseline", "central");
-      const tag = svgEl3("text", "steptrace__heap-root-label");
-      tag.setAttribute("text-anchor", "middle");
-      tag.setAttribute("y", "-23");
-      tag.textContent = index === 0 ? rootLabel : "";
-      group.append(circle, value, tag);
-      svg.append(group);
-      return { group, value, tag };
+    const empty = el("div", "steptrace__heap-empty");
+    target.append(svg, empty);
+    const view = createTreeView(svg, {
+      nodeClass: "steptrace__heap-node",
+      edgeClass: "steptrace__heap-edge",
+      reducedMotion,
+      build({ group }) {
+        const meta = svgEl4("text", "steptrace__node-meta steptrace__heap-node-meta");
+        const rootLabel = svgEl4("text", "steptrace__node-meta steptrace__heap-root-label");
+        rootLabel.setAttribute("text-anchor", "middle");
+        rootLabel.setAttribute("y", String(-NODE_META_OFFSET_PX));
+        const mark = svgEl4("circle", "steptrace__heap-mark");
+        mark.setAttribute("cx", "9");
+        mark.setAttribute("cy", "-9");
+        mark.setAttribute("r", "5");
+        group.append(meta, rootLabel, mark);
+      },
+      update({ group }, node2) {
+        const scene = node2;
+        const meta = group.querySelector(".steptrace__heap-node-meta");
+        const rootLabel = group.querySelector(".steptrace__heap-root-label");
+        const mark = group.querySelector(".steptrace__heap-mark");
+        meta.dataset.visible = scene.meta ? "1" : "0";
+        if (scene.meta) meta.textContent = scene.meta;
+        const side = scene.metaSide ?? 0;
+        meta.setAttribute("x", String(side * NODE_META_OFFSET_PX));
+        meta.setAttribute("y", String(side ? 0 : NODE_META_OFFSET_PX));
+        meta.setAttribute("text-anchor", side > 0 ? "start" : side < 0 ? "end" : "middle");
+        meta.setAttribute("dominant-baseline", side ? "text-after-edge" : "hanging");
+        rootLabel.dataset.visible = scene.rootLabel ? "1" : "0";
+        if (scene.rootLabel) rootLabel.textContent = scene.rootLabel;
+        mark.dataset.visible = scene.marked ? "1" : "0";
+      }
     });
-    wrap.append(svg);
+    let layout = null;
+    let measured = { width: -1, height: -1 };
+    function draw() {
+      if (!layout) return;
+      const box = svg.getBoundingClientRect?.();
+      measured = { width: box?.width ?? 0, height: box?.height ?? 0 };
+      const width = Math.round(measured.width) || STAGE_FALLBACK_WIDTH;
+      const height2 = Math.round(measured.height) || STAGE_FALLBACK_HEIGHT;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height2}`);
+      const { nodes: nodes5, edges: edges5 } = layout(width, height2);
+      empty.hidden = nodes5.length > 0;
+      view.render(nodes5, edges5);
+    }
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+      const box = svg.getBoundingClientRect();
+      if (box.width !== measured.width || box.height !== measured.height) draw();
+    });
+    observer?.observe(svg);
     return {
-      wrap,
-      paint(entries) {
-        svg.setAttribute(
-          "aria-label",
-          `${label} values: ${entries.length ? entries.map(({ value }) => value).join(", ") : "empty"}`
-        );
-        nodes5.forEach(({ group, value, tag }, index) => {
-          const entry = entries[index];
-          value.textContent = entry ? String(entry.value) : "";
-          group.dataset.visible = entry ? "1" : "0";
-          if (!entry) group.dataset.state = "empty";
-          else if (index === 0) group.dataset.state = "weakest";
-          else group.dataset.state = "winner";
-          group.setAttribute("aria-hidden", entry ? "false" : "true");
-          tag.dataset.visible = index === 0 && entry ? "1" : "0";
-        });
-        for (const { line, child } of edges5) line.dataset.visible = entries[child] ? "1" : "0";
+      render(next, ariaLabel, emptyLabel) {
+        layout = next;
+        svg.setAttribute("aria-label", ariaLabel);
+        empty.textContent = emptyLabel;
+        draw();
+      },
+      destroy() {
+        observer?.disconnect();
+        view.destroy();
       }
     };
-  }
-  function makeTwoHeapsView(frames) {
-    const first = frames[0];
-    const capacity = Math.ceil(first.array.length / 2);
-    const root = el("div", "steptrace__heap-selection steptrace__two-heaps");
-    root.setAttribute("role", "region");
-    root.setAttribute("aria-label", "Running median with a lower max-heap and upper min-heap");
-    const streamLabel = el("div", "steptrace__rail-label");
-    streamLabel.textContent = "Stream";
-    const stream = makeArrayStrip(first.array);
-    stream.wrap.classList.add("steptrace__heap-stream");
-    const heaps = el("div", "steptrace__two-heaps-grid");
-    const lowerWrap = el("div", "steptrace__two-heaps-side");
-    const lowerLabel = el("div", "steptrace__rail-label");
-    setRailLabel(lowerLabel, "Lower", "max-heap");
-    const lower = createTwoHeapTree(capacity, "Lower max-heap", "max");
-    lowerWrap.append(lowerLabel, lower.wrap);
-    const upperWrap = el("div", "steptrace__two-heaps-side");
-    const upperLabel = el("div", "steptrace__rail-label");
-    setRailLabel(upperLabel, "Upper", "min-heap");
-    const upper = createTwoHeapTree(capacity, "Upper min-heap", "min");
-    upperWrap.append(upperLabel, upper.wrap);
-    heaps.append(lowerWrap, upperWrap);
-    root.append(streamLabel, stream.wrap, heaps);
-    const status = statusEl();
-    function paint(frame) {
-      stream.cells.forEach((cell, index) => {
-        if (index === frame.cursor) cell.dataset.state = "current";
-        else if (index < (frame.cursor ?? (frame.type === "done" ? frame.array.length : 0)))
-          cell.dataset.state = "seen";
-        else cell.dataset.state = "";
-      });
-      lower.paint(frame.lower);
-      upper.paint(frame.upper);
-      status.textContent = frame.message;
-    }
-    return {
-      nodes: [root, status],
-      stageLayout: "fill",
-      stableStage: true,
-      paint,
-      watch(frame) {
-        return [
-          { k: "median", v: frame.median ?? "—", sw: "var(--_amber)" },
-          { k: "lower max", v: frame.lower[0]?.value ?? "empty", sw: "var(--_violet)" },
-          { k: "upper min", v: frame.upper[0]?.value ?? "empty", sw: "var(--_blue)" },
-          { k: "sizes", v: `${frame.lower.length} / ${frame.upper.length}`, sw: "var(--_green)" }
-        ];
-      },
-      summary(frame) {
-        return `Median ${frame.median}, lower ${frame.lower.length}, upper ${frame.upper.length}.`;
-      }
-    };
-  }
-  function makeHeapSelectionView(frames) {
-    const first = frames[0];
-    const root = el("div", "steptrace__heap-selection");
-    root.setAttribute("role", "region");
-    root.setAttribute("aria-label", `Top ${first.k} largest values with a min-heap`);
-    const streamLabel = el("div", "steptrace__rail-label");
-    streamLabel.textContent = "Stream";
-    const stream = makeArrayStrip(first.array);
-    stream.wrap.classList.add("steptrace__heap-stream");
-    stream.wrap.setAttribute("role", "list");
-    stream.wrap.setAttribute("aria-label", "Input stream");
-    stream.cells.forEach((cell, index) => {
-      cell.setAttribute("role", "listitem");
-      cell.setAttribute("aria-label", `Stream value ${first.array[index]}`);
-    });
-    const heapLabel = el("div", "steptrace__rail-label steptrace__heap-tree-label");
-    setRailLabel(heapLabel, `Min-heap`, `capacity k = ${first.k}`);
-    const heapWrap = el("div", "steptrace__heap-tree");
-    const svg = svgEl3("svg", "steptrace__heap-svg");
-    svg.setAttribute("viewBox", `0 0 300 ${first.k > 3 ? 192 : 124}`);
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "Fixed-size min-heap. Root is the weakest current winner");
-    const positions = Array.from({ length: first.k }, (_, index) => heapPosition(index));
-    const edges5 = [];
-    for (let index = 1; index < first.k; index++) {
-      const parent = Math.floor((index - 1) / 2);
-      const line = svgEl3("line", "steptrace__edge steptrace__heap-edge");
-      line.setAttribute("x1", String(positions[parent].x));
-      line.setAttribute("y1", String(positions[parent].y));
-      line.setAttribute("x2", String(positions[index].x));
-      line.setAttribute("y2", String(positions[index].y));
-      svg.append(line);
-      edges5.push({ line, parent, child: index });
-    }
-    const nodes5 = positions.map((position, index) => {
-      const group = svgEl3("g", "steptrace__node steptrace__heap-node");
-      group.setAttribute("transform", `translate(${position.x} ${position.y})`);
-      const circle = svgEl3("circle", "steptrace__ncirc");
-      circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
-      const value = svgEl3("text", "steptrace__id");
-      value.setAttribute("text-anchor", "middle");
-      value.setAttribute("dominant-baseline", "central");
-      const rootTag = svgEl3("text", "steptrace__heap-root-label");
-      rootTag.setAttribute("text-anchor", "middle");
-      rootTag.setAttribute("y", "-23");
-      rootTag.textContent = index === 0 ? "weakest winner" : "";
-      group.append(circle, value, rootTag);
-      svg.append(group);
-      return { group, value, rootTag };
-    });
-    heapWrap.append(svg);
-    root.append(streamLabel, stream.wrap, heapLabel, heapWrap);
-    const geometry = observeFixedSvgNodes(
-      svg,
-      nodes5.map(({ group }, index) => ({
-        element: group,
-        point: positions[index]
-      })),
-      (unitsPerCssPixel) => {
-        const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel;
-        for (const { line, parent, child } of edges5) {
-          const trimmed = trimGraphEdge(positions[parent], positions[child], radius);
-          line.setAttribute("x1", String(trimmed.x1));
-          line.setAttribute("y1", String(trimmed.y1));
-          line.setAttribute("x2", String(trimmed.x2));
-          line.setAttribute("y2", String(trimmed.y2));
-        }
-      }
-    );
-    const rejected = el("span");
-    rejected.innerHTML = ICON.x;
-    const legend = makeLegend(
-      [
-        { label: "Incoming", swatchClass: "steptrace__heap-swatch steptrace__heap-swatch--current" },
-        {
-          label: "Retained Winner",
-          swatchClass: "steptrace__heap-swatch steptrace__heap-swatch--winner"
-        },
-        {
-          label: "Weakest Root",
-          swatchClass: "steptrace__heap-swatch steptrace__heap-swatch--weakest"
-        },
-        {
-          label: "Rejected / Evicted",
-          swatchClass: "steptrace__heap-swatch steptrace__heap-swatch--rejected",
-          marker: rejected
-        }
-      ],
-      "Heap selection state legend"
-    );
-    const status = statusEl();
-    function paint(frame) {
-      const retained = new Set(frame.heap.map((entry) => entry.source));
-      const rejected2 = /* @__PURE__ */ new Set([...frame.rejected, ...frame.evicted]);
-      stream.cells.forEach((cell, index) => {
-        const state = index === frame.cursor ? "current" : retained.has(index) ? "winner" : rejected2.has(index) ? "rejected" : index < (frame.cursor ?? frame.array.length) ? "seen" : "";
-        cell.dataset.state = state;
-        cell.setAttribute("aria-current", index === frame.cursor ? "step" : "false");
-        cell.setAttribute(
-          "aria-label",
-          `Stream value ${frame.array[index]}, ${state === "winner" ? "retained winner" : state === "rejected" ? "rejected or evicted" : state || "unseen"}`
-        );
-      });
-      const compared = new Set(frame.compared ?? []);
-      nodes5.forEach(({ group, value, rootTag }, index) => {
-        const entry = frame.heap[index];
-        const visible = entry != null;
-        value.textContent = visible ? String(entry.value) : "";
-        group.dataset.visible = visible ? "1" : "0";
-        group.setAttribute("aria-hidden", visible ? "false" : "true");
-        rootTag.dataset.visible = index === 0 && visible ? "1" : "0";
-        group.dataset.state = compared.has(index) ? frame.type.startsWith("swap") ? "swap" : "compare" : index === 0 && entry ? "weakest" : entry ? "winner" : "empty";
-        group.setAttribute(
-          "aria-label",
-          entry ? `Heap slot ${index}, value ${entry.value}${index === 0 ? ", weakest current winner" : ""}` : `Heap slot ${index}, empty`
-        );
-      });
-      for (const { line, child } of edges5)
-        line.dataset.visible = frame.heap[child] == null ? "0" : "1";
-      status.textContent = frame.message;
-    }
-    const watch = (frame) => [
-      {
-        k: "incoming",
-        v: frame.cursor == null ? "complete" : frame.array[frame.cursor],
-        sw: "var(--_blue)"
-      },
-      {
-        k: "weakest root",
-        v: frame.heap[0]?.value ?? "empty",
-        sw: "var(--_amber)",
-        hint: "Smallest retained value. This is the only winner a newcomer must beat."
-      },
-      {
-        k: "heap",
-        v: `[${frame.heap.map((entry) => entry.value).join(", ")}]`,
-        sw: "var(--_green)",
-        hint: "Heap order, not globally sorted order."
-      },
-      { k: "decision", v: frame.decision, sw: "var(--_violet)" }
-    ];
-    return {
-      nodes: [root, legend, status],
-      stageLayout: "fill",
-      stableStage: true,
-      paint,
-      watch,
-      summary(frame) {
-        return `Top ${frame.k}: heap [${frame.heap.map((entry) => entry.value).join(", ")}], root ${frame.heap[0]?.value} is the weakest winner, not globally sorted.`;
-      },
-      destroy: geometry.destroy
-    };
-  }
-  var heapSelectionFamily = {
-    id: "heap-selection",
-    createRecorder(config) {
-      return new HeapSelectionRecorder(config);
-    },
-    createView(frames) {
-      return makeHeapSelectionView(frames);
-    }
-  };
-  var twoHeapsFamily = {
-    id: "heap-selection",
-    createRecorder(config) {
-      return new TwoHeapsRecorder(config);
-    },
-    createView(frames) {
-      return makeTwoHeapsView(frames);
-    }
-  };
-
-  // custom/steptrace/src/families/heap-structure.ts
-  var SVG_NS5 = "http://www.w3.org/2000/svg";
-  function svgEl4(tag, className) {
-    const node2 = document.createElementNS(SVG_NS5, tag);
-    node2.setAttribute("class", className);
-    return node2;
   }
   function mountHeap(root, config) {
     const shell = createStructureShell(
@@ -10965,19 +11059,26 @@
       "heap-selection",
       "steptrace__heap-structure"
     );
-    const initial = [...config.values];
-    const values = [...initial];
-    let path = [];
-    let settled = null;
-    let geometry = null;
+    let nextId = 0;
+    const keyed = (value) => ({ id: `h${nextId++}`, value });
+    const keys = config.values.map(keyed);
+    const player = createStepPlayer(shell.reducedMotion);
     const treeLabel = el("div", "steptrace__rail-label");
     treeLabel.textContent = "Min-heap tree";
     const tree = el("div", "steptrace__heap-structure-tree");
     const arrayLabel = el("div", "steptrace__rail-label steptrace__heap-array-label");
     arrayLabel.textContent = "Backing array";
     const arrayWrap = el("div", "steptrace__heap-array");
-    const board = createIndexedBoard(arrayWrap, values.length, "Binary heap backing array");
     shell.stage.append(treeLabel, tree, arrayLabel, arrayWrap);
+    const canvas = createHeapCanvas(tree, shell.reducedMotion);
+    const board = createIndexedBoard(arrayWrap, keys.length, "Binary heap backing array");
+    shell.legend(
+      [
+        { label: "Sift Path", mark: "heap-compare" },
+        { label: "Settled Key", mark: "heap-linked" }
+      ],
+      "Heap state legend"
+    );
     const input = shell.input("Value to insert", "Value", 8);
     input.type = "number";
     input.step = "1";
@@ -10985,83 +11086,54 @@
     const extract = shell.button("Extract min");
     const reset = shell.button("Reset");
     shell.controls.append(input, insert, extract, reset);
-    function paintTree() {
-      geometry?.destroy();
-      tree.replaceChildren();
-      if (!values.length) {
-        geometry = null;
-        const empty = el("div", "steptrace__heap-empty");
-        empty.textContent = "empty heap";
-        tree.append(empty);
-        return;
-      }
-      const depth = Math.floor(Math.log2(values.length));
-      const svg = svgEl4("svg", "steptrace__heap-svg");
-      svg.setAttribute("viewBox", `0 0 300 ${64 + depth * 68}`);
-      svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", `Binary min-heap tree with ${values.length} values`);
-      const positions = values.map((_, index) => heapPosition(index));
-      const pathEdges = new Set(
-        path.slice(1).map((index, offset) => {
-          const previous = path[offset];
-          return `${Math.min(previous, index)}:${Math.max(previous, index)}`;
-        })
-      );
-      const edges5 = [];
-      for (let child = 1; child < values.length; child++) {
-        const parent = Math.floor((child - 1) / 2);
-        const line = svgEl4("line", "steptrace__edge steptrace__heap-edge");
-        line.dataset.path = pathEdges.has(`${parent}:${child}`) ? "1" : "0";
-        svg.append(line);
-        edges5.push({ line, parent, child });
-      }
-      const nodes5 = positions.map((position, index) => {
-        const group = svgEl4("g", "steptrace__node steptrace__heap-node");
-        group.dataset.visible = "1";
-        group.dataset.state = index === settled ? "settled" : path.includes(index) ? "compare" : "neutral";
-        group.setAttribute("aria-label", `Heap index ${index}, value ${values[index]}`);
-        const circle = svgEl4("circle", "steptrace__ncirc");
-        circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
-        const value = svgEl4("text", "steptrace__id");
-        value.setAttribute("text-anchor", "middle");
-        value.setAttribute("dominant-baseline", "central");
-        value.textContent = String(values[index]);
-        group.append(circle, value);
-        svg.append(group);
-        return { group, position };
-      });
-      tree.append(svg);
-      geometry = observeFixedSvgNodes(
-        svg,
-        nodes5.map(({ group, position }) => ({
-          element: group,
-          point: position
-        })),
-        (unitsPerCssPixel) => {
-          const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel;
-          for (const { line, parent, child } of edges5) {
-            const trimmed = trimGraphEdge(positions[parent], positions[child], radius);
-            line.setAttribute("x1", String(trimmed.x1));
-            line.setAttribute("y1", String(trimmed.y1));
-            line.setAttribute("x2", String(trimmed.x2));
-            line.setAttribute("y2", String(trimmed.y2));
-          }
-        }
-      );
-    }
-    function paint(message = "") {
+    const snapshot = (path, settled = null) => ({
+      keys: [...keys],
+      path: [...path],
+      settled
+    });
+    function draw({ keys: shown, path, settled }) {
       board.paint(
-        values.map((value, index) => ({
+        shown.map(({ id, value }, index) => ({
+          key: id,
           value: String(value),
           active: path.includes(index),
           changed: index === settled,
           ariaLabel: `heap index ${index}, value ${value}`
         }))
       );
-      paintTree();
-      shell.setCounter(String(values.length), values.length === 1 ? " value" : " values");
-      shell.status.textContent = message || "Insert a finite integer, or extract the root and repair heap order.";
-      extract.disabled = values.length === 0;
+      const pathChildren = new Set(
+        path.slice(1).map((index, offset) => Math.max(path[offset], index))
+      );
+      canvas.render(
+        (width, height2) => ({
+          nodes: shown.map(({ id, value }, index) => ({
+            key: id,
+            ...heapSlot(index, width, height2),
+            label: String(value),
+            ariaLabel: `Heap index ${index}, value ${value}`,
+            data: {
+              state: index === settled ? "settled" : path.includes(index) ? "compare" : "neutral"
+            }
+          })),
+          edges: shown.slice(1).map(({ id }, offset) => {
+            const child = offset + 1;
+            return {
+              key: `slot-${child}`,
+              from: shown[child - 1 >> 1].id,
+              to: id,
+              data: { path: pathChildren.has(child) ? "1" : "0" }
+            };
+          })
+        }),
+        `Binary min-heap tree with ${shown.length} values`,
+        "empty heap"
+      );
+    }
+    function play(snapshots, message) {
+      shell.setCounter(String(keys.length), keys.length === 1 ? " value" : " values");
+      shell.status.textContent = message;
+      extract.disabled = keys.length === 0;
+      player.play(snapshots.map((shown) => () => draw(shown)));
     }
     function onInsert() {
       const raw = input.value.trim();
@@ -11070,178 +11142,222 @@
         shell.status.textContent = "Value must be a finite integer.";
         return;
       }
-      values.push(value);
-      path = [values.length - 1];
-      let child = values.length - 1;
+      if (keys.length >= HEAP_MAX_KEYS) {
+        shell.status.textContent = `The heap is capped at ${HEAP_MAX_KEYS} keys.`;
+        return;
+      }
+      keys.push(keyed(value));
+      let child = keys.length - 1;
+      const path = [child];
+      const snapshots = [snapshot(path)];
       let swaps = 0;
       while (child > 0) {
         const parent = Math.floor((child - 1) / 2);
         path.push(parent);
-        if (values[parent] <= values[child]) break;
-        [values[parent], values[child]] = [values[child], values[parent]];
+        if (keys[parent].value <= keys[child].value) break;
+        [keys[parent], keys[child]] = [keys[child], keys[parent]];
         child = parent;
         swaps++;
+        snapshots.push(snapshot(path));
       }
-      settled = child;
+      snapshots.push(snapshot(path, child));
       input.value = "";
-      paint(
+      play(
+        snapshots,
         `Inserted ${value}. Sift-up path ${path.join(" → ")}${swaps ? ` with ${swaps} swap${swaps === 1 ? "" : "s"}` : " already satisfied heap order"}.`
       );
     }
     function onExtract() {
-      if (!values.length) return;
-      const minimum = values[0];
-      const last = values.pop();
-      path = [];
-      settled = null;
+      if (!keys.length) return;
+      const minimum = keys[0].value;
+      const last = keys.pop();
+      const path = [];
+      const snapshots = [];
+      let settled = null;
       let swaps = 0;
-      if (values.length && last != null) {
-        values[0] = last;
+      if (keys.length && last) {
+        keys[0] = last;
         let parent = 0;
         path.push(parent);
+        snapshots.push(snapshot(path));
         while (true) {
           const left = parent * 2 + 1;
-          if (left >= values.length) break;
+          if (left >= keys.length) break;
           const right = left + 1;
-          const child = right < values.length && values[right] < values[left] ? right : left;
+          const child = right < keys.length && keys[right].value < keys[left].value ? right : left;
           path.push(child);
-          if (values[parent] <= values[child]) break;
-          [values[parent], values[child]] = [values[child], values[parent]];
+          if (keys[parent].value <= keys[child].value) break;
+          [keys[parent], keys[child]] = [keys[child], keys[parent]];
           parent = child;
           swaps++;
+          snapshots.push(snapshot(path));
         }
         settled = parent;
       }
-      paint(
+      snapshots.push(snapshot(path, settled));
+      play(
+        snapshots,
         `Extracted minimum ${minimum}${path.length ? `. Sift-down path ${path.join(" → ")} with ${swaps} swap${swaps === 1 ? "" : "s"}` : ". Heap is now empty"}.`
       );
     }
     function onReset() {
-      values.splice(0, values.length, ...initial);
-      path = [];
-      settled = null;
+      keys.splice(0, keys.length, ...config.values.map(keyed));
       input.value = "";
-      paint("Reset the heap to its initial state.");
+      play([snapshot([])], "Reset the heap to its initial state.");
     }
     shell.listen(insert, "click", onInsert);
     shell.listen(extract, "click", onExtract);
     shell.listen(reset, "click", onReset);
     onEnter(shell, input, onInsert);
-    paint();
+    play([snapshot([])], "Insert a finite integer, or extract the root and repair heap order.");
     const handle = shell.finish();
     return {
       destroy() {
-        geometry?.destroy();
+        player.destroy();
+        canvas.destroy();
         handle.destroy();
       }
     };
   }
-  function paintForest(target, roots, options) {
-    target.replaceChildren();
-    if (!roots.length) {
-      const empty = el("div", "steptrace__heap-empty");
-      empty.textContent = "empty forest";
-      target.append(empty);
-      return { destroy() {
-      } };
-    }
-    const widths = /* @__PURE__ */ new Map();
-    const measure = (node2) => {
-      const width = Math.max(
-        1,
-        node2.children.reduce((sum, child) => sum + measure(child), 0)
+  function freezeForest(node2) {
+    return {
+      id: node2.id,
+      key: node2.key,
+      marked: node2.marked,
+      npl: node2.npl,
+      children: node2.children.map(freezeForest)
+    };
+  }
+  function forestScene(roots, options) {
+    return (width, height2) => {
+      const spans = /* @__PURE__ */ new Map();
+      let maxDepth = 0;
+      const measure = (node2, depth) => {
+        maxDepth = Math.max(maxDepth, depth);
+        const span2 = Math.max(
+          1,
+          node2.children.reduce((sum, child) => sum + measure(child, depth + 1), 0)
+        );
+        spans.set(node2.id, span2);
+        return span2;
+      };
+      const total = roots.reduce((sum, root) => sum + measure(root, 0), 0);
+      const column = (width - 2 * STAGE_PAD_X) / Math.max(1, total);
+      const row = (height2 - FOREST_PAD_TOP - FOREST_PAD_BOTTOM) / Math.max(FOREST_LEVELS - 1, maxDepth);
+      const nodes5 = [];
+      const edges5 = [];
+      const place = (node2, left2, depth, parentX) => {
+        const span2 = spans.get(node2.id) ?? 1;
+        const x = STAGE_PAD_X + (left2 + span2 / 2) * column;
+        nodes5.push({
+          key: node2.id,
+          x,
+          y: FOREST_PAD_TOP + depth * row,
+          label: String(node2.key),
+          ariaLabel: `Heap node ${node2.key}${node2.marked ? ", marked" : ""}${node2.npl ? `, npl ${node2.npl}` : ""}`,
+          data: {
+            state: options.settled?.has(node2.id) ? "settled" : options.active?.has(node2.id) ? "compare" : "neutral"
+          },
+          meta: options.meta?.(node2) || void 0,
+          // Metadata clears the edges like binary-tree metadata.
+          metaSide: node2.children.length ? parentX != null && x < parentX ? -1 : 1 : 0,
+          rootLabel: depth === 0 ? options.rootMeta?.get(node2.id) : void 0,
+          marked: node2.marked
+        });
+        let childLeft = left2;
+        for (const child of node2.children) {
+          edges5.push({
+            key: `>${child.id}`,
+            from: node2.id,
+            to: child.id,
+            data: {
+              path: options.active?.has(node2.id) && options.active.has(child.id) ? "1" : "0"
+            }
+          });
+          place(child, childLeft, depth + 1, x);
+          childLeft += spans.get(child.id) ?? 1;
+        }
+      };
+      let left = 0;
+      for (const root of roots) {
+        place(root, left, 0);
+        left += spans.get(root.id) ?? 1;
+      }
+      return { nodes: nodes5, edges: edges5 };
+    };
+  }
+  var SUBSCRIPT = "₀₁₂₃₄₅₆₇₈₉";
+  var orderLabel = (order) => `B${SUBSCRIPT[order]}`;
+  var treeSize = (node2) => 1 + node2.children.reduce((sum, child) => sum + treeSize(child), 0);
+  var treeOrder = (node2) => node2.children.length;
+  var forestSize = (forest) => forest.reduce((sum, tree) => sum + treeSize(tree), 0);
+  function binomialTree(key4, ...children) {
+    return { id: `n${key4}`, key: key4, children };
+  }
+  function linkBinomial(a, b) {
+    const [root, child] = a.key <= b.key ? [a, b] : [b, a];
+    return { ...root, children: [child, ...root.children] };
+  }
+  function binomialMeldPhases(first, second) {
+    const orders = 1 + Math.max(...[...first, ...second].map(treeOrder)) + 1;
+    const byOrder = (forest) => Array.from({ length: orders }, (_, order) => forest.find((tree) => treeOrder(tree) === order));
+    const a = byOrder(first);
+    const b = byOrder(second);
+    const result = [];
+    let carry;
+    const phases = [];
+    const snapshot = (order, pair3, message2) => {
+      const pending = (forest, name2) => forest.flatMap(
+        (tree, index) => tree && index >= order ? [{ tree, label: `${name2} ${orderLabel(index)}` }] : []
       );
-      widths.set(node2.id, width);
-      return width;
+      phases.push({
+        roots: [
+          ...result.flatMap(
+            (tree, index) => tree ? [{ tree, label: `result ${orderLabel(index)}` }] : []
+          ),
+          ...carry ? [{ tree: carry, label: `carry ${orderLabel(treeOrder(carry))}` }] : [],
+          ...pending(a, "A"),
+          ...pending(b, "B")
+        ],
+        active: new Set(pair3.map((tree) => tree.id)),
+        settled: carry ? /* @__PURE__ */ new Set([carry.id]) : void 0,
+        slots: Array.from({ length: orders }, (_, index) => {
+          const trees = [
+            result[index],
+            index >= order ? a[index] : void 0,
+            index >= order ? b[index] : void 0,
+            carry && treeOrder(carry) === index ? carry : void 0
+          ].filter((tree) => tree != null);
+          return { trees, active: index === order && pair3.length > 0 };
+        }),
+        message: message2
+      });
     };
-    const totalWidth = roots.reduce((sum, root) => sum + measure(root), 0);
-    const positions = /* @__PURE__ */ new Map();
-    let maxDepth = 0;
-    const place = (node2, left2, depth) => {
-      maxDepth = Math.max(maxDepth, depth);
-      const width = widths.get(node2.id) ?? 1;
-      positions.set(node2.id, { x: 28 + (left2 + width / 2) * 66, y: 34 + depth * 62 });
-      let childLeft = left2;
-      for (const child of node2.children) {
-        place(child, childLeft, depth + 1);
-        childLeft += widths.get(child.id) ?? 1;
+    let message = `Meld a ${forestSize(first)}-value queue with a ${forestSize(second)}-value queue. Equal orders link and carry right.`;
+    for (let order = 0; order < orders; order++) {
+      const present = [a[order], b[order], carry].filter((tree) => tree != null);
+      if (present.length < 2) {
+        result[order] = present[0];
+        carry = void 0;
+        continue;
       }
-    };
-    let left = 0;
-    for (const root of roots) {
-      place(root, left, 0);
-      left += widths.get(root.id) ?? 1;
+      const [left, right] = present;
+      snapshot(order, [left, right], message);
+      const linked = linkBinomial(left, right);
+      const [winner, loser] = left.key <= right.key ? [left, right] : [right, left];
+      result[order] = present[2];
+      a[order] = void 0;
+      b[order] = void 0;
+      carry = linked;
+      message = present.length === 3 ? `Three ${orderLabel(order)} trees: ${present[2].key} stays in slot ${orderLabel(order)}, and ${winner.key} + ${loser.key} link into a ${orderLabel(order + 1)} carry rooted at ${winner.key}.` : `${orderLabel(order)} + ${orderLabel(order)}: ${winner.key} < ${loser.key}, so ${winner.key} roots a ${orderLabel(order + 1)} carry.`;
     }
-    const svg = svgEl4("svg", "steptrace__heap-svg steptrace__heap-forest-svg");
-    svg.setAttribute("viewBox", `0 0 ${Math.max(180, 56 + totalWidth * 66)} ${74 + maxDepth * 62}`);
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", options.ariaLabel);
-    const edges5 = [];
-    const flat = [];
-    const visit = (node2) => {
-      flat.push(node2);
-      for (const child of node2.children) {
-        const line = svgEl4("line", "steptrace__edge steptrace__heap-edge");
-        line.dataset.path = options.active?.has(node2.id) && options.active.has(child.id) ? "1" : "0";
-        svg.append(line);
-        edges5.push({ line, from: node2, to: child });
-        visit(child);
-      }
-    };
-    roots.forEach(visit);
-    const nodes5 = flat.map((node2) => {
-      const point = positions.get(node2.id);
-      const group = svgEl4("g", "steptrace__node steptrace__heap-node");
-      group.dataset.visible = "1";
-      group.dataset.state = options.settled?.has(node2.id) ? "settled" : options.active?.has(node2.id) ? "compare" : "neutral";
-      group.setAttribute(
-        "aria-label",
-        `Heap node ${node2.key}${node2.marked ? ", marked" : ""}${node2.npl ? `, npl ${node2.npl}` : ""}`
-      );
-      const circle = svgEl4("circle", "steptrace__ncirc");
-      circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
-      const value = svgEl4("text", "steptrace__id");
-      value.setAttribute("text-anchor", "middle");
-      value.setAttribute("dominant-baseline", "central");
-      value.textContent = String(node2.key);
-      group.append(circle, value);
-      const detail = options.meta?.(node2);
-      if (detail) {
-        const meta = svgEl4("text", "steptrace__heap-node-meta");
-        meta.setAttribute("text-anchor", "middle");
-        meta.setAttribute("y", "23");
-        meta.textContent = detail;
-        group.append(meta);
-      }
-      const rootLabel = options.rootMeta?.get(node2.id);
-      if (rootLabel) {
-        const meta = svgEl4("text", "steptrace__heap-root-label");
-        meta.setAttribute("text-anchor", "middle");
-        meta.setAttribute("y", "-20");
-        setTextParts(meta, rootLabel);
-        group.append(meta);
-      }
-      if (node2.marked) {
-        const mark = svgEl4("circle", "steptrace__heap-mark");
-        mark.setAttribute("cx", "11");
-        mark.setAttribute("cy", "-11");
-        mark.setAttribute("r", "4");
-        group.append(mark);
-      }
-      svg.append(group);
-      return { element: group, point };
-    });
-    target.append(svg);
-    return observeFixedSvgNodes(svg, nodes5, (unitsPerCssPixel) => {
-      const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel;
-      for (const { line, from, to } of edges5) {
-        const trimmed = trimGraphEdge(positions.get(from.id), positions.get(to.id), radius);
-        line.setAttribute("x1", String(trimmed.x1));
-        line.setAttribute("y1", String(trimmed.y1));
-        line.setAttribute("x2", String(trimmed.x2));
-        line.setAttribute("y2", String(trimmed.y2));
-      }
-    });
+    carry = void 0;
+    const shape = result.flatMap((tree, index) => tree ? [orderLabel(index)] : []).join(" + ");
+    snapshot(orders, [], `${message} The melded queue is ${shape}.`);
+    const final = phases[phases.length - 1];
+    final.settled = new Set(result.flatMap((tree) => tree ? [tree.id] : []));
+    final.slots = final.slots.map((slot, index) => ({ ...slot, changed: result[index] != null }));
+    return phases;
   }
   function mountBinomialQueue(root, _config) {
     const shell = createStructureShell(
@@ -11252,110 +11368,86 @@
       "heap-selection",
       "steptrace__heap-structure steptrace__heap-variant"
     );
+    const first = [
+      binomialTree(9),
+      binomialTree(4, binomialTree(12)),
+      binomialTree(1, binomialTree(3, binomialTree(8)), binomialTree(10))
+    ];
+    const second = [
+      binomialTree(5),
+      binomialTree(2, binomialTree(7, binomialTree(14)), binomialTree(13))
+    ];
+    const phases = binomialMeldPhases(first, second);
+    const total = forestSize([...first, ...second]);
+    const forestSizes = `${forestSize(first)} + ${forestSize(second)} values`;
     const treeLabel = el("div", "steptrace__rail-label");
-    setRailLabel(treeLabel, "Two forests", "3 + 1 values");
     const tree = el("div", "steptrace__heap-structure-tree");
     const slotLabel = el("div", "steptrace__rail-label steptrace__heap-array-label");
     setRailLabel(slotLabel, "Forest slots", "binary carry");
     const slotWrap = el("div", "steptrace__heap-array");
-    const slots = createIndexedBoard(slotWrap, 3, "Binomial forest slots by order");
+    const slots = createIndexedBoard(
+      slotWrap,
+      phases[0].slots.length,
+      "Binomial forest slots by order"
+    );
     shell.stage.append(treeLabel, tree, slotLabel, slotWrap);
+    const canvas = createHeapCanvas(tree, shell.reducedMotion);
+    shell.legend(
+      [
+        { label: "Linking Trees", mark: "heap-compare" },
+        { label: "Linked Root", mark: "heap-linked" }
+      ],
+      "Binomial queue state legend"
+    );
     const meld = shell.button("Meld", true);
     const reset = shell.button("Reset");
     shell.controls.append(meld, reset);
-    const first = {
-      id: "a1",
-      key: 2,
-      children: [{ id: "a2", key: 9, children: [] }]
-    };
-    const loose = { id: "a0", key: 7, children: [] };
-    const second = { id: "b0", key: 3, children: [] };
-    const result = {
-      id: "r2",
-      key: 2,
-      children: [
-        { id: "r1", key: 3, children: [{ id: "r0", key: 7, children: [] }] },
-        { id: "r9", key: 9, children: [] }
-      ]
-    };
     let phase = 0;
-    let geometry = null;
     function paint(message = "") {
-      geometry?.destroy();
-      const rootMeta = /* @__PURE__ */ new Map();
-      const carry = {
-        id: "carry1",
-        key: 3,
-        children: [{ id: "carry0", key: 7, children: [] }]
-      };
-      if (phase === 0) {
-        rootMeta.set(first.id, "A B₁");
-        rootMeta.set(loose.id, "A B₀");
-        rootMeta.set(second.id, "B B₀");
-      } else if (phase === 1) {
-        rootMeta.set(first.id, "A B₁");
-        rootMeta.set(carry.id, "carry B₁");
-      } else rootMeta.set(result.id, "result B₂");
-      geometry = paintForest(
-        tree,
-        phase === 0 ? [first, loose, second] : phase === 1 ? [first, carry] : [result],
-        {
-          active: phase === 0 ? /* @__PURE__ */ new Set(["a0", "b0"]) : phase === 1 ? /* @__PURE__ */ new Set(["a1", "carry1"]) : /* @__PURE__ */ new Set(["r2", "r1", "r0"]),
-          settled: phase === 2 ? /* @__PURE__ */ new Set(["r2"]) : phase === 1 ? /* @__PURE__ */ new Set(["carry1"]) : void 0,
-          rootMeta,
-          ariaLabel: phase === 0 ? "Two binomial forests containing three and one values" : phase === 1 ? "First link produced an order one carry" : "Melded binomial queue with one order two tree"
-        }
+      const current = phases[phase];
+      const last = phase === phases.length - 1;
+      if (last) setRailLabel(treeLabel, "Melded queue", `${total} values`);
+      else setRailLabel(treeLabel, "Two forests", forestSizes);
+      canvas.render(
+        forestScene(
+          current.roots.map(({ tree: tree2 }) => tree2),
+          {
+            active: current.active,
+            settled: current.settled,
+            rootMeta: new Map(current.roots.map(({ tree: tree2, label }) => [tree2.id, label]))
+          }
+        ),
+        last ? `Melded binomial queue with ${current.roots.length} trees holding ${total} values` : `Binomial forests during the meld, ${current.roots.length} roots`,
+        "empty forest"
       );
       slots.paint(
-        phase === 2 ? [
-          { value: null, label: "B₀", ariaLabel: "order zero empty after carry" },
-          { value: null, label: "B₁", ariaLabel: "order one empty after carry" },
-          {
-            value: "2",
-            label: "B₂",
-            changed: true,
-            ariaLabel: "order two tree rooted at 2"
-          }
-        ] : phase === 1 ? [
-          { value: null, label: "B₀", ariaLabel: "order zero emptied into carry" },
-          {
-            value: "2 + 3",
-            label: "B₁",
-            active: true,
-            ariaLabel: "existing order one tree and order one carry collide"
-          },
-          { value: null, label: "B₂", ariaLabel: "order two empty" }
-        ] : [
-          {
-            value: "7 + 3",
-            label: "B₀",
-            active: true,
-            ariaLabel: "two order zero trees collide"
-          },
-          { value: "2", label: "B₁", ariaLabel: "one order one tree rooted at 2" },
-          { value: null, label: "B₂", ariaLabel: "order two empty" }
-        ]
+        current.slots.map((slot, order) => ({
+          key: slot.trees.map((entry) => entry.id).join("+") || void 0,
+          value: slot.trees.length ? slot.trees.map((entry) => entry.key).join(" + ") : null,
+          label: orderLabel(order),
+          active: slot.active,
+          changed: slot.changed,
+          ariaLabel: slot.trees.length ? `order ${order} holds trees rooted at ${slot.trees.map((entry) => entry.key).join(", ")}` : `order ${order} empty`
+        }))
       );
-      shell.setCounter(phase === 2 ? "1" : phase === 1 ? "2" : "3", phase === 2 ? " tree" : " roots");
-      shell.status.textContent = message || "Meld the 3-value forest with the singleton. Equal orders link and carry right.";
-      meld.textContent = phase === 0 ? "Meld" : phase === 1 ? "Continue carry" : "Melded";
-      meld.disabled = phase === 2;
+      shell.setCounter(String(current.roots.length), current.roots.length === 1 ? " root" : " roots");
+      shell.status.textContent = message || current.message;
+      meld.textContent = phase === 0 ? "Meld" : last ? "Melded" : "Continue carry";
+      meld.disabled = last;
     }
     shell.listen(meld, "click", () => {
       phase++;
-      paint(
-        phase === 1 ? "B₀ + B₀ links into a B₁ carry. The next B₁ slot is already occupied." : "B₁ + B₁ links again, carrying one B₂ tree into the empty order-2 slot."
-      );
+      paint();
     });
     shell.listen(reset, "click", () => {
       phase = 0;
-      paint("Reset to two forests holding 3 and 1 values.");
+      paint("Reset to the two unmelded forests.");
     });
     paint();
     const handle = shell.finish();
     return {
       destroy() {
-        geometry?.destroy();
+        canvas.destroy();
         handle.destroy();
       }
     };
@@ -11377,6 +11469,15 @@
     const rootWrap = el("div", "steptrace__heap-array");
     const board = createIndexedBoard(rootWrap, 0, "Fibonacci heap root list");
     shell.stage.append(treeLabel, tree, rootsLabel, rootWrap);
+    const canvas = createHeapCanvas(tree, shell.reducedMotion);
+    shell.legend(
+      [
+        { label: "Linked or Cut", mark: "heap-compare" },
+        { label: "Minimum Root", mark: "heap-restructured" },
+        { label: "Marked Node", mark: "heap-marked" }
+      ],
+      "Fibonacci heap state legend"
+    );
     const insertInput = shell.input("Value to insert", "Value", 8);
     insertInput.type = "number";
     const insert = shell.button("Insert", true);
@@ -11388,12 +11489,12 @@
     const decrease = shell.button("Decrease key");
     const reset = shell.button("Reset");
     shell.controls.append(insertInput, insert, extract, currentInput, newInput, decrease, reset);
+    const player = createStepPlayer(shell.reducedMotion);
     let nextId = 0;
     let roots = [];
     let active = /* @__PURE__ */ new Set();
     let settled = /* @__PURE__ */ new Set();
     let operationCuts = 0;
-    let geometry = null;
     const allNodes = () => {
       const found = [];
       const visit = (node2) => {
@@ -11422,7 +11523,7 @@
       child.marked = false;
       parent.children.push(child);
     }
-    function consolidate() {
+    function consolidate(onLink) {
       const byDegree = /* @__PURE__ */ new Map();
       for (const start of roots) {
         let node2 = start;
@@ -11434,6 +11535,7 @@
           link(other, node2);
           active.add(node2.id);
           active.add(other.id);
+          onLink();
           degree = node2.children.length;
         }
         byDegree.set(degree, node2);
@@ -11462,25 +11564,32 @@
         cascadingCut(parent);
       }
     }
-    function paint(message = "") {
-      geometry?.destroy();
-      const rootMeta = new Map(roots.map((node2) => [node2.id, `d${node2.children.length}`]));
-      geometry = paintForest(tree, roots, {
-        active,
-        settled,
-        meta: (node2) => node2.marked ? "marked" : "",
-        rootMeta,
-        ariaLabel: `Fibonacci heap forest with ${allNodes().length} values and ${roots.length} roots`
-      });
+    function drawForest(list, shownActive, shownSettled) {
+      const size = (node2) => 1 + node2.children.reduce((sum, child) => sum + size(child), 0);
+      const values = list.reduce((sum, node2) => sum + size(node2), 0);
+      canvas.render(
+        forestScene(list, {
+          active: shownActive,
+          settled: shownSettled,
+          meta: (node2) => node2.marked ? "marked" : "",
+          rootMeta: new Map(list.map((node2) => [node2.id, `d${node2.children.length}`]))
+        }),
+        `Fibonacci heap forest with ${values} values and ${list.length} roots`,
+        "empty forest"
+      );
       board.paint(
-        roots.map((node2) => ({
+        list.map((node2) => ({
+          key: node2.id,
           value: String(node2.key),
           label: `d${node2.children.length}`,
-          active: active.has(node2.id),
-          changed: settled.has(node2.id),
-          ariaLabel: `root ${node2.key}, degree ${node2.children.length}${settled.has(node2.id) ? ", minimum" : ""}`
+          active: shownActive.has(node2.id),
+          changed: shownSettled.has(node2.id),
+          ariaLabel: `root ${node2.key}, degree ${node2.children.length}${shownSettled.has(node2.id) ? ", minimum" : ""}`
         }))
       );
+    }
+    function paint(message = "") {
+      drawForest(roots, active, settled);
       const count = allNodes().length;
       shell.setCounter(String(count), count === 1 ? " value" : " values");
       shell.status.textContent = message || "This forest was built by public inserts. Extract-min consolidates, decrease-key cuts.";
@@ -11489,9 +11598,14 @@
     }
     function onInsert() {
       const raw = insertInput.value.trim();
+      player.cancel();
       const value = raw === "" ? Math.floor(Math.random() * 90) + 10 : Number(raw);
       if (!Number.isInteger(value)) {
         shell.status.textContent = "Value must be a finite integer.";
+        return;
+      }
+      if (allNodes().length >= FIBONACCI_MAX_KEYS) {
+        shell.status.textContent = `The heap is capped at ${FIBONACCI_MAX_KEYS} keys.`;
         return;
       }
       insertValue(value);
@@ -11510,15 +11624,24 @@
         roots.push(child);
         active.add(child.id);
       }
+      const steps = [];
+      const capture = () => {
+        const list = roots.filter((node2) => !node2.parent).map(freezeForest);
+        const shownActive = new Set(active);
+        steps.push(() => drawForest(list, shownActive, /* @__PURE__ */ new Set()));
+      };
+      capture();
       if (roots.length) {
-        consolidate();
+        consolidate(capture);
         settled.add(minimum().id);
       }
-      paint(
-        `Extracted minimum ${min.key}. Promoted its children and consolidated equal degrees.${allNodes().some((node2) => node2.key === 41) && allNodes().some((node2) => node2.key === 52) ? " Next: decrease 41 to 5, then 52 to 4 to see a mark and cascading cut." : ""}`
-      );
+      const message = `Extracted minimum ${min.key}. Promoted its children and consolidated equal degrees.${allNodes().some((node2) => node2.key === 41) && allNodes().some((node2) => node2.key === 52) ? " Next: decrease 41 to 5, then 52 to 4 to see a mark and cascading cut." : ""}`;
+      shell.status.textContent = message;
+      steps.push(() => paint(message));
+      player.play(steps);
     }
     function onDecrease() {
+      player.cancel();
       const current = Number(currentInput.value);
       const next = Number(newInput.value);
       const node2 = allNodes().find((candidate) => candidate.key === current);
@@ -11546,6 +11669,7 @@
     }
     function onReset() {
       nextId = 0;
+      player.cancel();
       roots = [];
       active = /* @__PURE__ */ new Set();
       settled = /* @__PURE__ */ new Set();
@@ -11564,7 +11688,8 @@
     const handle = shell.finish();
     return {
       destroy() {
-        geometry?.destroy();
+        player.destroy();
+        canvas.destroy();
         handle.destroy();
       }
     };
@@ -11603,20 +11728,45 @@
       ]
     };
   }
-  function mergeBinaryHeaps(first, second, mode, active, swapped) {
-    if (!first) return second;
-    if (!second) return first;
-    if (first.key > second.key) [first, second] = [second, first];
-    active.add(first.id);
-    active.add(second.id);
-    first.children[1] = mergeBinaryHeaps(first.children[1], second, mode, active, swapped);
-    if (mode === "skew" || npl(first.children[0]) < npl(first.children[1])) {
-      ;
-      [first.children[0], first.children[1]] = [first.children[1], first.children[0]];
-      swapped.add(first.id);
+  function mergeBinaryHeaps(first, second, mode) {
+    let a = first && cloneBinary(first);
+    let b = second && cloneBinary(second);
+    const active = /* @__PURE__ */ new Set();
+    const swapped = /* @__PURE__ */ new Set();
+    const spine = [];
+    const steps = [];
+    const record = (pending) => steps.push({
+      roots: [spine[0], ...pending].filter((node2) => Boolean(node2)).map(cloneBinary),
+      active: new Set(active),
+      swapped: new Set(swapped)
+    });
+    record([a, b]);
+    while (a && b) {
+      if (a.key > b.key) [a, b] = [b, a];
+      active.add(a.id);
+      active.add(b.id);
+      const taken = a;
+      a = taken.children[1];
+      taken.children[1] = void 0;
+      if (spine.length) spine.at(-1).children[1] = taken;
+      spine.push(taken);
+      record([a, b]);
     }
-    first.npl = npl(first.children[1]) + 1;
-    return first;
+    const rest = a ?? b;
+    if (!spine.length) return { result: rest, steps, active, swapped };
+    spine.at(-1).children[1] = rest;
+    for (let index = spine.length - 1; index >= 0; index--) {
+      const node2 = spine[index];
+      if (mode === "skew" || npl(node2.children[0]) < npl(node2.children[1])) {
+        ;
+        [node2.children[0], node2.children[1]] = [node2.children[1], node2.children[0]];
+        swapped.add(node2.id);
+      }
+      node2.npl = npl(node2.children[1]) + 1;
+      if (swapped.has(node2.id)) record([]);
+    }
+    record([]);
+    return { result: spine[0], steps, active, swapped };
   }
   function forestBinary(node2) {
     return {
@@ -11640,54 +11790,140 @@
     const ruleLabel = el("div", "steptrace__heap-rule");
     ruleLabel.textContent = mode === "leftist" ? "Conditional swap, keep npl(left) ≥ npl(right)" : "Unconditional swap, every touched node";
     shell.stage.append(treeLabel, tree, ruleLabel);
+    const canvas = createHeapCanvas(tree, shell.reducedMotion);
+    shell.legend(
+      [
+        { label: "Merge Path", mark: "heap-compare" },
+        { label: "Swapped Children", mark: "heap-restructured" }
+      ],
+      `${label} state legend`
+    );
+    const input = shell.input("Value to insert", "Value", 8);
+    input.type = "number";
+    input.step = "1";
+    const insert = shell.button("Insert");
     const merge2 = shell.button("Merge", true);
+    const extract = shell.button("Extract min");
     const reset = shell.button("Reset");
-    shell.controls.append(merge2, reset);
+    shell.controls.append(input, insert, merge2, extract, reset);
+    const MAX_NODES = 15;
     let [first, second] = canonicalMergeHeaps();
+    let merged = false;
     let result;
     let active = /* @__PURE__ */ new Set();
     let swapped = /* @__PURE__ */ new Set();
-    let geometry = null;
-    function paint(message = "") {
-      geometry?.destroy();
-      const roots = result ? [forestBinary(result)] : [forestBinary(first), forestBinary(second)];
-      const rootMeta = /* @__PURE__ */ new Map();
-      if (!result) {
-        rootMeta.set(first.id, "heap A");
-        rootMeta.set(second.id, "heap B");
-      } else rootMeta.set(result.id, "merged");
-      geometry = paintForest(tree, roots, {
-        active,
-        settled: swapped,
-        meta: mode === "leftist" ? (node2) => `npl ${node2.npl}` : void 0,
-        rootMeta,
-        ariaLabel: `${label} ${result ? "merged result" : "two input heaps"}`
-      });
-      shell.setCounter(result ? "1" : "2", result ? " heap" : " heaps");
-      shell.status.textContent = message || (mode === "leftist" ? "Merge follows the right spines and swaps only when the npl invariant requires it." : "Merge follows the right spines and swaps children at every touched node.");
-      merge2.disabled = Boolean(result);
+    let nextId = 0;
+    const player = createStepPlayer(shell.reducedMotion);
+    const size = (node2) => node2 ? 1 + size(node2.children[0]) + size(node2.children[1]) : 0;
+    function drawHeaps(heaps, rootMeta, shownActive, shownSwapped) {
+      const roots = heaps.filter((heap2) => Boolean(heap2)).map(forestBinary);
+      canvas.render(
+        forestScene(roots, {
+          active: shownActive,
+          settled: shownSwapped,
+          meta: mode === "leftist" ? (node2) => `npl ${node2.npl}` : void 0,
+          rootMeta
+        }),
+        `${label} ${merged ? "merged result" : "two input heaps"}`,
+        "empty heap"
+      );
+      return roots.length;
     }
+    function paint(message = "") {
+      player.cancel();
+      const rootMeta = /* @__PURE__ */ new Map();
+      if (!merged) {
+        if (first) rootMeta.set(first.id, "heap A");
+        if (second) rootMeta.set(second.id, "heap B");
+      } else if (result) rootMeta.set(result.id, "merged");
+      const count = drawHeaps(merged ? [result] : [first, second], rootMeta, active, swapped);
+      shell.setCounter(String(count), count === 1 ? " heap" : " heaps");
+      shell.status.textContent = message || (mode === "leftist" ? "Merge follows the right spines and swaps only when the npl invariant requires it." : "Merge follows the right spines and swaps children at every touched node.");
+      merge2.disabled = merged;
+      extract.disabled = !(merged ? result : first);
+    }
+    function meld(run8, beside, message) {
+      active = run8.active;
+      swapped = run8.swapped;
+      shell.status.textContent = message;
+      const besideMeta = new Map(beside ? [[beside.id, "heap B"]] : []);
+      player.play([
+        ...run8.steps.map(
+          (step) => () => drawHeaps([...step.roots, beside], besideMeta, step.active, step.swapped)
+        ),
+        () => paint(message)
+      ]);
+    }
+    function swaps() {
+      return mode === "leftist" ? `${swapped.size} conditional child swap${swapped.size === 1 ? "" : "s"}` : `${swapped.size} unconditional child swap${swapped.size === 1 ? "" : "s"}`;
+    }
+    function onInsert() {
+      const target = merged ? result : first;
+      if (size(target) + (merged ? 0 : size(second)) >= MAX_NODES) {
+        paint(`The review heaps are capped at ${MAX_NODES} nodes.`);
+        return;
+      }
+      const raw = input.value.trim();
+      const key4 = raw === "" ? Math.floor(Math.random() * 90) + 10 : Number(raw);
+      if (!Number.isInteger(key4)) {
+        paint("Value must be an integer.");
+        return;
+      }
+      input.value = "";
+      const single = {
+        id: `n${++nextId}`,
+        key: key4,
+        npl: 1,
+        children: [void 0, void 0]
+      };
+      const run8 = mergeBinaryHeaps(target, single, mode);
+      if (merged) result = run8.result;
+      else first = run8.result;
+      swapped = run8.swapped;
+      meld(
+        run8,
+        merged ? void 0 : second,
+        `Insert ${key4}: merged a one-node heap into ${merged ? "the heap" : "heap A"} with ${swaps()}.`
+      );
+    }
+    shell.listen(insert, "click", onInsert);
+    onEnter(shell, input, onInsert);
     shell.listen(merge2, "click", () => {
-      active = /* @__PURE__ */ new Set();
-      swapped = /* @__PURE__ */ new Set();
-      result = mergeBinaryHeaps(cloneBinary(first), cloneBinary(second), mode, active, swapped);
-      paint(
-        mode === "leftist" ? `Merged along the right spines. ${swapped.size} conditional child swap${swapped.size === 1 ? "" : "s"} restored the npl invariant.` : `Merged along the right spines. All ${swapped.size} touched node${swapped.size === 1 ? "" : "s"} swapped children unconditionally.`
+      const run8 = mergeBinaryHeaps(first, second, mode);
+      result = run8.result;
+      merged = true;
+      swapped = run8.swapped;
+      meld(run8, void 0, `Merged along the right spines with ${swaps()}.`);
+    });
+    shell.listen(extract, "click", () => {
+      const target = merged ? result : first;
+      if (!target) return;
+      const run8 = mergeBinaryHeaps(target.children[0], target.children[1], mode);
+      if (merged) result = run8.result;
+      else first = run8.result;
+      swapped = run8.swapped;
+      meld(
+        run8,
+        merged ? void 0 : second,
+        `Extract min ${target.key}: merged its two subtrees with ${swaps()}.`
       );
     });
     shell.listen(reset, "click", () => {
       ;
       [first, second] = canonicalMergeHeaps();
+      merged = false;
       result = void 0;
       active = /* @__PURE__ */ new Set();
       swapped = /* @__PURE__ */ new Set();
+      input.value = "";
       paint("Reset to the same two canonical min-heaps.");
     });
     paint();
     const handle = shell.finish();
     return {
       destroy() {
-        geometry?.destroy();
+        player.destroy();
+        canvas.destroy();
         handle.destroy();
       }
     };
@@ -11990,10 +12226,10 @@
 
   // custom/steptrace/src/algorithms/boruvka.ts
   var nodes = [
-    { id: "A", label: "A", x: 110, y: 80 },
-    { id: "B", label: "B", x: 260, y: 55 },
-    { id: "C", label: "C", x: 360, y: 190 },
-    { id: "D", label: "D", x: 510, y: 120 }
+    { id: "A", label: "A", x: 100, y: 125 },
+    { id: "B", label: "B", x: 310, y: 40 },
+    { id: "C", label: "C", x: 310, y: 210 },
+    { id: "D", label: "D", x: 520, y: 125 }
   ];
   var edges = [
     { from: "A", to: "B", weight: 1, label: "1" },
@@ -12136,18 +12372,6 @@
       throw new Error("steptrace: branch-and-bound uses one fixed knapsack trace and takes no input.");
     return { profile: "branch-and-bound" };
   }
-  var stateLabels = {
-    call: "call",
-    split: "split",
-    base: "base",
-    return: "return",
-    combine: "combine",
-    store: "stored",
-    cache: "cached",
-    incumbent: "incumbent",
-    infeasible: "infeasible",
-    prune: "pruned"
-  };
   function frameModel(frame) {
     return {
       phase: frame.phase,
@@ -12180,7 +12404,6 @@
   var executionTreeViewDescriptor = {
     ariaLabel: "Execution tree",
     ...executionTreeCardMetrics,
-    stateLabels,
     legend: [
       { state: "split", label: "Split Subproblem" },
       { state: "base", label: "Base Case" },
@@ -12228,7 +12451,6 @@
   var memoizationTreeViewDescriptor = {
     ariaLabel: "Memoization call tree",
     ...executionTreeCardMetrics,
-    stateLabels,
     legend: [
       { state: "split", label: "Expand New State" },
       { state: "base", label: "Base Result" },
@@ -12273,7 +12495,6 @@
   var dynamicProgrammingTreeViewDescriptor = {
     ariaLabel: "Top-down dynamic-programming recursion tree",
     ...executionTreeCardMetrics,
-    stateLabels,
     legend: [
       { state: "split", label: "Expand Uncached State" },
       { state: "base", label: "Base Case" },
@@ -12318,10 +12539,10 @@
   var branchAndBoundTreeViewDescriptor = {
     ariaLabel: "Branch and bound knapsack decision tree",
     ...executionTreeCardMetrics,
+    nodeWidth: 156,
     stableStage: true,
     preserveDetail: true,
-    showStateBadge: true,
-    stateLabels,
+    detailCells: true,
     legend: [
       { state: "split", label: "Expand Decision" },
       { state: "incumbent", label: "New Incumbent" },
@@ -13186,27 +13407,21 @@
     const frequency = el("div", "steptrace__distribution-frequency");
     frequency.setAttribute("role", "region");
     frequency.setAttribute("aria-label", "Frequency");
+    const head = el("div", "steptrace__distribution-bucket steptrace__distribution-bucket--head");
+    head.setAttribute("aria-hidden", "true");
+    for (const name2 of ["value", "count", "slots"]) {
+      const field = el("span", "steptrace__distribution-field");
+      field.textContent = name2;
+      head.append(field);
+    }
+    frequency.append(head);
     const buckets = keys.map((key4) => {
       const bucket = el("div", "steptrace__distribution-bucket");
-      const keyRow = el("div", "steptrace__distribution-entry steptrace__distribution-entry--key");
-      const keyLabel = el("span", "steptrace__distribution-entry-label");
-      keyLabel.textContent = "Value:";
-      const keyValue = el("strong", "steptrace__distribution-entry-value");
+      const keyValue = el("strong", "steptrace__distribution-key");
       keyValue.textContent = String(key4);
-      keyRow.append(keyLabel, keyValue);
-      const details = el("div", "steptrace__distribution-details");
-      const countRow = el("div", "steptrace__distribution-entry");
-      const countLabel = el("span", "steptrace__distribution-entry-label");
-      countLabel.textContent = "Count:";
-      const count = el("strong", "steptrace__distribution-entry-value");
-      countRow.append(countLabel, count);
-      const slotsRow = el("div", "steptrace__distribution-entry steptrace__distribution-entry--slots");
-      const slotsLabel = el("span", "steptrace__distribution-entry-label");
-      slotsLabel.textContent = "Slots:";
-      const slots = el("strong", "steptrace__distribution-entry-value");
-      slotsRow.append(slotsLabel, slots);
-      details.append(countRow, slotsRow);
-      bucket.append(keyRow, details);
+      const count = el("span", "steptrace__distribution-field");
+      const slots = el("span", "steptrace__distribution-field");
+      bucket.append(keyValue, count, slots);
       frequency.append(bucket);
       return { bucket, count, slots, key: key4 };
     });
@@ -13238,8 +13453,7 @@
       buckets.forEach(({ bucket, count, slots, key: key4 }, bucketIndex) => {
         const range = frequencyRangeFor(frame, bucketIndex);
         count.textContent = String(range.count);
-        slots.textContent = range.slots ?? "";
-        bucket.dataset.hasSlots = range.slots == null ? "0" : "1";
+        slots.textContent = range.slots ?? "·";
         bucket.dataset.active = (frame.type === "tally" || frame.type === "prefix") && key4 === frame.activeKey ? "1" : "0";
         bucket.dataset.previous = frame.type === "prefix" && key4 === frame.previousKey ? "1" : "0";
         bucket.dataset.placement = frame.type === "place" && key4 === frame.activeKey ? "1" : "0";
@@ -13488,9 +13702,6 @@
   function tokenLabel(value) {
     return Number.isInteger(value) ? String(value) : value.toFixed(2);
   }
-  function bucketColumnCount(itemCount) {
-    return Math.min(3, Math.max(1, Math.ceil(itemCount / 3)));
-  }
   function makeBucketDistributionView(frames) {
     const first = frames[0];
     const original = first.source.slice().sort((a, b) => a.origin - b.origin);
@@ -13535,9 +13746,9 @@
     );
     const legend = makeLegend(
       [
-        { label: "Active Bucket", color: "var(--_blue)" },
-        { label: "Local Comparison", color: "var(--_blue)" },
-        { label: "Gathered Output", color: "var(--_green)" }
+        { label: "Active Bucket", mark: "distribution-active", shape: "box" },
+        { label: "Local Comparison", mark: "distribution-compare", shape: "box" },
+        { label: "Gathered Output", mark: "distribution-gather", shape: "box" }
       ],
       "Distribution state legend",
       "steptrace__distribution-legend"
@@ -13559,7 +13770,6 @@
       lanes.forEach(({ lane, body, bucketIndex }) => {
         const bucket = frame.buckets[bucketIndex];
         body.textContent = "";
-        body.style.setProperty("--_bucket-columns", String(bucketColumnCount(bucket.length)));
         bucket.forEach((token, itemIndex) => {
           const chip = el("span", "steptrace__distribution-token");
           chip.textContent = labels[token.origin] ?? tokenLabel(token.value);
@@ -13722,13 +13932,18 @@
   function randomValue2() {
     return String(Math.floor(Math.random() * 90) + 10);
   }
+  var serial = 0;
+  function nextKey() {
+    return String(++serial);
+  }
   function numericIndex(input, limit) {
-    if (!input.value.trim()) return null;
+    if (!input.value.trim()) return Math.floor(Math.random() * limit);
     const index = Number(input.value);
     return Number.isInteger(index) && index >= 0 && index < limit ? index : null;
   }
   function mountQueue(root, config) {
     const slots = Array(config.capacity).fill(null);
+    const keys = Array(config.capacity).fill("");
     let head = 0;
     let tail = 0;
     let count = 0;
@@ -13737,6 +13952,10 @@
       shell.stage,
       config.capacity,
       `Circular backing array with ${config.capacity} slots`
+    );
+    shell.legend(
+      [{ label: "Occupied Slot", mark: "contiguous-active", shape: "box" }],
+      "Queue state legend"
     );
     const input = shell.input("Value to enqueue", "Value");
     input.classList.add("steptrace__queue-input");
@@ -13749,6 +13968,7 @@
     shell.status.classList.add("steptrace__queue-status");
     shell.controls.append(input, enqueue, dequeue, reset);
     function render(message = "") {
+      const order = ringOrder(head, count, config.capacity);
       board.paint(
         slots.map((value, index) => {
           const isHead = index === head;
@@ -13756,6 +13976,8 @@
           const markers = [isHead ? "head" : "", isTail ? "tail" : ""].filter(Boolean);
           return {
             value,
+            key: keys[index],
+            active: order.includes(index),
             head: isHead,
             tail: isTail,
             label: isHead && isTail ? "HEAD / TAIL" : isHead ? "HEAD" : isTail ? "TAIL" : String(index),
@@ -13777,6 +13999,7 @@
       const value = input.value.trim() || randomValue2();
       const index = tail;
       slots[index] = value;
+      keys[index] = nextKey();
       tail = (tail + 1) % config.capacity;
       count++;
       input.value = "";
@@ -13811,9 +14034,15 @@
   function mountArray(root, config) {
     const initial = [...config.values, ...Array(config.capacity).fill(null)].slice(0, config.capacity);
     const slots = initial.slice();
+    const initialKeys = initial.map(nextKey);
+    const keys = initialKeys.slice();
     let changed = [];
     const shell = createStructureShell(root, "arrays", "arrays", "Interactive fixed-size array");
     const board = createIndexedBoard(shell.stage, config.capacity, "Fixed contiguous array");
+    shell.legend(
+      [{ label: "Read or Written", mark: "contiguous-changed", shape: "box" }],
+      "Array state legend"
+    );
     const indexInput = shell.input("Array index", "Index", 2);
     const valueInput = shell.input("Value to write", "Value");
     const read = shell.button("Read");
@@ -13824,6 +14053,7 @@
       board.paint(
         slots.map((value, index) => ({
           value,
+          key: keys[index],
           changed: changed.includes(index),
           ariaLabel: `index ${index}, address 0x${(4096 + index * 4).toString(16)}, ${value == null ? "empty" : `value ${value}`}`
         }))
@@ -13851,6 +14081,7 @@
       const value = valueInput.value.trim() || randomValue2();
       const previous = slots[index];
       slots[index] = value;
+      keys[index] = nextKey();
       changed = [index];
       valueInput.value = "";
       render(
@@ -13859,6 +14090,7 @@
     }
     function onReset() {
       slots.splice(0, slots.length, ...initial);
+      keys.splice(0, keys.length, ...initialKeys);
       changed = [];
       render("Array reset to its initial fixed-capacity values.");
     }
@@ -13871,6 +14103,7 @@
   }
   function mountCircularBuffer(root, config) {
     const slots = Array(config.capacity).fill(null);
+    const keys = Array(config.capacity).fill("");
     let head = 0;
     let count = 0;
     const shell = createStructureShell(
@@ -13880,6 +14113,10 @@
       "Interactive overwrite-oldest circular buffer"
     );
     const board = createIndexedBoard(shell.stage, config.capacity, "Circular buffer slots");
+    shell.legend(
+      [{ label: "Occupied Slot", mark: "contiguous-active", shape: "box" }],
+      "Circular buffer state legend"
+    );
     const input = shell.input("Value to write", "Value");
     const write = shell.button("Write", true);
     const read = shell.button("Read oldest");
@@ -13894,6 +14131,7 @@
           const isWrite = index === writeIndex;
           return {
             value,
+            key: keys[index],
             active: order.includes(index),
             head: isHead,
             tail: isWrite,
@@ -13912,6 +14150,7 @@
       const index = full ? head : (head + count) % config.capacity;
       const overwritten = slots[index];
       slots[index] = value;
+      keys[index] = nextKey();
       if (full) head = (head + 1) % config.capacity;
       else count++;
       input.value = "";
@@ -13946,6 +14185,7 @@
     const maxCapacity = config.capacity * 2;
     let capacity = config.capacity;
     let slots = Array(capacity).fill(null);
+    let keys = Array(capacity).fill("");
     let head = 0;
     let count = 0;
     const shell = createStructureShell(
@@ -13955,6 +14195,10 @@
       "Interactive double-ended circular deque"
     );
     const board = createIndexedBoard(shell.stage, capacity, "Deque circular backing array");
+    shell.legend(
+      [{ label: "Occupied Slot", mark: "contiguous-active", shape: "box" }],
+      "Deque state legend"
+    );
     const input = shell.input("Value to push", "Value");
     const pushFront = shell.button("Push front", true);
     const pushBack = shell.button("Push back", true);
@@ -13966,10 +14210,13 @@
       if (capacity === maxCapacity) return false;
       const nextCapacity = capacity * 2;
       const next = Array(nextCapacity).fill(null);
+      const nextKeys = Array(nextCapacity).fill("");
       ringOrder(head, count, capacity).forEach((index, offset) => {
         next[offset] = slots[index];
+        nextKeys[offset] = keys[index];
       });
       slots = next;
+      keys = nextKeys;
       head = 0;
       capacity = nextCapacity;
       board.resize(capacity);
@@ -13984,6 +14231,7 @@
           const isBack = count > 0 && index === back;
           return {
             value: value2,
+            key: keys[index],
             active: order.includes(index),
             head: isFront,
             tail: isBack,
@@ -14010,6 +14258,7 @@
       if (count === capacity) return;
       head = (head - 1 + capacity) % capacity;
       slots[head] = value();
+      keys[head] = nextKey();
       count++;
       render(
         `Pushed ${slots[head]} at the front${grew ? ` after growing and relinearizing to ${capacity} slots` : ""}.`
@@ -14020,6 +14269,7 @@
       if (grew && !grow()) return;
       const index = (head + count) % capacity;
       slots[index] = value();
+      keys[index] = nextKey();
       count++;
       render(
         `Pushed ${slots[index]} at the back${grew ? ` after growing and relinearizing to ${capacity} slots` : ""}.`
@@ -14045,6 +14295,7 @@
     function onReset() {
       capacity = config.capacity;
       slots = Array(capacity).fill(null);
+      keys = Array(capacity).fill("");
       head = 0;
       count = 0;
       board.resize(capacity);
@@ -14065,6 +14316,8 @@
     const initial = config.values.slice();
     let capacity = Math.max(config.capacity, initial.length);
     const values = initial.slice();
+    const initialKeys = initial.map(nextKey);
+    const keys = initialKeys.slice();
     const shell = createStructureShell(
       root,
       "dynamic-array",
@@ -14072,6 +14325,10 @@
       "Interactive geometrically growing dynamic array"
     );
     const board = createIndexedBoard(shell.stage, capacity, "Dynamic array backing storage");
+    shell.legend(
+      [{ label: "Occupied Slot", mark: "contiguous-active", shape: "box" }],
+      "Dynamic array state legend"
+    );
     const input = shell.input("Value to append", "Value");
     const append = shell.button("Append", true);
     const remove = shell.button("Remove last");
@@ -14081,6 +14338,7 @@
       board.paint(
         Array.from({ length: capacity }, (_, index) => ({
           value: values[index] ?? null,
+          key: keys[index],
           active: index < values.length,
           ariaLabel: `index ${index}, ${index < values.length ? `value ${values[index]}` : "unused capacity"}`
         }))
@@ -14100,6 +14358,7 @@
         board.resize(capacity);
       }
       values.push(value);
+      keys.push(nextKey());
       input.value = "";
       render(
         grew ? `Capacity exhausted: allocated ${capacity} slots, copied ${values.length - 1} values, then appended ${value}.` : `Appended ${value} at index ${values.length - 1}.`
@@ -14108,10 +14367,12 @@
     function onRemove() {
       if (!values.length) return;
       const removed = values.pop();
+      keys.pop();
       render(`Removed last value ${removed}. Capacity remains ${capacity}.`);
     }
     function onReset() {
       values.splice(0, values.length, ...initial);
+      keys.splice(0, keys.length, ...initialKeys);
       capacity = Math.max(config.capacity, initial.length);
       board.resize(capacity);
       input.value = "";
@@ -14127,6 +14388,8 @@
   function mountSpan(root, config) {
     const initial = config.values.slice();
     const values = initial.slice();
+    const initialKeys = initial.map(nextKey);
+    const keys = initialKeys.slice();
     let start = config.start;
     let length = config.length;
     const shell = createStructureShell(
@@ -14136,6 +14399,7 @@
       "Interactive span view over shared backing storage"
     );
     const board = createIndexedBoard(shell.stage, values.length, "Backing array with span overlay");
+    shell.legend([{ label: "Span View", mark: "contiguous-view", shape: "box" }], "Span state legend");
     const startInput = shell.input("Span start index", "Start", 2);
     const lengthInput = shell.input("Span length", "Length", 2);
     const offsetInput = shell.input("Span write offset", "Offset", 2);
@@ -14150,6 +14414,7 @@
           const inView = index >= start && index < start + length;
           return {
             value,
+            key: keys[index],
             view: inView,
             label: inView ? `SPAN ${index - start}` : String(index),
             ariaLabel: `backing index ${index}, value ${value}${inView ? `, span offset ${index - start}` : ""}`
@@ -14161,7 +14426,7 @@
     }
     function onSlice() {
       const nextStart = numericIndex(startInput, values.length);
-      const nextLength = Number(lengthInput.value);
+      const nextLength = lengthInput.value.trim() ? Number(lengthInput.value) : Math.floor(Math.random() * (values.length - (nextStart ?? 0))) + 1;
       if (nextStart == null || !Number.isInteger(nextLength) || nextLength < 1 || nextStart + nextLength > values.length) {
         shell.status.textContent = `Choose a start and length inside the ${values.length}-cell backing array.`;
         return;
@@ -14179,11 +14444,13 @@
       const value = valueInput.value.trim() || randomValue2();
       const backingIndex = start + offset;
       values[backingIndex] = value;
+      keys[backingIndex] = nextKey();
       valueInput.value = "";
       render(`span[${offset}] wrote ${value} through to backing[${backingIndex}].`);
     }
     function onReset() {
       values.splice(0, values.length, ...initial);
+      keys.splice(0, keys.length, ...initialKeys);
       start = config.start;
       length = config.length;
       for (const input of [startInput, lengthInput, offsetInput, valueInput]) input.value = "";
@@ -15366,10 +15633,10 @@
   var optimalWarehousePath = gridPathProblem.optimalPath.map((cell) => cell.slice());
   var coinAmounts = coinChangeProblem.amounts;
   var availableCoins = coinChangeProblem.coins;
-  function storyAlgorithm(id, label, parse8, run7) {
-    return { id, kind: "dp", family: dpStoryFamily, meta: { label }, parse: parse8, run: run7 };
+  function storyAlgorithm(id, label, parse9, run8) {
+    return { id, kind: "dp", family: dpStoryFamily, meta: { label }, parse: parse9, run: run8 };
   }
-  function treeAlgorithm(id, label, profile, run7) {
+  function treeAlgorithm(id, label, profile, run8) {
     return {
       id,
       kind: "rectree",
@@ -15379,17 +15646,17 @@
         if (config.variant !== void 0) throw new Error(`steptrace: ${id} does not take a variant.`);
         return { profile };
       },
-      run: run7
+      run: run8
     };
   }
-  function tableAlgorithm(id, label, profile, run7) {
+  function tableAlgorithm(id, label, profile, run8) {
     return {
       id,
       kind: "dp",
       family: dpProblemTableFamily,
       meta: { label },
       parse: dpTableConfig(profile),
-      run: run7
+      run: run8
     };
   }
   var coinChangeGreedy = storyAlgorithm(
@@ -16211,14 +16478,14 @@
           if (row < 3) dependencies.push([row + 1, column]);
           const dependencyValues = dependencies.map(([depRow, depColumn]) => best[depRow][depColumn]);
           const tileCost = gridPathProblem.costs[row][column];
-          const formula = dependencies.length ? `${tileCost} + min(${dependencyValues.join(", ")}) = ${best[row][column]}` : "goal = 0";
+          const formula2 = dependencies.length ? `${tileCost} + min(${dependencyValues.join(", ")}) = ${best[row][column]}` : "goal = 0";
           ops.set(
             row,
             column,
             String(best[row][column]),
             dependencies,
             dependencies.length ? "Read the already-solved right and down neighbours, then store the cheaper route." : "The dispatch door is the base tile with no remaining travel cost.",
-            formula
+            formula2
           );
         }
       }
@@ -16780,64 +17047,94 @@
   function linkedAddress(index, base = 4096) {
     return `0x${(base + index * 32).toString(16).toUpperCase()}`;
   }
-  function createAddressChain(stage, variant) {
+  function pointerField(name2) {
+    const field = el("span", "steptrace__linked-list-pointer");
+    field.dataset.pointer = name2;
+    const label = el("span", "steptrace__linked-list-pointer-name");
+    label.textContent = name2;
+    const address = el("span", "steptrace__linked-list-pointer-address");
+    field.append(label, address);
+    return { field, address };
+  }
+  function pointerLink(name2) {
+    const link = el("span", "steptrace__linked-list-link");
+    link.dataset.pointer = name2;
+    link.setAttribute("aria-hidden", "true");
+    return link;
+  }
+  function createAddressChain(stage, variant, slots) {
     const board = el("div", "steptrace__linked-list-board");
     board.dataset.variant = variant;
+    board.style.setProperty("--steptrace-linked-slots", String(slots));
     board.setAttribute("role", "list");
     stage.append(board);
+    const motion = createItemMotion(board);
+    let cards = /* @__PURE__ */ new Map();
+    function card() {
+      const node2 = el("div", "steptrace__linked-list-node-card");
+      node2.setAttribute("role", "listitem");
+      node2.setAttribute("data-motion-item", "");
+      const array = el("div", "steptrace__contiguous-array");
+      array.style.setProperty("--steptrace-capacity", "1");
+      const cell = el("div", "steptrace__contiguous-cell steptrace__linked-list-cell");
+      cell.dataset.empty = "0";
+      const valueField = el("span", "steptrace__contiguous-value steptrace__linked-list-value-field");
+      const value = el("span", "steptrace__linked-list-value");
+      const ownAddress = el("span", "steptrace__linked-list-address");
+      valueField.append(value, ownAddress);
+      const next = pointerField("next");
+      const prev = variant === "doubly" ? pointerField("prev") : null;
+      cell.append(valueField, ...prev ? [prev.field] : [], next.field);
+      array.append(cell);
+      const nextLink = pointerLink("next");
+      const prevLink = variant === "doubly" ? pointerLink("prev") : null;
+      node2.append(array, nextLink, ...prevLink ? [prevLink] : []);
+      return {
+        node: node2,
+        value,
+        ownAddress,
+        next: next.address,
+        prev: prev?.address ?? null,
+        nextLink,
+        prevLink
+      };
+    }
     function paint(nodes5, state = {}) {
-      board.replaceChildren(
-        ...nodes5.map((item, index) => {
-          const node2 = el("div", "steptrace__linked-list-node-card");
-          node2.dataset.appended = item.address === state.appended ? "1" : "0";
-          node2.dataset.moved = item.address === state.moved ? "1" : "0";
-          node2.dataset.relinked = item.address === state.relinked ? "1" : "0";
-          node2.setAttribute("role", "listitem");
-          const array = el("div", "steptrace__contiguous-array");
-          array.style.setProperty("--steptrace-capacity", "1");
-          const cell = el("div", "steptrace__contiguous-cell steptrace__linked-list-cell");
-          cell.dataset.empty = "0";
-          const valueField = el(
-            "span",
-            "steptrace__contiguous-value steptrace__linked-list-value-field"
-          );
-          const valueText = el("span", "steptrace__linked-list-value");
-          valueText.textContent = item.value;
-          const ownAddress = el("span", "steptrace__linked-list-address");
-          ownAddress.textContent = item.address;
-          valueField.append(valueText, ownAddress);
-          const nextAddress = nodes5[index + 1]?.address ?? null;
-          const nextField = el("span", "steptrace__linked-list-pointer");
-          nextField.dataset.pointer = "next";
-          nextField.textContent = `next ${nextAddress ?? "null"}`;
-          if (variant === "doubly") {
-            const previousAddress = nodes5[index - 1]?.address ?? null;
-            const previousField = el("span", "steptrace__linked-list-pointer");
-            previousField.dataset.pointer = "prev";
-            previousField.textContent = `prev ${previousAddress ?? "null"}`;
-            cell.append(valueField, previousField, nextField);
-          } else cell.append(valueField, nextField);
-          array.append(cell);
-          node2.append(array);
-          if (nextAddress) {
-            const nextLink = el("span", "steptrace__linked-list-link");
-            nextLink.dataset.pointer = "next";
-            nextLink.setAttribute("aria-hidden", "true");
-            node2.append(nextLink);
-          }
-          if (variant === "doubly" && index > 0) {
-            const previousLink = el("span", "steptrace__linked-list-link");
-            previousLink.dataset.pointer = "prev";
-            previousLink.setAttribute("aria-hidden", "true");
-            node2.append(previousLink);
-          }
-          node2.setAttribute(
-            "aria-label",
-            `${index === 0 ? "Head" : index === nodes5.length - 1 ? "Tail" : `Node ${index}`}, address ${item.address}, value ${item.value}, ${variant === "doubly" ? `prev ${nodes5[index - 1]?.address ?? "null"}, ` : ""}next ${nextAddress ?? "null"}`
-          );
-          return node2;
-        })
+      const before = motion.measure(
+        Array.from(cards, ([address, item]) => address === state.entered ? null : item.node).filter(
+          (node2) => node2 != null
+        )
       );
+      const next = /* @__PURE__ */ new Map();
+      const entering = [];
+      nodes5.forEach((item, index) => {
+        let target = cards.get(item.address);
+        if (!target) target = card();
+        if (!cards.has(item.address) || item.address === state.entered) entering.push(target.node);
+        next.set(item.address, target);
+        const { node: node2 } = target;
+        node2.dataset.appended = item.address === state.appended ? "1" : "0";
+        node2.dataset.moved = item.address === state.moved ? "1" : "0";
+        node2.dataset.marked = item.address === state.marked ? "1" : "0";
+        node2.dataset.relinked = item.address === state.relinked ? "1" : "0";
+        target.value.textContent = item.value;
+        target.ownAddress.textContent = item.address;
+        const nextAddress = nodes5[index + 1]?.address ?? null;
+        const previousAddress = nodes5[index - 1]?.address ?? null;
+        target.next.textContent = nextAddress ?? "null";
+        if (target.prev) target.prev.textContent = previousAddress ?? "null";
+        target.nextLink.hidden = !nextAddress;
+        if (target.prevLink) target.prevLink.hidden = index === 0;
+        node2.setAttribute(
+          "aria-label",
+          `${index === 0 ? "Head" : index === nodes5.length - 1 ? "Tail" : `Node ${index}`}, address ${item.address}, value ${item.value}, ${variant === "doubly" ? `prev ${previousAddress ?? "null"}, ` : ""}next ${nextAddress ?? "null"}`
+        );
+      });
+      for (const [address, item] of cards) if (!next.has(address)) motion.exit(item.node, board);
+      board.append(...Array.from(next.values(), (item) => item.node));
+      cards = next;
+      for (const node2 of entering) motion.enter(node2);
+      motion.glide(before);
     }
     return { paint };
   }
@@ -16855,7 +17152,11 @@
     const values = [...initial];
     let appended = null;
     let relinked = null;
-    const chain = createAddressChain(shell.stage, config.variant);
+    const chain = createAddressChain(shell.stage, config.variant, LINKED_LIST_MAX_NODES);
+    shell.legend(
+      [{ label: "Appended or Relinked", mark: "linked-marked", shape: "box" }],
+      "Linked list state legend"
+    );
     const input = shell.input("Value to append", "Value", 8);
     input.type = "number";
     input.step = "1";
@@ -16931,7 +17232,7 @@
       address: linkedAddress(index)
     }));
     let nodes5 = initial.slice();
-    const chain = createAddressChain(shell.stage, "singly");
+    const chain = createAddressChain(shell.stage, "singly", initial.length);
     const reverse = shell.button("Reverse", true);
     const reset = shell.button("Reset");
     shell.controls.append(reverse, reset);
@@ -16954,23 +17255,25 @@
     return shell.finish();
   }
   function mountLruCache(root) {
-    const capacity = 4;
+    const capacity = 6;
     const initial = [
       { key: "A", value: "10", address: linkedAddress(0, 8192) },
       { key: "B", value: "20", address: linkedAddress(1, 8192) },
       { key: "C", value: "30", address: linkedAddress(2, 8192) }
     ];
     let entries = initial.map((entry) => ({ ...entry }));
-    let mapSlots = ["A", "B", "C", null];
+    let mapSlots = ["A", "B", "C", null, null, null];
     let nextAddress = 3;
     let moved;
+    let marked;
+    let entered;
     let accessedKey;
     let changedMapSlot;
     const shell = createStructureShell(
       root,
       "lru-cache",
       "LRU cache",
-      "Interactive capacity-four least recently used cache",
+      "Interactive capacity-six least recently used cache",
       "linked-topology",
       "steptrace__lru-cache"
     );
@@ -16981,8 +17284,16 @@
     const chainLabel = el("div", "steptrace__rail-label");
     setRailLabel(chainLabel, "Recency", "MRU → LRU");
     const chainWrap = el("div", "steptrace__lru-chain");
-    const chain = createAddressChain(chainWrap, "doubly");
+    const chain = createAddressChain(chainWrap, "doubly", capacity);
     shell.stage.append(mapLabel, mapWrap, chainLabel, chainWrap);
+    shell.legend(
+      [
+        { label: "Accessed Key", mark: "lru-accessed", shape: "box" },
+        { label: "Changed Map Slot", mark: "contiguous-changed", shape: "box" },
+        { label: "Moved to MRU", mark: "linked-marked", shape: "box" }
+      ],
+      "LRU cache state legend"
+    );
     const keyInput = shell.input("Cache key", "Key", 4);
     const valueInput = shell.input("Cache value", "Value", 8);
     valueInput.type = "number";
@@ -17011,7 +17322,7 @@
           address: entry.address,
           value: `${entry.key}:${entry.value}`
         })),
-        { moved }
+        { moved, marked, entered }
       );
       shell.setCounter(String(entries.length), ` / ${capacity}`);
       shell.status.textContent = message || "Put or get a key. The left node is MRU. The right node is LRU.";
@@ -17023,10 +17334,12 @@
       return entry;
     }
     function onGet() {
-      const target = key4();
+      const target = keyInput.value.trim() ? key4() : entries[Math.floor(Math.random() * (entries.length - 1)) + 1]?.key ?? entries[0].key;
+      entered = void 0;
       const index = entries.findIndex((entry2) => entry2.key === target);
       keyInput.value = "";
       changedMapSlot = void 0;
+      marked = void 0;
       if (index < 0) {
         moved = void 0;
         accessedKey = void 0;
@@ -17049,6 +17362,9 @@
       if (index >= 0) {
         entries[index].value = rawValue;
         const entry = promote(index);
+        moved = void 0;
+        marked = entry.address;
+        entered = entry.address;
         accessedKey = target;
         changedMapSlot = void 0;
         message = `Put ${target}:${rawValue}: updated ${entry.address} and promoted it to MRU.`;
@@ -17062,7 +17378,9 @@
         };
         entries.unshift(entry);
         mapSlots[slot] = target;
-        moved = entry.address;
+        moved = void 0;
+        entered = void 0;
+        marked = entry.address;
         accessedKey = void 0;
         changedMapSlot = slot;
         message = evicted ? `Put ${target}:${rawValue}: evicted LRU ${evicted.key} at ${evicted.address}. Inserted ${entry.address} at MRU.` : `Put ${target}:${rawValue}: inserted ${entry.address} at MRU.`;
@@ -17073,9 +17391,11 @@
     }
     function onReset() {
       entries = initial.map((entry) => ({ ...entry }));
-      mapSlots = ["A", "B", "C", null];
+      mapSlots = ["A", "B", "C", null, null, null];
       nextAddress = 3;
       moved = void 0;
+      marked = void 0;
+      entered = void 0;
       accessedKey = void 0;
       changedMapSlot = void 0;
       keyInput.value = "";
@@ -17179,16 +17499,16 @@
         const id = `${markerBaseId}-${role}`;
         const arrow = document.createElementNS("http://www.w3.org/2000/svg", "marker");
         arrow.setAttribute("id", id);
-        arrow.setAttribute("viewBox", "0 0 10 10");
-        arrow.setAttribute("refX", "8");
-        arrow.setAttribute("refY", "5");
+        arrow.setAttribute("viewBox", "0 0 6 6");
+        arrow.setAttribute("refX", "6");
+        arrow.setAttribute("refY", "3");
         arrow.setAttribute("markerWidth", "5");
         arrow.setAttribute("markerHeight", "5");
         arrow.setAttribute("orient", "auto-start-reverse");
         const arrowPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
         arrowPath.setAttribute("class", "steptrace__linked-arrow");
         arrowPath.setAttribute("data-role", role);
-        arrowPath.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
+        arrowPath.setAttribute("d", "M 0 0 L 6 3 L 0 6 Z");
         arrow.append(arrowPath);
         defs.append(arrow);
         return [role, id];
@@ -17223,9 +17543,6 @@
         item.style.setProperty("--_linked-y", String(position.y));
         item.dataset.node = node2.id;
         item.textContent = node2.id;
-        const result = el("span", "steptrace__linked-node-result");
-        result.append(successMarker());
-        item.append(result);
         canvas.append(item);
         return [node2.id, item];
       })
@@ -17237,21 +17554,12 @@
       [
         {
           label: "Slow / Cycle Pointer",
-          swatchClass: "steptrace__linked-swatch steptrace__linked-swatch--slow"
+          mark: "linked-slow",
+          shape: "box"
         },
-        {
-          label: "Fast / Head Pointer",
-          swatchClass: "steptrace__linked-swatch steptrace__linked-swatch--fast"
-        },
-        {
-          label: "Cycle Edge",
-          swatchClass: "steptrace__linked-swatch steptrace__linked-swatch--cycle",
-          carrier: "path"
-        },
-        {
-          label: "Cycle Entry",
-          swatchClass: "steptrace__linked-swatch steptrace__linked-swatch--entry"
-        }
+        { label: "Fast / Head Pointer", mark: "linked-fast", shape: "box" },
+        { label: "Cycle Edge", mark: "linked-cycle-edge", shape: "line" },
+        { label: "Cycle Entry", mark: "linked-entry", shape: "dot" }
       ],
       "Linked topology state legend",
       "steptrace__linked-legend"
@@ -17404,15 +17712,19 @@
     head.textContent = headText;
     const operation = el("span", "steptrace__range-block-op");
     const value = el("strong", "steptrace__range-block-value");
+    value.dataset.motionItem = "";
     const range = el("span", "steptrace__range-block-range");
     range.textContent = start === end ? `[${start}]` : `[${start}..${end}]`;
     block.append(head, operation, value, range);
     parent.append(block);
     return { block, operation, value };
   }
-  function paintRangeBlock(target, value, role) {
+  function paintRangeBlock(target, value, role, reducedMotion) {
     target.block.dataset.role = role;
-    target.value.textContent = String(value);
+    const text = String(value);
+    const written = target.value.textContent !== "" && target.value.textContent !== text;
+    target.value.textContent = text;
+    if (written && !reducedMotion) createItemMotion(target.block).enter(target.value);
     target.operation.textContent = role === "update" ? "U" : role === "query" || role === "prefix-right" ? "+" : role === "prefix-left" ? "−" : role === "cancelled" ? "±" : "";
     target.operation.setAttribute(
       "aria-label",
@@ -17487,6 +17799,15 @@
     const valuesWrap = el("div", "steptrace__fenwick-values");
     const valuesBoard = createIndexedBoard(valuesWrap, values.length, "One-based source values");
     shell.stage.append(blocksLabel, blocks, valuesLabel, valuesWrap);
+    shell.legend(
+      [
+        { label: "Update Path", mark: "range-update", shape: "box" },
+        { label: "Added Prefix", mark: "range-query", shape: "box" },
+        { label: "Subtracted Prefix", mark: "range-prefix-left", shape: "box" },
+        { label: "Cancelled", mark: "range-cancelled", shape: "box" }
+      ],
+      "Fenwick tree state legend"
+    );
     const options = values.map((_, index) => String(index + 1));
     const updateIndex = shell.select("Point update index", "Index", options, "5");
     const delta = shell.input("Delta to add", "Delta", 6);
@@ -17511,7 +17832,7 @@
       );
       blockNodes.forEach(({ block, operation, value, start, index }) => {
         const role = roles.get(index) ?? "idle";
-        paintRangeBlock({ block, operation, value }, tree[index], role);
+        paintRangeBlock({ block, operation, value }, tree[index], role, shell.reducedMotion());
         block.setAttribute(
           "aria-label",
           `BIT slot ${index}, value ${tree[index]}, summarizes source values ${start} through ${index}${role === "idle" ? "" : `, active ${role.replace("-", " ")} path`}`
@@ -17659,6 +17980,13 @@
     const valuesWrap = el("div", "steptrace__segment-values");
     const valuesBoard = createIndexedBoard(valuesWrap, values.length, "One-based source values");
     shell.stage.append(treeLabel, blocks, valuesLabel, valuesWrap);
+    shell.legend(
+      [
+        { label: "Update Path", mark: "range-update", shape: "box" },
+        { label: "Query Cover", mark: "range-query", shape: "box" }
+      ],
+      "Segment tree state legend"
+    );
     const options = values.map((_, index) => String(index + 1));
     const updateIndex = shell.select("Point update index", "Index", options, "4");
     const updateValue = shell.input("New value", "Value", 6);
@@ -17684,7 +18012,7 @@
       for (const { node: node2, target } of blockNodes) {
         const role = roles.get(node2.index) ?? "idle";
         const value = rangeTotal(values, node2.start, node2.end);
-        paintRangeBlock(target, value, role);
+        paintRangeBlock(target, value, role, shell.reducedMotion());
         target.block.setAttribute(
           "aria-label",
           `segment ${node2.start} through ${node2.end}, sum ${value}${role === "idle" ? "" : `, active ${role} path`}`
@@ -17884,7 +18212,7 @@
   };
 
   // custom/steptrace/src/families/graph-representation.ts
-  var SVG_NS6 = "http://www.w3.org/2000/svg";
+  var SVG_NS7 = "http://www.w3.org/2000/svg";
   var VERTICES = ["0", "1", "2", "3"];
   var INITIAL_EDGES = [
     ["0", "1"],
@@ -17893,9 +18221,12 @@
     ["2", "3"]
   ];
   var CHANGE_MS = 520;
+  var VIEW_WIDTH3 = 580;
+  var VIEW_HEIGHT3 = 136;
+  var INSET = GRAPH_NODE_RADIUS_PX + 8;
   var graphRepresentationId = 0;
   function svgElement2(kind, attributes = {}) {
-    const node2 = document.createElementNS(SVG_NS6, kind);
+    const node2 = document.createElementNS(SVG_NS7, kind);
     for (const [key4, value] of Object.entries(attributes)) node2.setAttribute(key4, String(value));
     return node2;
   }
@@ -17921,7 +18252,7 @@
     topology2.setAttribute("aria-label", "Directed graph topology");
     const svg = svgElement2("svg", {
       class: "steptrace__graph-rep-svg",
-      viewBox: "0 0 580 210",
+      viewBox: `0 0 ${VIEW_WIDTH3} ${VIEW_HEIGHT3}`,
       role: "img",
       "aria-label": "Directed graph with vertices 0 through 3"
     });
@@ -17929,82 +18260,50 @@
     const marker2 = svgElement2("marker", {
       id: markerId,
       viewBox: "0 0 6 6",
-      refX: 5,
+      refX: 6,
       refY: 3,
-      markerWidth: 7,
-      markerHeight: 7,
+      markerWidth: 5,
+      markerHeight: 5,
       markerUnits: "strokeWidth",
-      orient: "auto"
+      orient: "auto-start-reverse"
     });
     marker2.append(
       svgElement2("path", { class: "steptrace__graph-rep-arrow", d: "M 0 0 L 6 3 L 0 6 Z" })
     );
     const defs = svgElement2("defs");
     defs.append(marker2);
-    const edgeLayer = svgElement2("g", { class: "steptrace__graph-rep-edges" });
-    const nodeLayer = svgElement2("g", { class: "steptrace__graph-rep-nodes" });
-    svg.append(defs, edgeLayer, nodeLayer);
+    svg.append(defs);
     topology2.append(svg);
+    const view = createTreeView(svg, {
+      nodeClass: "steptrace__graph-rep-node",
+      edgeClass: "steptrace__graph-rep-edge",
+      targetGap: GRAPH_EDGE_ARROW_GAP_PX,
+      reducedMotion: () => shell.reducedMotion()
+    });
+    let viewWidth = VIEW_WIDTH3;
+    let viewHeight = VIEW_HEIGHT3;
     const layout = normalizeGraph({
       directed: true,
       start: "0",
       nodes: VERTICES.map((id) => ({ id })),
       edges: INITIAL_EDGES.map(([from2, to2]) => ({ from: from2, to: to2 }))
     });
-    const positions = new Map(
-      layout.nodes.map((node2) => [node2.id, { ...node2, y: Math.round(105 + (node2.y - 150) * 0.63) }])
-    );
-    const topologyEdges = /* @__PURE__ */ new Map();
-    for (const from2 of VERTICES) {
-      for (const to2 of VERTICES) {
-        if (from2 === to2) continue;
-        const start = positions.get(from2);
-        const end = positions.get(to2);
-        const line = svgElement2("line", {
-          class: "steptrace__graph-rep-edge",
-          x1: start.x,
-          y1: start.y,
-          x2: end.x,
-          y2: end.y,
-          "marker-end": `url(#${markerId})`
-        });
-        line.dataset.edge = edgeKey(from2, to2);
-        edgeLayer.append(line);
-        topologyEdges.set(edgeKey(from2, to2), line);
-      }
-    }
-    const topologyNodes = /* @__PURE__ */ new Map();
-    for (const vertex of VERTICES) {
-      const position = positions.get(vertex);
-      const node2 = svgElement2("g", {
-        class: "steptrace__graph-rep-node",
-        transform: `translate(${position.x} ${position.y})`
-      });
-      const circle = svgElement2("circle", { r: GRAPH_NODE_RADIUS_PX });
-      const label = svgElement2("text");
-      label.textContent = vertex;
-      node2.append(circle, label);
-      nodeLayer.append(node2);
-      topologyNodes.set(vertex, node2);
-    }
-    const geometry = observeFixedSvgNodes(
-      svg,
-      VERTICES.map((vertex) => ({
-        element: topologyNodes.get(vertex),
-        point: positions.get(vertex)
-      })),
-      (unitsPerCssPixel) => {
-        const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel;
-        for (const [key4, line] of topologyEdges) {
-          const [from2, to2] = key4.split("|");
-          const trimmed = trimGraphEdge(positions.get(from2), positions.get(to2), radius);
-          line.setAttribute("x1", String(trimmed.x1));
-          line.setAttribute("y1", String(trimmed.y1));
-          line.setAttribute("x2", String(trimmed.x2));
-          line.setAttribute("y2", String(trimmed.y2));
-        }
-      }
-    );
+    const xs = layout.nodes.map((node2) => node2.x);
+    const ys = layout.nodes.map((node2) => node2.y);
+    const [minX, maxX, minY, maxY] = [
+      Math.min(...xs),
+      Math.max(...xs),
+      Math.min(...ys),
+      Math.max(...ys)
+    ];
+    const place = (value, min, max, extent) => max > min ? INSET + (value - min) / (max - min) * (extent - 2 * INSET) : extent / 2;
+    const positionOf = (vertex) => {
+      const node2 = layout.nodes.find((candidate) => candidate.id === vertex);
+      return {
+        x: place(node2.x, minX, maxX, viewWidth),
+        y: place(node2.y, minY, maxY, viewHeight)
+      };
+    };
     const storage = el("div", "steptrace__graph-rep-storage");
     const matrixPanel = el("section", "steptrace__graph-rep-group steptrace__graph-rep-matrix");
     const lists = el("div", "steptrace__graph-rep-lists");
@@ -18019,22 +18318,8 @@
     panel(listPanel, "Adjacency list", "Adjacency list representation");
     panel(matrixPanel, "0 / 1 matrix", "Adjacency matrix representation");
     panel(edgePanel, "Edge list", "Ordered edge list representation");
-    const list = el("div", "steptrace__contiguous-array steptrace__graph-rep-list-body");
-    list.style.setProperty("--steptrace-capacity", "4");
-    list.setAttribute("role", "list");
-    const listRows = /* @__PURE__ */ new Map();
-    for (const vertex of VERTICES) {
-      const row = el("div", "steptrace__contiguous-cell steptrace__graph-rep-list-row");
-      row.setAttribute("role", "listitem");
-      row.dataset.empty = "0";
-      const neighbors = el("span", "steptrace__contiguous-value");
-      const vertexIndex = el("span", "steptrace__contiguous-index");
-      vertexIndex.textContent = String(vertex);
-      row.append(neighbors, vertexIndex);
-      list.append(row);
-      listRows.set(vertex, { row, neighbors, neighborCell: row });
-    }
-    listPanel.append(list);
+    const list = createIndexedBoard(listPanel, VERTICES.length, "Adjacency list rows by vertex");
+    list.element.classList.add("steptrace__graph-rep-list-body");
     const matrixWrap = el("div", "steptrace__dp-wrap steptrace__graph-rep-matrix-wrap");
     const matrix = el("table", "steptrace__dp steptrace__graph-rep-matrix-table");
     matrix.setAttribute("aria-label", "Rows are from vertices and columns are to vertices");
@@ -18068,7 +18353,9 @@
       for (const to2 of VERTICES) {
         const cell = el("td", "steptrace__graph-rep-matrix-cell");
         cell.setAttribute("aria-label", `edge ${from2} to ${to2}`);
-        cell.append(el("span", "steptrace__dp-value"));
+        const value = el("span", "steptrace__dp-value");
+        value.dataset.motionItem = "";
+        cell.append(value);
         row.append(cell);
         matrixCells.set(edgeKey(from2, to2), cell);
       }
@@ -18077,28 +18364,18 @@
     matrix.append(matrixBody);
     matrixWrap.append(matrix);
     matrixPanel.append(matrixWrap);
-    const edgeList = el(
-      "div",
-      "steptrace__contiguous-array steptrace__graph-rep-edge-list-body steptrace__graph-rep-edge-strip"
-    );
-    edgeList.style.setProperty("--steptrace-capacity", "12");
-    edgeList.setAttribute("role", "list");
-    const edgeRows = Array.from({ length: VERTICES.length * (VERTICES.length - 1) }, (_, index) => {
-      const row = el("div", "steptrace__contiguous-cell steptrace__graph-rep-edge-row");
-      row.setAttribute("role", "listitem");
-      const value = el("span", "steptrace__contiguous-value");
-      const indexLabel = el("span", "steptrace__contiguous-index");
-      indexLabel.textContent = String(index);
-      row.append(value, indexLabel);
-      edgeList.append(row);
-      return { row, value };
-    });
-    edgePanel.append(edgeList);
+    const edgeCapacity = VERTICES.length * (VERTICES.length - 1);
+    const edgeList = createIndexedBoard(edgePanel, edgeCapacity, "Ordered edge list");
+    edgeList.element.classList.add("steptrace__graph-rep-edge-list-body");
     lists.append(listPanel, edgePanel);
     storage.append(matrixPanel, lists);
     shell.stage.append(topology2, storage);
-    const from = shell.select("From vertex", "From", VERTICES);
-    const to = shell.select("To vertex", "To", VERTICES);
+    shell.legend(
+      [{ label: "Changed Edge", mark: "graph-rep-changed", shape: "line" }],
+      "Graph representation state legend"
+    );
+    const from = shell.select("From vertex", "From", VERTICES, "0");
+    const to = shell.select("To vertex", "To", VERTICES, "3");
     from.classList.add("steptrace__graph-rep-select");
     to.classList.add("steptrace__graph-rep-select");
     const add = shell.button("Add edge", true);
@@ -18109,44 +18386,75 @@
     function hasEdge(source, target) {
       return edges5.some((edge) => edge.from === source && edge.to === target);
     }
+    const matrixMotion = createItemMotion(matrix);
+    function write(target, text) {
+      if (target.textContent === text) return;
+      const first = target.textContent !== "";
+      target.textContent = text;
+      if (first) matrixMotion.enter(target);
+    }
     function paint() {
       const graph = normalizeGraph({
         directed: true,
         start: "0",
-        nodes: VERTICES.map((id) => ({ id, ...positions.get(id) })),
+        nodes: VERTICES.map((id) => ({ id, ...positionOf(id) })),
         edges: edges5
       });
       const neighbors = adjacency(graph);
       const present = new Set(edges5.map((edge) => edgeKey(edge.from, edge.to)));
-      for (const [key4, line] of topologyEdges) {
-        line.dataset.present = present.has(key4) ? "1" : "0";
-        line.dataset.changed = changedEdge === key4 && present.has(key4) ? "1" : "0";
-      }
-      for (const vertex of VERTICES) {
-        const { row, neighbors: values, neighborCell } = listRows.get(vertex);
-        values.textContent = neighbors[vertex].length ? neighbors[vertex].join(", ") : "∅";
-        neighborCell.dataset.changed = changedEdge?.startsWith(`${vertex}|`) ? "1" : "0";
-        row.setAttribute(
-          "aria-label",
-          `vertex ${vertex}, neighbors ${neighbors[vertex].length ? neighbors[vertex].join(", ") : "none"}`
-        );
-      }
+      view.render(
+        VERTICES.map((vertex) => ({
+          key: vertex,
+          ...positionOf(vertex),
+          label: vertex,
+          ariaLabel: `vertex ${vertex}`
+        })),
+        edges5.map((edge) => {
+          const key4 = edgeKey(edge.from, edge.to);
+          return {
+            key: key4,
+            from: edge.from,
+            to: edge.to,
+            data: { changed: changedEdge === key4 ? "1" : "0" }
+          };
+        })
+      );
+      for (const line of svg.querySelectorAll(".steptrace__graph-rep-edge"))
+        line.setAttribute("marker-end", `url(#${markerId})`);
+      list.paint(
+        VERTICES.map((vertex) => {
+          const text = neighbors[vertex].length ? neighbors[vertex].join(", ") : "∅";
+          return {
+            value: text,
+            key: `${vertex}:${text}`,
+            label: vertex,
+            state: changedEdge?.startsWith(`${vertex}|`) ? "changed" : "",
+            ariaLabel: `vertex ${vertex}, neighbors ${neighbors[vertex].length ? neighbors[vertex].join(", ") : "none"}`
+          };
+        })
+      );
       for (const fromVertex of VERTICES) {
         for (const toVertex of VERTICES) {
           const key4 = edgeKey(fromVertex, toVertex);
           const cell = matrixCells.get(key4);
-          cell.children[0].textContent = present.has(key4) ? "1" : "0";
+          write(cell.children[0], present.has(key4) ? "1" : "0");
           cell.dataset.value = present.has(key4) ? "1" : "0";
           cell.dataset.changed = changedEdge === key4 ? "1" : "0";
         }
       }
-      edgeRows.forEach(({ row, value }, index) => {
-        const edge = edges5[index];
-        value.textContent = edge ? `${edge.from} → ${edge.to}` : "·";
-        row.dataset.empty = edge ? "0" : "1";
-        row.dataset.changed = edge && changedEdge === edgeKey(edge.from, edge.to) ? "1" : "0";
-        row.setAttribute("aria-hidden", edge ? "false" : "true");
-      });
+      edgeList.paint(
+        Array.from({ length: edgeCapacity }, (_, index) => {
+          const edge = edges5[index];
+          if (!edge) return { value: null, ariaLabel: `edge slot ${index}, empty` };
+          const key4 = edgeKey(edge.from, edge.to);
+          return {
+            value: `${edge.from} → ${edge.to}`,
+            key: key4,
+            state: changedEdge === key4 ? "changed" : "",
+            ariaLabel: `edge slot ${index}, ${edge.from} to ${edge.to}`
+          };
+        })
+      );
       shell.setCounter(String(edges5.length), " edges");
     }
     function flash(key4) {
@@ -18216,11 +18524,25 @@
     shell.listen(reset, "click", resetGraph);
     paint();
     shell.status.textContent = "Add or remove an edge to inspect each representation.";
+    const syncView = () => {
+      const box = svg.getBoundingClientRect();
+      const width = Math.round(box.width);
+      const height2 = Math.round(box.height);
+      if (width <= 0 || height2 <= 0 || width === viewWidth && height2 === viewHeight) return;
+      viewWidth = width;
+      viewHeight = height2;
+      svg.setAttribute("viewBox", `0 0 ${viewWidth} ${viewHeight}`);
+      paint();
+    };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(syncView);
+    syncView();
+    observer?.observe(topology2);
     const handle = shell.finish();
     return {
       destroy() {
         if (changeTimer) clearTimeout(changeTimer);
-        geometry.destroy();
+        observer?.disconnect();
+        view.destroy();
         handle.destroy();
       }
     };
@@ -19107,6 +19429,1099 @@
     mount: mountLeftistHeap
   };
 
+  // custom/steptrace/src/families/spatial-partition.ts
+  var SVG_NS8 = "http://www.w3.org/2000/svg";
+  var DOMAIN = 100;
+  var MAX_DEPTH = 5;
+  var MAX_POINTS = 24;
+  var DEFAULT_QUERY = { x: 40, y: 40, width: 45, height: 45 };
+  var DRAG_THRESHOLD = 2;
+  var DEMO_POINT = { x: 62, y: 90 };
+  function svgEl5(name2, className) {
+    const node2 = document.createElementNS(SVG_NS8, name2);
+    node2.setAttribute("class", className);
+    return node2;
+  }
+  function leaf(x, y, size, depth) {
+    return { x, y, size, depth, points: [], children: null };
+  }
+  function contains(region, point) {
+    return point.x >= region.x && point.x < region.x + region.size && point.y >= region.y && point.y < region.y + region.size;
+  }
+  function quadrantName(index) {
+    return ["SW", "SE", "NW", "NE"][index];
+  }
+  function split(region) {
+    const half = region.size / 2;
+    region.children = [
+      leaf(region.x, region.y, half, region.depth + 1),
+      leaf(region.x + half, region.y, half, region.depth + 1),
+      leaf(region.x, region.y + half, half, region.depth + 1),
+      leaf(region.x + half, region.y + half, half, region.depth + 1)
+    ];
+  }
+  function insertPoint(root, point, capacity, splits, path) {
+    let region = root;
+    while (true) {
+      if (region.children) {
+        const index = region.children.findIndex((child) => contains(child, point));
+        path.push(quadrantName(index));
+        region = region.children[index];
+        continue;
+      }
+      region.points.push(point);
+      if (region.points.length <= capacity || region.depth >= MAX_DEPTH) return;
+      split(region);
+      splits.add(region);
+      const moved = region.points;
+      region.points = [];
+      for (const item of moved) {
+        const child = region.children.find((candidate) => contains(candidate, item));
+        child.points.push(item);
+      }
+      const crowded = region.children.find((child) => child.points.length > capacity);
+      if (!crowded) return;
+      crowded.points = [];
+      for (const item of moved) {
+        if (!contains(crowded, item)) continue;
+        insertPoint(crowded, item, capacity, splits, []);
+      }
+      return;
+    }
+  }
+  function leaves(region) {
+    return region.children ? region.children.flatMap(leaves) : [region];
+  }
+  function depthOf(region) {
+    return region.children ? 1 + Math.max(...region.children.map(depthOf)) : 0;
+  }
+  function intersectsQuery(region, query) {
+    return !(region.x + region.size <= query.x || region.x >= query.x + query.width || region.y + region.size <= query.y || region.y >= query.y + query.height);
+  }
+  function insideQuery(point, query) {
+    return point.x >= query.x && point.x <= query.x + query.width && point.y >= query.y && point.y <= query.y + query.height;
+  }
+  function mountQuadtree(root, config) {
+    const shell = createStructureShell(
+      root,
+      "quadtree",
+      "PR quadtree",
+      "Interactive point-region quadtree",
+      "spatial-partition",
+      "steptrace__quadtree"
+    );
+    const svg = svgEl5("svg", "steptrace__quadtree-map");
+    svg.setAttribute("viewBox", `0 0 ${DOMAIN} ${DOMAIN}`);
+    svg.setAttribute("role", "img");
+    const regionLayer = svgEl5("g", "steptrace__quadtree-regions");
+    const queryLayer = svgEl5("g", "steptrace__quadtree-query-layer");
+    queryLayer.dataset.motionItem = "";
+    const queryRect = svgEl5("rect", "steptrace__quadtree-query");
+    queryLayer.append(queryRect);
+    const pointLayer = svgEl5("g", "steptrace__quadtree-points");
+    svg.append(regionLayer, queryLayer, pointLayer);
+    const frame = el("div", "steptrace__quadtree-frame");
+    frame.append(svg);
+    shell.stage.append(frame);
+    shell.legend(
+      [
+        { label: "Click to Insert", mark: "quadtree-new", shape: "dot" },
+        { label: "Drag to Query", mark: "quadtree-query", shape: "box" },
+        { label: "Point in Range", mark: "quadtree-hit", shape: "dot" }
+      ],
+      "Quadtree interaction legend"
+    );
+    const xInput = shell.input("Point x", "x", 3);
+    const yInput = shell.input("Point y", "y", 3);
+    for (const input of [xInput, yInput]) {
+      input.type = "number";
+      input.min = "0";
+      input.max = String(DOMAIN - 1);
+      input.step = "1";
+    }
+    const insert = shell.button("Insert", true);
+    const queryButton = shell.button("Range query");
+    const reset = shell.button("Reset");
+    shell.controls.append(xInput, yInput, insert, queryButton, reset);
+    let tree = leaf(0, 0, DOMAIN, 0);
+    let splits = /* @__PURE__ */ new Set();
+    let added = null;
+    let querying = false;
+    let usedDemo = false;
+    let count = 0;
+    let query = { ...DEFAULT_QUERY };
+    let dragStart = null;
+    let drafting = false;
+    const regionViews = /* @__PURE__ */ new Map();
+    const pointViews = /* @__PURE__ */ new Map();
+    const presence = createPresence(shell.reducedMotion);
+    function showQuery(visible) {
+      queryLayer.dataset.exiting = visible ? "0" : "1";
+    }
+    function keyed(layer, views, keys, shape, className) {
+      const kept = new Set(keys);
+      for (const [key4, item] of views) {
+        if (kept.has(key4)) continue;
+        views.delete(key4);
+        presence.exit(item);
+      }
+      return keys.map((key4) => {
+        let item = views.get(key4);
+        if (!item) {
+          item = svgEl5("g", "steptrace__quadtree-item");
+          item.dataset.motionItem = "";
+          item.append(svgEl5(shape, className));
+          layer.append(item);
+          views.set(key4, item);
+          presence.enter(item);
+        }
+        return item.firstElementChild;
+      });
+    }
+    function placeQuery(box) {
+      queryRect.setAttribute("x", String(box.x));
+      queryRect.setAttribute("y", String(DOMAIN - box.y - box.height));
+      queryRect.setAttribute("width", String(box.width));
+      queryRect.setAttribute("height", String(box.height));
+    }
+    function load() {
+      tree = leaf(0, 0, DOMAIN, 0);
+      for (const point of config.points) insertPoint(tree, point, config.capacity, /* @__PURE__ */ new Set(), []);
+      count = config.points.length;
+      splits = /* @__PURE__ */ new Set();
+      added = null;
+      querying = false;
+      usedDemo = false;
+    }
+    function paint(message) {
+      const regions = leaves(tree);
+      const regionShapes = keyed(
+        regionLayer,
+        regionViews,
+        regions.map((region) => `${region.x}:${region.y}:${region.size}`),
+        "rect",
+        "steptrace__quadtree-region"
+      );
+      regions.forEach((region, index) => {
+        const rect = regionShapes[index];
+        rect.setAttribute("x", String(region.x));
+        rect.setAttribute("y", String(DOMAIN - region.y - region.size));
+        rect.setAttribute("width", String(region.size));
+        rect.setAttribute("height", String(region.size));
+        const fromSplit = [...splits].some(
+          (parent) => parent.children?.includes(region) || parent === region
+        );
+        rect.dataset.state = querying ? intersectsQuery(region, query) ? "visited" : "pruned" : fromSplit ? "split" : "";
+      });
+      const points = regions.flatMap((region) => region.points);
+      const pointShapes = keyed(pointLayer, pointViews, points, "circle", "steptrace__quadtree-point");
+      points.forEach((point, index) => {
+        const dot = pointShapes[index];
+        dot.setAttribute("cx", String(point.x));
+        dot.setAttribute("cy", String(DOMAIN - point.y));
+        dot.dataset.state = querying && insideQuery(point, query) ? "hit" : point === added ? "new" : "";
+      });
+      placeQuery(query);
+      showQuery(querying || drafting);
+      svg.setAttribute(
+        "aria-label",
+        `Quadtree with ${count} points in ${regions.length} leaf regions, depth ${depthOf(tree)}`
+      );
+      shell.setCounter(String(count), ` points · ${regions.length} leaves`);
+      shell.status.textContent = message;
+    }
+    function readPoint() {
+      const rawX = xInput.value.trim();
+      const rawY = yInput.value.trim();
+      if (!rawX && !rawY) {
+        if (!usedDemo) {
+          usedDemo = true;
+          return { ...DEMO_POINT };
+        }
+        return {
+          x: Math.floor(Math.random() * DOMAIN),
+          y: Math.floor(Math.random() * DOMAIN)
+        };
+      }
+      const x = Number(rawX);
+      const y = Number(rawY);
+      const valid = (value) => Number.isInteger(value) && value >= 0 && value < DOMAIN;
+      if (!valid(x) || !valid(y)) {
+        paint(`x and y must be integers from 0 to ${DOMAIN - 1}.`);
+        return null;
+      }
+      return { x, y };
+    }
+    function onInsert(at) {
+      if (count >= MAX_POINTS) {
+        paint(`The review quadtree is capped at ${MAX_POINTS} points.`);
+        return;
+      }
+      const point = at ?? readPoint();
+      if (!point) return;
+      xInput.value = "";
+      yInput.value = "";
+      splits = /* @__PURE__ */ new Set();
+      querying = false;
+      const path = [];
+      insertPoint(tree, point, config.capacity, splits, path);
+      added = point;
+      count++;
+      const route = path.length ? path.join(" → ") : "root";
+      paint(
+        splits.size ? `Insert (${point.x}, ${point.y}) via ${route}: the leaf exceeded ${config.capacity} points and split into four quadrants. Other leaves kept their bounds.` : `Insert (${point.x}, ${point.y}) via ${route}: the leaf had room, so no region changed.`
+      );
+    }
+    function onQuery() {
+      querying = true;
+      splits = /* @__PURE__ */ new Set();
+      added = null;
+      const regions = leaves(tree);
+      const visited = regions.filter((region) => intersectsQuery(region, query));
+      const hits = regions.flatMap((region) => region.points).filter((point) => insideQuery(point, query));
+      const box = `[${query.x}, ${query.x + query.width}] × [${query.y}, ${query.y + query.height}]`;
+      paint(
+        `Range query ${box}: ${visited.length} of ${regions.length} leaves intersect the box and are checked. ${regions.length - visited.length} are pruned without reading a point. ${hits.length} point${hits.length === 1 ? "" : "s"} fall inside.`
+      );
+    }
+    load();
+    paint(
+      `${config.points.length} points with bucket capacity ${config.capacity}. Click the map to insert a point, or drag to query a range.`
+    );
+    function domainPoint(event) {
+      const rect = svg.getBoundingClientRect();
+      const clamp = (value) => Math.min(DOMAIN - 1, Math.max(0, Math.round(value)));
+      return {
+        x: clamp((event.clientX - rect.left) / rect.width * DOMAIN),
+        y: clamp(DOMAIN - (event.clientY - rect.top) / rect.height * DOMAIN)
+      };
+    }
+    function boxFrom(a, b) {
+      return {
+        x: Math.min(a.x, b.x),
+        y: Math.min(a.y, b.y),
+        width: Math.abs(a.x - b.x),
+        height: Math.abs(a.y - b.y)
+      };
+    }
+    const map = svg;
+    shell.listen(map, "pointerdown", (event) => {
+      const pointer = event;
+      dragStart = domainPoint(pointer);
+      drafting = false;
+      svg.setPointerCapture(pointer.pointerId);
+    });
+    shell.listen(map, "pointermove", (event) => {
+      if (!dragStart) return;
+      const box = boxFrom(dragStart, domainPoint(event));
+      if (!drafting && Math.max(box.width, box.height) < DRAG_THRESHOLD) return;
+      drafting = true;
+      placeQuery(box);
+      showQuery(true);
+    });
+    shell.listen(map, "pointerup", (event) => {
+      if (!dragStart) return;
+      const end = domainPoint(event);
+      const box = boxFrom(dragStart, end);
+      dragStart = null;
+      const drew = drafting;
+      drafting = false;
+      if (drew && box.width > 0 && box.height > 0) {
+        query = box;
+        onQuery();
+        return;
+      }
+      onInsert(end);
+    });
+    shell.listen(map, "pointercancel", () => {
+      dragStart = null;
+      drafting = false;
+      showQuery(querying);
+    });
+    shell.listen(insert, "click", () => onInsert());
+    onEnter(shell, xInput, () => onInsert());
+    onEnter(shell, yInput, () => onInsert());
+    shell.listen(queryButton, "click", onQuery);
+    shell.listen(reset, "click", () => {
+      load();
+      query = { ...DEFAULT_QUERY };
+      xInput.value = "";
+      yInput.value = "";
+      paint("Reset to the initial five points.");
+    });
+    const syncScale = () => {
+      const width = svg.getBoundingClientRect().width;
+      if (width > 0) svg.style.setProperty("--_quadtree-scale", String(DOMAIN / width));
+    };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(syncScale);
+    syncScale();
+    observer?.observe(svg);
+    const handle = shell.finish();
+    return {
+      destroy() {
+        observer?.disconnect();
+        presence.destroy();
+        handle.destroy();
+      }
+    };
+  }
+
+  // custom/steptrace/src/algorithms/quadtree.ts
+  var DEFAULT_POINTS = [
+    { x: 20, y: 70 },
+    { x: 70, y: 80 },
+    { x: 85, y: 60 },
+    { x: 30, y: 25 },
+    { x: 75, y: 20 }
+  ];
+  function parseQuadtreeConfig(config) {
+    const raw = config.points;
+    const points = Array.isArray(raw) && raw.length ? raw : DEFAULT_POINTS;
+    if (!points.every(
+      (point) => point && typeof point === "object" && [point.x, point.y].every((value) => Number.isInteger(value) && value >= 0 && value < 100)
+    ))
+      throw new Error("steptrace: quadtree points need integer x and y from 0 to 99.");
+    return { points: points.map(({ x, y }) => ({ x, y })), capacity: 2 };
+  }
+  var quadtree = {
+    id: "quadtree",
+    family: "spatial-partition",
+    meta: { label: "Quadtree" },
+    parse: parseQuadtreeConfig,
+    mount: mountQuadtree
+  };
+
+  // custom/steptrace/src/families/geohash.ts
+  var SVG_NS9 = "http://www.w3.org/2000/svg";
+  var GEOHASH_BASE32 = "0123456789bcdefghjkmnpqrstuvwxyz";
+  var WORLD = { west: -180, east: 180, south: -90, north: 90 };
+  var MAP_PAD = 12;
+  var ZOOM_MS = 640;
+  var OUTLINE_MS = 180;
+  var CLIP_MARGIN = 24;
+  function cameraMatrix({ turn, kx, ky, cx, cy, sx, sy }) {
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    const a = kx * cos;
+    const b = kx * sin;
+    const c = -ky * sin;
+    const d = ky * cos;
+    return { a, b, c, d, e: sx - (a * cx + c * cy), f: sy - (b * cx + d * cy) };
+  }
+  function clipPolygon(points, minX, minY, maxX, maxY) {
+    const edges5 = [
+      [
+        (p) => p.x >= minX,
+        (p, q) => ({ x: minX, y: p.y + (q.y - p.y) * (minX - p.x) / (q.x - p.x) })
+      ],
+      [
+        (p) => p.x <= maxX,
+        (p, q) => ({ x: maxX, y: p.y + (q.y - p.y) * (maxX - p.x) / (q.x - p.x) })
+      ],
+      [
+        (p) => p.y >= minY,
+        (p, q) => ({ x: p.x + (q.x - p.x) * (minY - p.y) / (q.y - p.y), y: minY })
+      ],
+      [
+        (p) => p.y <= maxY,
+        (p, q) => ({ x: p.x + (q.x - p.x) * (maxY - p.y) / (q.y - p.y), y: maxY })
+      ]
+    ];
+    let shape = points;
+    for (const [inside, cross] of edges5) {
+      const next = [];
+      shape.forEach((current, index) => {
+        const previous = shape[(index + shape.length - 1) % shape.length];
+        if (inside(current)) {
+          if (!inside(previous)) next.push(cross(previous, current));
+          next.push(current);
+        } else if (inside(previous)) next.push(cross(previous, current));
+      });
+      shape = next;
+      if (!shape.length) break;
+    }
+    return shape;
+  }
+  var ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  function blendCamera(from, to, t) {
+    const e = ease(t);
+    const kx = from.kx * (to.kx / from.kx) ** e;
+    const ky = from.ky * (to.ky / from.ky) ** e;
+    const s0 = Math.sqrt(from.kx * from.ky);
+    const s1 = Math.sqrt(to.kx * to.ky);
+    const s = Math.sqrt(kx * ky);
+    const w = Math.abs(s1 - s0) < 1e-9 ? e : (1 / s0 - 1 / s) / (1 / s0 - 1 / s1);
+    return {
+      turn: from.turn + (to.turn - from.turn) * e,
+      kx,
+      ky,
+      cx: from.cx + (to.cx - from.cx) * w,
+      cy: from.cy + (to.cy - from.cy) * w,
+      sx: from.sx + (to.sx - from.sx) * e,
+      sy: from.sy + (to.sy - from.sy) * e
+    };
+  }
+  var NEIGHBOUR_MARGIN = 0.18;
+  function svgEl6(name2, className) {
+    const node2 = document.createElementNS(SVG_NS9, name2);
+    node2.setAttribute("class", className);
+    return node2;
+  }
+  var isLonBit = (index) => index % 2 === 0;
+  function halve(box, lonAxis, upper) {
+    if (lonAxis) {
+      const mid2 = (box.west + box.east) / 2;
+      return upper ? { ...box, west: mid2 } : { ...box, east: mid2 };
+    }
+    const mid = (box.south + box.north) / 2;
+    return upper ? { ...box, south: mid } : { ...box, north: mid };
+  }
+  function encodeGeohash(lon, lat, precision) {
+    let box = WORLD;
+    let hash = "";
+    for (let char = 0; char < precision; char++) {
+      let value = 0;
+      for (let bit = 0; bit < 5; bit++) {
+        const lonAxis = isLonBit(char * 5 + bit);
+        const mid = lonAxis ? (box.west + box.east) / 2 : (box.south + box.north) / 2;
+        const upper = (lonAxis ? lon : lat) >= mid;
+        value = value * 2 + (upper ? 1 : 0);
+        box = halve(box, lonAxis, upper);
+      }
+      hash += GEOHASH_BASE32[value];
+    }
+    return hash;
+  }
+  function cellOf(hash) {
+    let box = WORLD;
+    [...hash].forEach((char, position) => {
+      const value = GEOHASH_BASE32.indexOf(char);
+      for (let bit = 0; bit < 5; bit++)
+        box = halve(box, isLonBit(position * 5 + bit), (value >> 4 - bit & 1) === 1);
+    });
+    return box;
+  }
+  var within = (inner, outer) => inner.west >= outer.west && inner.east <= outer.east && inner.south >= outer.south && inner.north <= outer.north;
+  var format = (value) => String(Number(value.toFixed(4)));
+  function subcells(prefix) {
+    return [...GEOHASH_BASE32].map((char) => ({
+      key: prefix + char,
+      layer: prefix,
+      box: cellOf(prefix + char),
+      label: char,
+      state: ""
+    }));
+  }
+  function encodeScenes(lon, lat, precision) {
+    const scenes = [];
+    const bits = [];
+    let prefix = "";
+    let context = [];
+    for (let char = 0; char < precision; char++) {
+      const frame = cellOf(prefix);
+      const cells = subcells(prefix);
+      const around = context.map((cell) => ({ ...cell, label: "" }));
+      const level = {
+        frame,
+        rotated: prefix.length % 2 === 1,
+        parent: frame,
+        place: prefix || "world"
+      };
+      const zoom = {
+        ...level,
+        cells: [...around, ...cells],
+        range: frame,
+        bits: [...bits],
+        current: null,
+        chars: prefix,
+        detail: prefix ? `zoom into cell ${prefix}` : "whole world"
+      };
+      scenes.push(zoom);
+      if (prefix) scenes.push(zoom);
+      let range = frame;
+      let value = 0;
+      for (let bit = 0; bit < 5; bit++) {
+        const index = char * 5 + bit;
+        const lonAxis = isLonBit(index);
+        const mid = lonAxis ? (range.west + range.east) / 2 : (range.south + range.north) / 2;
+        const coordinate = lonAxis ? lon : lat;
+        const upper = coordinate >= mid;
+        range = halve(range, lonAxis, upper);
+        value = value * 2 + (upper ? 1 : 0);
+        bits.push(upper ? 1 : 0);
+        const done = bit === 4;
+        const shown = range;
+        const chars = done ? prefix + GEOHASH_BASE32[value] : prefix;
+        const born = done && char + 1 < precision ? subcells(chars).map((cell) => ({ ...cell, label: "" })) : [];
+        scenes.push({
+          ...level,
+          cells: [
+            ...around,
+            ...cells.map((cell) => ({
+              ...cell,
+              state: within(cell.box, shown) ? done ? "found" : "" : "excluded"
+            })),
+            ...born
+          ],
+          range: shown,
+          bits: [...bits],
+          current: index,
+          chars,
+          detail: `bit ${index} · ${lonAxis ? "lon" : "lat"} ${format(coordinate)} ${upper ? "≥" : "<"} ${format(mid)} → ${upper ? 1 : 0}`
+        });
+      }
+      context = cells;
+      prefix += GEOHASH_BASE32[value];
+    }
+    return scenes;
+  }
+  function sharedPrefix(a, b) {
+    let length = 0;
+    while (length < a.length && a[length] === b[length]) length++;
+    return length;
+  }
+  function neighbourScene(lon, lat, precision) {
+    const hash = encodeGeohash(lon, lat, precision);
+    const center = cellOf(hash);
+    const width = center.east - center.west;
+    const height2 = center.north - center.south;
+    const cells = [];
+    let breaks = 0;
+    for (const dy of [1, 0, -1])
+      for (const dx of [-1, 0, 1]) {
+        const box = {
+          west: center.west + dx * width,
+          east: center.east + dx * width,
+          south: center.south + dy * height2,
+          north: center.north + dy * height2
+        };
+        if (box.south < WORLD.south || box.north > WORLD.north) continue;
+        const midLon = (box.west + box.east) / 2;
+        const wrapped = ((midLon + 180) % 360 + 360) % 360 - 180;
+        const neighbour = encodeGeohash(wrapped, (box.south + box.north) / 2, precision);
+        const shared = sharedPrefix(neighbour, hash);
+        const isCenter = dx === 0 && dy === 0;
+        const broken = !isCenter && shared < precision - 1;
+        if (broken) breaks++;
+        cells.push({
+          key: neighbour,
+          layer: `cover ${hash}`,
+          box,
+          label: neighbour,
+          meta: isCenter ? "point" : `prefix ${shared}`,
+          state: isCenter ? "found" : broken ? "break" : ""
+        });
+      }
+    const covered = new Set(cells.map((cell) => cell.key));
+    const siblings = subcells(hash.slice(0, -1)).map((cell) => ({ ...cell, label: "" }));
+    const margin = Math.max(width, height2) * NEIGHBOUR_MARGIN;
+    const frame = {
+      west: Math.min(...cells.map((cell) => cell.box.west)) - margin,
+      east: Math.max(...cells.map((cell) => cell.box.east)) + margin,
+      south: Math.min(...cells.map((cell) => cell.box.south)) - margin,
+      north: Math.max(...cells.map((cell) => cell.box.north)) + margin
+    };
+    const bits = [...hash].flatMap((char) => {
+      const value = GEOHASH_BASE32.indexOf(char);
+      return [4, 3, 2, 1, 0].map((shift) => value >> shift & 1);
+    });
+    return {
+      frame,
+      rotated: false,
+      place: `around ${hash}`,
+      cells: [...siblings, ...cells],
+      range: null,
+      parent: cellOf(hash.slice(0, -1)),
+      bits,
+      current: null,
+      chars: hash,
+      detail: `3 × 3 cover around ${hash}`,
+      breaks,
+      neighbours: covered.size - 1
+    };
+  }
+  function mountGeohash(root, config) {
+    const shell = createStructureShell(
+      root,
+      "geohash",
+      "geohash",
+      "Interactive geohash encoder",
+      "spatial-partition",
+      "steptrace__geohash"
+    );
+    const precision = config.precision;
+    const mapLabel = el("div", "steptrace__rail-label");
+    const svg = svgEl6("svg", "steptrace__geohash-map");
+    svg.setAttribute("role", "img");
+    const camera = svgEl6("g", "steptrace__geohash-camera");
+    const cellLayer = svgEl6("g", "steptrace__geohash-cells");
+    const outlineLayer = svgEl6("g", "steptrace__geohash-outlines");
+    camera.append(cellLayer);
+    const labelLayer = svgEl6("g", "steptrace__geohash-labels");
+    const pointView = svgEl6("g", "steptrace__geohash-point");
+    const pointDot = svgEl6("circle", "steptrace__geohash-dot");
+    pointView.append(pointDot);
+    svg.append(camera, outlineLayer, labelLayer, pointView);
+    const bitsLabel = el("div", "steptrace__rail-label");
+    const groupsWrap = el("div", "steptrace__geohash-groups");
+    shell.stage.append(mapLabel, svg, bitsLabel, groupsWrap);
+    const groups = Array.from({ length: precision }, (_, char) => {
+      const column = el("div", "steptrace__geohash-group");
+      groupsWrap.append(column);
+      const bits = createIndexedBoard(column, 5, `Bits ${char * 5} to ${char * 5 + 4}`, {
+        glide: false
+      });
+      const letter = createIndexedBoard(column, 1, `Character ${char + 1}`, { glide: false });
+      bits.element.classList.add("steptrace__geohash-bits");
+      letter.element.classList.add("steptrace__geohash-char-cell");
+      return { bits, char: letter, shown: "" };
+    });
+    shell.legend(
+      [
+        { label: "Point", mark: "geohash-point", shape: "dot" },
+        { label: "Remaining Range", mark: "geohash-range", shape: "box" },
+        { label: "Parent Cell", mark: "geohash-parent", shape: "box" },
+        { label: "Excluded Half", mark: "geohash-excluded", shape: "box" },
+        { label: "Encoded Cell", mark: "geohash-found", shape: "box" },
+        { label: "Shorter Shared Prefix", mark: "geohash-break", shape: "box" }
+      ],
+      "Geohash state legend"
+    );
+    const lonInput = shell.input("Longitude", "Lon", 9);
+    const latInput = shell.input("Latitude", "Lat", 9);
+    for (const input of [lonInput, latInput]) {
+      input.type = "number";
+      input.step = "any";
+    }
+    const encode = shell.button("Encode", true);
+    const neighbours = shell.button("Neighbours");
+    const reset = shell.button("Reset");
+    shell.controls.append(lonInput, latInput, encode, neighbours, reset);
+    const presence = createPresence(shell.reducedMotion);
+    const player = createStepPlayer(shell.reducedMotion);
+    const levelViews = /* @__PURE__ */ new Map();
+    const cellSizes = /* @__PURE__ */ new WeakMap();
+    const labelViews = /* @__PURE__ */ new Map();
+    const outlines = /* @__PURE__ */ new Map();
+    const fading = /* @__PURE__ */ new Set();
+    let point = { lon: config.lon, lat: config.lat };
+    let scene = encodeScenes(point.lon, point.lat, precision)[0];
+    let shown = null;
+    let target = null;
+    let zoom = null;
+    let frame = 0;
+    const anchors = /* @__PURE__ */ new Map();
+    let size = { width: 0, height: 0 };
+    const written = /* @__PURE__ */ new WeakMap();
+    const write = (target2, name2, value, apply) => {
+      const record = written.get(target2) ?? {};
+      if (record[name2] === value) return;
+      record[name2] = value;
+      written.set(target2, record);
+      apply();
+    };
+    const setText = (element, text) => write(element, "text", text, () => {
+      element.textContent = text;
+    });
+    const setData2 = (element, name2, value) => write(element, name2, value, () => {
+      element.dataset[name2] = value;
+    });
+    function keyed(views, keys, layer, build) {
+      const kept = new Set(keys);
+      for (const [key4, view] of views) {
+        if (kept.has(key4)) continue;
+        views.delete(key4);
+        presence.exit(view.group);
+      }
+      return keys.map((key4) => {
+        let view = views.get(key4);
+        if (!view) {
+          view = build(key4);
+          layer.append(view.group);
+          views.set(key4, view);
+          presence.enter(view.group);
+        }
+        return view;
+      });
+    }
+    const outlineBox = (outline, now) => {
+      const t = Math.min(1, Math.max(0, (now - outline.start) / OUTLINE_MS));
+      const e = 1 - (1 - t) ** 3;
+      const mix = (from2, to2) => from2 + (to2 - from2) * e;
+      const { from, to } = outline;
+      return {
+        west: mix(from.west, to.west),
+        east: mix(from.east, to.east),
+        south: mix(from.south, to.south),
+        north: mix(from.north, to.north)
+      };
+    };
+    function applyCamera(view, now) {
+      const { a, b, c, d, e, f } = cameraMatrix(view);
+      camera.style.transform = `matrix(${a}, ${b}, ${c}, ${d}, ${e}, ${f})`;
+      const at = (lon, lat) => ({
+        x: a * lon - c * lat + e,
+        y: b * lon - d * lat + f
+      });
+      for (const [text, anchor] of anchors) {
+        if (!text.isConnected) {
+          anchors.delete(text);
+          continue;
+        }
+        const spot = at(anchor.lon, anchor.lat);
+        const [label, meta] = text.children;
+        label.setAttribute("x", String(spot.x));
+        label.setAttribute("y", String(spot.y - anchor.lift));
+        meta.setAttribute("x", String(spot.x));
+        meta.setAttribute("y", String(spot.y + anchor.lift + 2));
+        const room = Math.min(view.kx * anchor.width, view.ky * anchor.height);
+        text.style.opacity = String(
+          Math.min(1, Math.max(0, (room - anchor.fits * 0.7) / (anchor.fits * 0.3)))
+        );
+      }
+      const limit = 8 * Math.max(size.width, size.height, 1);
+      for (const level of cellLayer.children) {
+        const cell = cellSizes.get(level);
+        if (!cell) continue;
+        const room = Math.min(view.kx * cell.width, view.ky * cell.height);
+        const hidden = room < 2 || room > limit ? "none" : "";
+        if (level.style.display !== hidden)
+          level.style.display = hidden;
+      }
+      for (const outline of [...outlines.values(), ...fading]) {
+        if (!outline.group.isConnected) {
+          fading.delete(outline);
+          continue;
+        }
+        const box = outlineBox(outline, now);
+        const shape = clipPolygon(
+          [
+            at(box.west, box.north),
+            at(box.east, box.north),
+            at(box.east, box.south),
+            at(box.west, box.south)
+          ],
+          -CLIP_MARGIN,
+          -CLIP_MARGIN,
+          size.width + CLIP_MARGIN,
+          size.height + CLIP_MARGIN
+        );
+        outline.path.setAttribute(
+          "d",
+          shape.length > 2 ? `M ${shape.map(({ x, y }) => `${x} ${y}`).join(" L ")} Z` : ""
+        );
+      }
+      const dot = at(point.lon, point.lat);
+      pointView.style.transform = `translate(${dot.x}px, ${dot.y}px)`;
+    }
+    const moving = (now) => zoom != null || fading.size > 0 || [...outlines.values()].some((outline) => now - outline.start < OUTLINE_MS);
+    function render(now) {
+      frame = 0;
+      if (zoom) {
+        const t = Math.min(1, (now - zoom.start) / ZOOM_MS);
+        shown = blendCamera(zoom.from, zoom.to, t);
+        if (t >= 1) zoom = null;
+      }
+      if (!shown) return;
+      applyCamera(shown, now);
+      if (moving(now) && globalThis.requestAnimationFrame) frame = requestAnimationFrame(render);
+    }
+    const sameCamera = (one, two) => one != null && Object.keys(two).every(
+      (name2) => Math.abs(one[name2] - two[name2]) < 1e-9
+    );
+    function moveCamera(goal, animate) {
+      const now = performance.now();
+      if (!sameCamera(target, goal)) {
+        target = goal;
+        if (animate && shown) zoom = { from: shown, to: goal, start: now };
+        else {
+          zoom = null;
+          shown = goal;
+        }
+      }
+      if (frame) return;
+      if (animate && moving(now)) frame = requestAnimationFrame(render);
+      else render(now);
+    }
+    let resizing = false;
+    function draw(next) {
+      scene = next;
+      if (!size.width) {
+        size = { width: svg.clientWidth, height: svg.clientHeight };
+      }
+      const width = size.width || 640;
+      const height2 = size.height || 240;
+      write(
+        svg,
+        "viewBox",
+        `${width}x${height2}`,
+        () => svg.setAttribute("viewBox", `0 0 ${width} ${height2}`)
+      );
+      const frameWidth = next.frame.east - next.frame.west;
+      const frameHeight = next.frame.north - next.frame.south;
+      const fit = next.rotated ? Math.min((width - 2 * MAP_PAD) / (2 * frameHeight), (height2 - 2 * MAP_PAD) / frameWidth) : Math.min((width - 2 * MAP_PAD) / frameWidth, (height2 - 2 * MAP_PAD) / frameHeight);
+      const goal = {
+        turn: next.rotated ? Math.PI / 2 : 0,
+        kx: fit,
+        ky: next.rotated ? 2 * fit : fit,
+        cx: (next.frame.west + next.frame.east) / 2,
+        cy: -(next.frame.south + next.frame.north) / 2,
+        sx: width / 2,
+        sy: height2 / 2
+      };
+      const byLayer = /* @__PURE__ */ new Map();
+      const labelled = /* @__PURE__ */ new Map();
+      for (const cell of next.cells) {
+        byLayer.set(cell.layer, [...byLayer.get(cell.layer) ?? [], cell]);
+        if (cell.label) labelled.set(cell.layer, [...labelled.get(cell.layer) ?? [], cell]);
+      }
+      const group = () => {
+        const node2 = svgEl6("g", "steptrace__geohash-layer");
+        node2.dataset.motionItem = "";
+        return { group: node2, items: /* @__PURE__ */ new Map() };
+      };
+      const levels = keyed(levelViews, [...byLayer.keys()], cellLayer, group);
+      [...byLayer.values()].forEach((cells, index) => {
+        const view = levels[index];
+        for (const cell of cells) {
+          let rect = view.items.get(cell.key);
+          if (!rect) {
+            rect = svgEl6("rect", "steptrace__geohash-cell-box");
+            rect.setAttribute("x", String(cell.box.west));
+            rect.setAttribute("y", String(-cell.box.north));
+            rect.setAttribute("width", String(cell.box.east - cell.box.west));
+            rect.setAttribute("height", String(cell.box.north - cell.box.south));
+            view.group.append(rect);
+            view.items.set(cell.key, rect);
+            cellSizes.set(view.group, {
+              width: cell.box.east - cell.box.west,
+              height: cell.box.north - cell.box.south
+            });
+          }
+          setData2(rect, "state", cell.state);
+        }
+      });
+      const labels = keyed(labelViews, [...labelled.keys()], labelLayer, group);
+      [...labelled.values()].forEach((cells, index) => {
+        const view = labels[index];
+        for (const cell of cells) {
+          let text = view.items.get(cell.key);
+          if (!text) {
+            text = svgEl6("text", "steptrace__geohash-char");
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("dominant-baseline", "central");
+            const label2 = svgEl6("tspan", "steptrace__geohash-name");
+            const meta2 = svgEl6("tspan", "steptrace__node-meta steptrace__geohash-meta");
+            text.append(label2, meta2);
+            view.group.append(text);
+            view.items.set(cell.key, text);
+          }
+          const [label, meta] = text.children;
+          const lon = (cell.box.west + cell.box.east) / 2;
+          const lat = (cell.box.south + cell.box.north) / 2;
+          const lift = cell.meta ? 9 : 0;
+          setData2(text, "role", cell.meta ? "hash" : "char");
+          setText(label, cell.label);
+          setText(meta, cell.meta ?? "");
+          anchors.set(text, {
+            lon,
+            lat,
+            lift,
+            width: cell.box.east - cell.box.west,
+            height: cell.box.north - cell.box.south,
+            fits: cell.meta ? 52 : 18
+          });
+        }
+      });
+      const animate = !resizing && !shell.reducedMotion();
+      const now = performance.now();
+      for (const [kind, box] of [
+        ["parent", next.parent],
+        ["range", next.range]
+      ]) {
+        const outline = outlines.get(kind);
+        if (!box) {
+          if (!outline) continue;
+          outlines.delete(kind);
+          fading.add(outline);
+          presence.exit(outline.group);
+          continue;
+        }
+        if (!outline) {
+          const group2 = svgEl6("g", `steptrace__node steptrace__geohash-${kind}`);
+          const path = svgEl6("path", "steptrace__geohash-outline");
+          group2.append(path);
+          outlineLayer.append(group2);
+          presence.enter(group2);
+          outlines.set(kind, { group: group2, path, from: box, to: box, start: -Infinity });
+          continue;
+        }
+        if (Object.keys(box).every((side) => outline.to[side] === box[side]))
+          continue;
+        outline.from = animate ? outlineBox(outline, now) : box;
+        outline.to = box;
+        outline.start = animate ? now : -Infinity;
+      }
+      moveCamera(goal, animate);
+      groups.forEach((group2, char) => {
+        const bits = next.bits.slice(char * 5, char * 5 + 5).join("");
+        const letter = next.chars[char];
+        const current = next.current != null && Math.floor(next.current / 5) === char ? next.current % 5 : -1;
+        const changed = `${bits}|${current}|${letter ?? ""}`;
+        if (group2.shown === changed) return;
+        group2.shown = changed;
+        group2.bits.paint(
+          Array.from({ length: 5 }, (_, offset) => {
+            const index = char * 5 + offset;
+            const bit = next.bits[index];
+            const axis = isLonBit(index) ? "lon" : "lat";
+            return {
+              value: bit == null ? null : String(bit),
+              key: `b${index}`,
+              label: axis,
+              state: index === next.current ? "current" : "",
+              ariaLabel: `bit ${index}, ${axis === "lon" ? "longitude" : "latitude"}, ${bit == null ? "not encoded" : bit}`
+            };
+          })
+        );
+        group2.char.paint([
+          {
+            value: letter ?? null,
+            key: `c${char}`,
+            label: letter ? `= ${GEOHASH_BASE32.indexOf(letter)}` : "",
+            state: next.current === char * 5 + 4 ? "found" : "",
+            ariaLabel: `character ${char + 1}, ${letter ? `${letter}, value ${GEOHASH_BASE32.indexOf(letter)}` : "not encoded"}`
+          }
+        ]);
+      });
+      const axes = next.rotated ? "lat →, lon ↓" : "lon →, lat ↑";
+      write(
+        mapLabel,
+        "rail",
+        `${next.place}|${axes}`,
+        () => setRailLabel(mapLabel, "Cell", `${next.place} · ${axes}`)
+      );
+      write(
+        bitsLabel,
+        "rail",
+        next.detail,
+        () => setRailLabel(bitsLabel, "Bits → base-32", next.detail)
+      );
+      const description = `Geohash map, ${next.place}, with point ${format(point.lon)}, ${format(point.lat)}`;
+      write(svg, "aria", description, () => svg.setAttribute("aria-label", description));
+      write(
+        shell,
+        "counter",
+        next.chars,
+        () => shell.setCounter(String(next.chars.length), ` / ${precision} chars`)
+      );
+    }
+    function readPoint() {
+      const rawLon = lonInput.value.trim();
+      const rawLat = latInput.value.trim();
+      if (!rawLon && !rawLat) return point;
+      const lon = Number(rawLon);
+      const lat = Number(rawLat);
+      if (!rawLon || !rawLat || !Number.isFinite(lon) || !Number.isFinite(lat)) {
+        shell.status.textContent = "Enter both a longitude and a latitude.";
+        return null;
+      }
+      if (lon < -180 || lon >= 180 || lat < -90 || lat > 90) {
+        shell.status.textContent = "Longitude must be in [−180, 180) and latitude in [−90, 90].";
+        return null;
+      }
+      return { lon, lat };
+    }
+    function onEncode() {
+      const next = readPoint();
+      if (!next) return;
+      point = next;
+      const hash = encodeGeohash(point.lon, point.lat, precision);
+      shell.status.textContent = `Encoded (${format(point.lon)}, ${format(point.lat)}) as ${hash}: ${precision * 5} bits alternating longitude and latitude, five bits per character.`;
+      player.play(encodeScenes(point.lon, point.lat, precision).map((step) => () => draw(step)));
+    }
+    function onNeighbours() {
+      const next = readPoint();
+      if (!next) return;
+      point = next;
+      const cover = neighbourScene(point.lon, point.lat, precision);
+      shell.status.textContent = `${cover.chars} and its ${cover.neighbours} neighbours. ${cover.breaks ? `${cover.breaks} share a shorter prefix because a cell boundary lies between them` : "All share its parent prefix"}, so a radius query scans every cell in the cover and filters by distance.`;
+      player.play([() => draw(cover)]);
+    }
+    function onReset() {
+      point = { lon: config.lon, lat: config.lat };
+      lonInput.value = "";
+      latInput.value = "";
+      shell.status.textContent = "Five bisections, alternating longitude and latitude, name one character.";
+      player.play([() => draw(encodeScenes(point.lon, point.lat, precision)[0])]);
+    }
+    shell.listen(svg, "click", (event) => {
+      const pointer = event;
+      const box = svg.getBoundingClientRect();
+      if (!box.width || !shown) return;
+      const { a, b, c, d, e, f } = cameraMatrix(shown);
+      const x = pointer.clientX - box.left - svg.clientLeft - e;
+      const y = pointer.clientY - box.top - svg.clientTop - f;
+      const det = a * d - b * c;
+      const lon = (d * x - c * y) / det;
+      const lat = -(a * y - b * x) / det;
+      if (lon < -180 || lon >= 180 || lat < -90 || lat > 90) return;
+      lonInput.value = format(lon);
+      latInput.value = format(lat);
+    });
+    shell.listen(encode, "click", onEncode);
+    shell.listen(neighbours, "click", onNeighbours);
+    shell.listen(reset, "click", onReset);
+    onEnter(shell, lonInput, onEncode);
+    onEnter(shell, latInput, onEncode);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(([entry]) => {
+      const next = {
+        width: Math.round(entry.contentRect.width),
+        height: Math.round(entry.contentRect.height)
+      };
+      if (next.width === size.width && next.height === size.height) return;
+      size = next;
+      resizing = true;
+      draw(scene);
+      resizing = false;
+    });
+    observer?.observe(svg);
+    onReset();
+    const handle = shell.finish();
+    return {
+      destroy() {
+        observer?.disconnect();
+        globalThis.cancelAnimationFrame?.(frame);
+        player.destroy();
+        presence.destroy();
+        handle.destroy();
+      }
+    };
+  }
+
+  // custom/steptrace/src/algorithms/geohash.ts
+  var DEFAULT_POINT = { lon: -15e-4, lat: 51.4778 };
+  function parseGeohashConfig(config) {
+    const raw = config;
+    const lon = raw.lon ?? DEFAULT_POINT.lon;
+    const lat = raw.lat ?? DEFAULT_POINT.lat;
+    const precision = raw.precision ?? 5;
+    if (typeof lon !== "number" || !(lon >= -180 && lon < 180))
+      throw new Error("steptrace: geohash lon must be a number in [-180, 180).");
+    if (typeof lat !== "number" || !(lat >= -90 && lat <= 90))
+      throw new Error("steptrace: geohash lat must be a number in [-90, 90].");
+    if (!Number.isInteger(precision) || precision < 1 || precision > 6)
+      throw new Error("steptrace: geohash precision must be an integer from 1 to 6.");
+    return { lon, lat, precision };
+  }
+  var geohash = {
+    id: "geohash",
+    family: "spatial-partition",
+    meta: { label: "Geohash" },
+    parse: parseGeohashConfig,
+    mount: mountGeohash
+  };
+
   // custom/steptrace/src/algorithms/merge-sort.ts
   var mergeSort = {
     id: "merge-sort",
@@ -19583,6 +20998,10 @@
   };
 
   // custom/steptrace/src/families/stack-sequence.ts
+  var serial2 = 0;
+  function nextKey2() {
+    return String(++serial2);
+  }
   function randomValue3() {
     return String(Math.floor(Math.random() * 90) + 10);
   }
@@ -19597,23 +21016,21 @@
       "stack-sequence",
       "steptrace__stack"
     );
-    const cells = Array.from({ length: config.capacity }, (_, index) => {
-      const cell = el("div", "steptrace__contiguous-cell steptrace__stack-cell");
-      cell.setAttribute("role", "listitem");
-      const value = el("span", "steptrace__contiguous-value");
-      const label = el("span", "steptrace__contiguous-index");
-      const popGhost = el("span", "steptrace__stack-pop-ghost");
-      popGhost.setAttribute("aria-hidden", "true");
-      cell.append(value, label, popGhost);
-      return { cell, value, label, popGhost, index };
-    });
-    const board = el("div", "steptrace__stack-board");
-    board.setAttribute("role", "list");
-    board.setAttribute("aria-label", `Vertical stack with capacity ${config.capacity}`);
-    board.append(
-      ...cells.slice().reverse().map(({ cell }) => cell)
+    const board = createIndexedBoard(
+      shell.stage,
+      config.capacity,
+      `Vertical stack with capacity ${config.capacity}`
     );
-    shell.stage.append(board);
+    board.element.dataset.axis = "up";
+    board.element.classList.add("steptrace__stack-board");
+    const keys = values.map(nextKey2);
+    shell.legend(
+      [
+        { label: "Top of Stack", mark: "stack-top", shape: "box" },
+        { label: "Read or Written", mark: "contiguous-changed", shape: "box" }
+      ],
+      "Stack state legend"
+    );
     const input = shell.input("Value to push", "Value");
     const push = shell.button("Push", true);
     const pop = shell.button("Pop");
@@ -19622,28 +21039,21 @@
     shell.controls.classList.add("steptrace__stack-controls");
     shell.controls.append(input, push, pop, peek, reset);
     let changedIndex = null;
-    let operation = "";
-    let operationValue = "";
     function render(message) {
-      cells.forEach(({ cell, value, label, popGhost, index }) => {
-        const item = values[index];
-        const isTop = index === values.length - 1;
-        value.textContent = item ?? "·";
-        setTextParts(label, isTop ? `TOP ${index}` : String(index));
-        popGhost.textContent = index === changedIndex && operation === "pop" ? operationValue : "";
-        cell.dataset.empty = item == null ? "1" : "0";
-        cell.dataset.top = isTop ? "1" : "0";
-        cell.dataset.changed = index === changedIndex ? "1" : "0";
-        cell.dataset.operation = "";
-        if (index === changedIndex && operation) {
-          void cell.offsetWidth;
-          cell.dataset.operation = operation;
-        }
-        cell.setAttribute(
-          "aria-label",
-          item == null ? `stack slot ${index}, empty` : `stack slot ${index}, value ${item}${isTop ? ", top" : ""}`
-        );
-      });
+      board.paint(
+        Array.from({ length: config.capacity }, (_, index) => {
+          const item = values[index] ?? null;
+          const isTop = index === values.length - 1;
+          return {
+            value: item,
+            key: keys[index],
+            state: isTop ? "top" : "",
+            changed: index === changedIndex,
+            label: isTop ? `TOP ${index}` : String(index),
+            ariaLabel: item == null ? `stack slot ${index}, empty` : `stack slot ${index}, value ${item}${isTop ? ", top" : ""}`
+          };
+        })
+      );
       shell.setCounter(String(values.length), ` / ${config.capacity}`);
       push.disabled = values.length === config.capacity;
       input.disabled = values.length === config.capacity;
@@ -19656,9 +21066,8 @@
       }
       const value = input.value.trim() || randomValue3();
       values.push(value);
+      keys.push(nextKey2());
       changedIndex = values.length - 1;
-      operation = "push";
-      operationValue = value;
       input.value = "";
       render(`Pushed ${value}. It is now the top value.`);
       input.focus?.();
@@ -19666,34 +21075,28 @@
     function onPop() {
       if (!values.length) {
         changedIndex = null;
-        operation = "";
         render("Stack underflow: there is no top value to pop.");
         return;
       }
       const index = values.length - 1;
       const value = values.pop();
+      keys.pop();
       changedIndex = index;
-      operation = "pop";
-      operationValue = value ?? "";
       render(`Popped ${value}.`);
     }
     function onPeek() {
       if (!values.length) {
         changedIndex = null;
-        operation = "";
         render("Stack underflow: there is no top value to peek.");
         return;
       }
       changedIndex = values.length - 1;
-      operation = "peek";
-      operationValue = values.at(-1) ?? "";
       render(`Peeked ${values.at(-1)}. The stack did not change.`);
     }
     function onReset() {
       values.splice(0, values.length, ...initial);
+      keys.splice(0, keys.length, ...initial.map(nextKey2));
       changedIndex = null;
-      operation = "";
-      operationValue = "";
       input.value = "";
       render(`Stack reset to ${values.length} initial value${values.length === 1 ? "" : "s"}.`);
       input.focus?.();
@@ -19787,41 +21190,24 @@
     const scanCells = scan.cells.map((cell, index) => {
       cell.setAttribute("role", "listitem");
       const answer = el("span", "steptrace__stack-sequence-answer");
-      const icon = el("span", "steptrace__stack-sequence-icon");
-      icon.innerHTML = ICON.search;
-      icon.setAttribute("aria-hidden", "true");
-      cell.append(answer, icon);
+      cell.append(answer);
       return { cell, answer };
     });
     scanSection.append(scanLabel, scan.wrap);
     const stackSection = el("section", "steptrace__stack-sequence-section");
     const stackLabel = el("div", "steptrace__rail-label steptrace__stack-sequence-label");
     stackLabel.textContent = "MONOTONIC STACK";
-    const stack2 = el("div", "steptrace__stack-sequence-stack");
-    stack2.setAttribute("role", "list");
-    const stackCells = first.array.map(() => {
-      const cell = el("div", "steptrace__stack-sequence-stack-cell");
-      cell.setAttribute("role", "listitem");
-      cell.setAttribute("aria-hidden", "true");
-      stack2.append(cell);
-      return cell;
-    });
-    stackSection.append(stackLabel, stack2);
+    const depth = Math.max(1, ...frames.map((frame) => frame.stack.length));
+    const stack2 = createIndexedBoard(stackSection, depth, "Monotonic stack, bottom to top");
+    stack2.element.dataset.axis = "up";
+    stack2.element.classList.add("steptrace__stack-board", "steptrace__stack-sequence-stack");
+    stackSection.prepend(stackLabel);
     root.append(scanSection, stackSection);
     const legend = makeLegend(
       [
-        {
-          label: "Scanning",
-          swatchClass: "steptrace__stack-sequence-swatch steptrace__stack-sequence-swatch--scan"
-        },
-        {
-          label: "Retained Candidate",
-          swatchClass: "steptrace__stack-sequence-swatch steptrace__stack-sequence-swatch--retained"
-        },
-        {
-          label: "Resolved Pop",
-          swatchClass: "steptrace__stack-sequence-swatch steptrace__stack-sequence-swatch--popped"
-        }
+        { label: "Scanning", mark: "stack-sequence-scan", shape: "box" },
+        { label: "Retained Candidate", mark: "stack-sequence-retained", shape: "box" },
+        { label: "Resolved Pop", mark: "stack-sequence-resolved", shape: "box" }
       ],
       "Stack sequence state legend",
       "steptrace__stack-sequence-legend"
@@ -19838,20 +21224,21 @@
           `Index ${index}, value ${frame.array[index]}, ${spokenAnswer(frame, index)}`
         );
       });
-      stackCells.forEach((cell, slot) => {
-        const index = frame.stack[slot];
-        const visible = index != null;
-        setTextParts(cell, visible ? `${frame.array[index]} i${index}` : "");
-        cell.dataset.visible = visible ? "1" : "0";
-        cell.dataset.top = visible && slot === frame.stack.length - 1 ? "1" : "0";
-        cell.setAttribute("aria-hidden", visible ? "false" : "true");
-        if (visible)
-          cell.setAttribute(
-            "aria-label",
-            `Stack position ${slot + 1}, index ${index}, value ${frame.array[index]}`
-          );
-        else cell.removeAttribute("aria-label");
-      });
+      stack2.paint(
+        Array.from({ length: depth }, (_, slot) => {
+          const index = frame.stack[slot];
+          if (index == null)
+            return { value: null, label: "", ariaLabel: `Stack position ${slot + 1}, empty` };
+          const isTop = slot === frame.stack.length - 1;
+          return {
+            value: String(frame.array[index]),
+            key: `i${index}`,
+            state: isTop ? "top" : "retained",
+            label: `i${index}`,
+            ariaLabel: `Stack position ${slot + 1}, index ${index}, value ${frame.array[index]}${isTop ? ", top" : ""}`
+          };
+        })
+      );
       root.dataset.frame = frame.type;
       status.textContent = frame.message;
     }
@@ -20203,18 +21590,9 @@
     root.append(sourceSection, prefixSection);
     const legend = makeLegend(
       [
-        {
-          label: "Running Total",
-          swatchClass: "steptrace__prefix-sum-swatch steptrace__prefix-sum-swatch--build"
-        },
-        {
-          label: "Cancelled Prefix",
-          swatchClass: "steptrace__prefix-sum-swatch steptrace__prefix-sum-swatch--cancel"
-        },
-        {
-          label: "Requested Range",
-          swatchClass: "steptrace__prefix-sum-swatch steptrace__prefix-sum-swatch--range"
-        }
+        { label: "Running Total", mark: "prefix-sum-build", shape: "box" },
+        { label: "Cancelled Prefix", mark: "prefix-sum-cancel", shape: "box" },
+        { label: "Requested Range", mark: "prefix-sum-range", shape: "box" }
       ],
       "Prefix sum state legend",
       "steptrace__prefix-sum-legend"
@@ -20863,6 +22241,489 @@
     }
   };
 
+  // custom/steptrace/src/families/heap-selection.ts
+  var TwoHeapsRecorder = class {
+    constructor(config) {
+      __publicField(this, "config", config);
+      __publicField(this, "frames", []);
+      __publicField(this, "lower", []);
+      __publicField(this, "upper", []);
+      __publicField(this, "cursor", null);
+    }
+    init(message) {
+      this.record("init", message);
+    }
+    insert(index, message) {
+      this.cursor = index;
+      const entry = { value: this.config.array[index], source: index };
+      if (!this.lower.length || entry.value <= this.lower[0].value) this.lower.push(entry);
+      else this.upper.push(entry);
+      this.lower.sort((left, right) => right.value - left.value || left.source - right.source);
+      this.upper.sort((left, right) => left.value - right.value || left.source - right.source);
+      if (this.lower.length > this.upper.length + 1) this.upper.push(this.lower.shift());
+      if (this.upper.length > this.lower.length) this.lower.push(this.upper.shift());
+      this.lower.sort((left, right) => right.value - left.value || left.source - right.source);
+      this.upper.sort((left, right) => left.value - right.value || left.source - right.source);
+      this.record("insert", message);
+    }
+    done(message) {
+      this.cursor = null;
+      this.record("done", message);
+    }
+    record(type, message) {
+      let median;
+      if (this.lower.length === this.upper.length) {
+        if (!this.lower.length) median = null;
+        else {
+          const lower = this.lower[0].value;
+          const upper = this.upper[0].value;
+          median = lower < 0 === upper < 0 ? lower + (upper - lower) / 2 : (lower + upper) / 2;
+        }
+      } else {
+        median = this.lower[0].value;
+      }
+      this.frames.push(
+        Object.freeze({
+          type,
+          profile: this.config.profile,
+          array: this.config.array,
+          cursor: this.cursor,
+          lower: this.lower.map((entry) => ({ ...entry })),
+          upper: this.upper.map((entry) => ({ ...entry })),
+          median,
+          message
+        })
+      );
+    }
+  };
+  var HeapSelectionRecorder = class {
+    constructor(config) {
+      __publicField(this, "config", config);
+      __publicField(this, "frames", []);
+      __publicField(this, "cursor", null);
+      __publicField(this, "heap", []);
+      __publicField(this, "compared", null);
+      __publicField(this, "rejected", []);
+      __publicField(this, "evicted", []);
+      __publicField(this, "decision", "fill the heap");
+      __publicField(this, "comparisons", 0);
+      __publicField(this, "swaps", 0);
+    }
+    init(message) {
+      this.record("init", message);
+    }
+    read(index, message) {
+      this.cursor = index;
+      this.compared = null;
+      this.decision = this.heap.length < this.config.k ? "fill" : "compare with root";
+      this.record("read", message);
+    }
+    insert(index, message) {
+      this.heap.push({ value: this.config.array[index], source: index });
+      this.compared = null;
+      this.decision = "insert";
+      this.record("insert", message);
+    }
+    compareParent(child, parent, message) {
+      this.compared = [child, parent];
+      this.comparisons++;
+      this.decision = "repair upward";
+      this.record("compare-parent", message);
+    }
+    swapUp(child, parent, message) {
+      ;
+      [this.heap[parent], this.heap[child]] = [this.heap[child], this.heap[parent]];
+      this.compared = [child, parent];
+      this.swaps++;
+      this.decision = "swap upward";
+      this.record("swap-up", message);
+    }
+    compareRoot(index, message) {
+      this.cursor = index;
+      this.compared = this.heap.length ? [0, 0] : null;
+      this.comparisons++;
+      this.decision = `${this.config.array[index]} vs root ${this.heap[0]?.value ?? "—"}`;
+      this.record("compare-root", message);
+    }
+    reject(index, message) {
+      this.rejected.push(index);
+      this.compared = null;
+      this.decision = "reject";
+      this.record("reject", message);
+    }
+    replaceRoot(index, message) {
+      const previous = this.heap[0];
+      if (!previous) throw new Error("steptrace: cannot replace the root of an empty top-k heap.");
+      this.evicted.push(previous.source);
+      this.heap[0] = { value: this.config.array[index], source: index };
+      this.compared = [0, 0];
+      this.decision = "replace root";
+      this.record("replace-root", message);
+    }
+    compareChildren(left, right, message) {
+      this.compared = [left, right];
+      this.comparisons++;
+      this.decision = "choose weaker child";
+      this.record("compare-children", message);
+    }
+    compareDown(parent, child, message) {
+      this.compared = [parent, child];
+      this.comparisons++;
+      this.decision = "repair downward";
+      this.record("compare-down", message);
+    }
+    swapDown(parent, child, message) {
+      ;
+      [this.heap[parent], this.heap[child]] = [this.heap[child], this.heap[parent]];
+      this.compared = [parent, child];
+      this.swaps++;
+      this.decision = "swap downward";
+      this.record("swap-down", message);
+    }
+    done(message) {
+      this.cursor = null;
+      this.compared = null;
+      this.decision = "top k retained, heap order";
+      this.record("done", message);
+    }
+    record(type, message) {
+      this.frames.push(
+        Object.freeze({
+          type,
+          profile: this.config.profile,
+          array: this.config.array,
+          k: this.config.k,
+          cursor: this.cursor,
+          heap: this.heap.map((entry) => ({ ...entry })),
+          compared: this.compared ? [...this.compared] : null,
+          rejected: this.rejected.slice(),
+          evicted: this.evicted.slice(),
+          decision: this.decision,
+          comparisons: this.comparisons,
+          swaps: this.swaps,
+          message
+        })
+      );
+    }
+  };
+  var SVG_NS10 = "http://www.w3.org/2000/svg";
+  var HEAP_VIEW_WIDTH = 300;
+  function heapPosition(index, width = HEAP_VIEW_WIDTH) {
+    const depth = Math.floor(Math.log2(index + 1));
+    const offset = index - (2 ** depth - 1);
+    const count = 2 ** depth;
+    return {
+      x: width * (2 * offset + 1) / (2 * count),
+      y: 32 + depth * 68
+    };
+  }
+  var heapViewHeight = (capacity) => capacity > 3 ? 192 : 124;
+  function fitHeapTree(svg, positions, geometry) {
+    const height2 = heapViewHeight(positions.length);
+    const fit = () => {
+      const box = svg.getBoundingClientRect?.();
+      const width = box && box.width > 0 && box.height > 0 ? box.width * height2 / box.height : HEAP_VIEW_WIDTH;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height2}`);
+      positions.forEach((point, index) => Object.assign(point, heapPosition(index, width)));
+      geometry.update();
+    };
+    fit();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    observer?.observe(svg);
+    return () => {
+      observer?.disconnect();
+      geometry.destroy();
+    };
+  }
+  function svgEl7(tag, className) {
+    const node2 = document.createElementNS(SVG_NS10, tag);
+    node2.setAttribute("class", className);
+    return node2;
+  }
+  function createTwoHeapTree(capacity, label, rootLabel) {
+    const wrap = el("div", "steptrace__heap-tree");
+    const svg = svgEl7("svg", "steptrace__heap-svg");
+    svg.setAttribute("viewBox", `0 0 ${HEAP_VIEW_WIDTH} ${heapViewHeight(capacity)}`);
+    svg.dataset.levels = capacity > 3 ? "3" : "2";
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", label);
+    const positions = Array.from({ length: capacity }, (_, index) => heapPosition(index));
+    const edges5 = [];
+    for (let index = 1; index < capacity; index++) {
+      const line = svgEl7("line", "steptrace__edge steptrace__heap-edge");
+      svg.append(line);
+      edges5.push({ line, parent: Math.floor((index - 1) / 2), child: index });
+    }
+    const nodes5 = positions.map((_, index) => {
+      const group = svgEl7("g", "steptrace__node steptrace__heap-node");
+      const circle = svgEl7("circle", "steptrace__ncirc");
+      circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
+      const value = svgEl7("text", "steptrace__id");
+      value.setAttribute("text-anchor", "middle");
+      value.setAttribute("dominant-baseline", "central");
+      const tag = svgEl7("text", "steptrace__node-meta steptrace__heap-root-label");
+      tag.setAttribute("text-anchor", "middle");
+      tag.setAttribute("y", String(-NODE_META_OFFSET_PX));
+      tag.textContent = index === 0 ? rootLabel : "";
+      group.append(circle, value, tag);
+      svg.append(group);
+      return { group, value, tag };
+    });
+    wrap.append(svg);
+    const geometry = observeFixedSvgNodes(
+      svg,
+      nodes5.map(({ group }, index) => ({ element: group, point: positions[index] })),
+      (unitsPerCssPixel) => {
+        const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel;
+        for (const { line, parent, child } of edges5) {
+          const trimmed = trimGraphEdge(positions[parent], positions[child], radius);
+          line.setAttribute("x1", String(trimmed.x1));
+          line.setAttribute("y1", String(trimmed.y1));
+          line.setAttribute("x2", String(trimmed.x2));
+          line.setAttribute("y2", String(trimmed.y2));
+        }
+      }
+    );
+    return {
+      wrap,
+      destroy: fitHeapTree(svg, positions, geometry),
+      paint(entries) {
+        svg.setAttribute(
+          "aria-label",
+          `${label} values: ${entries.length ? entries.map(({ value }) => value).join(", ") : "empty"}`
+        );
+        nodes5.forEach(({ group, value, tag }, index) => {
+          const entry = entries[index];
+          setGraphNodeLabel(value, entry ? String(entry.value) : "");
+          group.dataset.visible = entry ? "1" : "0";
+          if (!entry) group.dataset.state = "empty";
+          else if (index === 0) group.dataset.state = "weakest";
+          else group.dataset.state = "winner";
+          group.setAttribute("aria-hidden", entry ? "false" : "true");
+          tag.dataset.visible = index === 0 && entry ? "1" : "0";
+        });
+        for (const { line, child } of edges5) line.dataset.visible = entries[child] ? "1" : "0";
+      }
+    };
+  }
+  function makeTwoHeapsView(frames) {
+    const first = frames[0];
+    const capacity = Math.ceil(first.array.length / 2);
+    const root = el("div", "steptrace__heap-selection steptrace__two-heaps");
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-label", "Running median with a lower max-heap and upper min-heap");
+    const streamLabel = el("div", "steptrace__rail-label");
+    streamLabel.textContent = "Stream";
+    const stream = makeArrayStrip(first.array);
+    stream.wrap.classList.add("steptrace__heap-stream");
+    const heaps = el("div", "steptrace__two-heaps-grid");
+    const lowerWrap = el("div", "steptrace__two-heaps-side");
+    const lowerLabel = el("div", "steptrace__rail-label");
+    setRailLabel(lowerLabel, "Lower", "max-heap");
+    const lower = createTwoHeapTree(capacity, "Lower max-heap", "max");
+    lowerWrap.append(lowerLabel, lower.wrap);
+    const upperWrap = el("div", "steptrace__two-heaps-side");
+    const upperLabel = el("div", "steptrace__rail-label");
+    setRailLabel(upperLabel, "Upper", "min-heap");
+    const upper = createTwoHeapTree(capacity, "Upper min-heap", "min");
+    upperWrap.append(upperLabel, upper.wrap);
+    heaps.append(lowerWrap, upperWrap);
+    root.append(streamLabel, stream.wrap, heaps);
+    const status = statusEl();
+    function paint(frame) {
+      stream.cells.forEach((cell, index) => {
+        if (index === frame.cursor) cell.dataset.state = "current";
+        else if (index < (frame.cursor ?? (frame.type === "done" ? frame.array.length : 0)))
+          cell.dataset.state = "seen";
+        else cell.dataset.state = "";
+      });
+      lower.paint(frame.lower);
+      upper.paint(frame.upper);
+      status.textContent = frame.message;
+    }
+    return {
+      nodes: [root, status],
+      stageLayout: "fill",
+      stableStage: true,
+      paint,
+      destroy() {
+        lower.destroy();
+        upper.destroy();
+      },
+      watch(frame) {
+        return [
+          { k: "median", v: frame.median ?? "—", sw: "var(--_amber)" },
+          { k: "lower max", v: frame.lower[0]?.value ?? "empty", sw: "var(--_violet)" },
+          { k: "upper min", v: frame.upper[0]?.value ?? "empty", sw: "var(--_blue)" },
+          { k: "sizes", v: `${frame.lower.length} / ${frame.upper.length}`, sw: "var(--_green)" }
+        ];
+      },
+      summary(frame) {
+        return `Median ${frame.median}, lower ${frame.lower.length}, upper ${frame.upper.length}.`;
+      }
+    };
+  }
+  function makeHeapSelectionView(frames) {
+    const first = frames[0];
+    const root = el("div", "steptrace__heap-selection");
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-label", `Top ${first.k} largest values with a min-heap`);
+    const streamLabel = el("div", "steptrace__rail-label");
+    streamLabel.textContent = "Stream";
+    const stream = makeArrayStrip(first.array);
+    stream.wrap.classList.add("steptrace__heap-stream");
+    stream.wrap.setAttribute("role", "list");
+    stream.wrap.setAttribute("aria-label", "Input stream");
+    stream.cells.forEach((cell, index) => {
+      cell.setAttribute("role", "listitem");
+      cell.setAttribute("aria-label", `Stream value ${first.array[index]}`);
+    });
+    const heapLabel = el("div", "steptrace__rail-label steptrace__heap-tree-label");
+    setRailLabel(heapLabel, `Min-heap`, `capacity k = ${first.k}`);
+    const heapWrap = el("div", "steptrace__heap-tree");
+    const svg = svgEl7("svg", "steptrace__heap-svg");
+    svg.setAttribute("viewBox", `0 0 ${HEAP_VIEW_WIDTH} ${heapViewHeight(first.k)}`);
+    svg.dataset.levels = first.k > 3 ? "3" : "2";
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Fixed-size min-heap. Root is the weakest current winner");
+    const positions = Array.from({ length: first.k }, (_, index) => heapPosition(index));
+    const edges5 = [];
+    for (let index = 1; index < first.k; index++) {
+      const parent = Math.floor((index - 1) / 2);
+      const line = svgEl7("line", "steptrace__edge steptrace__heap-edge");
+      line.setAttribute("x1", String(positions[parent].x));
+      line.setAttribute("y1", String(positions[parent].y));
+      line.setAttribute("x2", String(positions[index].x));
+      line.setAttribute("y2", String(positions[index].y));
+      svg.append(line);
+      edges5.push({ line, parent, child: index });
+    }
+    const nodes5 = positions.map((position, index) => {
+      const group = svgEl7("g", "steptrace__node steptrace__heap-node");
+      group.setAttribute("transform", `translate(${position.x} ${position.y})`);
+      const circle = svgEl7("circle", "steptrace__ncirc");
+      circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX));
+      const value = svgEl7("text", "steptrace__id");
+      value.setAttribute("text-anchor", "middle");
+      value.setAttribute("dominant-baseline", "central");
+      const rootTag = svgEl7("text", "steptrace__node-meta steptrace__heap-root-label");
+      rootTag.setAttribute("text-anchor", "middle");
+      rootTag.setAttribute("y", String(-NODE_META_OFFSET_PX));
+      rootTag.textContent = index === 0 ? "weakest winner" : "";
+      group.append(circle, value, rootTag);
+      svg.append(group);
+      return { group, value, rootTag };
+    });
+    heapWrap.append(svg);
+    root.append(streamLabel, stream.wrap, heapLabel, heapWrap);
+    const geometry = observeFixedSvgNodes(
+      svg,
+      nodes5.map(({ group }, index) => ({
+        element: group,
+        point: positions[index]
+      })),
+      (unitsPerCssPixel) => {
+        const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel;
+        for (const { line, parent, child } of edges5) {
+          const trimmed = trimGraphEdge(positions[parent], positions[child], radius);
+          line.setAttribute("x1", String(trimmed.x1));
+          line.setAttribute("y1", String(trimmed.y1));
+          line.setAttribute("x2", String(trimmed.x2));
+          line.setAttribute("y2", String(trimmed.y2));
+        }
+      }
+    );
+    const legend = makeLegend(
+      [
+        { label: "Incoming", mark: "heap-incoming", shape: "box" },
+        { label: "Retained Winner", mark: "heap-winner" },
+        { label: "Weakest Root", mark: "heap-weakest" },
+        { label: "Rejected / Evicted", mark: "heap-rejected", shape: "box" }
+      ],
+      "Heap selection state legend"
+    );
+    const status = statusEl();
+    function paint(frame) {
+      const retained = new Set(frame.heap.map((entry) => entry.source));
+      const rejected = /* @__PURE__ */ new Set([...frame.rejected, ...frame.evicted]);
+      stream.cells.forEach((cell, index) => {
+        const state = index === frame.cursor ? "current" : retained.has(index) ? "winner" : rejected.has(index) ? "rejected" : index < (frame.cursor ?? frame.array.length) ? "seen" : "";
+        cell.dataset.state = state;
+        cell.setAttribute("aria-current", index === frame.cursor ? "step" : "false");
+        cell.setAttribute(
+          "aria-label",
+          `Stream value ${frame.array[index]}, ${state === "winner" ? "retained winner" : state === "rejected" ? "rejected or evicted" : state || "unseen"}`
+        );
+      });
+      const compared = new Set(frame.compared ?? []);
+      nodes5.forEach(({ group, value, rootTag }, index) => {
+        const entry = frame.heap[index];
+        const visible = entry != null;
+        setGraphNodeLabel(value, visible ? String(entry.value) : "");
+        group.dataset.visible = visible ? "1" : "0";
+        group.setAttribute("aria-hidden", visible ? "false" : "true");
+        rootTag.dataset.visible = index === 0 && visible ? "1" : "0";
+        group.dataset.state = compared.has(index) ? frame.type.startsWith("swap") ? "swap" : "compare" : index === 0 && entry ? "weakest" : entry ? "winner" : "empty";
+        group.setAttribute(
+          "aria-label",
+          entry ? `Heap slot ${index}, value ${entry.value}${index === 0 ? ", weakest current winner" : ""}` : `Heap slot ${index}, empty`
+        );
+      });
+      for (const { line, child } of edges5)
+        line.dataset.visible = frame.heap[child] == null ? "0" : "1";
+      status.textContent = frame.message;
+    }
+    const watch = (frame) => [
+      {
+        k: "incoming",
+        v: frame.cursor == null ? "complete" : frame.array[frame.cursor],
+        sw: "var(--_blue)"
+      },
+      {
+        k: "weakest root",
+        v: frame.heap[0]?.value ?? "empty",
+        sw: "var(--_amber)",
+        hint: "Smallest retained value. This is the only winner a newcomer must beat."
+      },
+      {
+        k: "heap",
+        v: `[${frame.heap.map((entry) => entry.value).join(", ")}]`,
+        sw: "var(--_green)",
+        hint: "Heap order, not globally sorted order."
+      },
+      { k: "decision", v: frame.decision, sw: "var(--_violet)" }
+    ];
+    return {
+      nodes: [root, legend, status],
+      stageLayout: "fill",
+      stableStage: true,
+      paint,
+      watch,
+      summary(frame) {
+        return `Top ${frame.k}: heap [${frame.heap.map((entry) => entry.value).join(", ")}], root ${frame.heap[0]?.value} is the weakest winner, not globally sorted.`;
+      },
+      destroy: fitHeapTree(svg, positions, geometry)
+    };
+  }
+  var heapSelectionFamily = {
+    id: "heap-selection",
+    createRecorder(config) {
+      return new HeapSelectionRecorder(config);
+    },
+    createView(frames) {
+      return makeHeapSelectionView(frames);
+    }
+  };
+  var twoHeapsFamily = {
+    id: "heap-selection",
+    createRecorder(config) {
+      return new TwoHeapsRecorder(config);
+    },
+    createView(frames) {
+      return makeTwoHeapsView(frames);
+    }
+  };
+
   // custom/steptrace/src/algorithms/top-k-elements.ts
   var DEFAULT_ARRAY3 = [12, 3, 17, 8, 25, 5, 19, 14];
   var DEFAULT_K = 3;
@@ -21139,6 +23000,191 @@
     run: run6
   };
 
+  // custom/steptrace/src/algorithms/dag-check.ts
+  var NAMES = {
+    P: "price",
+    Q: "quantity",
+    S: "subtotal",
+    X: "tax",
+    D: "discount",
+    T: "total"
+  };
+  var ROOTS = ["P", "Q", "D"];
+  var formula = (from, to) => ({
+    from,
+    to,
+    weight: 1,
+    directed: true,
+    showDirection: true
+  });
+  var name = (id) => `${id} (${NAMES[id]})`;
+  var Recorder11 = class {
+    constructor(config) {
+      __publicField(this, "config", config);
+      __publicField(this, "frames", []);
+    }
+    record(type, stack2, finished, edge, backEdge, message) {
+      const current = stack2.at(-1) ?? null;
+      const done = new Set(finished);
+      const nodeState = {};
+      for (const { id } of this.config.nodes)
+        nodeState[id] = id === current ? "active" : stack2.includes(id) ? "frontier" : done.has(id) ? "closed" : "neutral";
+      const edgeState = {};
+      for (const { from, to } of this.config.edges)
+        edgeState[`${from}|${to}`] = backEdge?.[0] === from && backEdge[1] === to ? "rejected" : edge?.[0] === from && edge[1] === to ? "active" : done.has(from) && done.has(to) ? "accepted" : "neutral";
+      this.frames.push({
+        type,
+        ...type === "enter" && stack2.length === 1 ? { milestone: `DFS from ${current}` } : {},
+        profile: "dag-check",
+        nodes: this.config.nodes,
+        edges: this.config.edges,
+        decor: [],
+        start: ROOTS[0],
+        target: null,
+        currentNode: current,
+        currentEdge: edge,
+        selectedEdges: [],
+        nodeState,
+        edgeState,
+        message,
+        detail: {
+          kind: "acyclic-dfs",
+          stack: [...stack2],
+          order: [...finished].reverse(),
+          backEdge
+        }
+      });
+    }
+  };
+  var family11 = {
+    id: "graph-state",
+    createRecorder: (config) => new Recorder11(config),
+    createView: makeGraphStateView
+  };
+  function parse8(config) {
+    const edges5 = [
+      formula("P", "S"),
+      formula("Q", "S"),
+      formula("S", "X"),
+      formula("S", "T"),
+      formula("X", "T"),
+      formula("D", "T")
+    ];
+    if (config.cycle === true) edges5.push(formula("T", "P"));
+    return {
+      nodes: [
+        { id: "P", label: "P", x: 90, y: 70 },
+        { id: "Q", label: "Q", x: 90, y: 250 },
+        { id: "S", label: "S", x: 240, y: 160 },
+        { id: "X", label: "X", x: 390, y: 70 },
+        { id: "D", label: "D", x: 390, y: 250 },
+        { id: "T", label: "T", x: 540, y: 160 }
+      ],
+      edges: edges5
+    };
+  }
+  function run7(config, recorder) {
+    const stack2 = [];
+    const finished = [];
+    const outgoing = (id) => config.edges.filter((edge) => edge.from === id);
+    recorder.record(
+      "start",
+      stack2,
+      finished,
+      null,
+      null,
+      "Every cell starts unvisited. DFS marks a cell active while its formula inputs are explored and finished once all of them are."
+    );
+    const visit = (id) => {
+      stack2.push(id);
+      recorder.record(
+        "enter",
+        stack2,
+        finished,
+        null,
+        null,
+        `Enter ${name(id)}: it joins the DFS stack.`
+      );
+      for (const { to } of outgoing(id)) {
+        const edge = [id, to];
+        if (stack2.includes(to)) {
+          recorder.record(
+            "back-edge",
+            stack2,
+            finished,
+            edge,
+            edge,
+            `${id}→${to} returns to ${to}, still on the stack: ${stack2.slice(stack2.indexOf(to)).join(" → ")} → ${to} is a circular reference.`
+          );
+          return edge;
+        }
+        if (finished.includes(to)) {
+          recorder.record(
+            "cross-edge",
+            stack2,
+            finished,
+            edge,
+            null,
+            `${id}→${to} reaches finished ${to}: safe, ${to} already sits after ${id} in the order.`
+          );
+          continue;
+        }
+        recorder.record(
+          "tree-edge",
+          stack2,
+          finished,
+          edge,
+          null,
+          `${id}→${to} reaches unvisited ${to}: descend.`
+        );
+        const cycle = visit(to);
+        if (cycle) return cycle;
+      }
+      stack2.pop();
+      finished.push(id);
+      recorder.record(
+        "finish",
+        stack2,
+        finished,
+        null,
+        null,
+        `Finish ${name(id)}: everything it feeds is placed, so it goes in front of them.`
+      );
+      return null;
+    };
+    for (const root of ROOTS) {
+      if (finished.includes(root)) continue;
+      const cycle = visit(root);
+      if (cycle) {
+        recorder.record(
+          "done",
+          stack2,
+          finished,
+          null,
+          cycle,
+          `Cycle found: no cell on ${cycle[1]}'s loop can be evaluated first, so no topological order exists.`
+        );
+        return;
+      }
+    }
+    recorder.record(
+      "done",
+      stack2,
+      finished,
+      null,
+      null,
+      `No edge returned to the stack, so the graph is acyclic. Evaluation order: ${[...finished].reverse().join(" → ")}.`
+    );
+  }
+  var dagCheck = {
+    id: "dag-check",
+    kind: "graph",
+    family: family11,
+    meta: { label: "DAG Check" },
+    parse: parse8,
+    run: run7
+  };
+
   // custom/steptrace/src/algorithms/trie.ts
   var trie = {
     id: "trie",
@@ -21240,15 +23286,15 @@
   };
 
   // custom/steptrace/src/families/union-find.ts
-  var SVG_NS7 = "http://www.w3.org/2000/svg";
+  var SVG_NS11 = "http://www.w3.org/2000/svg";
   var WIDTH = 700;
-  var HEIGHT = 220;
-  var TOP = 34;
-  var LEVEL_GAP = 66;
-  var NODE_RADIUS2 = 18;
+  var HEIGHT = 208;
+  var INSET2 = GRAPH_NODE_RADIUS_PX + 8;
+  var ROOT_LABEL_Y = -(GRAPH_NODE_RADIUS_PX + 10);
+  var TOP = INSET2 - ROOT_LABEL_Y;
   var markerSerial = 0;
   function svgElement3(kind, attributes = {}) {
-    const node2 = document.createElementNS(SVG_NS7, kind);
+    const node2 = document.createElementNS(SVG_NS11, kind);
     for (const [key4, value] of Object.entries(attributes)) node2.setAttribute(key4, String(value));
     return node2;
   }
@@ -21266,6 +23312,8 @@
     let highlighted = /* @__PURE__ */ new Set();
     let activeRoot = null;
     let layoutWidth = WIDTH;
+    let layoutHeight = HEIGHT;
+    const levels = Math.floor(Math.log2(config.size)) + 1;
     const forest = el("section", "steptrace__union-find-forest");
     forest.setAttribute("aria-label", "Disjoint-set parent forest");
     const svg = svgElement3("svg", {
@@ -21278,48 +23326,58 @@
     const marker2 = svgElement3("marker", {
       id: markerId,
       viewBox: "0 0 6 6",
-      refX: 5,
+      refX: 6,
       refY: 3,
-      markerWidth: 6,
-      markerHeight: 6,
-      orient: "auto"
+      markerWidth: 5,
+      markerHeight: 5,
+      markerUnits: "strokeWidth",
+      orient: "auto-start-reverse"
     });
-    marker2.append(svgElement3("path", { d: "M 0 0 L 6 3 L 0 6 Z" }));
+    marker2.append(
+      svgElement3("path", { class: "steptrace__union-find-arrow", d: "M 0 0 L 6 3 L 0 6 Z" })
+    );
     const defs = svgElement3("defs");
     defs.append(marker2);
-    const edges5 = svgElement3("g", { class: "steptrace__union-find-edges" });
-    const nodes5 = svgElement3("g", { class: "steptrace__union-find-nodes" });
-    svg.append(defs, edges5, nodes5);
+    svg.append(defs);
     forest.append(svg);
-    const edgeNodes = Array.from({ length: config.size }, () => {
-      const edge = svgElement3("path", {
-        class: "steptrace__union-find-edge",
-        "marker-end": `url(#${markerId})`
-      });
-      edges5.append(edge);
-      return edge;
-    });
-    const nodeNodes = Array.from({ length: config.size }, (_, index) => {
-      const group = svgElement3("g", { class: "steptrace__union-find-node" });
-      const circle = svgElement3("circle", { r: NODE_RADIUS2 });
-      const value = svgElement3("text", { "text-anchor": "middle", "dominant-baseline": "central" });
-      const rootLabel = svgElement3("text", {
-        class: "steptrace__union-find-root-label",
-        x: 0,
-        y: 31,
-        "text-anchor": "middle"
-      });
-      value.textContent = String(index);
-      rootLabel.textContent = "root";
-      group.append(circle, value, rootLabel);
-      nodes5.append(group);
-      return { group, rootLabel };
+    const view = createTreeView(svg, {
+      nodeClass: "steptrace__union-find-node",
+      edgeClass: "steptrace__union-find-edge",
+      targetGap: GRAPH_EDGE_ARROW_GAP_PX,
+      reducedMotion: () => shell.reducedMotion(),
+      build({ group }) {
+        const rootLabel = svgElement3("text", {
+          class: "steptrace__node-meta steptrace__union-find-root-label",
+          x: 0,
+          y: ROOT_LABEL_Y,
+          "text-anchor": "middle",
+          "dominant-baseline": "central"
+        });
+        rootLabel.textContent = "root";
+        group.append(rootLabel);
+      },
+      update({ group }, node2) {
+        group.querySelector(".steptrace__union-find-root-label")?.toggleAttribute("hidden", node2.data?.root !== "true");
+      }
     });
     const parentLabel = el("div", "steptrace__rail-label steptrace__union-find-parent-label");
     parentLabel.textContent = "Parent array";
     const parentWrap = el("div", "steptrace__union-find-parent");
     const parentBoard = createIndexedBoard(parentWrap, config.size, "Parent index for each element");
     shell.stage.append(forest, parentLabel, parentWrap);
+    const rootMark = el("span");
+    rootMark.textContent = "R";
+    shell.legend(
+      [
+        { label: "Find Path", mark: "union-find-path", shape: "line" },
+        {
+          label: "Representative",
+          swatchClass: "steptrace__union-find-root-swatch",
+          marker: rootMark
+        }
+      ],
+      "Union-find state legend"
+    );
     const values = Array.from({ length: config.size }, (_, index) => String(index));
     const first = shell.select("First element", "Element A", values, "0");
     const second = shell.select("Second element", "Element B", values, "1");
@@ -21361,10 +23419,11 @@
       const gap = 0.45;
       const total = roots.reduce((sum, root2) => sum + measure(root2), 0) + gap * (roots.length - 1);
       const positions = Array.from({ length: config.size }, () => ({ x: 0, y: 0 }));
+      const levelGap = levels > 1 ? (layoutHeight - TOP - INSET2) / (levels - 1) : 0;
       const place = (node2, start, depth) => {
         positions[node2] = {
-          x: 35 + (start + widths[node2] / 2) / total * (layoutWidth - 70),
-          y: TOP + depth * LEVEL_GAP
+          x: INSET2 + (start + widths[node2] / 2) / total * (layoutWidth - 2 * INSET2),
+          y: TOP + depth * levelGap
         };
         let cursor2 = start;
         for (const child of children[node2]) {
@@ -21382,45 +23441,39 @@
     function paint(message = "") {
       const { positions, roots } = layout();
       const selected = /* @__PURE__ */ new Set([Number(first.value), Number(second.value)]);
-      nodeNodes.forEach(({ group, rootLabel }, index) => {
-        const position = positions[index];
-        const root2 = rootOf(index);
-        group.setAttribute("transform", `translate(${position.x} ${position.y})`);
-        group.dataset.root = String(parent[index] === index);
-        group.dataset.active = String(highlighted.has(index));
-        group.dataset.selected = String(selected.has(index));
-        group.dataset.representative = String(activeRoot === index);
-        group.style.setProperty("--steptrace-uf-set", `var(--steptrace-uf-set-${root2})`);
-        group.setAttribute(
-          "aria-label",
-          `element ${index}, parent ${parent[index]}, representative ${root2}${parent[index] === index ? ", root" : ""}`
-        );
-        rootLabel.toggleAttribute("hidden", parent[index] !== index);
-        const edge = edgeNodes[index];
-        if (parent[index] === index) {
-          edge.toggleAttribute("hidden", true);
-          return;
-        }
-        const target = positions[parent[index]];
-        const dx = target.x - position.x;
-        const dy = target.y - position.y;
-        const distance2 = Math.hypot(dx, dy);
-        const startX = position.x + dx * NODE_RADIUS2 / distance2;
-        const startY = position.y + dy * NODE_RADIUS2 / distance2;
-        const endX = target.x - dx * (NODE_RADIUS2 + 5) / distance2;
-        const endY = target.y - dy * (NODE_RADIUS2 + 5) / distance2;
-        edge.toggleAttribute("hidden", false);
-        edge.dataset.active = String(highlighted.has(index));
-        edge.setAttribute(
-          "d",
-          `M ${startX} ${startY} C ${startX} ${(startY + endY) / 2}, ${endX} ${(startY + endY) / 2}, ${endX} ${endY}`
-        );
-      });
+      view.render(
+        positions.map((position, index) => ({
+          key: String(index),
+          x: position.x,
+          y: position.y,
+          label: String(index),
+          ariaLabel: `element ${index}, parent ${parent[index]}, representative ${rootOf(index)}${parent[index] === index ? ", root" : ""}`,
+          data: {
+            root: String(parent[index] === index),
+            active: String(highlighted.has(index)),
+            selected: String(selected.has(index)),
+            representative: String(activeRoot === index),
+            set: String(rootOf(index))
+          }
+        })),
+        parent.flatMap(
+          (target, index) => target === index ? [] : [
+            {
+              key: String(index),
+              from: String(index),
+              to: String(target),
+              data: { path: String(highlighted.has(index)) }
+            }
+          ]
+        )
+      );
+      for (const edge of svg.querySelectorAll(".steptrace__union-find-edge"))
+        edge.setAttribute("marker-end", `url(#${markerId})`);
       parentBoard.paint(
         parent.map((value, index) => ({
           value: String(value),
-          active: parent[index] === index,
-          changed: highlighted.has(index),
+          active: highlighted.has(index),
+          changed: activeRoot === index,
           ariaLabel: `element ${index}, parent ${value}`
         }))
       );
@@ -21493,12 +23546,14 @@
     shell.listen(second, "change", (() => paint()));
     paint();
     const syncWidth = () => {
-      const measured = Math.round(forest.getBoundingClientRect().width);
-      if (measured <= 0) return;
-      const next = Math.max(320, Math.min(WIDTH, measured));
-      if (next === layoutWidth) return;
-      layoutWidth = next;
-      svg.setAttribute("viewBox", `0 0 ${layoutWidth} ${HEIGHT}`);
+      const box = svg.getBoundingClientRect();
+      const width = Math.round(box.width);
+      const height2 = Math.round(box.height);
+      if (width <= 0 || height2 <= 0) return;
+      if (width === layoutWidth && height2 === layoutHeight) return;
+      layoutWidth = width;
+      layoutHeight = height2;
+      svg.setAttribute("viewBox", `0 0 ${layoutWidth} ${layoutHeight}`);
       paint();
     };
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => syncWidth());
@@ -21508,6 +23563,7 @@
     return {
       destroy() {
         observer?.disconnect();
+        view.destroy();
         handle.destroy();
       }
     };
@@ -21620,12 +23676,12 @@
     });
     const inserts = operations.filter(([operation]) => operation === "insert");
     if (!inserts.length) invalid3("requires at least one insert before search.");
-    let serial = 0;
+    let serial3 = 0;
     let rootNode = null;
     const nodes5 = {};
     const edges5 = [];
     const create = (character) => {
-      const id = `${character}${++serial}`;
+      const id = `${character}${++serial3}`;
       nodes5[id] = { id, character, lo: null, eq: null, hi: null };
       return id;
     };
@@ -21768,42 +23824,42 @@
     init(message) {
       this.pushFrame("init", message);
     }
-    detect(run7, direction, message) {
-      this.current = { ...run7 };
+    detect(run8, direction, message) {
+      this.current = { ...run8 };
       this.direction = direction;
       this.insertion = null;
       this.mergeIndex = null;
       this.invariant = null;
       this.pushFrame("detect", message);
     }
-    reverse(run7, message) {
+    reverse(run8, message) {
       this.array.splice(
-        run7.start,
-        run7.length,
-        ...this.array.slice(run7.start, run7.start + run7.length).reverse()
+        run8.start,
+        run8.length,
+        ...this.array.slice(run8.start, run8.start + run8.length).reverse()
       );
-      this.current = { ...run7 };
+      this.current = { ...run8 };
       this.pushFrame("reverse", message);
     }
-    extend(run7, message) {
-      this.current = { ...run7 };
+    extend(run8, message) {
+      this.current = { ...run8 };
       this.insertion = null;
       this.pushFrame("extend", message);
     }
-    insert(run7, source, target, sortedEnd, message) {
+    insert(run8, source, target, sortedEnd, message) {
       const value = this.array[source];
       for (let index = source; index > target; index--) this.array[index] = this.array[index - 1];
       this.array[target] = value;
-      this.current = { ...run7 };
+      this.current = { ...run8 };
       this.insertion = { source, target, sortedEnd };
       this.pushFrame("insert", message);
     }
-    push(run7, message) {
-      this.stack.push({ ...run7 });
-      this.current = { ...run7 };
+    push(run8, message) {
+      this.stack.push({ ...run8 });
+      this.current = { ...run8 };
       this.direction = null;
       this.insertion = null;
-      this.processed = run7.start + run7.length;
+      this.processed = run8.start + run8.length;
       this.mergeIndex = null;
       this.invariant = null;
       this.pushFrame("push", message);
@@ -21861,7 +23917,7 @@
           type,
           profile: this.config.profile,
           array: this.array.slice(),
-          stack: this.stack.map((run7) => Object.freeze({ ...run7 })),
+          stack: this.stack.map((run8) => Object.freeze({ ...run8 })),
           current: this.current ? Object.freeze({ ...this.current }) : null,
           direction: this.direction,
           processed: this.processed,
@@ -21875,14 +23931,14 @@
       );
     }
   };
-  function runLabel(run7) {
-    return `[${run7.start}…${run7.start + run7.length - 1}], ${run7.length}`;
+  function runLabel(run8) {
+    return `[${run8.start}…${run8.start + run8.length - 1}], ${run8.length}`;
   }
   function stackRunFor(frame, index) {
     return frame.stack[index] || null;
   }
   function runAt(frame, index) {
-    return frame.stack.findIndex((run7) => run7.start <= index && index < run7.start + run7.length);
+    return frame.stack.findIndex((run8) => run8.start <= index && index < run8.start + run8.length);
   }
   function runStackWatch(frame) {
     const top = frame.stack.at(-1);
@@ -21901,7 +23957,7 @@
       },
       {
         k: "stack",
-        v: frame.stack.map((run7) => run7.length).join(", ") || "empty",
+        v: frame.stack.map((run8) => run8.length).join(", ") || "empty",
         sw: "var(--_amber)",
         hint: "Saved contiguous run lengths, from stack bottom to top."
       },
@@ -21966,20 +24022,20 @@
       }
       for (let cardIndex = 0; cardIndex < stackCards.length; cardIndex++) {
         const card = stackCards[cardIndex];
-        const run7 = stackRunFor(frame, frame.stack.length - cardIndex - 1);
-        if (!run7) {
+        const run8 = stackRunFor(frame, frame.stack.length - cardIndex - 1);
+        if (!run8) {
           card.card.hidden = true;
           continue;
         }
         const stackIndex = frame.stack.length - cardIndex - 1;
         card.card.hidden = false;
-        card.title.textContent = `R${stackIndex + 1} ${runLabel(run7)}`;
-        card.values.textContent = `[${frame.array.slice(run7.start, run7.start + run7.length).join(", ")}]`;
-        card.card.dataset.active = frame.current?.start === run7.start ? "1" : "0";
+        card.title.textContent = `R${stackIndex + 1} ${runLabel(run8)}`;
+        card.values.textContent = `[${frame.array.slice(run8.start, run8.start + run8.length).join(", ")}]`;
+        card.card.dataset.active = frame.current?.start === run8.start ? "1" : "0";
         card.card.dataset.merged = frame.mergeIndex != null && (stackIndex === frame.mergeIndex || stackIndex === frame.mergeIndex + 1) ? "1" : "0";
         card.card.dataset.run = String(stackIndex % 4);
         const previous = previousStack[stackIndex];
-        card.card.dataset.motion = frame.type === "push" && stackIndex === frame.stack.length - 1 ? "push" : frame.type === "check" ? "check" : frame.type === "merge" || frame.type === "force-merge" ? "merge" : previous?.start !== run7.start || previous?.length !== run7.length ? "reflow" : "";
+        card.card.dataset.motion = frame.type === "push" && stackIndex === frame.stack.length - 1 ? "push" : frame.type === "check" ? "check" : frame.type === "merge" || frame.type === "force-merge" ? "merge" : previous?.start !== run8.start || previous?.length !== run8.length ? "reflow" : "";
       }
       const check = frame.invariant;
       invariant.textContent = check ? `X=${check.x ?? "—"}, Y=${check.y ?? "—"}, Z=${check.z ?? "—"}${check.holds == null ? "" : check.holds ? ", holds" : ", merge"}` : frame.type === "force-merge" ? "Final collapse: merge adjacent runs until one remains." : `minrun ${frame.minrun}, ${frame.merges} merge${frame.merges === 1 ? "" : "s"}`;
@@ -22217,11 +24273,11 @@
   };
 
   // custom/steptrace/src/algorithms/index.ts
-  function familyAdapter(definition, family11) {
+  function familyAdapter(definition, family12) {
     return {
       ...definition,
       adapter: true,
-      family: family11
+      family: family12
     };
   }
   var builtInAlgorithms = [
@@ -22237,6 +24293,7 @@
     kruskal,
     maximumFlow,
     stronglyConnectedComponents,
+    dagCheck,
     familyAdapter(bubbleSort, legacyArraySortFamily),
     cocktailShakerSort,
     gnomeSort,
@@ -22314,6 +24371,8 @@
     hashMap,
     hashSet,
     leftistHeap,
+    quadtree,
+    geohash,
     linkedList,
     lruCache,
     queue,
@@ -23428,35 +25487,35 @@
     const backtrackRegistry = /* @__PURE__ */ new Map();
     const recTreeRegistry = /* @__PURE__ */ new Map();
     const api = {
-      registerSort(id, meta, run7) {
-        sortRegistry.set(id, { meta, run: run7, family: legacyArraySortFamily });
+      registerSort(id, meta, run8) {
+        sortRegistry.set(id, { meta, run: run8, family: legacyArraySortFamily });
       },
-      registerGraph(id, meta, run7) {
-        graphRegistry.set(id, { meta, run: run7, family: legacyGraphStateFamily });
+      registerGraph(id, meta, run8) {
+        graphRegistry.set(id, { meta, run: run8, family: legacyGraphStateFamily });
       },
-      registerSearch(id, meta, run7) {
-        searchRegistry.set(id, { meta, run: run7, family: legacyIndexedArraySearchFamily });
+      registerSearch(id, meta, run8) {
+        searchRegistry.set(id, { meta, run: run8, family: legacyIndexedArraySearchFamily });
       },
-      registerString(id, meta, run7, profile) {
-        stringRegistry.set(id, { meta, run: run7, profile, family: stringMatchFamily });
+      registerString(id, meta, run8, profile) {
+        stringRegistry.set(id, { meta, run: run8, profile, family: stringMatchFamily });
       },
-      registerPointer(id, meta, run7) {
-        pointerRegistry.set(id, { meta, run: run7, family: indexedPointerWindowFamily });
+      registerPointer(id, meta, run8) {
+        pointerRegistry.set(id, { meta, run: run8, family: indexedPointerWindowFamily });
       },
-      registerDP(id, meta, run7) {
-        dpRegistry.set(id, { meta, run: run7, family: lcsMatrixGridFamily });
+      registerDP(id, meta, run8) {
+        dpRegistry.set(id, { meta, run: run8, family: lcsMatrixGridFamily });
       },
-      registerUnionFind(id, meta, run7) {
-        unionFindRegistry.set(id, { meta, run: run7 });
+      registerUnionFind(id, meta, run8) {
+        unionFindRegistry.set(id, { meta, run: run8 });
       },
-      registerBits(id, meta, run7) {
-        bitsRegistry.set(id, { meta, run: run7, legacyRenderer: "bit-grid" });
+      registerBits(id, meta, run8) {
+        bitsRegistry.set(id, { meta, run: run8, legacyRenderer: "bit-grid" });
       },
-      registerBacktrack(id, meta, run7) {
-        backtrackRegistry.set(id, { meta, run: run7, legacyRenderer: "backtrack-board" });
+      registerBacktrack(id, meta, run8) {
+        backtrackRegistry.set(id, { meta, run: run8, legacyRenderer: "backtrack-board" });
       },
-      registerRecTree(id, meta, run7) {
-        recTreeRegistry.set(id, { meta, run: run7 });
+      registerRecTree(id, meta, run8) {
+        recTreeRegistry.set(id, { meta, run: run8 });
       },
       listAlgorithms(kind) {
         const registry2 = kind === "graph" ? graphRegistry : sortRegistry;
@@ -23465,8 +25524,8 @@
         return [...legacy, ...families];
       },
       kindOf(id) {
-        const family11 = familyRegistry.get(id);
-        if (family11) return family11.kind;
+        const family12 = familyRegistry.get(id);
+        if (family12) return family12.kind;
         if (sortRegistry.has(id)) return "sort";
         if (graphRegistry.has(id)) return "graph";
         if (searchRegistry.has(id)) return "search";
