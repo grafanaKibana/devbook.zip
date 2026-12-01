@@ -24997,11 +24997,11 @@
     "version": 1,
     "id": "d1e21fbc14e24084b26a4077acb025cf",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 626.4633038000001,
+    "elapsed_seconds": 657.3112427000001,
     "calls_reserved": 10,
-    "responses_received": 9,
+    "responses_received": 10,
     "attempted_paths": [
       "Vault/Home/Data Persistence/SQL/Replication.md",
       "Vault/Home/Data Persistence/ACID.md"
@@ -27151,7 +27151,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:50:29.156789Z",
+    "checkpoint_at": "2026-12-01T02:51:00.004726Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -68474,12 +68474,189 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "latency and origin load—not correctness or permanent data.",
+          "after": "latency and origin load, not correctness or permanent data.",
+          "reason": "Remove em dash per no-long-dashes rule.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Losing a cache entry costs latency and origin load, not correctness"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash in authored prose violates the note-polish no-long-dashes rule.",
+          "reader_benefit": "Consistent punctuation with the stored writing rules, same meaning."
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "- **Explicit delete on write** — after",
+          "after": "- **Explicit delete on write**: after",
+          "reason": "Replace em dash with colon.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Delete or replace key after successful origin write"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash separators in invalidation bullets violate no-long-dashes.",
+          "reader_benefit": "Rule-compliant punctuation with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "- **TTL only** — derive",
+          "after": "- **TTL only**: derive",
+          "reason": "Replace em dash with colon.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "TTL derives from allowed staleness"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash separators in invalidation bullets violate no-long-dashes.",
+          "reader_benefit": "Rule-compliant punctuation with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "- **Event-driven** — an outbox",
+          "after": "- **Event-driven**: an outbox",
+          "reason": "Replace em dash with colon.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Outbox or CDC publishes invalidation to every cache owner"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash separators in invalidation bullets violate no-long-dashes.",
+          "reader_benefit": "Rule-compliant punctuation with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "- **Versioned keys** — the key",
+          "after": "- **Versioned keys**: the key",
+          "reason": "Replace em dash with colon.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Key carries a version token so old entries expire"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash separators in invalidation bullets violate no-long-dashes.",
+          "reader_benefit": "Rule-compliant punctuation with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "- **Staleness budget** — the",
+          "after": "- **Staleness budget**: the",
+          "reason": "Replace em dash with colon.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Maximum tolerable age per data type"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash separators in staleness bullets violate no-long-dashes.",
+          "reader_benefit": "Rule-compliant punctuation with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "- **Eventual vs strong consistency** — TTL-only",
+          "after": "- **Eventual vs strong consistency**: TTL-only",
+          "reason": "Replace em dash with colon.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "TTL-only is eventual consistency"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash separators in staleness bullets violate no-long-dashes.",
+          "reader_benefit": "Rule-compliant punctuation with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "- **Read-your-writes** — for",
+          "after": "- **Read-your-writes**: for",
+          "reason": "Replace em dash with colon.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Writer reads fresh data after writing"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash separators in staleness bullets violate no-long-dashes.",
+          "reader_benefit": "Rule-compliant punctuation with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "- **Stale-while-revalidate** — serve",
+          "after": "- **Stale-while-revalidate**: serve",
+          "reason": "Replace em dash with colon.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Serve stale data while refreshing in background"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash separators in staleness bullets violate no-long-dashes.",
+          "reader_benefit": "Rule-compliant punctuation with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "generic cache service — dual TTL",
+          "after": "generic cache service: dual TTL",
+          "reason": "Replace em dash with colon.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Sketch uses dual TTL and one refresh owner per key"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash violates no-long-dashes.",
+          "reader_benefit": "Rule-compliant punctuation with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "expected_hash": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04",
+          "before": "L1 bounded by process; optional L2 by cluster",
+          "after": "L1 bounded by process, optional L2 by cluster",
+          "reason": "Remove semicolon per no-semicolons rule.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "HybridCache L1 bounded by process, optional L2 by cluster"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Table cell joins clauses with a semicolon, violating no-semicolons.",
+          "reader_benefit": "Rule-compliant punctuation with unchanged meaning."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Data Persistence/Caching.md",
-          "outcome": "keep",
-          "reason": "I read the whole note against its stated mechanisms and found no verified factual or editorial defect that justifies an edit. The opening defines hit, miss and the L1/L2 trade-offs. The sections that follow cover measurement layers, cache versus log or index, the five patterns with failure and retry boundaries, invalidation choices, stale-while-revalidate with a coherent single-process coalescing sketch, and stampede and penetration modes. Redis and Memcached are compared on eviction, persistence and coordination. The Redis system-of-record caveats are accurate: RDB loses writes since the last snapshot, AOF durability depends on appendfsync, replication is asynchronous, WAIT narrows but does not remove the loss window, and Pub/Sub has no replay. The HybridCache claims (.NET 9+, per-process stampede protection, L1 plus optional L2) are consistent with Microsoft documentation. The IMemoryCache SizeLimit and sizing requirement is correct. Code fences all have language identifiers, and the note has no cards and no known violations. The prose avoids long dashes, except one em dash in the cache-versus-log paragraph. Replacing it would be cosmetic churn against an otherwise sound note, so I left it unchanged. I made no change because none would add substantive learning value."
+          "outcome": "changed",
+          "reason": "Technical content was audited and found sound (HybridCache, Redis durability, eviction claims). The remaining defects were stored-rule departures: em dashes in the cache-versus-log sentence, invalidation and staleness bullets, and one sketch intro, plus a semicolon in the Tradeoffs table. Replacing them with colons and a comma makes the prose rule-compliant without changing meaning."
         }
       ],
       "feedback": []
@@ -68494,8 +68671,10 @@
       "Vault/Home/Data Persistence/Caching.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-01T02:48:54.794897Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-01T02:51:00.004704Z",
+    "review_repair_key": "37fdbbaebb2117afc679bdebd442ef1df08a788fb7981a1aa0c215454cc4c866",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The note is technically sound, but it repeatedly violates the stored note-polish rules \"no-long-dashes\" and \"no-semicolons\". The author's keep acknowledges only one em dash, and the whole-note audit finds several more. The keep disposition leaves a concrete, fixable defect unresolved.",
       "notes": [
@@ -68566,68 +68745,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The note is technically sound, but it repeatedly violates the stored note-polish rules \"no-long-dashes\" and \"no-semicolons\". The author's keep acknowledges only one em dash, and the whole-note audit finds several more. The keep disposition leaves a concrete, fixable defect unresolved.",
-      "notes": [
-        {
-          "path": "Vault/Home/Data Persistence/Caching.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The technical content is accurate, well ordered and detailed. However, the prose uses em dashes in the cache-versus-log paragraph and in the invalidation and correctness bullet lists, and one table cell joins clauses with a semicolon. Both break stored note-polish rules. The keep reason claims only a single em dash, so the audit is incomplete and the target remains unresolved.",
-          "page_type": "Concept: Data Persistence note with no Qard cards. The note-polish general rules apply, and the typed frontmatter is intact.",
-          "current_text_evidence": [
-            {
-              "quote": "so losing it should cost latency and origin load—not correctness or permanent data",
-              "line_start": 37,
-              "reason": "This em dash violates the no-long-dashes rule. The author's keep reason noticed it and left it in place."
-            },
-            {
-              "quote": "**Explicit delete on write** — after a successful origin write",
-              "line_start": 124,
-              "reason": "The bullet lists in Invalidation Strategies and Correctness and Staleness use an em dash after each bold term. The keep reason does not mention these."
-            },
-            {
-              "quote": "L1 bounded by process; optional L2 by cluster",
-              "line_start": 265,
-              "reason": "The Tradeoffs table cell joins two clauses with a semicolon, which violates the no-semicolons rule. The line number is approximate."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the note is one coherent caching topic. Redis and EVCache are supporting comparisons that depend on the cache-versus-system-of-record boundary.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance",
-              "location": "Lines 38 and 125, plus the Correctness and Staleness bullet list",
-              "evidence": "The note uses an em dash in \"latency and origin load—not correctness\" and as the separator in the bullets \"**Explicit delete on write** —\", \"**TTL only** —\", \"**Event-driven** —\", \"**Versioned keys** —\" and \"**Staleness budget** —\". The note-polish rule no-long-dashes forbids em and en dashes in authored prose.",
-              "effect": "These are departures from the stored writing rules in the note's own prose. The author recognised one of them and kept it anyway, so a concrete native rule violation remains.",
-              "fix": "Replace each dash with a colon, period or comma, for example \"**TTL only**: derive the TTL from the allowed staleness.\" Also change the paragraph to \"origin load, not correctness or permanent data\"."
-            },
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance",
-              "location": "Tradeoffs table, Capacity row",
-              "evidence": "The cell reads \"L1 bounded by process; optional L2 by cluster\". The note-polish rule no-semicolons forbids joining clauses with a semicolon.",
-              "effect": "This is another untouched departure from the stored rules, and it is a small, clearly fixable one.",
-              "fix": "Rewrite the cell as \"L1 bounded by process, optional L2 by cluster\" or split it into two sentences."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "37fdbbaebb2117afc679bdebd442ef1df08a788fb7981a1aa0c215454cc4c866",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
