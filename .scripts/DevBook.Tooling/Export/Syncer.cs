@@ -497,7 +497,9 @@ public static class Syncer
     public static async Task ExportAsync(SyncerContext context, bool prepareLocalDates = false,
         CancellationToken cancellationToken = default, bool allowMissingPublicationDates = false)
     {
+        long mark = Stopwatch.GetTimestamp();
         (JsonObject settings, JsonObject identity) = await ConfigureAsync(context, cancellationToken);
+        Mark("configure", mark);
         if (settings.Bool("useDatacore") && !identity.Bool("datacoreReady"))
         {
             throw new SyncException("Datacore is not initialized. Wait for indexing to finish before committing.");
@@ -544,13 +546,17 @@ public static class Syncer
     {
         GuardSource(context);
         Log(context, "Verified local export destination and settings; starting publication.");
+        long mark = Stopwatch.GetTimestamp();
         await WaitForIndexesAsync(context, before, cancellationToken);
+        mark = Mark("index-wait", mark);
         await CliAsync(context, ["quartz-syncer:cache", "action=tree-refresh", "format=json"], cancellationToken: cancellationToken);
+        mark = Mark("tree-refresh", mark);
         bool refreshAssets = StagedSource(context).Any(path => path.StartsWith("Vault/Assets/", StringComparison.Ordinal)
             || !path.EndsWith(".md", StringComparison.OrdinalIgnoreCase));
         JsonObject result = refreshAssets
             ? await CliAsync(context, ["eval", "code=" + SyncerProbes.FullPublish], cancellationToken: cancellationToken, probeLabel: "full-publish")
             : await CliAsync(context, ["quartz-syncer:publish", "format=json"], cancellationToken: cancellationToken);
+        mark = Mark(refreshAssets ? "publish-full" : "publish-changed", mark);
         if ((result["failures"] is not null && (result["failures"] is not JsonArray failures || failures.Count != 0)) || (result["skipped"] is not null && (result["skipped"] is not JsonValue skipped || !skipped.TryGetValue(out int skippedCount) || skippedCount != 0)))
         {
             throw new SyncException("Syncer publication skipped or failed notes; " + FailureDetails(result));
@@ -560,8 +566,11 @@ public static class Syncer
             throw new SyncException("Vault source changed during export; refusing deletion. Stage the changes and retry.");
         }
         await WaitForIndexesAsync(context, before, cancellationToken);
+        mark = Mark("index-wait-after-publish", mark);
         await CliAsync(context, ["quartz-syncer:delete", "force", "format=json"], cancellationToken: cancellationToken);
+        mark = Mark("delete", mark);
         JsonObject cleanup = await CliAsync(context, ["eval", "code=" + SyncerProbes.CompiledMediaCleanup], cancellationToken: cancellationToken, probeLabel: "compiled-media-cleanup");
+        mark = Mark("media-cleanup", mark);
         if (cleanup.Str("outcome") == "unchanged-or-withheld")
         {
             Log(context, "Native media cleanup: no changes or cleanup withheld by native safeguard.");
@@ -597,7 +606,14 @@ public static class Syncer
         {
             throw new SyncException("Vault source changed during export. Review and stage the changes, then retry.");
         }
+        Mark("verify-output", mark);
         GuardSource(context);
+    }
+
+    public static long Mark(string phase, long started)
+    {
+        Console.Error.WriteLine($"[export] {phase} {Stopwatch.GetElapsedTime(started).TotalSeconds.ToString("F1", CultureInfo.InvariantCulture)}s");
+        return Stopwatch.GetTimestamp();
     }
 
     public static void Log(SyncerContext context, string message)

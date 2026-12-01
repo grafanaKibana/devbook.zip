@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using DevBook.Tooling.Improvement;
@@ -59,12 +60,16 @@ public static class SiteCommand
                 string index = Path.GetFullPath(Git.Text(root, "rev-parse", "--git-path", "index"), root);
                 byte[] originalIndex = await File.ReadAllBytesAsync(index);
                 using var owned = new OwnedExportCheckout("devbook-site-export-");
+                long mark = Stopwatch.GetTimestamp();
                 Git.Run(root, "clone", "--no-hardlinks", "--quiet", root, owned.Root);
                 Git.Run(owned.Root, "checkout", "--quiet", "--detach", head);
+                mark = Syncer.Mark("clone", mark);
                 if (renderCheckout is null) await Desktop.ExportCheckoutAsync(owned.Root, head, values["--app-bundle"], timeoutSeconds);
                 else await renderCheckout(owned.Root, head, values["--app-bundle"]);
+                mark = Syncer.Mark("desktop-export-total", mark);
                 JsonObject bundle = Bundle.FromCheckout(owned.Root, 0, "", head);
                 Bundle.ValidateInputs(bundle, inputs);
+                Syncer.Mark("bundle", mark);
                 SiteArtifact.AssertWorkingInputs(root, inputs);
                 if (Git.Text(root, "rev-parse", "HEAD") != head || !File.ReadAllBytes(index).AsSpan().SequenceEqual(originalIndex))
                     throw new UnsafeInput("Source checkout or index changed during immutable export; current edits were preserved.");

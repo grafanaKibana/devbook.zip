@@ -209,9 +209,7 @@ jobs:
           retention-days: 7
 
   native:
-    needs: [validate]
     if: >-
-      needs.validate.result == 'success' &&
       (github.ref == 'refs/heads/stage' || github.ref == 'refs/heads/main') && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy'))
     uses: ./.github/workflows/site-check.yml
     with:
@@ -219,7 +217,7 @@ jobs:
       build-site: false
 
   package:
-    needs: native
+    needs: [native, validate]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -97,16 +98,16 @@ public static class Desktop
         return result;
     }
 
-    private static Dictionary<string, DateTimeOffset> BaselineDates(string root, string relative)
+    private static (string Revision, Dictionary<string, DateTimeOffset> Dates) BaselineDates(string root, string relative)
     {
         string revision = Git.Text(root, "log", "-1", "--format=%H", "--diff-filter=AM", "--", relative);
-        if (revision.Length == 0) return [];
+        if (revision.Length == 0) return (revision, []);
         string text = Encoding.UTF8.GetString(Git.Run(root, "show", revision + ":" + relative));
         Match frontmatter = Regex.Match(text, @"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\z)", RegexOptions.Singleline);
         var result = new Dictionary<string, DateTimeOffset>(StringComparer.Ordinal);
         if (!frontmatter.Success)
         {
-            return result;
+            return (revision, result);
         }
         foreach (Match match in Regex.Matches(frontmatter.Groups[1].Value, @"(?m)^(created|modified):[ \t]*(.+?)\s*$"))
         {
@@ -115,10 +116,10 @@ public static class Desktop
                 throw new InvalidDataException("Duplicate generated timestamp.");
             }
         }
-        return result;
+        return (revision, result);
     }
 
-    private static (string Sha, DateTimeOffset Timestamp) Commit(string root, string path, bool first = false)
+    private static (string Sha, DateTimeOffset Modified, DateTimeOffset Created) History(string root, string path)
     {
         string[] rows = Git.Text(root, "log", "--format=%H %ct", "--follow", "--", path)
             .Split('\n', StringSplitOptions.RemoveEmptyEntries);
@@ -126,8 +127,9 @@ public static class Desktop
         {
             throw new InvalidDataException($"Tracked export source has no Git history: {path}");
         }
-        string[] values = rows[first ? ^1 : 0].Split(' ');
-        return (values[0], DateTimeOffset.FromUnixTimeSeconds(long.Parse(values[1], CultureInfo.InvariantCulture)));
+        string[] newest = rows[0].Split(' ');
+        return (newest[0], Timestamp(newest[1]), Timestamp(rows[^1].Split(' ')[1]));
+        static DateTimeOffset Timestamp(string seconds) => DateTimeOffset.FromUnixTimeSeconds(long.Parse(seconds, CultureInfo.InvariantCulture));
     }
 
     public static void SetFileTimes(string path, DateTimeOffset created, DateTimeOffset modified)
@@ -152,35 +154,39 @@ public static class Desktop
 
     public static void MaterializeTimestamps(string root)
     {
-        foreach (string name in SourceHashes(root).Keys)
+        try
         {
-            (string sha, DateTimeOffset modified) = Commit(root, name);
-            DateTimeOffset created = Commit(root, name, first: true).Timestamp;
-            if (name.StartsWith("Vault/Home/", StringComparison.Ordinal) && name.EndsWith(".md", StringComparison.Ordinal))
+            Parallel.ForEach(SourceHashes(root).Keys, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
+                name => MaterializeTimestamp(root, name));
+        }
+        catch (AggregateException error)
+        {
+            ExceptionDispatchInfo.Capture(error.InnerExceptions[0]).Throw();
+        }
+    }
+
+    private static void MaterializeTimestamp(string root, string name)
+    {
+        (string sha, DateTimeOffset modified, DateTimeOffset created) = History(root, name);
+        if (name.StartsWith("Vault/Home/", StringComparison.Ordinal) && name.EndsWith(".md", StringComparison.Ordinal))
+        {
+            (string history, Dictionary<string, DateTimeOffset> dates) = BaselineDates(root, "Web/content/" + name["Vault/Home/".Length..]);
+            created = dates.GetValueOrDefault("created", created);
+            if (dates.TryGetValue("modified", out DateTimeOffset oldModified))
             {
-                string outputName = "Web/content/" + name["Vault/Home/".Length..];
-                Dictionary<string, DateTimeOffset> dates = BaselineDates(root, outputName);
-                created = dates.GetValueOrDefault("created", created);
-                if (dates.TryGetValue("modified", out DateTimeOffset oldModified))
+                ProcessResult relation = new SystemProcessRunner().RunAsync(new ProcessRequest("git",
+                    ["merge-base", "--is-ancestor", sha, history], root)).GetAwaiter().GetResult();
+                if (relation.ExitCode is not 0 and not 1)
                 {
-                    string history = Git.Text(root, "log", "-1", "--format=%H", "--diff-filter=AM", "--", outputName);
-                    if (history.Length != 0)
-                    {
-                        ProcessResult relation = new SystemProcessRunner().RunAsync(new ProcessRequest("git",
-                            ["merge-base", "--is-ancestor", sha, history], root)).GetAwaiter().GetResult();
-                        if (relation.ExitCode is not 0 and not 1)
-                        {
-                            throw new InvalidDataException("Cannot establish source/export timestamp ancestry.");
-                        }
-                        if (relation.ExitCode == 0)
-                        {
-                            modified = oldModified;
-                        }
-                    }
+                    throw new InvalidDataException("Cannot establish source/export timestamp ancestry.");
+                }
+                if (relation.ExitCode == 0)
+                {
+                    modified = oldModified;
                 }
             }
-            SetFileTimes(Path.Combine(root, name), created, modified);
         }
+        SetFileTimes(Path.Combine(root, name), created, modified);
     }
 
     public static void PrepareSettings(string original, string destination, string? root = null)
@@ -295,7 +301,9 @@ public static class Desktop
             try
             {
                 PrepareSettings(backup, settings, root);
+                long mark = Stopwatch.GetTimestamp();
                 await session.StartAsync(cancellationToken);
+                Syncer.Mark("obsidian-start", mark);
                 var scoped = new SyncerContext(root, session.CommandAsync, gitEnvironment, context.Remaining);
                 using FileStream exportLock = Syncer.AcquireLock(scoped);
                 await Syncer.ExportAsync(scoped, cancellationToken: cancellationToken, allowMissingPublicationDates: localSnapshot);
@@ -309,7 +317,9 @@ public static class Desktop
             {
                 try
                 {
+                    long mark = Stopwatch.GetTimestamp();
                     await session.CloseAsync();
+                    Syncer.Mark("obsidian-close", mark);
                 }
                 catch (Exception error) when (error is IOException or InvalidOperationException or TimeoutException or OperationCanceledException)
                 {
