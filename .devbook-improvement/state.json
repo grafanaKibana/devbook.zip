@@ -24997,9 +24997,9 @@
     "version": 1,
     "id": "d1e21fbc14e24084b26a4077acb025cf",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "validation_reserved",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 791.3636977000002,
+    "elapsed_seconds": 797.2604650000003,
     "calls_reserved": 13,
     "responses_received": 13,
     "attempted_paths": [
@@ -27457,7 +27457,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:53:14.057183Z",
+    "checkpoint_at": "2026-12-01T02:53:19.953949Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -27482,7 +27482,7 @@
       "pr": null
     },
     "base_sha": "db6a4f95bc11319f66c251ffa250188d6fc0893d",
-    "reservation_deadline": "2026-12-01T03:07:47.600213Z",
+    "reservation_deadline": "2026-12-01T03:10:02.693483Z",
     "last_request": {
       "topic": "data-persistence-4ea34db4",
       "generation": 2,
