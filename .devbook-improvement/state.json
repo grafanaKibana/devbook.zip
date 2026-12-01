@@ -24997,9 +24997,9 @@
     "version": 1,
     "id": "d1e21fbc14e24084b26a4077acb025cf",
     "status": "active",
-    "phase": "validation_reserved",
+    "phase": "validation_completed",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 797.2604650000003,
+    "elapsed_seconds": 818.4225270000003,
     "calls_reserved": 13,
     "responses_received": 13,
     "attempted_paths": [
@@ -27457,7 +27457,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:53:19.953949Z",
+    "checkpoint_at": "2026-12-01T02:53:41.116013Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
