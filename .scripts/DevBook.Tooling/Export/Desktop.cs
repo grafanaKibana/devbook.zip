@@ -295,7 +295,9 @@ public static class Desktop
             try
             {
                 PrepareSettings(backup, settings, root);
+                long mark = Stopwatch.GetTimestamp();
                 await session.StartAsync(cancellationToken);
+                Syncer.Mark("obsidian-start", mark);
                 var scoped = new SyncerContext(root, session.CommandAsync, gitEnvironment, context.Remaining);
                 using FileStream exportLock = Syncer.AcquireLock(scoped);
                 await Syncer.ExportAsync(scoped, cancellationToken: cancellationToken, allowMissingPublicationDates: localSnapshot);
@@ -309,7 +311,9 @@ public static class Desktop
             {
                 try
                 {
+                    long mark = Stopwatch.GetTimestamp();
                     await session.CloseAsync();
+                    Syncer.Mark("obsidian-close", mark);
                 }
                 catch (Exception error) when (error is IOException or InvalidOperationException or TimeoutException or OperationCanceledException)
                 {

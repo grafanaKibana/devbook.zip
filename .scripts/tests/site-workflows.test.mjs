@@ -203,8 +203,10 @@ test("unified delivery admits only protected pushes and explicit deploy dispatch
   assert.deepEqual(ci.on.workflow_dispatch.inputs.mode.options, ["validate", "deploy"])
   assert.equal(ci.on.workflow_dispatch.inputs.mode.default, "validate")
   assert.deepEqual(Object.keys(workflow("site-check").on), ["workflow_call"])
-  assert.deepEqual(ci.jobs.native.needs, ["validate"])
-  assert.deepEqual(ci.jobs.package.needs, "native")
+  assert.equal(ci.jobs.native.needs, undefined)
+  assert.deepEqual(ci.jobs.package.needs, ["native", "validate"])
+  assert.equal(ci.jobs.package.if, undefined)
+  assert.equal(ci.jobs.deploy.if, undefined)
   assert.deepEqual(ci.jobs.deploy.needs, ["native", "package"])
   assert.deepEqual(ci.jobs.release.needs, ["deploy"])
   assert.deepEqual(ci.jobs.release.permissions, { contents: "write" })
@@ -213,14 +215,12 @@ test("unified delivery admits only protected pushes and explicit deploy dispatch
     for (const kind of ["push", "pull_request", "issue_comment", "workflow_dispatch"]) {
       for (const mode of [undefined, "validate", "deploy"]) {
         const github = event(kind, ref)
-        const context = { github, inputs: { mode }, needs: { validate: { result: "success" }, deploy: { result: "success" } }, format: (pattern, ...values) => pattern.replace(/\{(\d+)\}/g, (_, i) => values[i]) }
+        const context = { github, inputs: { mode }, needs: { deploy: { result: "success" } }, format: (pattern, ...values) => pattern.replace(/\{(\d+)\}/g, (_, i) => values[i]) }
         const eligible = ref !== "refs/heads/feature/test" && (kind === "push" || (kind === "workflow_dispatch" && mode === "deploy"))
         assert.equal(Boolean(evaluate(ci.jobs.native.if, context)), eligible, `${kind}/${ref}/${mode}`)
         assert.equal(evaluate(ci.concurrency.group, context), eligible ? `site-deploy-${ref}` : "ci-17-2")
         assert.equal(Boolean(evaluate(ci.jobs.release.if, context)), kind === "push" && ref === "refs/heads/main")
         for (const result of ["failure", "cancelled", "skipped"]) {
-          context.needs.validate.result = result
-          assert.equal(Boolean(evaluate(ci.jobs.native.if, context)), false)
           context.needs.deploy.result = result
           assert.equal(Boolean(evaluate(ci.jobs.release.if, context)), false)
         }
