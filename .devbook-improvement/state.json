@@ -24997,11 +24997,11 @@
     "version": 1,
     "id": "d1e21fbc14e24084b26a4077acb025cf",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 665.0054752000001,
+    "elapsed_seconds": 687.4074764000001,
     "calls_reserved": 11,
-    "responses_received": 10,
+    "responses_received": 11,
     "attempted_paths": [
       "Vault/Home/Data Persistence/SQL/Replication.md",
       "Vault/Home/Data Persistence/ACID.md"
@@ -27151,7 +27151,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:51:07.698960Z",
+    "checkpoint_at": "2026-12-01T02:51:30.100961Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -68745,6 +68745,113 @@
       ],
       "feedback": []
     },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The eleven edits correctly remove the em dashes and one semicolon. A second semicolon remains in the Tradeoffs table Sharing row and violates the no-semicolons rule, so the audit target is unresolved.",
+      "notes": [
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The technical content is accurate and well ordered. The edits together make the prose compliant with no-long-dashes (the em dash after \"origin load\", the invalidation and staleness bullet separators, and the sketch intro). They also remove the semicolon in the Capacity row. The same Tradeoffs table still has a semicolon in the Sharing row, which the audit missed. That is a concrete stored-rule violation left unfixed.",
+          "page_type": "Concept: Data Persistence note with no Qard cards. The note-polish general rules apply, and the typed frontmatter is intact.",
+          "current_text_evidence": [
+            {
+              "quote": "| Sharing | Per-instance, no sharing across pods | Shared across all instances | Per-instance L1; shared L2 only when configured |",
+              "line_start": 266,
+              "reason": "This cell still joins two clauses with a semicolon, which violates the no-semicolons rule. The line number is approximate."
+            },
+            {
+              "quote": "so losing it should cost latency and origin load, not correctness or permanent data",
+              "line_start": 37,
+              "reason": "The em dash was correctly replaced with a comma."
+            },
+            {
+              "quote": "L1 bounded by process, optional L2 by cluster",
+              "line_start": 265,
+              "reason": "The semicolon in the Capacity row was correctly removed. The adjacent Sharing row was missed."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the note is one coherent caching topic. Redis and EVCache are supporting comparisons that depend on the cache-versus-system-of-record boundary.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance",
+              "location": "Tradeoffs table, Sharing row",
+              "evidence": "\"Per-instance L1; shared L2 only when configured\" joins clauses with a semicolon. The note-polish rule no-semicolons forbids this in authored prose.",
+              "effect": "A concrete native rule violation remains in the same table where the proposal fixed the Capacity row, so the punctuation pass is incomplete.",
+              "fix": "Change the cell to \"Per-instance L1, shared L2 only when configured\"."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "identity_safety": "NOT APPLICABLE",
+            "question_quality": "NOT APPLICABLE",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash is replaced with a comma. Meaning is unchanged and the no-long-dashes rule is satisfied."
+        },
+        {
+          "edit_index": 1,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash separator becomes a colon. Meaning is unchanged."
+        },
+        {
+          "edit_index": 2,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash separator becomes a colon. Meaning is unchanged."
+        },
+        {
+          "edit_index": 3,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash separator becomes a colon. Meaning is unchanged."
+        },
+        {
+          "edit_index": 4,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash separator becomes a colon. Meaning is unchanged."
+        },
+        {
+          "edit_index": 5,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash separator becomes a colon. Meaning is unchanged."
+        },
+        {
+          "edit_index": 6,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash separator becomes a colon. Meaning is unchanged."
+        },
+        {
+          "edit_index": 7,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash separator becomes a colon. Meaning is unchanged."
+        },
+        {
+          "edit_index": 8,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash separator becomes a colon. Meaning is unchanged."
+        },
+        {
+          "edit_index": 9,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash in the sketch intro becomes a colon. Meaning is unchanged."
+        },
+        {
+          "edit_index": 10,
+          "verdict": "WORTHWHILE",
+          "reason": "The semicolon in the Capacity row becomes a comma. This is correct but incomplete, because the Sharing row still has a semicolon."
+        }
+      ]
+    }
   }
 }
