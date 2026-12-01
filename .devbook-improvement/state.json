@@ -25108,7 +25108,7 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 1180.7311099,
+    "elapsed_seconds": 1187.4584782000002,
     "calls_reserved": 19,
     "responses_received": 19,
     "attempted_paths": [
@@ -30084,7 +30084,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:59:43.424599Z",
+    "checkpoint_at": "2026-12-01T02:59:50.151968Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
