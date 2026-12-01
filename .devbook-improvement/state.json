@@ -9142,56 +9142,56 @@
       }
     },
     "Vault/Home/Data Persistence/Erasure Coding.md": {
-      "content_hash": "cc2d86e55ae1aa72b084cc6eebf939745a389da65900e744089129864066cedf",
-      "rules_hash": "b630341d2ee4eb309ccd408e54f17f196c3f4a8ee3828f3ca777904953e45d42",
+      "content_hash": "4eba48bbf40c91724a64576bc1e7590f1946372ae855386f8a4707ac2f6bb81c",
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
       "outcome": "keep",
       "repair_input_hash": "",
       "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "review_process": "focused-whole-note-v1",
       "violation_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "keep_review": {
-        "content_hash": "cc2d86e55ae1aa72b084cc6eebf939745a389da65900e744089129864066cedf",
-        "rules_hash": "b630341d2ee4eb309ccd408e54f17f196c3f4a8ee3828f3ca777904953e45d42",
+        "content_hash": "4eba48bbf40c91724a64576bc1e7590f1946372ae855386f8a4707ac2f6bb81c",
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
         "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
         "review": {
           "path": "Vault/Home/Data Persistence/Erasure Coding.md",
           "verdict": "CLEAN",
-          "summary": "The note is accurate, ordered from definition to write path to cost to comparison, and keeps the conditions that matter (MDS qualification, failure-domain placement, correlated failures). Nothing needs changing.",
-          "page_type": "Concept — no Questions section; one real References bullet; no fenced code; frontmatter is typed and valid.",
+          "summary": "The whole note is accurate and ordered from definition to worked example, write and repair path, small-write cost, and a comparison table with stated conditions. The 4+2 arithmetic, MDS caveat, failure-domain placement, repair cost and Ceph references are correct, so keeping it unchanged is justified.",
+          "page_type": "Concept: Data Persistence note. No Qard cards, so card rules do not apply. Optional References section holds one relevant primary source.",
           "current_text_evidence": [
             {
-              "quote": "With a maximum-distance-separable code such as Reed-Solomon, any `k` surviving shards can reconstruct the object.",
-              "line_start": 14,
-              "reason": "States the MDS condition precisely and qualifies tolerance of m losses by independence and correct placement. This is factually correct."
-            },
-            {
               "quote": "The six shards consume 1.5 GiB, an overhead factor of `(4 + 2) / 4 = 1.5`.",
-              "line_start": 16,
-              "reason": "The arithmetic is correct: 4 x 256 MiB data shards plus 2 coding shards gives 1.5 GiB, against 3 GiB for three copies."
+              "line_start": 15,
+              "reason": "The arithmetic is correct: 1 GiB split into four 256 MiB shards plus two parity shards of the same size gives 1.5 GiB, against 3 GiB for three copies."
             },
             {
               "quote": "Six shards on six disks in one server still share one server failure.",
-              "line_start": 29,
-              "reason": "Explains that fault tolerance comes from placement, and ties it to Ceph's crush-failure-domain."
+              "line_start": 28,
+              "reason": "This ties fault tolerance to failure-domain placement rather than to the m value alone, and it names Ceph's crush-failure-domain."
+            },
+            {
+              "quote": "If a third independent shard disappears before repair completes, fewer than `k` shards remain and the object is lost.",
+              "line_start": 30,
+              "reason": "The worked repair example is consistent with the MDS property stated in the opening, and the limit on the decision is explicit."
             },
             {
               "quote": "Restoring one missing 256 MiB shard can mean reading four surviving 256 MiB shards, decoding 1 GiB, then writing the replacement.",
-              "line_start": 33,
-              "reason": "Makes repair read amplification concrete and correct for 4+2."
+              "line_start": 32,
+              "reason": "It makes repair cost concrete (reads, decode, write) and explains why the nominal m is not enough without repair bandwidth."
             },
             {
-              "quote": "Depending on the engine, changing a few kilobytes may trigger a read-modify-write cycle across several shards.",
-              "line_start": 37,
-              "reason": "Correctly explains the small-write penalty and hedges by engine, without overclaiming."
+              "quote": "Current Ceph releases also offer erasure-coding optimizations for supported profiles, but profile choice and small-I/O behavior still need measurement.",
+              "line_start": 36,
+              "reason": "The small-write explanation is correct and the version-specific caveat is hedged properly."
             },
             {
               "quote": "Neither policy supplies a durability number by itself.",
-              "line_start": 52,
-              "reason": "Closes with the correlated-failure and backup caveats that affect engineering decisions. The comparison table has no repetition problem."
+              "line_start": 51,
+              "reason": "The closing names correlated failures, latent corruption, repair time and backups, which preserves the important boundary of the comparison."
             }
           ],
           "target_resolution": "JUSTIFIED UNCHANGED",
-          "split_suggestion": "No split: the note covers one coherent topic. Layout, write and repair path, small-write cost and the replication comparison depend on each other and are short enough to stay together.",
+          "split_suggestion": "No split: the topic is one coherent mechanism, with sizing, write and repair path, small-write cost and comparison against replication, and it is not independently useful in parts.",
           "findings": [],
           "source_checks": [],
           "rejection_equivalence": [],
@@ -9244,6 +9244,62 @@
             ],
             "target_resolution": "JUSTIFIED UNCHANGED",
             "split_suggestion": "No split: the note is one coherent topic. The layout, repair cost, small writes and replication comparison depend on one another.",
+            "findings": [],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "NOT APPLICABLE",
+              "identity_safety": "NOT APPLICABLE",
+              "rules_compliance": "PASS"
+            }
+          },
+          "review_process": "focused-whole-note-v1"
+        },
+        "58e4469e144e9c3e26fb31c2d951c9ce2eae8b6f50c5f2765b48711ada9ee48e": {
+          "content_hash": "cc2d86e55ae1aa72b084cc6eebf939745a389da65900e744089129864066cedf",
+          "rules_hash": "b630341d2ee4eb309ccd408e54f17f196c3f4a8ee3828f3ca777904953e45d42",
+          "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+          "review": {
+            "path": "Vault/Home/Data Persistence/Erasure Coding.md",
+            "verdict": "CLEAN",
+            "summary": "The note is accurate, ordered from definition to write path to cost to comparison, and keeps the conditions that matter (MDS qualification, failure-domain placement, correlated failures). Nothing needs changing.",
+            "page_type": "Concept — no Questions section; one real References bullet; no fenced code; frontmatter is typed and valid.",
+            "current_text_evidence": [
+              {
+                "quote": "With a maximum-distance-separable code such as Reed-Solomon, any `k` surviving shards can reconstruct the object.",
+                "line_start": 14,
+                "reason": "States the MDS condition precisely and qualifies tolerance of m losses by independence and correct placement. This is factually correct."
+              },
+              {
+                "quote": "The six shards consume 1.5 GiB, an overhead factor of `(4 + 2) / 4 = 1.5`.",
+                "line_start": 16,
+                "reason": "The arithmetic is correct: 4 x 256 MiB data shards plus 2 coding shards gives 1.5 GiB, against 3 GiB for three copies."
+              },
+              {
+                "quote": "Six shards on six disks in one server still share one server failure.",
+                "line_start": 29,
+                "reason": "Explains that fault tolerance comes from placement, and ties it to Ceph's crush-failure-domain."
+              },
+              {
+                "quote": "Restoring one missing 256 MiB shard can mean reading four surviving 256 MiB shards, decoding 1 GiB, then writing the replacement.",
+                "line_start": 33,
+                "reason": "Makes repair read amplification concrete and correct for 4+2."
+              },
+              {
+                "quote": "Depending on the engine, changing a few kilobytes may trigger a read-modify-write cycle across several shards.",
+                "line_start": 37,
+                "reason": "Correctly explains the small-write penalty and hedges by engine, without overclaiming."
+              },
+              {
+                "quote": "Neither policy supplies a durability number by itself.",
+                "line_start": 52,
+                "reason": "Closes with the correlated-failure and backup caveats that affect engineering decisions. The comparison table has no repetition problem."
+              }
+            ],
+            "target_resolution": "JUSTIFIED UNCHANGED",
+            "split_suggestion": "No split: the note covers one coherent topic. Layout, write and repair path, small-write cost and the replication comparison depend on each other and are short enough to stay together.",
             "findings": [],
             "source_checks": [],
             "rejection_equivalence": [],
@@ -25052,7 +25108,7 @@
     "status": "active",
     "phase": "review_completed",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 1018.2299126000001,
+    "elapsed_seconds": 1023.9432490000002,
     "calls_reserved": 17,
     "responses_received": 17,
     "attempted_paths": [
@@ -28422,7 +28478,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:57:00.923400Z",
+    "checkpoint_at": "2026-12-01T02:57:06.636736Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -69600,110 +69656,5 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {},
-  "pending_author_proposal": {
-    "workload_id": "d1e21fbc14e24084b26a4077acb025cf",
-    "topic_id": "data-persistence-4ea34db4",
-    "batch": {
-      "topic": "Data Persistence",
-      "topic_id": "data-persistence-4ea34db4",
-      "notes": [
-        {
-          "path": "Vault/Home/Data Persistence/Erasure Coding.md",
-          "content": "---\ntopic: [Data Persistence]\nsubtopic: []\nlevel: [\"3\"]\npriority: Medium\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:57:59.169Z\"\n---\n\nErasure coding turns an object into `k` data shards and `m` coding shards. With a maximum-distance-separable code such as Reed-Solomon, any `k` surviving shards can reconstruct the object. A `(k, m)` layout can therefore lose as many as `m` shards when failures are independent and placement is correct. Other code families may recover from different shard combinations. The design saves capacity on large durable data sets and pays for it during encoding, degraded reads, and repair.\n\nA `4+2` layout for a 1 GiB object produces four 256 MiB data shards and two coding shards of the same size. The six shards consume 1.5 GiB, an overhead factor of `(4 + 2) / 4 = 1.5`. Three-copy replication consumes 3 GiB. The capacity saving moves cost into the write and recovery paths.\n\n![[Data Persistence/Data Persistence-Erasure Coding-18120000.png|theme-aware]]\n\n# Write and Reconstruction Path\n\nA full-object write crosses four boundaries:\n\n1. Split the object into `k` equal data shards.\n2. Calculate `m` independent coding shards with an erasure-code implementation such as Reed-Solomon.\n3. Place all `k+m` shards in distinct failure domains.\n4. Acknowledge the write only after the configured durability condition is met.\n\nPlacement supplies the fault tolerance. Six shards on six disks in one server still share one server failure. A `4+2` policy intended to tolerate two rack failures needs six suitable rack failure domains, with one shard placed in each. Ceph expresses that boundary through `crush-failure-domain`.\n\nSuppose disks holding `d3` and `d4` fail in the `4+2` example. A reader can fetch `d1`, `d2`, `p1`, and `p2`, decode the missing values, and return the object. Repair then writes replacement `d3` and `d4` shards elsewhere. If a third independent shard disappears before repair completes, fewer than `k` shards remain and the object is lost.\n\nReconstruction consumes network bandwidth and healthy-disk I/O. Restoring one missing 256 MiB shard can mean reading four surviving 256 MiB shards, decoding 1 GiB, then writing the replacement. During a large failure, repair competes with foreground traffic. The nominal `m` value says little without repair bandwidth and the time spent degraded.\n\n# Small Writes and Rebuild Cost\n\nA small in-place update is awkward because each coding shard covers a stripe rather than one independent field. Depending on the engine, changing a few kilobytes may trigger a read-modify-write cycle across several shards. Full-stripe writes avoid part of that amplification. Current Ceph releases also offer erasure-coding optimizations for supported profiles, but profile choice and small-I/O behavior still need measurement.\n\nLarge immutable objects, backups, and colder media fit this trade. Metadata, indexes, journals, and latency-sensitive random writes often remain replicated even when the bulk payload uses erasure coding.\n\n# Erasure Coding versus Replication\n\n| Concern | `4+2` erasure coding | Three-copy replication |\n| --- | --- | --- |\n| Storage for 1 GiB logical data | 1.5 GiB | 3 GiB |\n| Concurrent shard/copy losses tolerated | Any two of six shards for this Reed-Solomon `4+2` layout, if failures are independent | Any two copies, if failures are independent |\n| Healthy read | Usually reads data shards. Implementation may reconstruct around slow shards | Reads one complete copy |\n| Write path | Encode and place six shards | Write three complete copies |\n| Degraded read and repair | Read multiple surviving shards and decode | Read one surviving copy and copy it |\n| Best fit | Large objects where capacity cost dominates | Hot or small data where latency and fast repair dominate |\n\nNeither policy supplies a durability number by itself. Correlated rack failures, latent corruption, placement mistakes, repair time, and operational response determine whether the theoretical tolerance holds. Backups still protect against deletion, bad writes, and failures that all replicas or shards faithfully preserve.\n\n# References\n\n- [Ceph erasure-code documentation](https://docs.ceph.com/en/latest/rados/operations/erasure-code/)\n",
-          "hash": "4eba48bbf40c91724a64576bc1e7590f1946372ae855386f8a4707ac2f6bb81c",
-          "topic": "Data Persistence",
-          "violations": [],
-          "needs_fixing_ids": [],
-          "repair_input_hash": "",
-          "selection_reason": "changed"
-        }
-      ],
-      "feedback": [],
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-      "review_process": "focused-whole-note-v1",
-      "pr": null
-    },
-    "proposal": {
-      "version": 1,
-      "edits": [],
-      "dispositions": [
-        {
-          "path": "Vault/Home/Data Persistence/Erasure Coding.md",
-          "outcome": "keep",
-          "reason": "Audited the whole note. The 4+2 arithmetic is correct: 1 GiB gives four 256 MiB data shards plus two coding shards, 1.5 GiB total, overhead (4+2)/4 = 1.5, against 3 GiB for three copies. The MDS claim that any k shards reconstruct the object is correct, and the note correctly limits tolerance to independent failures with proper placement. The repair example is consistent: losing d3 and d4 leaves four shards to decode, and a third loss drops below k. The cost of rebuilding one shard (read four shards, decode 1 GiB, write one) is right. The small-write read-modify-write explanation and the note that Ceph has newer EC optimizations match the Ceph docs. The replication comparison table states its conditions. Placement is tied to failure domains and to Ceph's crush-failure-domain. The prose uses no dashes or semicolons and follows the plain-explanation rules. The example and diagram teach the mechanism, and the single Ceph reference is relevant. The note has no cards and no known violations. No factual or editorial defect justifies an edit."
-        }
-      ],
-      "feedback": []
-    },
-    "source_hashes": {
-      "Vault/Home/Data Persistence/Erasure Coding.md": "4eba48bbf40c91724a64576bc1e7590f1946372ae855386f8a4707ac2f6bb81c"
-    },
-    "feedback_keys": [],
-    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "repair_inputs": {
-      "Vault/Home/Data Persistence/Erasure Coding.md": ""
-    },
-    "prepared_source_version": 1,
-    "prepared_at": "2026-12-01T02:56:33.019958Z",
-    "completed_review": {
-      "verdict": "CLEAN",
-      "notes": [
-        {
-          "path": "Vault/Home/Data Persistence/Erasure Coding.md",
-          "verdict": "CLEAN",
-          "summary": "The whole note is accurate and ordered from definition to worked example, write and repair path, small-write cost, and a comparison table with stated conditions. The 4+2 arithmetic, MDS caveat, failure-domain placement, repair cost and Ceph references are correct, so keeping it unchanged is justified.",
-          "page_type": "Concept: Data Persistence note. No Qard cards, so card rules do not apply. Optional References section holds one relevant primary source.",
-          "current_text_evidence": [
-            {
-              "quote": "The six shards consume 1.5 GiB, an overhead factor of `(4 + 2) / 4 = 1.5`.",
-              "line_start": 15,
-              "reason": "The arithmetic is correct: 1 GiB split into four 256 MiB shards plus two parity shards of the same size gives 1.5 GiB, against 3 GiB for three copies."
-            },
-            {
-              "quote": "Six shards on six disks in one server still share one server failure.",
-              "line_start": 28,
-              "reason": "This ties fault tolerance to failure-domain placement rather than to the m value alone, and it names Ceph's crush-failure-domain."
-            },
-            {
-              "quote": "If a third independent shard disappears before repair completes, fewer than `k` shards remain and the object is lost.",
-              "line_start": 30,
-              "reason": "The worked repair example is consistent with the MDS property stated in the opening, and the limit on the decision is explicit."
-            },
-            {
-              "quote": "Restoring one missing 256 MiB shard can mean reading four surviving 256 MiB shards, decoding 1 GiB, then writing the replacement.",
-              "line_start": 32,
-              "reason": "It makes repair cost concrete (reads, decode, write) and explains why the nominal m is not enough without repair bandwidth."
-            },
-            {
-              "quote": "Current Ceph releases also offer erasure-coding optimizations for supported profiles, but profile choice and small-I/O behavior still need measurement.",
-              "line_start": 36,
-              "reason": "The small-write explanation is correct and the version-specific caveat is hedged properly."
-            },
-            {
-              "quote": "Neither policy supplies a durability number by itself.",
-              "line_start": 51,
-              "reason": "The closing names correlated failures, latent corruption, repair time and backups, which preserves the important boundary of the comparison."
-            }
-          ],
-          "target_resolution": "JUSTIFIED UNCHANGED",
-          "split_suggestion": "No split: the topic is one coherent mechanism, with sizing, write and repair path, small-write cost and comparison against replication, and it is not independently useful in parts.",
-          "findings": [],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "PASS"
-          }
-        }
-      ],
-      "overall_reason": "The single note was independently read in full. Its facts and explanation order hold up, it has no known violations, and it uses no dashes or semicolons. No concrete defect exists, so the keep is justified. The rejected proposals concern other notes and are not equivalent to any change here, since there are no edits.",
-      "change_checks": []
-    }
-  }
+  "parked_author_proposals": {}
 }
