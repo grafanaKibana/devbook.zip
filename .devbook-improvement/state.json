@@ -24997,11 +24997,11 @@
     "version": 1,
     "id": "d1e21fbc14e24084b26a4077acb025cf",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 269.17696550000005,
+    "elapsed_seconds": 310.1929862,
     "calls_reserved": 5,
-    "responses_received": 4,
+    "responses_received": 5,
     "attempted_paths": [
       "Vault/Home/Data Persistence/SQL/Replication.md"
     ],
@@ -25020,7 +25020,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:44:31.870449Z",
+    "checkpoint_at": "2026-12-01T02:45:12.886469Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -64881,6 +64881,75 @@
       "Vault/Home/Data Persistence/ACID.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-01T02:44:26.375542Z"
+    "prepared_at": "2026-12-01T02:44:26.375542Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The technical content of ACID.md is accurate, but the note has concrete violations of the stored no-long-dashes and no-semicolons rules. The keep disposition says there are none, which is wrong. The note is therefore not a justified unchanged keep.",
+      "change_checks": [],
+      "notes": [
+        {
+          "path": "Vault/Home/Data Persistence/ACID.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The facts, isolation table, write skew trace, durability and 2PC/saga boundaries and the four cards are sound. The prose and code comments still contain em dash characters and semicolons joining clauses, which the stored note-polish rules forbid. The author's keep claimed otherwise. These are unfixed, so the target is not resolved.",
+          "page_type": "Concept note (Data Persistence) with Qard cards. Note-polish general rules apply to the prose. Qard IDs are protected.",
+          "current_text_evidence": [
+            {
+              "quote": "the transaction rolls back — Account A is not debited.",
+              "line_start": 26,
+              "reason": "Contains an em dash in authored prose, which violates no-long-dashes."
+            },
+            {
+              "quote": "| A stays at $400; $100 disappeared |",
+              "line_start": 40,
+              "reason": "A semicolon joins two clauses, which violates no-semicolons."
+            },
+            {
+              "quote": "### Write Skew — the Anomaly the Table Misses",
+              "line_start": 74,
+              "reason": "Em dash in a heading."
+            },
+            {
+              "quote": "ACID defines the database protocol; the end-to-end durability claim also depends on the storage stack and recovery procedure.",
+              "line_start": 93,
+              "reason": "A semicolon joins two clauses in prose."
+            },
+            {
+              "quote": "- **Two-Phase Commit (2PC)** — a coordinator asks every participant",
+              "line_start": 99,
+              "reason": "Em dash in prose. The Saga bullet on the next line repeats it."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the four properties, their limits and the isolation tradeoffs form one coherent topic.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (no-long-dashes)",
+              "location": "Atomicity example, Write Skew heading, 2PC and Saga bullets, EF code comment",
+              "evidence": "Em dash characters appear in 'rolls back — Account A', '### Write Skew — the Anomaly', '**Two-Phase Commit (2PC)** —', '**Saga pattern** —' and the C# comment 'DbUpdateConcurrencyException — retry'.",
+              "effect": "Violates the stored note-polish rule no-long-dashes. The author's keep claim of none present is false.",
+              "fix": "Replace each em dash with a colon, comma, parentheses or a new sentence."
+            },
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (no-semicolons)",
+              "location": "Atomicity failure table, Durability closing paragraph, C# comment",
+              "evidence": "'A stays at $400; $100 disappeared', 'ACID defines the database protocol; the end-to-end durability claim...' and 'preventing a lost update there; the UPDATE still takes normal write locks'.",
+              "effect": "Violates the stored note-polish rule no-semicolons.",
+              "fix": "Split into two sentences or join with because, so or while."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ]
+    }
   }
 }
