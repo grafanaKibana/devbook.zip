@@ -265,26 +265,34 @@ for (const report of ["Vault/Home/Extra.md", "Vault/Home/Extra.md\0../README.md\
   });
 }
 
-for (const failure of ["TEST_ROLLUP_FAILURE", "TEST_ROLLUP_MISSING"]) {
-  test(`rollup ${failure} remains blocking`, (t) => {
-    const f = fixture(t);
-    f.write("Vault/Home/Note.md", "Changed source.\n");
-    f.git("add", "Vault/Home/Note.md");
-    const result = f.hook({ [failure]: "1" });
-    assert.notEqual(result.status, 0);
-    assert.doesNotMatch(f.calls(), /ValidateVault\.cs/);
-  });
-}
+test("rollup TEST_ROLLUP_FAILURE remains blocking and cleans the private report", (t) => {
+  const f = fixture(t);
+  const temporary = path.join(f.root, "owned-tmp");
+  fs.mkdirSync(temporary);
+  f.write("Vault/Home/Note.md", "Changed source.\n");
+  f.git("add", "Vault/Home/Note.md");
+  const result = f.hook({ TMPDIR: temporary, TEST_ROLLUP_FAILURE: "1" });
+  assert.notEqual(result.status, 0);
+  assert.doesNotMatch(f.calls(), /ValidateVault\.cs/);
+  assert.deepEqual(fs.readdirSync(temporary).filter((name) => name.startsWith("devbook-rollup.")), []);
+});
 
-for (const failure of [false, true]) {
-  test(`private rollup report is cleaned after ${failure ? "failure" : "success"}`, (t) => {
-    const f = fixture(t);
-    const temporary = path.join(f.root, "owned-tmp");
-    fs.mkdirSync(temporary);
-    f.write("Vault/Home/Note.md", "Changed source.\n");
-    f.git("add", "Vault/Home/Note.md");
-    const result = f.hook({ TMPDIR: temporary, ...(failure ? { TEST_ROLLUP_FAILURE: "1" } : {}) });
-    assert.equal(result.status === 0, !failure);
-    assert.deepEqual(fs.readdirSync(temporary).filter((name) => name.startsWith("devbook-rollup.")), []);
-  });
-}
+test("rollup TEST_ROLLUP_MISSING remains blocking", (t) => {
+  const f = fixture(t);
+  f.write("Vault/Home/Note.md", "Changed source.\n");
+  f.git("add", "Vault/Home/Note.md");
+  const result = f.hook({ TEST_ROLLUP_MISSING: "1" });
+  assert.notEqual(result.status, 0);
+  assert.doesNotMatch(f.calls(), /ValidateVault\.cs/);
+});
+
+test("private rollup report is cleaned after success", (t) => {
+  const f = fixture(t);
+  const temporary = path.join(f.root, "owned-tmp");
+  fs.mkdirSync(temporary);
+  f.write("Vault/Home/Note.md", "Changed source.\n");
+  f.git("add", "Vault/Home/Note.md");
+  const result = f.hook({ TMPDIR: temporary });
+  assert.equal(result.status, 0);
+  assert.deepEqual(fs.readdirSync(temporary).filter((name) => name.startsWith("devbook-rollup.")), []);
+});
