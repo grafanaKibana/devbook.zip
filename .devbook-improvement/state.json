@@ -24997,11 +24997,11 @@
     "version": 1,
     "id": "d1e21fbc14e24084b26a4077acb025cf",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 539.3320593000001,
+    "elapsed_seconds": 570.8904466000001,
     "calls_reserved": 9,
-    "responses_received": 8,
+    "responses_received": 9,
     "attempted_paths": [
       "Vault/Home/Data Persistence/SQL/Replication.md",
       "Vault/Home/Data Persistence/ACID.md"
@@ -27151,7 +27151,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:49:02.025543Z",
+    "checkpoint_at": "2026-12-01T02:49:33.583930Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -68240,6 +68240,151 @@
       "Vault/Home/Data Persistence/Caching.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-01T02:48:54.794897Z"
+    "prepared_at": "2026-12-01T02:48:54.794897Z",
+    "review_evidence": {
+      "raw_review": {
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The note is technically sound, but it repeatedly violates the stored note-polish rules \"no-long-dashes\" and \"no-semicolons\". The author's keep acknowledges only one em dash, and the whole-note audit finds several more. The keep disposition leaves a concrete, fixable defect unresolved.",
+        "notes": [
+          {
+            "path": "Vault/Home/Data Persistence/Caching.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The technical content is accurate, well ordered and detailed. However, the prose uses em dashes in the cache-versus-log paragraph and in the invalidation and correctness bullet lists, and one table cell joins clauses with a semicolon. Both break stored note-polish rules. The keep reason claims only a single em dash, so the audit is incomplete and the target remains unresolved.",
+            "page_type": "Concept: Data Persistence note with no Qard cards. The note-polish general rules apply, and the typed frontmatter is intact.",
+            "current_text_evidence": [
+              {
+                "quote": "so losing it should cost latency and origin load—not correctness or permanent data",
+                "line_start": 38,
+                "reason": "This em dash violates the no-long-dashes rule. The author's keep reason noticed it and left it in place."
+              },
+              {
+                "quote": "**Explicit delete on write** — after a successful origin write",
+                "line_start": 125,
+                "reason": "The bullet lists in Invalidation Strategies and Correctness and Staleness use an em dash after each bold term. The keep reason does not mention these."
+              },
+              {
+                "quote": "L1 bounded by process; optional L2 by cluster",
+                "line_start": 220,
+                "reason": "The Tradeoffs table cell joins two clauses with a semicolon, which violates the no-semicolons rule. The line number is approximate."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the note is one coherent caching topic. Redis and EVCache are supporting comparisons that depend on the cache-versus-system-of-record boundary.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance",
+                "location": "Lines 38 and 125, plus the Correctness and Staleness bullet list",
+                "evidence": "The note uses an em dash in \"latency and origin load—not correctness\" and as the separator in the bullets \"**Explicit delete on write** —\", \"**TTL only** —\", \"**Event-driven** —\", \"**Versioned keys** —\" and \"**Staleness budget** —\". The note-polish rule no-long-dashes forbids em and en dashes in authored prose.",
+                "effect": "These are departures from the stored writing rules in the note's own prose. The author recognised one of them and kept it anyway, so a concrete native rule violation remains.",
+                "fix": "Replace each dash with a colon, period or comma, for example \"**TTL only**: derive the TTL from the allowed staleness.\" Also change the paragraph to \"origin load, not correctness or permanent data\"."
+              },
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance",
+                "location": "Tradeoffs table, Capacity row",
+                "evidence": "The cell reads \"L1 bounded by process; optional L2 by cluster\". The note-polish rule no-semicolons forbids joining clauses with a semicolon.",
+                "effect": "This is another untouched departure from the stored rules, and it is a small, clearly fixable one.",
+                "fix": "Rewrite the cell as \"L1 bounded by process, optional L2 by cluster\" or split it into two sentences."
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "NOT APPLICABLE",
+              "identity_safety": "NOT APPLICABLE",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "change_checks": []
+      },
+      "bindings": [
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "citation_index": 0,
+          "reported_line_start": 38,
+          "resolved_line_start": 37
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "citation_index": 1,
+          "reported_line_start": 125,
+          "resolved_line_start": 124
+        },
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "citation_index": 2,
+          "reported_line_start": 220,
+          "resolved_line_start": 265
+        }
+      ],
+      "source_hashes": {
+        "Vault/Home/Data Persistence/Caching.md": "fd5f00cc119a3276b7028d91724e32b676eb3aea4dccb0cfce4a0d4f1e5a8f04"
+      },
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    },
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The note is technically sound, but it repeatedly violates the stored note-polish rules \"no-long-dashes\" and \"no-semicolons\". The author's keep acknowledges only one em dash, and the whole-note audit finds several more. The keep disposition leaves a concrete, fixable defect unresolved.",
+      "notes": [
+        {
+          "path": "Vault/Home/Data Persistence/Caching.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The technical content is accurate, well ordered and detailed. However, the prose uses em dashes in the cache-versus-log paragraph and in the invalidation and correctness bullet lists, and one table cell joins clauses with a semicolon. Both break stored note-polish rules. The keep reason claims only a single em dash, so the audit is incomplete and the target remains unresolved.",
+          "page_type": "Concept: Data Persistence note with no Qard cards. The note-polish general rules apply, and the typed frontmatter is intact.",
+          "current_text_evidence": [
+            {
+              "quote": "so losing it should cost latency and origin load—not correctness or permanent data",
+              "line_start": 37,
+              "reason": "This em dash violates the no-long-dashes rule. The author's keep reason noticed it and left it in place."
+            },
+            {
+              "quote": "**Explicit delete on write** — after a successful origin write",
+              "line_start": 124,
+              "reason": "The bullet lists in Invalidation Strategies and Correctness and Staleness use an em dash after each bold term. The keep reason does not mention these."
+            },
+            {
+              "quote": "L1 bounded by process; optional L2 by cluster",
+              "line_start": 265,
+              "reason": "The Tradeoffs table cell joins two clauses with a semicolon, which violates the no-semicolons rule. The line number is approximate."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the note is one coherent caching topic. Redis and EVCache are supporting comparisons that depend on the cache-versus-system-of-record boundary.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance",
+              "location": "Lines 38 and 125, plus the Correctness and Staleness bullet list",
+              "evidence": "The note uses an em dash in \"latency and origin load—not correctness\" and as the separator in the bullets \"**Explicit delete on write** —\", \"**TTL only** —\", \"**Event-driven** —\", \"**Versioned keys** —\" and \"**Staleness budget** —\". The note-polish rule no-long-dashes forbids em and en dashes in authored prose.",
+              "effect": "These are departures from the stored writing rules in the note's own prose. The author recognised one of them and kept it anyway, so a concrete native rule violation remains.",
+              "fix": "Replace each dash with a colon, period or comma, for example \"**TTL only**: derive the TTL from the allowed staleness.\" Also change the paragraph to \"origin load, not correctness or permanent data\"."
+            },
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance",
+              "location": "Tradeoffs table, Capacity row",
+              "evidence": "The cell reads \"L1 bounded by process; optional L2 by cluster\". The note-polish rule no-semicolons forbids joining clauses with a semicolon.",
+              "effect": "This is another untouched departure from the stored rules, and it is a small, clearly fixable one.",
+              "fix": "Rewrite the cell as \"L1 bounded by process, optional L2 by cluster\" or split it into two sentences."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "change_checks": []
+    }
   }
 }
