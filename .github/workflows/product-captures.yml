@@ -16,7 +16,7 @@ on:
         type: string
         default: ""
       update_pr:
-        description: Open a review-only PR with the generated images.
+        description: Open a review-only PR with the generated images into the dispatched branch.
         type: boolean
         default: true
 
@@ -24,11 +24,80 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: product-captures-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  captures:
-    uses: grafanaKibana/product-captures/.github/workflows/capture.yml@v2
+  native:
+    # Quartz builds only from the native Obsidian/Syncer export, which runs on macOS.
+    if: ${{ !inputs.dry_run && !inputs.reuse_screenshots && inputs.url == '' }}
+    uses: ./.github/workflows/site-check.yml
     with:
-      dry-run: ${{ inputs.dry_run }}
-      reuse-screenshots: ${{ inputs.reuse_screenshots }}
-      url: ${{ inputs.url }}
-      update-pr: ${{ inputs.update_pr }}
+      source-sha: ${{ github.sha }}
+      build-site: false
+
+  captures:
+    needs: native
+    if: ${{ !cancelled() && needs.native.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ">=22.22 <23"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: needs.native.result == 'success'
+        with:
+          dotnet-version: 10.0.100
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.native.result == 'success'
+        with:
+          artifact-ids: ${{ needs.native.outputs.artifact-id }}
+          path: ${{ runner.temp }}/native
+          digest-mismatch: error
+      - name: Materialize the native export
+        if: needs.native.result == 'success'
+        working-directory: .scripts
+        env:
+          BUNDLE: ${{ runner.temp }}/native/bundle.json
+          NATIVE_SHA256: ${{ needs.native.outputs.bundle-sha256 }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          echo "$NATIVE_SHA256  $BUNDLE" | sha256sum --check --quiet
+          dotnet run --project DevBook.Tooling -- site verify --repo-root .. \
+            --expected-head "$SOURCE_SHA" --bundle "$BUNDLE" --extract
+      - name: Capture both themes
+        id: capture
+        uses: grafanaKibana/product-captures/actions/capture@v2
+        with:
+          dry-run: ${{ inputs.dry_run }}
+          reuse-screenshots: ${{ inputs.reuse_screenshots }}
+          url: ${{ inputs.url }}
+      - name: Open an image update pull request
+        if: ${{ !inputs.dry_run && inputs.update_pr }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.ref_name }}
+          IMAGES: ${{ steps.capture.outputs.artifact-path }}
+          BRANCH: docs/product-captures-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          git add --update -- "$IMAGES"
+          if git diff --cached --quiet; then
+            echo "Product captures are unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$BRANCH"
+          git commit --message "docs: refresh DevBook product captures"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+          gh pr create --base "$BASE" --head "$BRANCH" \
+            --title "docs: refresh DevBook product captures" \
+            --body "Refreshes the README product captures from the native export of \`$BASE\` at \`${GITHUB_SHA::9}\` ([run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID))."
