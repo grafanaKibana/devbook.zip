@@ -24997,10 +24997,10 @@
     "version": 1,
     "id": "d1e21fbc14e24084b26a4077acb025cf",
     "status": "active",
-    "phase": "author_completed",
+    "phase": "review_reserved",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 657.3112427000001,
-    "calls_reserved": 10,
+    "elapsed_seconds": 665.0054752000001,
+    "calls_reserved": 11,
     "responses_received": 10,
     "attempted_paths": [
       "Vault/Home/Data Persistence/SQL/Replication.md",
@@ -27151,7 +27151,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:51:00.004726Z",
+    "checkpoint_at": "2026-12-01T02:51:07.698960Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -27176,7 +27176,7 @@
       "pr": null
     },
     "base_sha": "db6a4f95bc11319f66c251ffa250188d6fc0893d",
-    "reservation_deadline": "2026-12-01T03:05:28.696363Z",
+    "reservation_deadline": "2026-12-01T03:06:07.326028Z",
     "last_request": {
       "topic": "data-persistence-4ea34db4",
       "generation": 2,
