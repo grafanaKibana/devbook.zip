@@ -79,6 +79,36 @@
   --_btn-size: calc(var(--_target-size) - 2 * var(--_space-2));
   --_focus-ring: var(--_stroke-emphasis) solid var(--_accent);
   --_array-radius: var(--_radius-container);
+  /* ---- one visual system for every stage. A shell (array strip, board, table,
+     pillar, node card) uses --_array-radius and --_cell-rule; anything that sits
+     inside or floats over it (chip, token, bar, band, card) uses --_item-radius.
+     Every linear cell, slot, entry and table cell has a value row of
+     --_cell-block, plus --_cell-meta-block when it carries an index or label row.
+     An item that floats on a track (band, run card, token, package, marker
+     chip) is --_item-block tall.
+     Fields inside one cell are split by --_field-rule (an SVG divider strokes
+     --_field-color with --_dash-field); cells are split by
+     --_cell-rule. Data glyphs (values, keys, node labels) use --_glyph-font,
+     indices and node metadata use --_meta-font. */
+  --_item-radius: var(--_radius-sm);
+  --_cell-block: 2.75rem;
+  --_cell-meta-block: 1.375rem;
+  --_item-block: var(--_cell-meta-block);
+  --_cell-rule: var(--_stroke-hair) solid var(--_chrome-border);
+  --_field-color: var(--_chrome-border);
+  --_glyph-font: var(--_weight-strong) var(--_type-sm) / var(--_leading-solid) var(--_font-mono);
+  --_meta-font: var(--_weight-strong) var(--_type-xs) / var(--_leading-solid) var(--_font-mono);
+  /* Nodes and edges rest at --_graph-line-width; any state that marks one
+     (active, path, rotation, current) thickens it to --_graph-emphasis-width.
+     A pending or provisional node outline is dashed --_dash-node, a pending
+     edge --_dash-edge. An SVG field divider matches --_field-rule with
+     --_dash-field. Map points use --_map-point-size. */
+  --_graph-line-width: 1.6px;
+  --_graph-emphasis-width: 2.4px;
+  --_dash-node: 3 2;
+  --_dash-edge: 4 3;
+  --_dash-field: 3 2;
+  --_map-point-size: 0.625rem;
   --_legend-marker-size: 0.75rem;
   --_icon-size: 15px;
   --_play-icon-size: 14px;
@@ -193,17 +223,63 @@
 .steptrace .steptrace__contiguous-array {
   --steptrace-array-radius: var(--_array-radius);
   border-radius: var(--steptrace-array-radius);
-  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: var(--_stroke-hair);
 }
 
+/* A segmented cell layers, bottom to top: its tint, its content with the
+   dashed field rules, the page-coloured gutter, then its state ring. The gutter
+   covers the ends of every field rule, so a field rule stops short of the solid
+   cell rule instead of crossing it. The ring sits one hairline outside the cell
+   and above its neighbours, so it covers the cell rules and the shell border it
+   meets and reads as one closed frame. */
 .steptrace .steptrace__pcells > .steptrace__pcell,
 .steptrace .steptrace__cells > .steptrace__cell,
 .steptrace .steptrace__bcells > .steptrace__bcell,
 .steptrace .steptrace__hash-buckets > .steptrace__hash-cell,
-.steptrace .steptrace__contiguous-array > .steptrace__contiguous-cell {
+.steptrace .steptrace__contiguous-array > .steptrace__contiguous-cell,
+.steptrace .steptrace__prefix-text-cell {
+  position: relative;
   border-radius: 0;
-  outline: var(--_stroke-emphasis) solid var(--steptrace-array-outline, transparent);
-  outline-offset: calc(-1 * var(--_stroke-emphasis));
+}
+
+.steptrace
+  :is(
+    .steptrace__pcells > .steptrace__pcell,
+    .steptrace__cells > .steptrace__cell,
+    .steptrace__bcells > .steptrace__bcell,
+    .steptrace__hash-buckets > .steptrace__hash-cell,
+    .steptrace__contiguous-array > .steptrace__contiguous-cell,
+    .steptrace__prefix-text-cell
+  )::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(
+    --_cell-frame,
+    inset 0 0 0 var(--_stroke-emphasis) var(--st-page, var(--_surface))
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.steptrace
+  :is(
+    .steptrace__pcells > .steptrace__pcell,
+    .steptrace__cells > .steptrace__cell,
+    .steptrace__bcells > .steptrace__bcell,
+    .steptrace__hash-buckets > .steptrace__hash-cell,
+    .steptrace__contiguous-array > .steptrace__contiguous-cell,
+    .steptrace__prefix-text-cell
+  )::after {
+  position: absolute;
+  z-index: 1;
+  inset: calc(-1 * var(--_stroke-hair));
+  border: var(--_stroke-emphasis) solid var(--steptrace-array-outline, transparent);
+  border-radius: var(--_ring-radius, 0);
+  content: "";
+  pointer-events: none;
+  transition: border-color var(--_dur-quick) ease;
 }
 
 .steptrace .steptrace__pcells > .steptrace__pcell:first-child,
@@ -211,6 +287,7 @@
 .steptrace .steptrace__bcells > .steptrace__bcell:first-child,
 .steptrace .steptrace__hash-buckets > .steptrace__hash-cell:first-child,
 .steptrace .steptrace__contiguous-array > .steptrace__contiguous-cell:first-child {
+  --_ring-radius: var(--steptrace-array-radius) 0 0 var(--steptrace-array-radius);
   border-radius: calc(var(--steptrace-array-radius) - var(--_stroke-hair)) 0 0
     calc(var(--steptrace-array-radius) - var(--_stroke-hair));
 }
@@ -220,6 +297,7 @@
 .steptrace .steptrace__bcells > .steptrace__bcell:last-child,
 .steptrace .steptrace__hash-buckets > .steptrace__hash-cell:last-child,
 .steptrace .steptrace__contiguous-array > .steptrace__contiguous-cell:last-child {
+  --_ring-radius: 0 var(--steptrace-array-radius) var(--steptrace-array-radius) 0;
   border-radius: 0 calc(var(--steptrace-array-radius) - var(--_stroke-hair))
     calc(var(--steptrace-array-radius) - var(--_stroke-hair)) 0;
 }
@@ -229,7 +307,43 @@
 .steptrace .steptrace__bcells > .steptrace__bcell:only-child,
 .steptrace .steptrace__hash-buckets > .steptrace__hash-cell:only-child,
 .steptrace .steptrace__contiguous-array > .steptrace__contiguous-cell:only-child {
+  --_ring-radius: var(--steptrace-array-radius);
   border-radius: calc(var(--steptrace-array-radius) - var(--_stroke-hair));
+}
+
+.steptrace .steptrace__contiguous-array[data-axis="up"] > .steptrace__contiguous-cell:first-child {
+  --_ring-radius: 0 0 var(--steptrace-array-radius) var(--steptrace-array-radius);
+  border-radius: 0 0 calc(var(--steptrace-array-radius) - var(--_stroke-hair))
+    calc(var(--steptrace-array-radius) - var(--_stroke-hair));
+}
+
+.steptrace .steptrace__contiguous-array[data-axis="up"] > .steptrace__contiguous-cell:last-child {
+  --_ring-radius: var(--steptrace-array-radius) var(--steptrace-array-radius) 0 0;
+  border-radius: calc(var(--steptrace-array-radius) - var(--_stroke-hair))
+    calc(var(--steptrace-array-radius) - var(--_stroke-hair)) 0 0;
+}
+
+/* Canonical cell state, shared by every segmented value strip. A role tints the
+   cell and leaves its value in ink; the cell the step acts on adds a ring in the
+   same role. Status never recolours the glyph, underlines it, or pins a corner
+   badge. Families only bind --_cell-tone, --_cell-ring and, for context, --_cell-ink. */
+.steptrace .steptrace__pcell,
+.steptrace .steptrace__cell,
+.steptrace .steptrace__contiguous-cell,
+.steptrace .steptrace__prefix-text-cell {
+  --steptrace-array-outline: var(--_cell-ring, transparent);
+  --_field-color: color-mix(
+    in srgb,
+    var(--_cell-tone, var(--_chrome-border)) 45%,
+    var(--_chrome-border)
+  );
+  background-color: color-mix(in srgb, var(--_cell-tone, transparent) 16%, transparent);
+  color: var(--_cell-ink, var(--_text));
+  font-weight: var(--_weight-strong);
+  transition:
+    background-color var(--_dur-quick) ease,
+    box-shadow var(--_dur-quick) ease,
+    color var(--_dur-quick) ease;
 }
 
 /* Bordered shells are opaque, so the page dot grid never shows through. */
@@ -250,14 +364,10 @@
 }
 
 /* A tinted cell keeps a page-coloured gutter inside its gridlines, so the
-   hairline between cells reads at the same contrast as on the page. */
+   hairline between cells reads at the same contrast as on the page. Segmented
+   strip cells draw theirs on ::before, above their field rules. */
 .steptrace
   :where(
-    .steptrace__pcell,
-    .steptrace__cell,
-    .steptrace__bcell,
-    .steptrace__contiguous-cell,
-    .steptrace__hash-cell,
     .steptrace__btcell,
     .steptrace__dp th[data-role],
     .steptrace__dp td,
@@ -567,11 +677,50 @@ tspan.steptrace__sep {
   border-radius: var(--_radius-pill);
   background: var(--_legend-color, var(--_neutral));
 }
+/* A marked swatch draws the same paint as the stage element it names: the
+   state rule that paints the element also selects
+   `.steptrace__legend-swatch[data-mark="…"]` and sets the tokens both read.
+   Nodes, edges and regions use --_mark-fill, --_mark-stroke, --_mark-width and
+   --_mark-dash. Segmented cells keep their --_cell-tone, --_cell-ring and
+   --steptrace-array-outline contract, which the swatch reads as fallbacks.
+   Shape follows the element: dot for nodes, box for cells and regions, line
+   for edges and paths. */
+.steptrace .steptrace__legend-swatch[data-mark] {
+  inline-size: var(--_legend-marker-size);
+  block-size: var(--_legend-marker-size);
+  flex-basis: var(--_legend-marker-size);
+  background: none;
+  border-radius: 0;
+}
+.steptrace .steptrace__legend-swatch[data-shape="line"] {
+  inline-size: calc(var(--_legend-marker-size) * 1.25);
+  flex-basis: calc(var(--_legend-marker-size) * 1.25);
+}
+.steptrace .steptrace__legend-swatch[data-mark] svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+.steptrace .steptrace__legend-swatch .steptrace__mark {
+  fill: var(
+    --_mark-fill,
+    color-mix(in srgb, var(--_cell-tone, transparent) 16%, var(--st-page, var(--_surface)))
+  );
+  stroke: var(--_mark-stroke, var(--_cell-ring, var(--steptrace-array-outline, transparent)));
+  stroke-width: var(--_mark-width, var(--_stroke-emphasis));
+  stroke-dasharray: var(--_mark-dash, none);
+  vector-effect: non-scaling-stroke;
+}
+.steptrace .steptrace__legend-swatch[data-shape="line"] .steptrace__mark {
+  fill: none;
+  stroke-linecap: butt;
+}
 .steptrace__legend-swatch .steptrace__success-marker {
   inline-size: var(--_legend-marker-size);
   block-size: var(--_legend-marker-size);
 }
-.steptrace .steptrace__legend-swatch:not([data-carrier]) {
+.steptrace .steptrace__legend-swatch:not([data-carrier], [data-mark]) {
   inline-size: var(--_legend-marker-size) !important;
   block-size: var(--_legend-marker-size) !important;
   flex-basis: var(--_legend-marker-size) !important;
@@ -607,22 +756,18 @@ tspan.steptrace__sep {
 }
 /* Inline SVG strings retain geometry only. Existing semantic containers own
    which icon is present; shared Sass owns their paint and stroke shape. */
-.steptrace .steptrace__bm-icon svg,
 .steptrace .steptrace__heap-swatch--rejected svg,
 .steptrace .steptrace__probe svg,
-.steptrace .steptrace__stack-sequence-icon svg,
 .steptrace .steptrace__btqueen svg {
   fill: none;
   stroke: currentColor;
 }
-.steptrace .steptrace__bm-icon svg,
 .steptrace .steptrace__heap-swatch--rejected svg {
   stroke-width: 2.8;
   stroke-linecap: round;
 }
-.steptrace .steptrace__probe svg,
-.steptrace .steptrace__stack-sequence-icon svg {
-  stroke-width: 2.2;
+.steptrace .steptrace__probe svg {
+  stroke-width: var(--_icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -881,22 +1026,6 @@ tspan.steptrace__sep {
   block-size: 0.9rem !important;
 }
 
-.steptrace__row-success {
-  position: absolute;
-  /* steptrace-exception: row-success-position | category=geometry | rationale=centers the success marker on its row | evidence=.omx/evidence/steptrace-design-system-refactor/visual/candidate/g005-candidate-k/summary.json */
-  inset-block-start: 50%;
-  inset-inline-end: var(--_space-3);
-  display: none !important;
-  inline-size: 0.8rem !important;
-  block-size: 0.8rem !important;
-  transform: translateY(-50%);
-}
-.steptrace__coin-attempt {
-  position: relative;
-}
-.steptrace__coin-attempt[data-state="best"] .steptrace__row-success {
-  display: inline-block !important;
-}
 .steptrace__insight-label {
   display: block;
   margin-bottom: var(--_space-1);
@@ -1460,4 +1589,78 @@ tspan.steptrace__sep {
     opacity: 0;
     transform: translateY(-0.25rem);
   }
+}
+
+/* Interactive structures share one motion contract. An element that persists
+   between operations moves to its new place, a new element fades in, a removed
+   one fades out, and state paint crossfades. Families mark entering and
+   exiting elements and never declare their own movement timing. */
+.steptrace--structure :is(.steptrace__node, [data-motion-item]) {
+  transition:
+    opacity var(--_dur-move) var(--_ease-decelerate),
+    transform var(--_dur-move) var(--_ease-decelerate),
+    fill var(--_dur-quick) ease,
+    stroke var(--_dur-quick) ease,
+    background-color var(--_dur-quick) ease,
+    border-color var(--_dur-quick) ease;
+}
+
+.steptrace--structure .steptrace__node > :is(circle, rect, path, text) {
+  transition:
+    opacity var(--_dur-move) var(--_ease-decelerate),
+    transform var(--_dur-move) var(--_ease-decelerate),
+    width var(--_dur-move) var(--_ease-decelerate),
+    fill var(--_dur-quick) ease,
+    stroke var(--_dur-quick) ease,
+    stroke-width var(--_dur-quick) ease;
+}
+
+.steptrace--structure .steptrace__edge {
+  transition:
+    opacity var(--_dur-move) var(--_ease-decelerate),
+    d var(--_dur-move) var(--_ease-decelerate),
+    stroke var(--_dur-quick) ease,
+    stroke-width var(--_dur-quick) ease;
+}
+
+/* An entering element appears in place: only its opacity animates, so its
+   first position never travels from the SVG origin. A new edge is the one
+   exception in effect: setEdgePath collapses it on its source end and grows it
+   to its target as soon as it stops entering. */
+.steptrace--structure
+  :is(.steptrace__node, .steptrace__edge, [data-motion-item])[data-entering="1"] {
+  transition-property: opacity;
+}
+
+.steptrace--structure
+  :is(.steptrace__node, .steptrace__edge, [data-motion-item]):is(
+    [data-entering="1"],
+    [data-exiting="1"]
+  ) {
+  opacity: 0;
+}
+
+.steptrace--structure.steptrace--reduced
+  :is(.steptrace__node, .steptrace__edge, [data-motion-item]) {
+  transition-property: opacity, fill, stroke, stroke-width, background-color, border-color;
+}
+
+/* --_field-rule resolves on every element, so a state-tinted container that
+   sets --_field-color (its tone mixed into the chrome border) keeps its field
+   dividers visible on the tint. */
+.steptrace,
+.steptrace * {
+  --_field-rule: var(--_stroke-hair) dashed var(--_field-color);
+}
+
+/* Text that labels a node from outside its circle or frame (ids, npl, height,
+   root and degree labels) reads as metadata and keeps a page-coloured halo
+   where an edge passes under it. */
+.steptrace .steptrace__node-meta {
+  fill: var(--_muted);
+  font: var(--_meta-font);
+  stroke: var(--st-page, var(--_surface));
+  stroke-width: var(--_stroke-strong);
+  stroke-linejoin: round;
+  paint-order: stroke;
 }

@@ -8,13 +8,14 @@
   --cx-accent: var(--secondary, var(--interactive-accent, #245b98));
   // Tabsdown owns the tab look on both hosts; the fallbacks are the Obsidian values.
   --cx-tab-font: var(--bodyFont, var(--font-text, sans-serif));
-  --cx-tab-underline: var(--tabsdown-underline-thickness, 2px);
   --cx-tab-gap: var(--tabsdown-gap, 0.25rem);
   --cx-tab-speed: var(--tabsdown-animation-speed, 140ms);
-  // Nested Tabsdown underline tokens (Secondary palette): Quartz first, then Obsidian.
+  // Compact Tabsdown Rail tokens (nested Secondary palette): Quartz first, then Obsidian.
   --cx-tab-size: var(--font-ui-small, 0.9rem);
+  --cx-tab-radius: var(--radius-s, 4px);
   --cx-tab-strong: var(--dark, var(--text-normal, #2f2f2f));
-  --cx-tab-rule: var(--gray, var(--background-modifier-border-hover, #767676));
+  --cx-tab-selected: var(--lightgray, var(--background-modifier-border, #dedede));
+  --cx-tab-on-selected: var(--cx-tab-strong);
   container-type: inline-size;
   color: var(--cx-text);
   font-family: var(--cx-body-font);
@@ -61,43 +62,53 @@
   display: none;
 }
 
+// The chart's resource switch is a nested compact Tabsdown Rail: a hairline
+// track on the page fill whose neutral selected tab carries the only weight.
 .complexity__tabs {
   display: flex;
   align-items: stretch;
   gap: var(--cx-tab-gap);
   margin: 0 0 0.75rem;
+  padding: 0.25rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
+  background: var(--cx-bg);
+  border: 1px solid var(--cx-border);
+  border-radius: calc(var(--cx-tab-radius) + 0.25rem);
 }
 
 .complexity__tab {
   flex: 1 1 0;
   min-width: 44px;
-  min-height: 44px;
-  padding: 0.5rem 1rem;
-  color: var(--cx-muted);
+  min-height: 28px;
+  padding: 0.0625rem 0.75rem;
+  color: var(--cx-text);
   font: 400 var(--cx-tab-size) / 1.2 var(--cx-tab-font);
   text-align: center;
   background: transparent;
   border: 0;
-  border-bottom: var(--cx-tab-underline) solid transparent;
-  border-radius: 0;
+  border-radius: var(--cx-tab-radius);
   cursor: pointer;
   transition:
     color var(--cx-tab-speed) ease,
-    border-color var(--cx-tab-speed) ease;
+    background-color var(--cx-tab-speed) ease;
 }
 
 .complexity__tab:hover {
   color: var(--cx-tab-strong);
-  border-bottom-color: var(--cx-tab-rule);
 }
 
 .complexity__tab[aria-selected="true"] {
-  color: var(--cx-tab-strong);
+  color: var(--cx-tab-on-selected);
   font-weight: var(--tabsdown-selected-weight, 600);
-  border-bottom-color: var(--cx-tab-rule);
+  background: var(--cx-tab-selected);
+}
+
+@media (any-pointer: coarse) {
+  .complexity__tab {
+    min-height: 44px;
+  }
 }
 
 .complexity__tab:focus-visible {

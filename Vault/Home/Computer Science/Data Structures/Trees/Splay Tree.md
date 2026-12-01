@@ -16,7 +16,7 @@ A splay tree is a binary search tree that moves the last accessed node to the ro
 
 The structure retains key order, but it promises no fixed height bound. Recent accesses reshape the topology, so a repeatedly used key tends to remain near the root.
 
-Press **Search** with the prefilled `60`: the path `100 → 50 → 75 → 60` performs zig-zag then zig and leaves `60` at the root.
+Searching `60` follows the path `100 → 50 → 75 → 60`. One zig-zag and then a zig splay `60` to the root.
 
 %% tabs %%
 
@@ -28,7 +28,7 @@ Press **Search** with the prefilled `60`: the path `100 → 50 → 75 → 60` pe
 
 #### State after an Access
 
-Suppose the search path is `100 → 50 → 75 → 60`. Accessing `60` does not stop after finding it. Because `60` is the left child of `75` and `75` is the right child of `50`, the path forms a zig-zag. A right rotation around `75`, followed by a left rotation around `50`, lifts `60` two levels. The remaining zig rotation around `100` makes `60` the root.
+Accessing `60` does not stop after finding it. Because `60` is the left child of `75` and `75` is the right child of `50`, the path forms a zig-zag. A right rotation around `75`, followed by a left rotation around `50`, lifts `60` two levels. The remaining zig rotation around `100` makes `60` the root.
 
 Every rotation preserves the BST invariant: all keys in a node's left subtree remain smaller, and all keys in its right subtree remain larger. Splaying changes only topology, not sorted order.
 

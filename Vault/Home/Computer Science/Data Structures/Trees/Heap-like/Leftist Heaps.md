@@ -18,7 +18,7 @@ The whole tree need not be balanced. It may grow deep and strongly left-heavy. O
 
 **Core shape:** heap-ordered binary tree + npl per node → merge two heaps by recursing down their right spines → insert and extract-min are both merges.
 
-Use **Merge** on the heaps `[2, 7, 10]` and `[3, 5, 8]`. The active path follows the right spines. Amber marks the nodes whose children must swap after the null-path-length comparison.
+Merging the heaps `[2, 7, 10]` and `[3, 5, 8]` descends only their right spines. Children swap only at nodes where the null-path-length comparison finds the right subtree ranked higher than the left.
 
 %% tabs %%
 
@@ -235,6 +235,7 @@ The extra field buys a worst-case guarantee for each operation.
 >   L --> LR((6 · npl 1))
 >   RS --> RSL((8 · npl 1))
 > ```
+>
 > Merge descends the right children only (`2 → 4 → …`). Higher-ranked subtrees are pushed left, where `npl(left) ≥ npl(right)` holds at each node.
 
 > [!EXAMPLE]- C# implementation
@@ -282,6 +283,7 @@ The extra field buys a worst-case guarantee for each operation.
 >     }
 > }
 > ```
+>
 > The swap and the `a.Npl` update are the two lines that keep the shorter subtree on the right. Dropping either breaks the leftist invariant.
 
 # References

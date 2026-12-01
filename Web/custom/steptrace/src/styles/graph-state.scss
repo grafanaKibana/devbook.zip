@@ -25,8 +25,10 @@
 }
 
 .steptrace .steptrace__gs-edge {
-  stroke: var(--_neutral);
-  stroke-width: 1.7;
+  stroke: var(--_mark-stroke, var(--_neutral));
+  stroke-width: var(--_mark-width, var(--_graph-line-width));
+  stroke-dasharray: var(--_mark-dash, none);
+  vector-effect: non-scaling-stroke;
   transition:
     stroke var(--_tween) ease,
     opacity var(--_tween) ease;
@@ -56,125 +58,141 @@
   fill: var(--_red);
 }
 
-.steptrace .steptrace__gs-edge-label {
-  pointer-events: none;
-  fill: var(--_context-text);
-  stroke: var(--_surface);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-
-.steptrace .steptrace__gs-edge[data-state="active"] {
-  stroke: var(--_blue);
-  stroke-dasharray: 3 3;
+.steptrace .steptrace__gs-edge[data-state="active"],
+.steptrace .steptrace__legend-swatch[data-mark="gs-edge-active"] {
+  --_mark-stroke: var(--_blue);
+  --_mark-width: var(--_graph-emphasis-width);
+  --_mark-dash: var(--_dash-edge);
 }
 
 .steptrace .steptrace__gs-edge[data-state="candidate"],
-.steptrace .steptrace__gs-edge[data-state="residual"] {
-  stroke: var(--_amber);
-  stroke-dasharray: 3 3;
+.steptrace .steptrace__gs-edge[data-state="residual"],
+.steptrace .steptrace__legend-swatch[data-mark="gs-edge-candidate"],
+.steptrace .steptrace__legend-swatch[data-mark="gs-edge-residual"] {
+  --_mark-stroke: var(--_amber);
+  --_mark-width: var(--_graph-line-width);
+  --_mark-dash: var(--_dash-edge);
 }
 
-.steptrace .steptrace__gs-edge[data-state="accepted"] {
-  stroke: var(--_green);
-  stroke-width: 2.4;
-  stroke-dasharray: none;
+.steptrace .steptrace__gs-edge[data-state="accepted"],
+.steptrace .steptrace__legend-swatch[data-mark="gs-edge-accepted"] {
+  --_mark-stroke: var(--_green);
+  --_mark-width: var(--_graph-emphasis-width);
 }
 
-.steptrace .steptrace__gs-edge[data-state="cut"] {
-  stroke: var(--_violet);
-  stroke-width: 2.4;
-  stroke-dasharray: 4 3;
+.steptrace .steptrace__gs-edge[data-state="cut"],
+.steptrace .steptrace__legend-swatch[data-mark="gs-edge-cut"] {
+  --_mark-stroke: var(--_violet);
+  --_mark-width: var(--_graph-emphasis-width);
+  --_mark-dash: var(--_dash-edge);
 }
 
-.steptrace .steptrace__gs-edge[data-state="rejected"] {
-  stroke: var(--_red);
-  stroke-dasharray: 5 5;
+.steptrace .steptrace__gs-edge[data-state="rejected"],
+.steptrace .steptrace__legend-swatch[data-mark="gs-edge-rejected"] {
+  --_mark-stroke: var(--_red);
+  --_mark-width: var(--_graph-line-width);
+  --_mark-dash: var(--_dash-edge);
 }
 
 .steptrace .steptrace__gs-node-circle {
-  fill: var(--_graph-node-fill);
-  stroke: var(--_graph-node-stroke);
-  stroke-width: var(--_graph-node-stroke-width);
   transition:
     fill var(--_tween) ease,
     stroke var(--_tween) ease;
 }
 
-.steptrace .steptrace__gs-target {
-  display: none;
-  fill: none;
-  stroke: var(--_violet);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 3;
-}
-
-.steptrace .steptrace__gs-node[data-target="true"] .steptrace__gs-target {
-  display: block;
-}
-
-.steptrace .steptrace__gs-node[data-state="open"] .steptrace__gs-node-circle {
-  fill: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
-  stroke: var(--_amber);
-  stroke-dasharray: 3 2;
+.steptrace .steptrace__gs-node[data-state="open"] .steptrace__gs-node-circle,
+.steptrace .steptrace__legend-swatch[data-mark="gs-open"] {
+  --_mark-fill: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
+  --_mark-stroke: var(--_amber);
+  --_mark-width: var(--_graph-node-stroke-width);
+  --_mark-dash: var(--_dash-node);
 }
 
 .steptrace .steptrace__gs-node[data-state="closed"] .steptrace__gs-node-circle,
-.steptrace .steptrace__gs-node[data-state="path"] .steptrace__gs-node-circle {
-  fill: color-mix(in srgb, var(--_green) 20%, var(--_surface));
-  stroke: var(--_green);
+.steptrace .steptrace__gs-node[data-state="path"] .steptrace__gs-node-circle,
+.steptrace .steptrace__legend-swatch[data-mark="gs-closed"],
+.steptrace .steptrace__legend-swatch[data-mark="gs-path"] {
+  --_mark-fill: color-mix(in srgb, var(--_green) 20%, var(--_surface));
+  --_mark-stroke: var(--_green);
+  --_mark-width: var(--_graph-node-stroke-width);
 }
 
-.steptrace .steptrace__gs-node[data-state="current"] .steptrace__gs-node-circle {
-  fill: color-mix(in srgb, var(--_blue) 22%, var(--_surface));
-  stroke: var(--_blue);
-  stroke-width: 2.2;
+.steptrace .steptrace__gs-node[data-state="current"] .steptrace__gs-node-circle,
+.steptrace .steptrace__legend-swatch[data-mark="gs-current"] {
+  --_mark-fill: color-mix(in srgb, var(--_blue) 22%, var(--_surface));
+  --_mark-stroke: var(--_blue);
+  --_mark-width: var(--_graph-emphasis-width);
 }
 
-.steptrace .steptrace__gs-node[data-state="rejected"] .steptrace__gs-node-circle {
-  fill: color-mix(in srgb, var(--_red) 10%, var(--_surface));
-  stroke: var(--_red);
-  stroke-dasharray: 3 2;
+.steptrace .steptrace__gs-node[data-state="rejected"] .steptrace__gs-node-circle,
+.steptrace .steptrace__legend-swatch[data-mark="gs-rejected"] {
+  --_mark-fill: color-mix(in srgb, var(--_red) 10%, var(--_surface));
+  --_mark-stroke: var(--_red);
+  --_mark-width: var(--_graph-node-stroke-width);
+  --_mark-dash: var(--_dash-node);
+}
+
+.steptrace .steptrace__gs-node[data-state="cut"] .steptrace__gs-node-circle,
+.steptrace .steptrace__legend-swatch[data-mark="gs-cut"] {
+  --_mark-fill: color-mix(in srgb, var(--_violet) 18%, var(--_surface));
+  --_mark-stroke: var(--_violet);
+  --_mark-width: var(--_graph-emphasis-width);
+}
+
+/* A goal keeps one outline: the stroke turns violet while the fill and dash
+   still report its process state. */
+.steptrace .steptrace__gs-node[data-target="true"] .steptrace__gs-node-circle,
+.steptrace .steptrace__legend-swatch[data-mark="gs-goal"] {
+  --_mark-stroke: var(--_violet);
+  --_mark-width: var(--_graph-emphasis-width);
+}
+
+.steptrace .steptrace__legend-swatch[data-mark="gs-goal"] {
+  --_mark-fill: var(--_graph-node-fill);
 }
 
 .steptrace
   .steptrace__gs-node[data-group="1"]:not([data-state="open"]):not([data-state="current"]):not(
     [data-state="rejected"]
   )
-  .steptrace__gs-node-circle {
-  fill: color-mix(in srgb, var(--_green) 20%, var(--_surface));
-  stroke: var(--_green);
+  .steptrace__gs-node-circle,
+.steptrace .steptrace__legend-swatch[data-mark="gs-group-1"] {
+  --_mark-fill: color-mix(in srgb, var(--_green) 20%, var(--_surface));
+  --_mark-stroke: var(--_green);
+  --_mark-width: var(--_graph-node-stroke-width);
 }
 
 .steptrace
   .steptrace__gs-node[data-group="2"]:not([data-state="open"]):not([data-state="current"]):not(
     [data-state="rejected"]
   )
-  .steptrace__gs-node-circle {
-  fill: color-mix(in srgb, var(--_violet) 18%, var(--_surface));
-  stroke: var(--_violet);
+  .steptrace__gs-node-circle,
+.steptrace .steptrace__legend-swatch[data-mark="gs-group-2"] {
+  --_mark-fill: color-mix(in srgb, var(--_violet) 18%, var(--_surface));
+  --_mark-stroke: var(--_violet);
+  --_mark-width: var(--_graph-node-stroke-width);
 }
 
 .steptrace
   .steptrace__gs-node[data-group="3"]:not([data-state="open"]):not([data-state="current"]):not(
     [data-state="rejected"]
   )
-  .steptrace__gs-node-circle {
-  fill: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
-  stroke: var(--_amber);
+  .steptrace__gs-node-circle,
+.steptrace .steptrace__legend-swatch[data-mark="gs-group-3"] {
+  --_mark-fill: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
+  --_mark-stroke: var(--_amber);
+  --_mark-width: var(--_graph-node-stroke-width);
 }
 
 .steptrace
   .steptrace__gs-node[data-group="4"]:not([data-state="open"]):not([data-state="current"]):not(
     [data-state="rejected"]
   )
-  .steptrace__gs-node-circle {
-  fill: color-mix(in srgb, var(--_blue) 18%, var(--_surface));
-  stroke: var(--_blue);
+  .steptrace__gs-node-circle,
+.steptrace .steptrace__legend-swatch[data-mark="gs-group-4"] {
+  --_mark-fill: color-mix(in srgb, var(--_blue) 18%, var(--_surface));
+  --_mark-stroke: var(--_blue);
+  --_mark-width: var(--_graph-node-stroke-width);
 }
 
 .steptrace .steptrace__gs-node-label {
@@ -189,16 +207,37 @@
   display: none;
 }
 
-.steptrace .steptrace__gs-wall {
-  fill: color-mix(in srgb, var(--_muted) 26%, transparent);
-  stroke: color-mix(in srgb, var(--_muted) 55%, transparent);
+/* Grid coordinates name the node rather than carry its value, so they take the
+   metadata size that fits three glyphs inside the fixed circle. */
+.steptrace .steptrace__graph-state[data-profile="coordinate-grid"] .steptrace__gs-node-label {
+  font: var(--_meta-font);
 }
 
-.steptrace .steptrace__gs-room,
-.steptrace .steptrace__gs-building {
-  fill: color-mix(in srgb, var(--_surface) 82%, transparent);
-  stroke: color-mix(in srgb, var(--_muted) 48%, transparent);
-  stroke-width: 1.2;
+/* Map points keep one on-screen diameter and stroke at any stage width. */
+.steptrace :is(.steptrace__gs-node--map, .steptrace__gs-node--city) .steptrace__gs-node-circle {
+  r: calc(var(--_map-point-size) / 2 * var(--_gs-text-scale, 1));
+  vector-effect: non-scaling-stroke;
+}
+
+/* Map furniture is chrome, not data: page fill, control border and control
+   radius, counter-scaled so it matches the host's inputs at any stage width. */
+.steptrace
+  :is(.steptrace__gs-wall, .steptrace__gs-room, .steptrace__gs-building, .steptrace__gs-closure) {
+  fill: var(--st-page, var(--_surface));
+  stroke: var(--_chrome-border-hover);
+  stroke-width: var(--_stroke-hair);
+  vector-effect: non-scaling-stroke;
+  rx: calc(var(--_chrome-radius) * var(--_gs-text-scale, 1));
+}
+
+.steptrace :is(.steptrace__gs-room, .steptrace__gs-building) {
+  stroke: var(--_chrome-border);
+}
+
+.steptrace .steptrace__gs-room-divider {
+  stroke: var(--_chrome-border);
+  stroke-width: var(--_stroke-hair);
+  vector-effect: non-scaling-stroke;
 }
 
 .steptrace .steptrace__gs-street {
@@ -209,10 +248,10 @@
 }
 
 .steptrace .steptrace__gs-closure {
-  fill: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
+  fill: color-mix(in srgb, var(--_amber) 16%, var(--st-page, var(--_surface)));
   stroke: var(--_amber);
-  stroke-width: 1.8;
-  stroke-dasharray: 5 4;
+  stroke-width: var(--_stroke-emphasis);
+  stroke-dasharray: var(--_dash-edge);
 }
 
 .steptrace .steptrace__gs-map-label,
@@ -228,7 +267,7 @@
 }
 
 .steptrace .steptrace__gs-road-direction {
-  font-family: var(--_font-mono);
+  font: var(--_meta-font);
 }
 
 .steptrace .steptrace__gs-axis-label {
@@ -250,7 +289,7 @@
   stroke-width: calc(4px * var(--_gs-text-scale, 1));
   stroke-linejoin: round;
   paint-order: stroke;
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+  font: var(--_meta-font);
   dominant-baseline: central;
 }
 
@@ -292,30 +331,6 @@
   )
   text {
   font-size: calc(var(--_type-xs) * var(--_gs-text-scale));
-}
-
-.steptrace .steptrace__gs-svg .steptrace__gs-edge-label {
-  stroke-width: calc(4px * var(--_gs-text-scale, 1));
-}
-
-.steptrace .steptrace__gs-swatch--current {
-  background: var(--_blue);
-}
-
-.steptrace .steptrace__gs-swatch--open {
-  background: var(--_amber);
-}
-
-.steptrace .steptrace__gs-swatch--closed {
-  background: var(--_green);
-}
-
-.steptrace .steptrace__gs-swatch--goal {
-  background: var(--_violet);
-}
-
-.steptrace .steptrace__gs-swatch--rejected {
-  background: var(--_red);
 }
 
 .steptrace--reduced .steptrace__gs-edge,

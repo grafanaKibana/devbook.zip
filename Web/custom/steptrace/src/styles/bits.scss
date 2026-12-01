@@ -13,7 +13,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--_space-3);
-  height: 22px;
+  height: var(--_cell-meta-block);
   margin-bottom: var(--_space-0);
 }
 .steptrace__btally-lead {
@@ -30,8 +30,8 @@
 .steptrace__btally-box {
   width: 14px;
   height: 14px;
-  border-radius: var(--_radius-xs);
-  border: 1.5px solid color-mix(in srgb, var(--_text) 26%, transparent);
+  border-radius: var(--_item-radius);
+  border: var(--_stroke-hair) solid color-mix(in srgb, var(--_text) 26%, transparent);
   transition:
     background var(--_tween) var(--_spring),
     border-color var(--_tween) ease,
@@ -84,16 +84,16 @@
   display: flex;
   flex: 1 1 0;
   min-width: 0;
-  height: 44px;
-  border: var(--_stroke-hair) solid var(--_chrome-border);
-  border-radius: var(--_radius-container);
+  height: calc(var(--_cell-block) + 2 * var(--_stroke-hair));
+  border: var(--_cell-rule);
+  border-radius: var(--_array-radius);
   overflow: hidden; /* clip cell tints flush to the rounded frame */
 }
 .steptrace__brow--idx {
   align-items: flex-end;
 }
 .steptrace__bcells--idx {
-  height: 20px;
+  height: var(--_cell-meta-block);
   border: 0;
   border-radius: 0;
   overflow: visible;
@@ -114,8 +114,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-right: var(--_stroke-hair) solid var(--_divider);
-  font: var(--_weight-strong) var(--_type-xl) var(--_font-mono);
+  border-right: var(--_cell-rule);
+  font: var(--_glyph-font);
   color: var(--_muted);
   transition:
     background var(--_tween) ease,
@@ -136,14 +136,12 @@
    up to 1 (blue); gone = the region AND wipes, struck through so it reads
    "deleted" without a competing tint. */
 .steptrace__bcell[data-state="die"] {
-  background: color-mix(in srgb, var(--_blue) 26%, transparent);
-  box-shadow: inset 0 0 0 2px var(--_blue);
-  color: var(--_blue);
+  background: color-mix(in srgb, var(--_blue) 16%, transparent);
+  --steptrace-array-outline: var(--_blue);
   font-weight: var(--_weight-strong);
 }
 .steptrace__bcell[data-state="borrow"] {
-  background: color-mix(in srgb, var(--_blue) 22%, transparent);
-  color: var(--_blue);
+  background: color-mix(in srgb, var(--_blue) 16%, transparent);
   font-weight: var(--_weight-strong);
 }
 .steptrace__bcell[data-state="gone"] {

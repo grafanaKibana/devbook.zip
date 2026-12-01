@@ -188,6 +188,7 @@ A **bound too loose to discriminate degenerates to brute force.** Assuming every
 >     return best;
 > }
 > ```
+>
 > The guards require a nonnegative `int` capacity, positive `int` weights, and nonnegative `int` values. Cumulative totals use checked `long` arithmetic. Exact `Int128` cross-products order ratios without floating-point drift, and the fractional remainder is rounded upward, so `Bound(...) <= best` proves that the subtree cannot improve the answer.
 
 # References

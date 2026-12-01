@@ -24,8 +24,6 @@ LRU (Least Recently Used) stores each entry in a map and a doubly-[[Home/Compute
 {"algorithm":"lru-cache"}
 ```
 
-The cache below has capacity four. The map stores node addresses, while the linked chain orders the same nodes from MRU on the left to LRU on the right. `Get` promotes a hit; `Put` updates or inserts at MRU and evicts the tail when full.
-
 #### Representation and Invariants
 
 Two structures hold the same set of entries, indexed differently:
@@ -259,7 +257,7 @@ Three invariants define a valid state:
 
 Every failure starts with the map and list disagreeing about the resident entries.
 
-That is only possible because the list is doubly linked: the node reached through the map exposes both neighbours, so `node.prev.next = node.next` and `node.next.prev = node.prev` splice it out directly. This is why a [[Home/Computer Science/Data Structures/Linear Structures/Circular Buffer|circular buffer]] or a plain queue does not suffice for LRU: neither can promote an arbitrary interior entry without first finding its predecessor.
+Removing an arbitrary entry in O(1) is only possible because the list is doubly linked: the node reached through the map exposes both neighbours, so `node.prev.next = node.next` and `node.next.prev = node.prev` splice it out directly. This is why a [[Home/Computer Science/Data Structures/Linear Structures/Circular Buffer|circular buffer]] or a plain queue does not suffice for LRU: neither can promote an arbitrary interior entry without first finding its predecessor.
 
 An eviction that unlinks the tail but leaves its key in the map creates a stale lookup. The exact symptom depends on the list implementation: promotion may throw because the node no longer belongs to the list, or custom pointer code may reinsert a logically evicted entry. The inverse, deleting the map entry while leaving the node linked, creates an orphan that consumes a recency slot but can never be found or promoted.
 
@@ -339,6 +337,7 @@ The composite is not atomic. A `get` performs a map read followed by several poi
 >     }
 > }
 > ```
+>
 > The tuple carries the `Key` so eviction can delete the map entry starting from the tail node alone, with no reverse lookup.
 
 # Comparison

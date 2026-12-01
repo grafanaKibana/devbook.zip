@@ -9,43 +9,46 @@
 .steptrace__contiguous-array {
   display: grid;
   grid-template-columns: repeat(var(--steptrace-capacity, 6), minmax(0, 1fr));
-  border: var(--_stroke-hair) solid var(--_chrome-border);
+  border: var(--_cell-rule);
 }
 
 .steptrace__contiguous-cell {
   position: relative;
   display: grid;
-  grid-template-rows: 2fr 1fr;
+  grid-template-rows: var(--_cell-block) var(--_cell-meta-block);
   min-width: 0;
-  block-size: calc(44px + 1.35rem);
-  border-inline-end: var(--_stroke-hair) solid var(--_divider);
-  transition:
-    background-color var(--_dur-quick) var(--_ease-decelerate),
-    box-shadow var(--_dur-quick) var(--_ease-decelerate);
+  border-inline-end: var(--_cell-rule);
 }
 
 .steptrace__contiguous-cell:last-child {
   border-inline-end: 0;
 }
 
-.steptrace__contiguous-cell[data-active="1"] {
-  background: color-mix(in srgb, var(--_blue) 12%, transparent);
+.steptrace__contiguous-cell[data-active="1"],
+.steptrace .steptrace__legend-swatch[data-mark="contiguous-active"] {
+  --_cell-tone: var(--_blue);
 }
 
-.steptrace__contiguous-cell[data-changed="1"] {
-  --steptrace-array-outline: var(--_amber);
+.steptrace__contiguous-cell[data-changed="1"],
+.steptrace .steptrace__legend-swatch[data-mark="contiguous-changed"] {
+  --_cell-ring: var(--_amber);
 }
 
 /* A view spans adjacent cells, so it frames the whole run once instead of
    outlining each cell and doubling the stroke at every join. The run's end
    reuses the cell divider as the first pixel of its stroke. */
+.steptrace__contiguous-cell[data-view="1"],
+.steptrace .steptrace__legend-swatch[data-mark="contiguous-view"] {
+  --_cell-tone: var(--_violet);
+  --_mark-stroke: var(--_violet);
+}
+
 .steptrace__contiguous-cell[data-view="1"] {
   --steptrace-view-start: var(--_stroke-emphasis);
   --steptrace-view-end: var(--_stroke-hair);
 
   border-inline-end-color: var(--_violet);
-  background: color-mix(in srgb, var(--_violet) 14%, transparent);
-  box-shadow:
+  --_cell-frame:
     inset 0 var(--_stroke-emphasis) var(--_violet),
     inset 0 calc(-1 * var(--_stroke-emphasis)) var(--_violet),
     inset var(--steptrace-view-start) 0 var(--_violet),
@@ -63,7 +66,7 @@
 .steptrace__contiguous-cell[data-view="1"]:has(+ .steptrace__contiguous-cell[data-view="1"]) {
   --steptrace-view-end: 0px;
 
-  border-inline-end-color: var(--_divider);
+  border-inline-end-color: var(--_chrome-border);
 }
 
 .steptrace__contiguous-value {
@@ -72,13 +75,20 @@
   max-width: 100%;
   place-items: center;
   overflow: hidden;
-  padding: var(--_space-2);
-  font: var(--_weight-strong) var(--_type-sm)/var(--_leading-readable) var(--_font-mono);
+  padding-inline: var(--_space-2);
+  font: var(--_glyph-font);
+}
+
+.steptrace__contiguous-glyph,
+.steptrace__contiguous-label {
+  grid-area: 1 / 1;
+  max-width: 100%;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.steptrace__contiguous-cell[data-empty="1"] .steptrace__contiguous-value {
+.steptrace__contiguous-glyph[data-placeholder="1"] {
   color: var(--_muted);
 }
 
@@ -88,21 +98,7 @@
   place-items: center;
   overflow: hidden;
   padding-inline: var(--_space-1);
-  border-block-start: var(--_stroke-hair) solid var(--_chrome-border);
-  color: var(--_context-text);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@container steptrace-structure (max-width: 36rem) {
-  .steptrace__contiguous-value {
-    font-size: var(--_type-xs);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .steptrace__contiguous-cell {
-    transition: none;
-  }
+  border-block-start: var(--_field-rule);
+  color: var(--_muted);
+  font: var(--_meta-font);
 }

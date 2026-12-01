@@ -1,5 +1,11 @@
-import { el, ICON, makeArrayStrip, makeLegend, setRailLabel, statusEl } from "../render"
-import { GRAPH_NODE_RADIUS_PX, observeFixedSvgNodes, trimGraphEdge } from "../graph-node"
+import { el, makeArrayStrip, makeLegend, setRailLabel, statusEl } from "../render"
+import {
+  GRAPH_NODE_RADIUS_PX,
+  observeFixedSvgNodes,
+  setGraphNodeLabel,
+  trimGraphEdge,
+  NODE_META_OFFSET_PX,
+} from "../graph-node"
 import type { StepTraceView, VisualFamily, WatchRow } from "../types"
 
 export interface HeapSelectionConfig {
@@ -255,13 +261,42 @@ export class HeapSelectionRecorder implements HeapSelectionOperations {
 
 const SVG_NS = "http://www.w3.org/2000/svg"
 
-export function heapPosition(index: number) {
+const HEAP_VIEW_WIDTH = 300
+
+export function heapPosition(index: number, width = HEAP_VIEW_WIDTH) {
   const depth = Math.floor(Math.log2(index + 1))
   const offset = index - (2 ** depth - 1)
   const count = 2 ** depth
   return {
-    x: (300 * (2 * offset + 1)) / (2 * count),
+    x: (width * (2 * offset + 1)) / (2 * count),
     y: 32 + depth * 68,
+  }
+}
+
+const heapViewHeight = (capacity: number) => (capacity > 3 ? 192 : 124)
+
+// The view box follows the measured aspect ratio, so the levels spread over
+// the full stage width while the fixed-size nodes keep their 26px.
+function fitHeapTree(
+  svg: SVGSVGElement,
+  positions: Array<{ x: number; y: number }>,
+  geometry: { update(): void; destroy(): void },
+) {
+  const height = heapViewHeight(positions.length)
+  const fit = () => {
+    const box = svg.getBoundingClientRect?.()
+    const width =
+      box && box.width > 0 && box.height > 0 ? (box.width * height) / box.height : HEAP_VIEW_WIDTH
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`)
+    positions.forEach((point, index) => Object.assign(point, heapPosition(index, width)))
+    geometry.update()
+  }
+  fit()
+  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit)
+  observer?.observe(svg)
+  return () => {
+    observer?.disconnect()
+    geometry.destroy()
   }
 }
 
@@ -274,41 +309,50 @@ function svgEl(tag: string, className: string) {
 function createTwoHeapTree(capacity: number, label: string, rootLabel: string) {
   const wrap = el("div", "steptrace__heap-tree")
   const svg = svgEl("svg", "steptrace__heap-svg")
-  svg.setAttribute("viewBox", `0 0 300 ${capacity > 3 ? 192 : 124}`)
+  svg.setAttribute("viewBox", `0 0 ${HEAP_VIEW_WIDTH} ${heapViewHeight(capacity)}`)
+  svg.dataset.levels = capacity > 3 ? "3" : "2"
   svg.setAttribute("role", "img")
   svg.setAttribute("aria-label", label)
   const positions = Array.from({ length: capacity }, (_, index) => heapPosition(index))
-  const edges: Array<{ line: SVGElement; child: number }> = []
+  const edges: Array<{ line: SVGElement; parent: number; child: number }> = []
   for (let index = 1; index < capacity; index++) {
-    const parent = Math.floor((index - 1) / 2)
-    const edge = trimGraphEdge(positions[parent], positions[index], GRAPH_NODE_RADIUS_PX)
     const line = svgEl("line", "steptrace__edge steptrace__heap-edge")
-    line.setAttribute("x1", String(edge.x1))
-    line.setAttribute("y1", String(edge.y1))
-    line.setAttribute("x2", String(edge.x2))
-    line.setAttribute("y2", String(edge.y2))
     svg.append(line)
-    edges.push({ line, child: index })
+    edges.push({ line, parent: Math.floor((index - 1) / 2), child: index })
   }
-  const nodes = positions.map((position, index) => {
+  const nodes = positions.map((_, index) => {
     const group = svgEl("g", "steptrace__node steptrace__heap-node")
-    group.setAttribute("transform", `translate(${position.x} ${position.y})`)
     const circle = svgEl("circle", "steptrace__ncirc")
     circle.setAttribute("r", String(GRAPH_NODE_RADIUS_PX))
     const value = svgEl("text", "steptrace__id")
     value.setAttribute("text-anchor", "middle")
     value.setAttribute("dominant-baseline", "central")
-    const tag = svgEl("text", "steptrace__heap-root-label")
+    const tag = svgEl("text", "steptrace__node-meta steptrace__heap-root-label")
     tag.setAttribute("text-anchor", "middle")
-    tag.setAttribute("y", "-23")
+    tag.setAttribute("y", String(-NODE_META_OFFSET_PX))
     tag.textContent = index === 0 ? rootLabel : ""
     group.append(circle, value, tag)
     svg.append(group)
     return { group, value, tag }
   })
   wrap.append(svg)
+  const geometry = observeFixedSvgNodes(
+    svg as SVGSVGElement,
+    nodes.map(({ group }, index) => ({ element: group as SVGGElement, point: positions[index] })),
+    (unitsPerCssPixel) => {
+      const radius = GRAPH_NODE_RADIUS_PX * unitsPerCssPixel
+      for (const { line, parent, child } of edges) {
+        const trimmed = trimGraphEdge(positions[parent], positions[child], radius)
+        line.setAttribute("x1", String(trimmed.x1))
+        line.setAttribute("y1", String(trimmed.y1))
+        line.setAttribute("x2", String(trimmed.x2))
+        line.setAttribute("y2", String(trimmed.y2))
+      }
+    },
+  )
   return {
     wrap,
+    destroy: fitHeapTree(svg as SVGSVGElement, positions, geometry),
     paint(entries: readonly HeapEntry[]) {
       svg.setAttribute(
         "aria-label",
@@ -316,7 +360,7 @@ function createTwoHeapTree(capacity: number, label: string, rootLabel: string) {
       )
       nodes.forEach(({ group, value, tag }, index) => {
         const entry = entries[index]
-        value.textContent = entry ? String(entry.value) : ""
+        setGraphNodeLabel(value, entry ? String(entry.value) : "")
         group.dataset.visible = entry ? "1" : "0"
         if (!entry) group.dataset.state = "empty"
         else if (index === 0) group.dataset.state = "weakest"
@@ -371,6 +415,10 @@ export function makeTwoHeapsView(frames: readonly TwoHeapsFrame[]): StepTraceVie
     stageLayout: "fill",
     stableStage: true,
     paint,
+    destroy() {
+      lower.destroy()
+      upper.destroy()
+    },
     watch(frame) {
       return [
         { k: "median", v: frame.median ?? "—", sw: "var(--_amber)" },
@@ -408,7 +456,8 @@ export function makeHeapSelectionView(
   setRailLabel(heapLabel, `Min-heap`, `capacity k = ${first.k}`)
   const heapWrap = el("div", "steptrace__heap-tree")
   const svg = svgEl("svg", "steptrace__heap-svg")
-  svg.setAttribute("viewBox", `0 0 300 ${first.k > 3 ? 192 : 124}`)
+  svg.setAttribute("viewBox", `0 0 ${HEAP_VIEW_WIDTH} ${heapViewHeight(first.k)}`)
+  svg.dataset.levels = first.k > 3 ? "3" : "2"
   svg.setAttribute("role", "img")
   svg.setAttribute("aria-label", "Fixed-size min-heap. Root is the weakest current winner")
 
@@ -433,9 +482,9 @@ export function makeHeapSelectionView(
     const value = svgEl("text", "steptrace__id")
     value.setAttribute("text-anchor", "middle")
     value.setAttribute("dominant-baseline", "central")
-    const rootTag = svgEl("text", "steptrace__heap-root-label")
+    const rootTag = svgEl("text", "steptrace__node-meta steptrace__heap-root-label")
     rootTag.setAttribute("text-anchor", "middle")
-    rootTag.setAttribute("y", "-23")
+    rootTag.setAttribute("y", String(-NODE_META_OFFSET_PX))
     rootTag.textContent = index === 0 ? "weakest winner" : ""
     group.append(circle, value, rootTag)
     svg.append(group)
@@ -461,24 +510,12 @@ export function makeHeapSelectionView(
     },
   )
 
-  const rejected = el("span")
-  rejected.innerHTML = ICON.x
   const legend = makeLegend(
     [
-      { label: "Incoming", swatchClass: "steptrace__heap-swatch steptrace__heap-swatch--current" },
-      {
-        label: "Retained Winner",
-        swatchClass: "steptrace__heap-swatch steptrace__heap-swatch--winner",
-      },
-      {
-        label: "Weakest Root",
-        swatchClass: "steptrace__heap-swatch steptrace__heap-swatch--weakest",
-      },
-      {
-        label: "Rejected / Evicted",
-        swatchClass: "steptrace__heap-swatch steptrace__heap-swatch--rejected",
-        marker: rejected,
-      },
+      { label: "Incoming", mark: "heap-incoming", shape: "box" },
+      { label: "Retained Winner", mark: "heap-winner" },
+      { label: "Weakest Root", mark: "heap-weakest" },
+      { label: "Rejected / Evicted", mark: "heap-rejected", shape: "box" },
     ],
     "Heap selection state legend",
   )
@@ -517,7 +554,7 @@ export function makeHeapSelectionView(
     nodes.forEach(({ group, value, rootTag }, index) => {
       const entry = frame.heap[index]
       const visible = entry != null
-      value.textContent = visible ? String(entry.value) : ""
+      setGraphNodeLabel(value, visible ? String(entry.value) : "")
       group.dataset.visible = visible ? "1" : "0"
       group.setAttribute("aria-hidden", visible ? "false" : "true")
       rootTag.dataset.visible = index === 0 && visible ? "1" : "0"
@@ -572,7 +609,7 @@ export function makeHeapSelectionView(
     summary(frame) {
       return `Top ${frame.k}: heap [${frame.heap.map((entry) => entry.value).join(", ")}], root ${frame.heap[0]?.value} is the weakest winner, not globally sorted.`
     },
-    destroy: geometry.destroy,
+    destroy: fitHeapTree(svg as SVGSVGElement, positions, geometry),
   }
 }
 

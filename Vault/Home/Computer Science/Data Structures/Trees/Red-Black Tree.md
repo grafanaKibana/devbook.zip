@@ -14,7 +14,7 @@ An order book may hold 100K price levels while an exchange feed inserts and remo
 
 The structure is a [[Home/Computer Science/Data Structures/Trees/Binary Search Tree|binary search tree]] with one logical color bit per node. Color rules bound height without storing measured subtree heights. That looser bound allows an insertion to repair its shape with at most two rotations. Key order is meaningful. Coloring is internal bookkeeping and is not uniquely determined by the key set.
 
-Inserting the prefilled `0` creates a red-red violation. The highlighted recolor and rotation participants restore equal black-height.
+Inserting `0` below the red `1` creates a red-red violation with a black `nil` uncle. One right rotation at `5` plus a recolor lifts `1` into that position as a black node with red children `0` and `5`, which removes the violation and keeps black-height equal.
 
 %% tabs %%
 

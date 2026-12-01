@@ -242,27 +242,21 @@ export function makeDistributionSortView(frames: readonly DistributionSortFrame[
   const frequency = el("div", "steptrace__distribution-frequency")
   frequency.setAttribute("role", "region")
   frequency.setAttribute("aria-label", "Frequency")
+  const head = el("div", "steptrace__distribution-bucket steptrace__distribution-bucket--head")
+  head.setAttribute("aria-hidden", "true")
+  for (const name of ["value", "count", "slots"]) {
+    const field = el("span", "steptrace__distribution-field")
+    field.textContent = name
+    head.append(field)
+  }
+  frequency.append(head)
   const buckets = keys.map((key) => {
     const bucket = el("div", "steptrace__distribution-bucket")
-    const keyRow = el("div", "steptrace__distribution-entry steptrace__distribution-entry--key")
-    const keyLabel = el("span", "steptrace__distribution-entry-label")
-    keyLabel.textContent = "Value:"
-    const keyValue = el("strong", "steptrace__distribution-entry-value")
+    const keyValue = el("strong", "steptrace__distribution-key")
     keyValue.textContent = String(key)
-    keyRow.append(keyLabel, keyValue)
-    const details = el("div", "steptrace__distribution-details")
-    const countRow = el("div", "steptrace__distribution-entry")
-    const countLabel = el("span", "steptrace__distribution-entry-label")
-    countLabel.textContent = "Count:"
-    const count = el("strong", "steptrace__distribution-entry-value")
-    countRow.append(countLabel, count)
-    const slotsRow = el("div", "steptrace__distribution-entry steptrace__distribution-entry--slots")
-    const slotsLabel = el("span", "steptrace__distribution-entry-label")
-    slotsLabel.textContent = "Slots:"
-    const slots = el("strong", "steptrace__distribution-entry-value")
-    slotsRow.append(slotsLabel, slots)
-    details.append(countRow, slotsRow)
-    bucket.append(keyRow, details)
+    const count = el("span", "steptrace__distribution-field")
+    const slots = el("span", "steptrace__distribution-field")
+    bucket.append(keyValue, count, slots)
     frequency.append(bucket)
     return { bucket, count, slots, key }
   })
@@ -296,8 +290,7 @@ export function makeDistributionSortView(frames: readonly DistributionSortFrame[
     buckets.forEach(({ bucket, count, slots, key }, bucketIndex) => {
       const range = frequencyRangeFor(frame, bucketIndex)
       count.textContent = String(range.count)
-      slots.textContent = range.slots ?? ""
-      bucket.dataset.hasSlots = range.slots == null ? "0" : "1"
+      slots.textContent = range.slots ?? "·"
       bucket.dataset.active =
         (frame.type === "tally" || frame.type === "prefix") && key === frame.activeKey ? "1" : "0"
       bucket.dataset.previous = frame.type === "prefix" && key === frame.previousKey ? "1" : "0"

@@ -16,7 +16,7 @@ An AVL tree is a binary search tree with a hard height bound. Each node stores i
 
 That guarantee adds work to every mutation. Each node carries a height field, and the strict balance target triggers more rebalancing than looser schemes need.
 
-The visualization starts with a balanced tree. Inserting the prefilled `5` makes node `20` left-heavy, then an LL rotation restores the bound.
+Inserting `5` into the balanced tree built from `30, 20, 40, 10` makes node `20` left-heavy. That Left-Left shape takes one right rotation at `20`, which lifts `10` into its place and restores the bound.
 
 %% tabs %%
 

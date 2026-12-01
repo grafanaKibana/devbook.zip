@@ -1,10 +1,16 @@
-import { el, ICON, makeArrayStrip, makeLegend, setTextParts, statusEl } from "../render"
+import { el, makeArrayStrip, makeLegend, statusEl } from "../render"
 import type { MountHandle, StepTraceView, VisualFamily, WatchRow } from "../types"
-import { createStructureShell, onEnter } from "./interactive-structure"
+import { createIndexedBoard, createStructureShell, onEnter } from "./interactive-structure"
 
 export interface StackConfig {
   capacity: number
   values: string[]
+}
+
+let serial = 0
+
+function nextKey() {
+  return String(++serial)
 }
 
 function randomValue() {
@@ -22,26 +28,21 @@ export function mountStack(root: HTMLElement, config: StackConfig): MountHandle 
     "stack-sequence",
     "steptrace__stack",
   )
-  const cells = Array.from({ length: config.capacity }, (_, index) => {
-    const cell = el("div", "steptrace__contiguous-cell steptrace__stack-cell")
-    cell.setAttribute("role", "listitem")
-    const value = el("span", "steptrace__contiguous-value")
-    const label = el("span", "steptrace__contiguous-index")
-    const popGhost = el("span", "steptrace__stack-pop-ghost")
-    popGhost.setAttribute("aria-hidden", "true")
-    cell.append(value, label, popGhost)
-    return { cell, value, label, popGhost, index }
-  })
-  const board = el("div", "steptrace__stack-board")
-  board.setAttribute("role", "list")
-  board.setAttribute("aria-label", `Vertical stack with capacity ${config.capacity}`)
-  board.append(
-    ...cells
-      .slice()
-      .reverse()
-      .map(({ cell }) => cell),
+  const board = createIndexedBoard(
+    shell.stage,
+    config.capacity,
+    `Vertical stack with capacity ${config.capacity}`,
   )
-  shell.stage.append(board)
+  board.element.dataset.axis = "up"
+  board.element.classList.add("steptrace__stack-board")
+  const keys = values.map(nextKey)
+  shell.legend(
+    [
+      { label: "Top of Stack", mark: "stack-top", shape: "box" },
+      { label: "Read or Written", mark: "contiguous-changed", shape: "box" },
+    ],
+    "Stack state legend",
+  )
 
   const input = shell.input("Value to push", "Value")
   const push = shell.button("Push", true)
@@ -52,31 +53,25 @@ export function mountStack(root: HTMLElement, config: StackConfig): MountHandle 
   shell.controls.append(input, push, pop, peek, reset)
 
   let changedIndex: number | null = null
-  let operation = ""
-  let operationValue = ""
 
   function render(message: string) {
-    cells.forEach(({ cell, value, label, popGhost, index }) => {
-      const item = values[index]
-      const isTop = index === values.length - 1
-      value.textContent = item ?? "·"
-      setTextParts(label, isTop ? `TOP ${index}` : String(index))
-      popGhost.textContent = index === changedIndex && operation === "pop" ? operationValue : ""
-      cell.dataset.empty = item == null ? "1" : "0"
-      cell.dataset.top = isTop ? "1" : "0"
-      cell.dataset.changed = index === changedIndex ? "1" : "0"
-      cell.dataset.operation = ""
-      if (index === changedIndex && operation) {
-        void cell.offsetWidth
-        cell.dataset.operation = operation
-      }
-      cell.setAttribute(
-        "aria-label",
-        item == null
-          ? `stack slot ${index}, empty`
-          : `stack slot ${index}, value ${item}${isTop ? ", top" : ""}`,
-      )
-    })
+    board.paint(
+      Array.from({ length: config.capacity }, (_, index) => {
+        const item = values[index] ?? null
+        const isTop = index === values.length - 1
+        return {
+          value: item,
+          key: keys[index],
+          state: isTop ? "top" : "",
+          changed: index === changedIndex,
+          label: isTop ? `TOP ${index}` : String(index),
+          ariaLabel:
+            item == null
+              ? `stack slot ${index}, empty`
+              : `stack slot ${index}, value ${item}${isTop ? ", top" : ""}`,
+        }
+      }),
+    )
     shell.setCounter(String(values.length), ` / ${config.capacity}`)
     push.disabled = values.length === config.capacity
     input.disabled = values.length === config.capacity
@@ -90,9 +85,8 @@ export function mountStack(root: HTMLElement, config: StackConfig): MountHandle 
     }
     const value = input.value.trim() || randomValue()
     values.push(value)
+    keys.push(nextKey())
     changedIndex = values.length - 1
-    operation = "push"
-    operationValue = value
     input.value = ""
     render(`Pushed ${value}. It is now the top value.`)
     input.focus?.()
@@ -101,36 +95,30 @@ export function mountStack(root: HTMLElement, config: StackConfig): MountHandle 
   function onPop() {
     if (!values.length) {
       changedIndex = null
-      operation = ""
       render("Stack underflow: there is no top value to pop.")
       return
     }
     const index = values.length - 1
     const value = values.pop()
+    keys.pop()
     changedIndex = index
-    operation = "pop"
-    operationValue = value ?? ""
     render(`Popped ${value}.`)
   }
 
   function onPeek() {
     if (!values.length) {
       changedIndex = null
-      operation = ""
       render("Stack underflow: there is no top value to peek.")
       return
     }
     changedIndex = values.length - 1
-    operation = "peek"
-    operationValue = values.at(-1) ?? ""
     render(`Peeked ${values.at(-1)}. The stack did not change.`)
   }
 
   function onReset() {
     values.splice(0, values.length, ...initial)
+    keys.splice(0, keys.length, ...initial.map(nextKey))
     changedIndex = null
-    operation = ""
-    operationValue = ""
     input.value = ""
     render(`Stack reset to ${values.length} initial value${values.length === 1 ? "" : "s"}.`)
     input.focus?.()
@@ -266,10 +254,7 @@ export function makeStackSequenceView(
   const scanCells = scan.cells.map((cell, index) => {
     cell.setAttribute("role", "listitem")
     const answer = el("span", "steptrace__stack-sequence-answer")
-    const icon = el("span", "steptrace__stack-sequence-icon")
-    icon.innerHTML = ICON.search
-    icon.setAttribute("aria-hidden", "true")
-    cell.append(answer, icon)
+    cell.append(answer)
     return { cell, answer }
   })
   scanSection.append(scanLabel, scan.wrap)
@@ -277,32 +262,18 @@ export function makeStackSequenceView(
   const stackSection = el("section", "steptrace__stack-sequence-section")
   const stackLabel = el("div", "steptrace__rail-label steptrace__stack-sequence-label")
   stackLabel.textContent = "MONOTONIC STACK"
-  const stack = el("div", "steptrace__stack-sequence-stack")
-  stack.setAttribute("role", "list")
-  const stackCells = first.array.map(() => {
-    const cell = el("div", "steptrace__stack-sequence-stack-cell")
-    cell.setAttribute("role", "listitem")
-    cell.setAttribute("aria-hidden", "true")
-    stack.append(cell)
-    return cell
-  })
-  stackSection.append(stackLabel, stack)
+  const depth = Math.max(1, ...frames.map((frame) => frame.stack.length))
+  const stack = createIndexedBoard(stackSection, depth, "Monotonic stack, bottom to top")
+  stack.element.dataset.axis = "up"
+  stack.element.classList.add("steptrace__stack-board", "steptrace__stack-sequence-stack")
+  stackSection.prepend(stackLabel)
   root.append(scanSection, stackSection)
 
   const legend = makeLegend(
     [
-      {
-        label: "Scanning",
-        swatchClass: "steptrace__stack-sequence-swatch steptrace__stack-sequence-swatch--scan",
-      },
-      {
-        label: "Retained Candidate",
-        swatchClass: "steptrace__stack-sequence-swatch steptrace__stack-sequence-swatch--retained",
-      },
-      {
-        label: "Resolved Pop",
-        swatchClass: "steptrace__stack-sequence-swatch steptrace__stack-sequence-swatch--popped",
-      },
+      { label: "Scanning", mark: "stack-sequence-scan", shape: "box" },
+      { label: "Retained Candidate", mark: "stack-sequence-retained", shape: "box" },
+      { label: "Resolved Pop", mark: "stack-sequence-resolved", shape: "box" },
     ],
     "Stack sequence state legend",
     "steptrace__stack-sequence-legend",
@@ -331,20 +302,21 @@ export function makeStackSequenceView(
       )
     })
 
-    stackCells.forEach((cell, slot) => {
-      const index = frame.stack[slot]
-      const visible = index != null
-      setTextParts(cell, visible ? `${frame.array[index]} i${index}` : "")
-      cell.dataset.visible = visible ? "1" : "0"
-      cell.dataset.top = visible && slot === frame.stack.length - 1 ? "1" : "0"
-      cell.setAttribute("aria-hidden", visible ? "false" : "true")
-      if (visible)
-        cell.setAttribute(
-          "aria-label",
-          `Stack position ${slot + 1}, index ${index}, value ${frame.array[index]}`,
-        )
-      else cell.removeAttribute("aria-label")
-    })
+    stack.paint(
+      Array.from({ length: depth }, (_, slot) => {
+        const index = frame.stack[slot]
+        if (index == null)
+          return { value: null, label: "", ariaLabel: `Stack position ${slot + 1}, empty` }
+        const isTop = slot === frame.stack.length - 1
+        return {
+          value: String(frame.array[index]),
+          key: `i${index}`,
+          state: isTop ? "top" : "retained",
+          label: `i${index}`,
+          ariaLabel: `Stack position ${slot + 1}, index ${index}, value ${frame.array[index]}${isTop ? ", top" : ""}`,
+        }
+      }),
+    )
 
     root.dataset.frame = frame.type
     status.textContent = frame.message

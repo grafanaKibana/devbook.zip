@@ -250,6 +250,7 @@ A raw deque does not produce a sliding-window *maximum*. That algorithm needs a 
 >   H["head = 1"] --> s1
 >   T["back = (head + count - 1) % cap = 6"] --> s6
 > ```
+>
 > The live region runs from `head` forward for `count` slots and wraps past index 7 back to 0 when it reaches the physical end.
 
 > [!EXAMPLE]- C# implementation
@@ -312,6 +313,7 @@ A raw deque does not produce a sliding-window *maximum*. That algorithm needs a 
 >     }
 > }
 > ```
+>
 > The BCL ships no `Deque<T>`. `Queue<T>` is already a ring buffer but exposes only one end for insertion. `LinkedList<T>` supplies `AddFirst`/`AddLast`/`RemoveFirst`/`RemoveLast` as a ready doubly-linked deque at the cost of a node per element.
 
 # References

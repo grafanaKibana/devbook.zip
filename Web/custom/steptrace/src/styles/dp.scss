@@ -13,12 +13,12 @@
   --_type-main: var(--_type-base);
   --_motion-state: var(--_dur-base);
   --_role-badge-size: 1.125rem;
-  --_matrix-radius: var(--_radius-container);
+  --_matrix-radius: var(--_array-radius);
   --_matrix-cell: var(--st-table-cell, var(--st-page, var(--_surface)));
   --_matrix-header: var(--st-table-header, var(--_surface));
-  --_matrix-border-color: var(--st-table-border, var(--_border));
+  --_matrix-border-color: var(--_chrome-border);
   --_matrix-text: var(--st-table-text, var(--_text));
-  --_matrix-border: var(--_stroke-hair) solid var(--_matrix-border-color);
+  --_matrix-border: var(--_cell-rule);
   font-size: var(--_type-main);
   font-weight: var(--_weight-strong);
 }
@@ -59,7 +59,7 @@
   border-spacing: 0 !important;
   border-collapse: separate !important;
   background: var(--_matrix-cell);
-  font: var(--_weight-regular) var(--_type-main) / var(--_leading-readable) var(--_font-mono);
+  font: var(--_glyph-font);
 }
 
 .steptrace .steptrace__dp--guided {
@@ -110,7 +110,7 @@
 .steptrace .steptrace__dp td {
   display: table-cell !important;
   box-sizing: border-box;
-  height: 2.375rem;
+  height: var(--_cell-block);
   margin: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -123,38 +123,13 @@
 }
 
 .steptrace .steptrace__dp tr > * + * {
-  border-left: var(--_stroke-hair) solid var(--_matrix-border-color) !important;
+  border-left: var(--_cell-rule) !important;
 }
 
 .steptrace .steptrace__dp tbody tr:first-child > *,
 .steptrace .steptrace__dp thead tr + tr > *,
 .steptrace .steptrace__dp tbody tr + tr > * {
-  border-top: var(--_stroke-hair) solid var(--_matrix-border-color) !important;
-}
-
-.steptrace .steptrace__dp:not(.steptrace__dp--guided) td::after {
-  position: absolute;
-  top: 0.125rem;
-  right: 0.1875rem;
-  color: currentColor;
-  font: var(--_weight-strong) var(--_type-small) / var(--_leading-solid) var(--_font-mono);
-}
-
-.steptrace .steptrace__dp:not(.steptrace__dp--guided) td[data-state="dep"]::after {
-  content: "↖";
-}
-
-.steptrace .steptrace__dp:not(.steptrace__dp--guided) td[data-state="cur"]::after {
-  content: "■";
-}
-
-.steptrace .steptrace__dp-path-marker {
-  position: absolute;
-  z-index: 2;
-  top: 0.125rem;
-  right: 0.1875rem;
-  inline-size: 0.875rem;
-  block-size: 0.875rem;
+  border-top: var(--_cell-rule) !important;
 }
 
 .steptrace .steptrace__dp th {
@@ -167,10 +142,7 @@
   position: relative;
   padding: 0 !important;
   color: var(--_matrix-text);
-  font-family: var(--_font-mono) !important;
-  font-size: var(--_type-main) !important;
-  line-height: var(--_leading-readable) !important;
-  font-weight: var(--_weight-regular) !important;
+  font: var(--_glyph-font) !important;
   transition:
     background-color var(--_tween) ease,
     color var(--_dur-move) ease;
@@ -192,7 +164,7 @@
 .steptrace .steptrace__dp--guided th,
 .steptrace .steptrace__dp--guided td,
 .steptrace .steptrace__dp--guided tr {
-  height: 2.75rem;
+  height: var(--_cell-block);
 }
 
 .steptrace .steptrace__dp--guided th,
@@ -225,7 +197,6 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  font-weight: var(--_weight-regular);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -247,11 +218,11 @@
   width: var(--_role-badge-size);
   height: var(--_role-badge-size);
   place-items: center;
-  border: 1.5px solid currentColor;
+  border: var(--_stroke-hair) solid currentColor;
   border-radius: var(--_radius-pill);
   background: var(--_matrix-cell);
   opacity: 1;
-  font: var(--_weight-strong) var(--_type-small) / var(--_leading-solid) var(--_font-mono);
+  font: var(--_meta-font);
 }
 
 .steptrace .steptrace__dp td[data-roles~="stage-axis"] {
@@ -262,10 +233,19 @@
   background: color-mix(in srgb, var(--_green) 7%, var(--_matrix-cell));
 }
 
+.steptrace .steptrace__dp td[data-roles~="path"],
+.steptrace .steptrace__legend-swatch[data-mark="matrix-path"] {
+  --_mark-fill: color-mix(
+    in srgb,
+    var(--_green) 13%,
+    var(--_matrix-cell, var(--st-table-cell, var(--st-page, var(--_surface))))
+  );
+  --_mark-stroke: transparent;
+}
+
 .steptrace .steptrace__dp td[data-roles~="path"] {
-  background: color-mix(in srgb, var(--_green) 13%, var(--_matrix-cell));
+  background: var(--_mark-fill);
   color: var(--_strong-fill-text);
-  font-weight: var(--_weight-strong) !important;
 }
 
 .steptrace .steptrace__dp td[data-roles~="operand-a"] {
@@ -287,7 +267,7 @@
   inset: 0;
   z-index: 3;
   content: "";
-  box-shadow: inset 0 0 0 2px var(--_target-ring-color);
+  box-shadow: inset 0 0 0 var(--_stroke-emphasis) var(--_target-ring-color);
   transition: box-shadow var(--_motion-state) ease;
   pointer-events: none;
 }
@@ -305,13 +285,6 @@
 .steptrace .steptrace__dp td[data-roles~="negative-cycle"] {
   color: var(--_red);
   background: color-mix(in srgb, var(--_red) 14%, var(--_matrix-cell));
-}
-
-.steptrace
-  .steptrace__dp--guided
-  td:is([data-roles~="stage-axis"], [data-roles~="operand-b"]):not([data-roles~="target"])
-  .steptrace__dp-value {
-  font-weight: var(--_weight-strong);
 }
 
 .steptrace
@@ -365,17 +338,19 @@
 .steptrace .steptrace__dp:not(.steptrace__dp--guided) td[data-state="cur"] {
   background: color-mix(in srgb, var(--_blue) 20%, var(--_matrix-cell));
   color: var(--_strong-fill-text);
+  box-shadow: inset 0 0 0 var(--_stroke-emphasis) var(--_blue);
 }
 
 .steptrace .steptrace__dp:not(.steptrace__dp--guided) td[data-state="path"] {
   background: color-mix(in srgb, var(--_green) 22%, var(--_matrix-cell));
   color: var(--_strong-fill-text);
+  box-shadow: inset 0 0 0 var(--_stroke-emphasis) var(--_green);
 }
 
 .steptrace .steptrace__matrix-footer > tr > td {
-  height: 2.75rem;
+  height: var(--_cell-block);
   padding: 0 var(--_space-4) !important;
-  border-top: var(--_stroke-hair) solid var(--_matrix-border-color) !important;
+  border-top: var(--_cell-rule) !important;
   background: var(--_matrix-header);
 }
 
@@ -409,7 +384,7 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--_matrix-text);
-  font-family: var(--_font-mono);
+  font: var(--_meta-font);
   justify-self: end;
   white-space: nowrap;
 }

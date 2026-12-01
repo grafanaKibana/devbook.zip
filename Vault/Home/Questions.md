@@ -56,7 +56,6 @@ class QuestionTopics extends dc.preact.Component {
         else this.props.onSelect(selection);
       },
     });
-    Array.from(host.children).find((child) => child.classList?.contains("tabsdown"))?.classList.add("tabsdown--personality-underline");
     host.querySelectorAll(".tabsdown__tab").forEach((tab, index) => {
       const topic = this.props.topics[index];
       tab.dataset.count = topic?.count ?? "";

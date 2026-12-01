@@ -19,7 +19,6 @@ The commit order makes settle-once correct. Each vertex becomes settled when its
 %% tab: Visualization %%
 
 %% tabs %%
-%% config: personality=underline %%
 
 %% tab: Midtown map %%
 

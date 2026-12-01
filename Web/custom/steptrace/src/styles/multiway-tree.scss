@@ -3,115 +3,103 @@
 }
 
 .steptrace .steptrace__multiway-tree {
-  min-block-size: 15rem;
   display: grid;
-  place-items: center;
   overflow: hidden;
 }
 
 .steptrace .steptrace__multiway-tree-svg {
   display: block;
-  inline-size: min(100%, 42rem);
+  inline-size: 100%;
   block-size: 15rem;
   overflow: hidden;
-}
-
-.steptrace .steptrace__multiway-tree-edge,
-.steptrace .steptrace__multiway-tree-link,
-.steptrace .steptrace__multiway-tree-frame,
-.steptrace .steptrace__multiway-tree-cell {
-  transition:
-    fill var(--_dur-quick) ease,
-    stroke var(--_dur-quick) ease,
-    stroke-width var(--_dur-quick) ease;
-}
-
-.steptrace .steptrace__multiway-tree-edge {
-  stroke-width: 1.6;
-}
-
-.steptrace .steptrace__multiway-tree-edge[data-state="path"] {
-  stroke: var(--_green);
-  stroke-width: 2.4;
-}
-
-.steptrace .steptrace__multiway-tree-frame {
-  fill: var(--st-page, var(--_surface));
-  stroke: var(--_chrome-border);
-  stroke-width: var(--_stroke-hair);
-}
-
-.steptrace .steptrace__multiway-tree-divider {
-  stroke: var(--_chrome-border);
-  stroke-width: var(--_stroke-hair);
-}
-
-.steptrace .steptrace__multiway-tree-cell {
-  fill: transparent;
-  stroke: none;
-}
-
-.steptrace .steptrace__multiway-tree-node[data-path="1"] .steptrace__multiway-tree-frame {
-  stroke: var(--_green);
-}
-
-.steptrace .steptrace__multiway-tree-node[data-path="1"] .steptrace__multiway-tree-cell {
-  fill: color-mix(in srgb, var(--_green) 14%, var(--st-page, var(--_surface)));
-}
-
-.steptrace .steptrace__multiway-tree-node[data-affected="1"] .steptrace__multiway-tree-frame {
-  stroke: var(--_blue);
-}
-
-.steptrace .steptrace__multiway-tree-node[data-affected="1"] .steptrace__multiway-tree-cell {
-  fill: color-mix(in srgb, var(--_blue) 16%, var(--st-page, var(--_surface)));
-}
-
-.steptrace .steptrace__multiway-tree-node .steptrace__multiway-tree-cell[data-state="special"] {
-  fill: color-mix(in srgb, var(--_blue) 24%, var(--st-page, var(--_surface)));
-  stroke: var(--_blue);
-  stroke-width: var(--_stroke-emphasis);
-}
-
-.steptrace .steptrace__multiway-tree-node .steptrace__multiway-tree-cell[data-state="found"] {
-  fill: color-mix(in srgb, var(--_green) 20%, var(--st-page, var(--_surface)));
-  stroke: var(--_green);
-  stroke-width: var(--_stroke-emphasis);
-}
-
-.steptrace .steptrace__multiway-tree-success {
-  display: none;
-}
-
-.steptrace .steptrace__multiway-tree-success[data-state="found"] {
-  display: block;
-}
-
-.steptrace .steptrace__multiway-tree-key {
-  fill: var(--_text);
-  font: var(--_weight-strong) var(--_type-sm)/var(--_leading-solid) var(--_font-mono);
-  pointer-events: none;
-}
-
-.steptrace .steptrace__multiway-tree-id {
-  fill: var(--_muted);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
 }
 
 .steptrace .steptrace__multiway-tree-link {
   fill: none;
   stroke: var(--_muted);
-  stroke-width: 1.4;
 }
 
+.steptrace .steptrace__multiway-tree-edge[data-state="path"],
 .steptrace .steptrace__multiway-tree-link[data-state="active"] {
-  stroke: var(--_green);
-  stroke-width: 2.4;
-  stroke-dasharray: none;
+  stroke: var(--_blue);
+  stroke-width: var(--_graph-emphasis-width);
 }
 
 .steptrace .steptrace__multiway-tree-arrow path {
   fill: var(--_muted);
+  fill: context-stroke;
+}
+
+/* A multiway node is a tree node stretched into one frame of key fields: the
+   frame carries the node outline and every node state, a key field only
+   tints. */
+.steptrace .steptrace__multiway-tree-frame {
+  rx: var(--_array-radius);
+  fill: var(--_mark-fill, var(--_graph-node-fill));
+  stroke: var(--_mark-stroke, var(--_graph-node-stroke));
+  stroke-width: var(--_mark-width, var(--_graph-node-stroke-width));
+}
+
+.steptrace .steptrace__multiway-tree-divider {
+  stroke: var(--_field-color);
+  stroke-width: var(--_stroke-hair);
+  stroke-dasharray: var(--_dash-field);
+}
+
+.steptrace .steptrace__multiway-tree-key-cell[data-tone="path"] {
+  --_field-color: color-mix(in srgb, var(--_blue) 45%, var(--_chrome-border));
+}
+
+.steptrace .steptrace__multiway-tree-key-cell[data-tone="affected"] {
+  --_field-color: color-mix(in srgb, var(--_amber) 45%, var(--_chrome-border));
+}
+
+.steptrace .steptrace__multiway-tree-key-cell[data-first="1"] .steptrace__multiway-tree-divider {
+  visibility: hidden;
+}
+
+/* The key group carries the tint so its fill crossfades under the shared
+   motion-item rule, and the inset cell inherits it. */
+.steptrace .steptrace__multiway-tree-key-cell {
+  fill: var(--_mark-fill, transparent);
+}
+
+.steptrace .steptrace__multiway-tree-cell {
+  rx: var(--_item-radius);
+  fill: inherit;
+  stroke: none;
+}
+
+.steptrace .steptrace__multiway-tree-node[data-path="1"] .steptrace__multiway-tree-frame,
+.steptrace .steptrace__legend-swatch[data-mark="multiway-path"] {
+  --_mark-fill: color-mix(in srgb, var(--_blue) 18%, var(--_surface));
+  --_mark-stroke: var(--_blue);
+  --_mark-width: var(--_graph-emphasis-width);
+}
+
+.steptrace .steptrace__multiway-tree-node[data-affected="1"] .steptrace__multiway-tree-frame,
+.steptrace .steptrace__legend-swatch[data-mark="multiway-affected"] {
+  --_mark-fill: color-mix(in srgb, var(--_amber) 18%, var(--_surface));
+  --_mark-stroke: var(--_amber);
+  --_mark-width: var(--_graph-emphasis-width);
+}
+
+.steptrace .steptrace__multiway-tree-key-cell[data-state="special"],
+.steptrace .steptrace__legend-swatch[data-mark="multiway-special"] {
+  --_mark-fill: color-mix(in srgb, var(--_amber) 40%, var(--_surface));
+  --_mark-stroke: none;
+}
+
+.steptrace .steptrace__multiway-tree-key-cell[data-state="found"],
+.steptrace .steptrace__legend-swatch[data-mark="multiway-found"] {
+  --_mark-fill: color-mix(in srgb, var(--_green) 36%, var(--_surface));
+  --_mark-stroke: none;
+}
+
+.steptrace .steptrace__multiway-tree-key {
+  fill: var(--_text);
+  font: var(--_glyph-font);
+  pointer-events: none;
 }
 
 .steptrace[data-structure="b-plus-tree"]
@@ -121,17 +109,7 @@
 }
 
 @container steptrace-multiway-tree (min-width: 36rem) {
-  .steptrace .steptrace__multiway-tree,
   .steptrace .steptrace__multiway-tree-svg {
-    min-block-size: 17rem;
     block-size: 17rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .steptrace .steptrace__multiway-tree-edge,
-  .steptrace .steptrace__multiway-tree-link,
-  .steptrace .steptrace__multiway-tree-cell {
-    transition: none;
   }
 }

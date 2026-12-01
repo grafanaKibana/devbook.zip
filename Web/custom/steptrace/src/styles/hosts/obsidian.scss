@@ -76,17 +76,20 @@
     margin-inline-start: 0;
   }
 
+  // Native buttons outrank the shared Rail rules; restate them over Obsidian's
+  // input height, padding and shadow.
   button.complexity__tab {
     appearance: none;
     flex: 1 1 0;
     width: auto;
+    height: auto;
     min-width: 44px;
-    min-height: 44px;
-    color: var(--cx-muted);
+    min-height: 28px;
+    padding: 0.0625rem 0.75rem;
+    color: var(--cx-text);
     background: transparent;
     border: 0;
-    border-bottom: var(--cx-tab-underline) solid transparent;
-    border-radius: 0;
+    border-radius: var(--cx-tab-radius);
     box-shadow: none;
   }
 
@@ -94,13 +97,17 @@
     color: var(--cx-tab-strong);
     background: transparent;
     box-shadow: none;
-    border-bottom-color: var(--cx-tab-rule);
   }
 
   button.complexity__tab[aria-selected="true"] {
-    color: var(--cx-tab-strong);
-    background: transparent;
-    border-bottom-color: var(--cx-tab-rule);
+    color: var(--cx-tab-on-selected);
+    background: var(--cx-tab-selected);
+  }
+
+  @media (any-pointer: coarse) {
+    button.complexity__tab {
+      min-height: 44px;
+    }
   }
 
   button.complexity__legend-button,

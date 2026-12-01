@@ -14,6 +14,75 @@ published: "2026-07-26T19:27:00.411Z"
 
 The component boundary appears when a vertex cannot reach any earlier active vertex. That vertex is an SCC root, and popping the stack down to it emits the complete component. [[Home/Computer Science/Algorithms/Graph Algorithms/Strongly Connected Components|Strongly Connected Components]] compares Tarjan with the two-pass and path-based alternatives. This note follows Tarjan's active-stack invariant and implementation.
 
+%% tabs %%
+
+%% tab: Visualization %%
+
+```steptrace
+{"algorithm":"strongly-connected-components"}
+```
+
+The trace runs the six-edge graph walked through under Low-Link State. Watch shows `disc / low` for the current vertex next to the active stack. A back edge into a vertex still on the stack, first `C→A` and then `E→D`, lowers the current vertex's `low` to that target's discovery index. The lowered value then flows up the DFS path as each call returns.
+
+The pop happens only when a finished vertex keeps `low == disc`. D reaches that state at 3 while A, B and C are still active beneath it, so `{E, D}` leaves the stack first. A reaches it at 0 once C's low link has propagated through B, and the remaining stack empties as `{C, B, A}`.
+
+%% tab: Complexity %%
+
+```complexity
+{
+  "version": 2,
+  "label": "Tarjan's SCC Algorithm complexity",
+  "variables": {
+    "edgeCount": {
+      "symbol": "m",
+      "description": "number of edges"
+    },
+    "vertexCount": {
+      "symbol": "n",
+      "description": "number of vertices"
+    }
+  },
+  "resources": {
+    "time": {
+      "mode": "operations",
+      "entries": [
+        {
+          "kind": "operation",
+          "operation": "Tarjan SCC",
+          "bounds": [
+            {
+              "kind": "curve",
+              "role": "Time",
+              "formula": "Θ(n + m)",
+              "curveId": "linear"
+            }
+          ]
+        }
+      ]
+    },
+    "space": {
+      "mode": "operations",
+      "entries": [
+        {
+          "kind": "operation",
+          "operation": "Tarjan SCC",
+          "bounds": [
+            {
+              "kind": "curve",
+              "role": "Auxiliary space",
+              "formula": "O(n)",
+              "curveId": "linear"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+```
+
+%% endtabs %%
+
 # Low-Link State
 
 - `disc[v]` is the discovery index assigned when DFS first enters `v`.

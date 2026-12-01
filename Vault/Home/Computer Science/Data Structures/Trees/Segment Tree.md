@@ -24,9 +24,7 @@ A segment tree keeps the array's index order but overlays a binary hierarchy of 
 {"algorithm":"segment-tree","array":[3,4,1,7,2,6,5,8]}
 ```
 
-The interactive tree aligns each stored sum over the source interval it summarizes. Its controls and interval labels are one-based; the reference diagram and C# implementation below use zero-based indices. `Range sum` marks only the canonical nodes whose intervals exactly tile the request. `Set value` changes one leaf and marks the single ancestor path that must be recomputed.
-
-Source updates persist until reset; the latest operation's marks remain until the next operation or reset.
+With zero-based indices, as in the diagram and C# implementation below, the sum over `[1, 5]` of `[3, 4, 1, 7, 2, 6, 5, 8]` merges three canonical nodes whose intervals exactly tile the request: leaf `[1, 1] = 4`, `[2, 3] = 8` and `[4, 5] = 8`, for `20`. Setting one value changes its leaf and recomputes only the ancestors on that leaf's path to the root, three nodes for eight leaves.
 
 #### Representation and Invariants
 
@@ -189,6 +187,7 @@ Memory is the standing cost. The `4n` reserved slots and, for lazy trees, a para
 >   F --> J["[3,3] = 7"]
 >   F --> K["[4,4] = 2"]
 > ```
+>
 > `query(2, 4)` stitches `[2,2]=1` and `[3,4]=9` for `10`, reading two stored nodes instead of three leaves.
 
 > [!EXAMPLE]- C# implementation (build + point update + range query)
@@ -251,6 +250,7 @@ Memory is the standing cost. The `4n` reserved slots and, for lazy trees, a para
 >     }
 > }
 > ```
+>
 > Swapping the three `// merge` sites and the outside-identity for `Math.Min`/`long.MaxValue` turns this into a range-min tree with no structural change. Range updates require a parallel `_lazy[]` array plus a push-down step before each descent — the deferred-tag layer omitted here.
 
 # References

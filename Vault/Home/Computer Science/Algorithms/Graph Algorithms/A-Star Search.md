@@ -25,7 +25,6 @@ The decisive step is which node leaves the frontier next, and how `h` skews that
 %% tab: Visualization %%
 
 %% tabs %%
-%% config: personality=underline %%
 
 %% tab: Coordinate grid %%
 

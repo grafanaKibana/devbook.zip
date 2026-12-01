@@ -330,15 +330,6 @@ export const QuestionsIndex: QuartzComponentConstructor = () => {
         if (panel) { choose(panel, panel.dataset.qiTopic, true); reveal(panel); }
       },
     });
-    // mountTabs takes only the global personality; this mirrors an authored
-    // block-level personality=underline override.
-    var tabsRoot = Array.from(tabsHost.children || []).find(function (child) { return child.classList.contains("tabsdown"); });
-    if (tabsRoot) {
-      Array.from(tabsRoot.classList).forEach(function (name) {
-        if (/^tabsdown-(?:(?:top|bottom|left|right)-)?personality-/.test(name)) tabsRoot.classList.remove(name);
-      });
-      tabsRoot.classList.add("tabsdown-personality-underline");
-    }
     var tabs = Array.from(tabsHost.querySelectorAll(".tabsdown__tab"));
     function reveal(panel) {
       var tab = tabs[panels.indexOf(panel)];

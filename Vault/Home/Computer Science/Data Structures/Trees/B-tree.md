@@ -16,7 +16,7 @@ A B-tree packs many sorted keys into each page-sized node. With fan-out `m` in t
 
 **Core shape:** page-sized node → up to `m−1` sorted keys and `m` child pointers → every non-root node at least `⌈m/2⌉−1` full → all leaves at equal depth
 
-Inserting the prefilled `6` temporarily gives the leaf four keys. The median `10` moves into a new root, leaving the remaining keys in two leaves.
+Inserting `6` into the single leaf `5, 10, 20` temporarily gives it four keys. The median `10` moves into a new root, leaving `5, 6` and `20` in two leaves.
 
 %% tabs %%
 
@@ -207,6 +207,7 @@ The branching factor must be sized to the page. `m` is effectively fixed by `pag
 >   end
 >   P1 -. "insert 6" .-> P2
 > ```
+>
 > The order-4 leaf temporarily reaches four keys. `10` rises into a new root, leaving `5, 6` and `20` in two leaves. An overflowing parent repeats the same move, and a splitting root adds the only new level.
 
 > [!EXAMPLE]- Search and insert (C#, order-`m`)
@@ -245,6 +246,7 @@ The branching factor must be sized to the page. `m` is effectively fixed by `pag
 >     // and children between the two halves. Full body omitted; see references.
 > }
 > ```
+>
 > `BinarySearch` returns the bitwise complement of the insertion index on a miss, so `~i` is exactly the child pointer to follow. A production node is a serialized page, not a `List<int>`. The array layout is the same.
 
 # References

@@ -23,7 +23,6 @@ The three tabs keep the same 12-cell table while changing only collision policy.
 %% tab: Visualization %%
 
 %% tabs %%
-%% config: personality=underline %%
 
 %% tab: Closed Addressing %%
 

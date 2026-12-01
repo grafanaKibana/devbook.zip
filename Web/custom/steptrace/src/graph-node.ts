@@ -1,5 +1,6 @@
 export const GRAPH_NODE_SIZE_PX = 26
 export const GRAPH_NODE_RADIUS_PX = GRAPH_NODE_SIZE_PX / 2
+export const NODE_META_OFFSET_PX = GRAPH_NODE_RADIUS_PX + 4
 export const GRAPH_NODE_HALO_GAP_PX = 4.5
 export const GRAPH_EDGE_ARROW_GAP_PX = 3
 
@@ -96,4 +97,14 @@ export function observeFixedSvgNodes(
       observer?.disconnect()
     },
   }
+}
+
+// Node values scale with their glyph count so a fixed circle keeps its padding;
+// CSS reads --_glyphs, so state paint never has to know the value.
+export function setGraphNodeLabel(label: Element, text: string) {
+  label.textContent = text
+  ;(label as SVGElement | HTMLElement).style.setProperty(
+    "--_glyphs",
+    String(Math.max(1, Array.from(text).length)),
+  )
 }

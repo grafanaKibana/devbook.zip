@@ -20,9 +20,11 @@ A quadtree is a **spatial-partitioning tree, not a balanced search tree**. It ha
 
 %% tab: Visualization %%
 
-![[Assets/Computer Science/Computer Science-Quadtree-Adaptive-Split.svg|900|theme-aware]]
+```steptrace
+{"algorithm":"quadtree"}
+```
 
-Only the overfull northeast leaf subdivides; the other three root quadrants retain their bounds and contents. The inserted points are then routed into the four new child regions, so resolution increases locally where the data is dense.
+Inserting `(62, 90)` gives the northeast quadrant a third point, one more than its bucket capacity of 2. Only that leaf splits. Its three points move into the new child cells, `(70, 80)` and `(62, 90)` to the northwest child and `(85, 60)` to the southeast child, while the other three root quadrants keep their bounds and contents. Resolution increases only where the points are dense.
 
 %% tab: Complexity %%
 
@@ -207,6 +209,7 @@ Adjacent points can fall into different geohash prefixes, so proximity queries i
 >   NE --> SW2["SW"]
 >   NE --> SE2["SE"]
 > ```
+>
 > Every subdivided PR/region node defines four child regions. This diagram materializes all four quadrant slots. Only the overfull quadrant (`NE`) subdivides again — the tree deepens locally, wherever the data is dense, rather than uniformly.
 
 # References

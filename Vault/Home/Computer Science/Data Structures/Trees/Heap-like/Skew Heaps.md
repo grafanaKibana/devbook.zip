@@ -16,7 +16,7 @@ The structure is a self-adjusting relative of the [[Home/Computer Science/Data S
 
 **Core shape:** heap-ordered binary tree, no rank field → merge recurses down right spines → swap children at every merged node
 
-Use **Merge** on the heaps `[2, 7, 10]` and `[3, 5, 8]`. Every touched node swaps its children, regardless of shape. **Reset** restores both inputs.
+Merging the heaps `[2, 7, 10]` and `[3, 5, 8]` swaps the children of every node on the merge path, whatever the subtree shapes.
 
 %% tabs %%
 
@@ -296,6 +296,7 @@ The unconditional swap is the entire adjustment mechanism. There is no rank to i
 >     }
 > }
 > ```
+>
 > The two swap-carrying lines are the entire self-adjustment: there is no rank field to update and no condition guarding the swap. Removing the swap, or making it conditional on stored metadata, produces a different data structure.
 
 # References

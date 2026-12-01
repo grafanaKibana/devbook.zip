@@ -302,7 +302,8 @@ export function makeIntervalTrackView(
   const legend = makeLegend(
     legendItems.map(([label, state]) => ({
       label,
-      swatchClass: `steptrace__interval-swatch steptrace__interval-swatch--${state}`,
+      mark: `interval-${state}`,
+      shape: "box",
     })),
     "Interval state legend",
     "steptrace__interval-legend",

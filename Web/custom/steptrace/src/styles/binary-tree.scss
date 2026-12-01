@@ -3,98 +3,90 @@
 }
 
 .steptrace .steptrace__binary-tree {
-  min-block-size: 17rem;
   display: grid;
-  place-items: center;
   overflow: hidden;
 }
 
 .steptrace .steptrace__binary-tree-surface {
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: 17rem;
-  display: grid;
-  place-items: center;
   overflow: hidden;
 }
 
 .steptrace .steptrace__binary-tree-svg {
   display: block;
-  inline-size: min(100%, 42rem);
-  block-size: 17rem;
+  inline-size: 100%;
+  block-size: 15rem;
   overflow: hidden;
 }
 
-.steptrace .steptrace__binary-tree-edge {
-  opacity: 1;
-  stroke-width: 1.6;
-  transition:
-    opacity var(--_dur-quick) ease,
-    stroke var(--_dur-quick) ease,
-    stroke-width var(--_dur-quick) ease,
-    x1 var(--_dur-quick) ease,
-    y1 var(--_dur-quick) ease,
-    x2 var(--_dur-quick) ease,
-    y2 var(--_dur-quick) ease;
-}
-
-.steptrace .steptrace__binary-tree-edge[data-entering="1"],
-.steptrace .steptrace__binary-tree-edge[data-exiting="1"] {
-  opacity: 0;
-}
-
+/* Tree operations share one role map: the walk is blue (active), the nodes a
+   repair restructures are amber (pending), and what the operation produces or
+   finds is green (accepted). */
 .steptrace .steptrace__binary-tree-edge[data-state="path"] {
-  stroke: var(--_green);
-  stroke-width: 2.4;
+  stroke: var(--_blue);
+  stroke-width: var(--_graph-emphasis-width);
 }
 
 .steptrace .steptrace__binary-tree-edge[data-state="rotation"] {
-  stroke: var(--_blue);
-  stroke-width: 2.6;
+  stroke: var(--_amber);
+  stroke-width: var(--_graph-emphasis-width);
 }
 
-.steptrace .steptrace__binary-tree-node .steptrace__ncirc {
-  transition:
-    fill var(--_dur-quick) ease,
-    stroke var(--_dur-quick) ease,
-    stroke-width var(--_dur-quick) ease;
+.steptrace .steptrace__legend-swatch[data-mark^="binary-tree-"] {
+  --_mark-width: var(--_graph-node-stroke-width);
 }
 
-.steptrace .steptrace__binary-tree-node {
-  opacity: 1;
-  transition:
-    opacity var(--_dur-quick) ease,
-    transform var(--_dur-quick) ease;
+.steptrace .steptrace__binary-tree-node[data-color="black"] .steptrace__ncirc,
+.steptrace .steptrace__legend-swatch[data-mark="binary-tree-black"] {
+  --_mark-fill: var(--_rb-black);
+  --_mark-stroke: var(--_chrome-border-hover);
 }
 
-.steptrace .steptrace__binary-tree-node[data-entering="1"],
-.steptrace .steptrace__binary-tree-node[data-exiting="1"] {
-  opacity: 0;
+.steptrace .steptrace__binary-tree-node[data-color="red"] .steptrace__ncirc,
+.steptrace .steptrace__legend-swatch[data-mark="binary-tree-red"] {
+  --_mark-fill: var(--_red);
+  --_mark-stroke: var(--_graph-node-stroke);
 }
 
-.steptrace .steptrace__binary-tree-node[data-state="path"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_green) 18%, var(--_surface));
-  stroke: var(--_green);
+.steptrace .steptrace__binary-tree-node[data-state="path"] .steptrace__ncirc,
+.steptrace .steptrace__legend-swatch[data-mark="binary-tree-path"] {
+  --_mark-fill: color-mix(in srgb, var(--_blue) 18%, var(--_surface));
+  --_mark-stroke: var(--_blue);
+  --_mark-width: var(--_graph-emphasis-width);
 }
 
-.steptrace .steptrace__binary-tree-node[data-state="changed"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_green) 18%, var(--_surface));
-  stroke: var(--_green);
+.steptrace
+  .steptrace__binary-tree-node:is([data-state="changed"], [data-found="1"])
+  .steptrace__ncirc,
+.steptrace .steptrace__legend-swatch[data-mark="binary-tree-found"] {
+  --_mark-fill: color-mix(in srgb, var(--_green) 18%, var(--_surface));
+  --_mark-stroke: var(--_green);
+  --_mark-width: var(--_graph-emphasis-width);
 }
 
-.steptrace .steptrace__binary-tree-node[data-state="rotation"] .steptrace__ncirc {
-  fill: color-mix(in srgb, var(--_blue) 20%, var(--_surface));
-  stroke: var(--_blue);
-  stroke-width: 2.4;
+.steptrace .steptrace__binary-tree-node[data-state="rotation"] .steptrace__ncirc,
+.steptrace .steptrace__legend-swatch[data-mark="binary-tree-repair"] {
+  --_mark-fill: color-mix(in srgb, var(--_amber) 20%, var(--_surface));
+  --_mark-stroke: var(--_amber);
+  --_mark-width: var(--_graph-emphasis-width);
 }
 
-.steptrace .steptrace__binary-tree-node[data-color="black"] .steptrace__ncirc {
-  fill: var(--_rb-black);
-  stroke: var(--_chrome-border-hover);
+/* A red-black node keeps its colour fill under a state; the state outline
+   still marks the walk, the repair and the result. */
+.steptrace
+  .steptrace__binary-tree-node[data-color="black"]:is(
+    :not([data-state="neutral"]),
+    [data-found="1"]
+  )
+  .steptrace__ncirc {
+  --_mark-fill: var(--_rb-black);
 }
 
-.steptrace .steptrace__binary-tree-node[data-color="red"] .steptrace__ncirc {
-  fill: var(--_red);
+.steptrace
+  .steptrace__binary-tree-node[data-color="red"]:is(:not([data-state="neutral"]), [data-found="1"])
+  .steptrace__ncirc {
+  --_mark-fill: var(--_red);
 }
 
 .steptrace .steptrace__binary-tree-node[data-color="black"] .steptrace__id {
@@ -105,43 +97,14 @@
   fill: var(--_on-red);
 }
 
-.steptrace .steptrace__binary-tree-meta {
-  fill: var(--_muted);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
-}
-
-.steptrace .steptrace__binary-tree-empty {
-  color: var(--_muted);
-  font: var(--_weight-strong) var(--_type-xs) / var(--_leading-solid) var(--_font-mono);
-}
-
-.steptrace .steptrace__binary-tree-success {
-  display: none;
-}
-
-.steptrace .steptrace__binary-tree-success[data-visible="1"] {
-  display: block;
-}
-
-@container steptrace-binary-tree (max-width: 36rem) {
-  .steptrace .steptrace__binary-tree,
-  .steptrace .steptrace__binary-tree-surface,
+@container steptrace-binary-tree (min-width: 36rem) {
   .steptrace .steptrace__binary-tree-svg {
-    min-block-size: 15rem;
-    block-size: 15rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .steptrace .steptrace__binary-tree-edge,
-  .steptrace .steptrace__binary-tree-node,
-  .steptrace .steptrace__binary-tree-node .steptrace__ncirc {
-    transition: none;
+    block-size: 17rem;
   }
 }
 
 @media (forced-colors: active) {
   .steptrace .steptrace__binary-tree-node[data-color="red"] .steptrace__ncirc {
-    stroke-dasharray: 4 2;
+    stroke-dasharray: var(--_dash-node);
   }
 }

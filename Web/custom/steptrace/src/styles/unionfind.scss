@@ -32,23 +32,24 @@
 .steptrace__uf .steptrace__ufnode .steptrace__ncirc {
   fill: color-mix(in srgb, var(--steptrace-uf-set) 22%, transparent);
   stroke: var(--steptrace-uf-set);
-  stroke-width: 1.6;
+  stroke-width: var(--_graph-line-width);
   transition:
     stroke var(--_tween) ease,
     fill var(--_tween) ease;
 }
 .steptrace__uf .steptrace__id {
   fill: var(--_text);
-  font: var(--_weight-strong) var(--_type-sm) var(--_font-mono);
+  font: var(--_glyph-font);
 }
 .steptrace__ufarc {
   stroke: var(--_neutral);
-  stroke-width: 2;
+  stroke-width: var(--_graph-line-width);
   transition: stroke var(--_tween) ease;
 }
 .steptrace__ufarc[data-active="true"] {
   stroke: var(--_blue);
-  stroke-dasharray: 5 3;
+  stroke-width: var(--_graph-emphasis-width);
+  stroke-dasharray: var(--_dash-edge);
 }
 
 /* Direct-manipulation disjoint-set view. The legacy .steptrace__uf rules above
@@ -80,63 +81,57 @@
   overflow: visible;
 }
 
-.steptrace__union-find-edge {
+.steptrace .steptrace__union-find-edge {
   fill: none;
-  stroke: var(--_neutral);
-  stroke-width: 1.6;
-  transition:
-    stroke var(--_dur-quick) var(--_ease-decelerate),
-    opacity var(--_dur-quick) var(--_ease-decelerate);
+  stroke: var(--_mark-stroke, var(--_neutral));
+  stroke-width: var(--_mark-width, var(--_graph-line-width));
 }
 
-.steptrace__union-find-edge[hidden],
 .steptrace__union-find-root-label[hidden] {
   display: none;
 }
 
-.steptrace__union-find-edge[data-active="true"] {
-  stroke: var(--_blue);
+.steptrace .steptrace__union-find-edge[data-path="true"],
+.steptrace .steptrace__legend-swatch[data-mark="union-find-path"] {
+  --_mark-stroke: var(--_blue);
+  --_mark-width: var(--_graph-emphasis-width);
 }
 
-.steptrace__union-find-svg marker path {
+.steptrace .steptrace__union-find-arrow {
   fill: var(--_neutral);
+  fill: context-stroke;
 }
 
-.steptrace__union-find-node circle {
-  fill: color-mix(in srgb, var(--steptrace-uf-set) 14%, var(--_surface));
-  stroke: var(--steptrace-uf-set);
-  stroke-width: 1.6;
-  transition:
-    fill var(--_dur-quick) var(--_ease-decelerate),
-    stroke-width var(--_dur-quick) var(--_ease-decelerate);
+.steptrace__union-find-node {
+  --steptrace-uf-set: var(--steptrace-uf-set-0);
+  --_mark-fill: color-mix(in srgb, var(--steptrace-uf-set) 14%, var(--_surface));
+  --_mark-stroke: var(--steptrace-uf-set);
 }
 
-.steptrace__union-find-node > text:not(.steptrace__union-find-root-label) {
-  fill: var(--_text);
-  font: var(--_weight-strong) var(--_type-xs)/var(--_leading-solid) var(--_font-mono);
+@for $set from 1 through 6 {
+  .steptrace__union-find-node[data-set="#{$set}"] {
+    --steptrace-uf-set: var(--steptrace-uf-set-#{$set});
+  }
 }
 
-.steptrace__union-find-node[data-selected="true"] circle {
-  stroke-width: 2.4;
+.steptrace__union-find-node:is([data-selected="true"], [data-root="true"]) {
+  --_mark-width: var(--_graph-emphasis-width);
 }
 
-.steptrace__union-find-node[data-active="true"] circle {
-  fill: color-mix(in srgb, var(--steptrace-uf-set) 28%, var(--_surface));
+.steptrace__union-find-node[data-active="true"] {
+  --_mark-fill: color-mix(in srgb, var(--steptrace-uf-set) 28%, var(--_surface));
 }
 
-.steptrace__union-find-node[data-root="true"] circle {
-  stroke-width: 2.4;
-}
-
-.steptrace__union-find-root-label {
-  fill: var(--_muted);
-  font: var(--_weight-strong) var(--_type-xs) / var(--_leading-solid) var(--_font-body);
-  letter-spacing: var(--_tracking-caps);
-  text-transform: uppercase;
-}
-
-.steptrace__union-find-node[data-representative="true"] .steptrace__union-find-root-label {
+.steptrace
+  .steptrace__union-find-node[data-representative="true"]
+  .steptrace__union-find-root-label {
   fill: var(--_green);
+}
+
+.steptrace .steptrace__union-find-root-swatch {
+  background: none;
+  color: var(--_green);
+  font: var(--_meta-font);
 }
 
 .steptrace__union-find-parent-label {
@@ -148,9 +143,6 @@
   min-width: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .steptrace__union-find-edge,
-  .steptrace__union-find-node circle {
-    transition-duration: var(--_dur-instant);
-  }
+.steptrace[data-structure="union-find"] .steptrace__contiguous-cell[data-changed="1"] {
+  --_cell-ring: var(--_green);
 }
