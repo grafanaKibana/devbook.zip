@@ -24997,11 +24997,11 @@
     "version": 1,
     "id": "d1e21fbc14e24084b26a4077acb025cf",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 407.6208741000001,
+    "elapsed_seconds": 430.3796531000001,
     "calls_reserved": 7,
-    "responses_received": 6,
+    "responses_received": 7,
     "attempted_paths": [
       "Vault/Home/Data Persistence/SQL/Replication.md"
     ],
@@ -25020,7 +25020,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:46:50.314357Z",
+    "checkpoint_at": "2026-12-01T02:47:13.073135Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -65282,6 +65282,99 @@
       ],
       "feedback": []
     },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The eight punctuation edits remove the em dashes and clause-joining semicolons that the previous review found. The technical content, the four cards and their IDs are unchanged, and no concrete rule violation remains.",
+      "notes": [
+        {
+          "path": "Vault/Home/Data Persistence/ACID.md",
+          "verdict": "CLEAN",
+          "summary": "The note was re-read in full. Together the eight edits remove every em dash and clause-joining semicolon from the prose, headings, table cell and code comments, so the note now satisfies the stored no-long-dashes and no-semicolons rules. The isolation table, write skew trace, durability caveats, 2PC and saga limits and the four cards are accurate, ordered sensibly and unchanged in meaning.",
+          "page_type": "Concept note (Data Persistence) with Qard cards. The note-polish rules apply to the prose and Qard IDs are protected.",
+          "current_text_evidence": [
+            {
+              "quote": "the transaction rolls back and Account A is not debited.",
+              "line_start": 26,
+              "reason": "The em dash is replaced with a conjunction and the meaning is unchanged."
+            },
+            {
+              "quote": "| A stays at $400 and $100 disappeared |",
+              "line_start": 40,
+              "reason": "The semicolon in the table cell is gone and the cell still reads clearly."
+            },
+            {
+              "quote": "### Write Skew: the Anomaly the Table Misses",
+              "line_start": 74,
+              "reason": "The heading no longer contains a long dash."
+            },
+            {
+              "quote": "ACID defines the database protocol, but the end-to-end durability claim also depends on the storage stack and recovery procedure.",
+              "line_start": 93,
+              "reason": "The semicolon is replaced by a conjunction and the contrast is preserved."
+            },
+            {
+              "quote": "- **Saga pattern**: instead of one distributed transaction",
+              "line_start": 100,
+              "reason": "The em dash is replaced by a colon, matching the 2PC bullet."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: the four properties, their limits and the isolation tradeoffs form one coherent topic.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "identity_safety": "PASS",
+            "question_quality": "PASS",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes a real em dash and keeps the meaning."
+        },
+        {
+          "edit_index": 1,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes a real semicolon in the table cell and keeps the meaning."
+        },
+        {
+          "edit_index": 2,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes a real em dash from the heading and keeps the meaning."
+        },
+        {
+          "edit_index": 3,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces a real semicolon with a conjunction and keeps the meaning."
+        },
+        {
+          "edit_index": 4,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes a real em dash from the 2PC bullet."
+        },
+        {
+          "edit_index": 5,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes a real em dash from the Saga bullet and matches the 2PC bullet."
+        },
+        {
+          "edit_index": 6,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes a real semicolon from the code comment and keeps the meaning."
+        },
+        {
+          "edit_index": 7,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes a real em dash from the code comment and the rewording reads clearly."
+        }
+      ]
+    }
   }
 }
