@@ -25050,11 +25050,11 @@
     "version": 1,
     "id": "d1e21fbc14e24084b26a4077acb025cf",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-01T02:40:02.694089Z",
-    "elapsed_seconds": 996.4211918000001,
+    "elapsed_seconds": 1018.2299126000001,
     "calls_reserved": 17,
-    "responses_received": 16,
+    "responses_received": 17,
     "attempted_paths": [
       "Vault/Home/Data Persistence/SQL/Replication.md",
       "Vault/Home/Data Persistence/ACID.md",
@@ -28422,7 +28422,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-01T02:56:39.114680Z",
+    "checkpoint_at": "2026-12-01T02:57:00.923400Z",
     "topic": "Data Persistence",
     "topic_id": "data-persistence-4ea34db4",
     "current_batch": {
@@ -69647,6 +69647,63 @@
       "Vault/Home/Data Persistence/Erasure Coding.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-01T02:56:33.019958Z"
+    "prepared_at": "2026-12-01T02:56:33.019958Z",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "notes": [
+        {
+          "path": "Vault/Home/Data Persistence/Erasure Coding.md",
+          "verdict": "CLEAN",
+          "summary": "The whole note is accurate and ordered from definition to worked example, write and repair path, small-write cost, and a comparison table with stated conditions. The 4+2 arithmetic, MDS caveat, failure-domain placement, repair cost and Ceph references are correct, so keeping it unchanged is justified.",
+          "page_type": "Concept: Data Persistence note. No Qard cards, so card rules do not apply. Optional References section holds one relevant primary source.",
+          "current_text_evidence": [
+            {
+              "quote": "The six shards consume 1.5 GiB, an overhead factor of `(4 + 2) / 4 = 1.5`.",
+              "line_start": 15,
+              "reason": "The arithmetic is correct: 1 GiB split into four 256 MiB shards plus two parity shards of the same size gives 1.5 GiB, against 3 GiB for three copies."
+            },
+            {
+              "quote": "Six shards on six disks in one server still share one server failure.",
+              "line_start": 28,
+              "reason": "This ties fault tolerance to failure-domain placement rather than to the m value alone, and it names Ceph's crush-failure-domain."
+            },
+            {
+              "quote": "If a third independent shard disappears before repair completes, fewer than `k` shards remain and the object is lost.",
+              "line_start": 30,
+              "reason": "The worked repair example is consistent with the MDS property stated in the opening, and the limit on the decision is explicit."
+            },
+            {
+              "quote": "Restoring one missing 256 MiB shard can mean reading four surviving 256 MiB shards, decoding 1 GiB, then writing the replacement.",
+              "line_start": 32,
+              "reason": "It makes repair cost concrete (reads, decode, write) and explains why the nominal m is not enough without repair bandwidth."
+            },
+            {
+              "quote": "Current Ceph releases also offer erasure-coding optimizations for supported profiles, but profile choice and small-I/O behavior still need measurement.",
+              "line_start": 36,
+              "reason": "The small-write explanation is correct and the version-specific caveat is hedged properly."
+            },
+            {
+              "quote": "Neither policy supplies a durability number by itself.",
+              "line_start": 51,
+              "reason": "The closing names correlated failures, latent corruption, repair time and backups, which preserves the important boundary of the comparison."
+            }
+          ],
+          "target_resolution": "JUSTIFIED UNCHANGED",
+          "split_suggestion": "No split: the topic is one coherent mechanism, with sizing, write and repair path, small-write cost and comparison against replication, and it is not independently useful in parts.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "overall_reason": "The single note was independently read in full. Its facts and explanation order hold up, it has no known violations, and it uses no dashes or semicolons. No concrete defect exists, so the keep is justified. The rejected proposals concern other notes and are not equivalent to any change here, since there are no edits.",
+      "change_checks": []
+    }
   }
 }
