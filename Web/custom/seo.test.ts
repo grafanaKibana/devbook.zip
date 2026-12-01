@@ -77,7 +77,7 @@ test("index policy canonicalizes public routes and unlists noindex output", asyn
     { slug: "tags/example", data: {} },
     { slug: "section/page", data: {} },
   ]
-  const plugin = { name: "Generated", generate: () => pages } as unknown as PageTypePluginEntry
+  const plugin = { name: "Generated", generate: async () => pages } as unknown as PageTypePluginEntry
   unlistGenerated(plugin, isNoIndex)
   const generated = await plugin.generate!()
   assert.equal(generated[0]?.data.unlisted, true)
@@ -126,19 +126,4 @@ test("plugin ordering fails closed and inserts after the required plugin", () =>
     plugins.map(({ name }) => name),
     ["Before", "Description", "Seo", "After"],
   )
-})
-
-test("async generated pages retain the noindex policy", async () => {
-  const pages = [
-    { slug: "tags/example", data: {} },
-    { slug: "section/page", data: {} },
-  ]
-  const plugin = {
-    name: "AsyncGenerated",
-    generate: async () => pages,
-  } as unknown as PageTypePluginEntry
-  unlistGenerated(plugin, isNoIndex)
-  const result = await plugin.generate!()
-  assert.equal(result[0].data.unlisted, true)
-  assert.equal(result[1], pages[1])
 })

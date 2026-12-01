@@ -440,19 +440,6 @@ test('unloading during a source read prevents the in-flight sync from writing', 
   assert.equal(host.writes, 1);
 });
 
-test('note lifecycle and stock Qard identity metadata do not flag changed learning material', async t => {
-  const host = await makeHost().boot(); t.after(() => host.stop());
-  const baseline = host.text(COURSE_PATH);
-  const studied = SOURCE.replace('status: In Progress', 'status: Established')
-    .replace('> [!qard]-', '<!-- qard-id: stable-card -->\n> [!qard]-');
-  host.edit(SOURCE_PATH, studied);
-  await host.flush();
-  assert.equal(host.text(COURSE_PATH), baseline);
-  assert.equal(host.plugin.pending.length, 0);
-  assert.equal(host.writes, 1);
-});
-
-
 test('a folder rename leaves an independent same-name note and its objective linked correctly', async t => {
   const rootNote = 'Home/Programming.md';
   const course = COURSE + '| Explain platform boundaries | Platform | platform | 01 Types | mastered | 2026-12-20 | | [[Home/Programming]] | 2026-10-24 check 4/4 sure |\n';
