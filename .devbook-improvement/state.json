@@ -46666,11 +46666,13 @@
     "automatic_export": true,
     "prepared_source_version": 1,
     "prepared_at": "2026-12-01T02:58:13.229883Z",
-    "phase": "branch_updated",
-    "updated_at": "2026-12-01T03:01:13Z",
+    "phase": "pr_updated",
+    "updated_at": "2026-12-01T03:01:24Z",
     "evidence": {
       "commit_sha": "b56b1918ea30bd88683050eaf31664392c6d26ca",
-      "branch_sha": "b56b1918ea30bd88683050eaf31664392c6d26ca"
+      "branch_sha": "b56b1918ea30bd88683050eaf31664392c6d26ca",
+      "pr_number": 269,
+      "created": true
     }
   },
   "export_operations": {
