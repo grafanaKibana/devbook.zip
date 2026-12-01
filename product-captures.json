@@ -17,7 +17,7 @@
   },
   "build": {
     "cwd": "Web",
-    "command": "npm ci --cache ../.product-captures-cache/npm && npm run steptrace:check && npm run quartz -- plugin install --from-config && npm run quartz -- build"
+    "command": "npm ci --cache ../.product-captures-cache/npm && npm run build"
   },
   "server": {
     "directory": "Web/public"
