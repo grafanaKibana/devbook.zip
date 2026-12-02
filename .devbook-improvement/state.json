@@ -26019,14 +26019,14 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-02T03:06:24.627783Z",
-    "elapsed_seconds": 10.666754599999999,
+    "elapsed_seconds": 15.8462952,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-02T03:06:35.293992Z"
+    "checkpoint_at": "2026-12-02T03:06:40.473531Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
@@ -42197,8 +42197,8 @@
           "generation": 2,
           "prepared_source_version": 1
         },
-        "export_attempts": 1,
-        "export_last_dispatch_at": "2026-12-01T03:01:31Z",
+        "export_attempts": 2,
+        "export_last_dispatch_at": "2026-12-02T03:06:40Z",
         "reason": "Same-workflow native artifact render queued"
       }
     }
