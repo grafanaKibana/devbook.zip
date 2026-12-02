@@ -26019,14 +26019,14 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-02T03:06:24.627783Z",
-    "elapsed_seconds": 0.0011572,
+    "elapsed_seconds": 10.666754599999999,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-02T03:06:24.628524Z"
+    "checkpoint_at": "2026-12-02T03:06:35.293992Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
