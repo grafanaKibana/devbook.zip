@@ -9,7 +9,7 @@ qard-deck: "Data Persistence"
 qard-topic: "Connection Pooling"
 flashcard_uid: "788e9b4c"
 created: "2026-06-20T08:45:59.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-01T02:52:41.641Z"
 published: "2026-07-08T13:14:17.349Z"
 ---
 
@@ -79,7 +79,7 @@ When many application processes would otherwise maintain too many server session
 
 | Concern | Small pool | Large pool |
 |---|---|---|
-| DB server load | Low (few backends) | High — can saturate `max_connections`, memory |
+| DB server load | Low (few backends) | High, can saturate `max_connections` and memory |
 | App throughput under burst | May queue/timeout | More concurrency, until DB becomes the bottleneck |
 | Latency | Slight wait when busy | Lower wait, but risks DB-side contention |
 
