@@ -26016,17 +26016,19 @@
   "focused_workload": {
     "version": 1,
     "id": "4482df9bb3bc4c3d8f88a2ed4d8bc83d",
-    "status": "active",
-    "phase": "selecting",
+    "status": "sealed",
+    "phase": "sealed",
     "started_at": "2026-12-03T07:52:16.051208Z",
-    "elapsed_seconds": 10.6955294,
+    "elapsed_seconds": 15.7565396,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-03T07:52:26.746290Z"
+    "checkpoint_at": "2026-12-03T07:52:31.807303Z",
+    "stop_reason": "awaiting_export",
+    "sealed_at": "2026-12-03T07:52:31.807323Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
