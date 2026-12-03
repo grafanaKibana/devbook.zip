@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Fundamentals/Types/Delegates"
 flashcard_uid: "c751e8da"
 created: "2026-02-18T19:18:52.000Z"
-modified: "2026-11-28T20:47:13.855Z"
+modified: "2026-11-29T20:59:43.686Z"
 published: "2026-07-08T13:14:17.327Z"
 ---
 
@@ -169,7 +169,7 @@ The extra local gives each iteration separate storage. This is needed whenever l
 
 <!-- qard-id: cc291f60-5d05-495d-b196-75907eed9a6d -->
 > [!qard]- In what order does a multicast delegate invoke its methods?
-> Synchronously, one after another, in invocation-list order. That is the order in which the methods were combined; a direct multicast invocation does not schedule them in parallel.
+> Synchronously, one after another, in invocation-list order. That is the order in which the methods were combined, and a direct multicast invocation does not schedule them in parallel.
 >
 > [C# specification: delegates (delegate invocation)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/delegates)
 
@@ -196,7 +196,11 @@ The extra local gives each iteration separate storage. This is needed whenever l
 
 <!-- qard-id: f8eed78c-7f6b-4b4b-b1cf-03eb891d6f6a -->
 > [!qard]- Why do callbacks from a `for` loop often observe the loop variable's final value?
-> The callbacks capture one shared variable, not a snapshot of its value at each assignment. When they run after the loop, they read the same storage containing its final value. Declaring a local inside the loop body gives each iteration separate storage; capturing that local preserves the intended value. A `Select(i => () => Use(i))` invocation instead has its own value parameter `i` for each call, so those callbacks do not share the for-loop variable. This distinction does not depend on the C#5 change to foreach iteration variables. [C# specification: anonymous function expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1222-anonymous-function-expressions)
+> The callbacks capture one shared variable, not a snapshot of its value at each assignment. When they run after the loop, they read the same storage, which by then holds the final value.
+>
+> Declaring a local inside the loop body gives each iteration separate storage, so capturing that local preserves the intended value.
+>
+> [C# specification: anonymous function expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/expressions#1222-anonymous-function-expressions)
 
 # References
 

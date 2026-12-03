@@ -10,7 +10,7 @@ qard-deck: "Programming"
 qard-topic: "NET/Runtime/Memory Leaks"
 flashcard_uid: "e5a2c1b5"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-28T20:47:13.855Z"
+modified: "2026-11-29T20:48:55.363Z"
 published: "2026-07-08T13:28:37.373Z"
 ---
 
@@ -489,7 +489,11 @@ The governing rule is ownership, not syntax. Each subscription, cache entry, tim
 
 <!-- qard-id: bf142538-c2c8-49ae-a8d5-1b083e169104 -->
 > [!qard]- What must code assume about an array returned by `ArrayPool<T>.Rent`?
-> It may be larger than the requested length and may contain data from a previous use. Only the requested or actual-data region belongs to the operation's logical contents; array capacity is not a data-length marker. Code initializes values before reading them, returns the array to its pool when finished, and stops using it after return. A later rental need not return the same array. Returning with an appropriate clearing policy avoids retaining references or exposing old sensitive data to later renters; `clearArray` is false by default. [Microsoft: ArrayPool.Rent](https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.rent?view=net-10.0) · [Microsoft: ArrayPool.Return](https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.return?view=net-10.0)
+> Code must assume the array can be longer than the requested length and can still hold data from a previous renter, because the pool reuses arrays instead of allocating and zeroing a new one. The array's length is capacity, not a count of valid elements, so the code tracks the length it actually uses and writes values before reading them.
+>
+> The array also has an owner and a lifetime. The code must return it to the pool when finished and must not touch it afterwards, because the next renter may receive the same array. A later rental is not guaranteed to return the same array. Returning it without clearing leaves the old contents in place, which can keep references alive or expose sensitive data to the next renter, so the `clearArray` argument of `Return` should be set to true in those cases. It is false by default.
+>
+> [Microsoft: ArrayPool.Rent](https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.rent?view=net-10.0) · [Microsoft: ArrayPool.Return](https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraypool-1.return?view=net-10.0)
 
 # References
 

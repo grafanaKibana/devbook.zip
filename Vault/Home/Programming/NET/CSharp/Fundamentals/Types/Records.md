@@ -9,7 +9,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Fundamentals/Types/Records"
 flashcard_uid: "c03985b0"
 created: "2026-02-18T19:18:52.000Z"
-modified: "2026-11-28T20:47:13.855Z"
+modified: "2026-11-29T21:04:25.208Z"
 published: "2026-07-08T13:14:17.328Z"
 ---
 
@@ -44,10 +44,10 @@ These members can be customized, but equality and hashing must stay consistent. 
 ## Positional Vs Nominal Syntax
 
 ```csharp
-// Positional — primary constructor, auto-generated properties and Deconstruct
+// Positional: primary constructor, auto-generated properties and Deconstruct
 public record Order(int Id, string Customer, decimal Total);
 
-// Nominal — explicit properties, no Deconstruct unless one is declared by hand
+// Nominal: explicit properties, no Deconstruct unless one is declared by hand
 public record Order
 {
     public int Id { get; init; }
@@ -82,8 +82,8 @@ For a record class, the compiler-generated clone operation invokes a copy constr
 ```csharp
 var p1 = new Person("Alice", 30);
 var p2 = new Person("Alice", 30);
-Console.WriteLine(p1 == p2);                // True — value-based equality
-Console.WriteLine(ReferenceEquals(p1, p2)); // False — different heap objects
+Console.WriteLine(p1 == p2);                // True: value-based equality
+Console.WriteLine(ReferenceEquals(p1, p2)); // False: different heap objects
 
 public record Person(string Name, int Age);
 ```
@@ -132,7 +132,7 @@ A record struct is a value type. Its positional properties use `get`/`set` by de
 public record struct Coord(double Lat, double Lon);
 
 var c = new Coord(50.45, 30.52);
-c.Lat = 51.50;  // Allowed — record struct positional properties are mutable
+c.Lat = 51.50;  // Allowed: record struct positional properties are mutable
 ```
 
 A record struct fits when value-copy semantics and generated equality match the model. Storage follows the containing context: the value may be a local, live inline inside a heap object or array, or be boxed.
@@ -145,7 +145,7 @@ A readonly record struct prevents mutation through its instance. Positional prop
 public readonly record struct Color(byte R, byte G, byte B);
 
 var red = new Color(255, 0, 0);
-// red.R = 128;  // Compile error — init-only
+// red.R = 128;  // Compile error: init-only
 var pink = red with { R = 255, G = 182, B = 193 };
 ```
 
@@ -159,7 +159,7 @@ A partial record can span files, which lets generated members and handwritten be
 // UserDto.cs
 public partial record UserDto(string Name, string Email);
 
-// UserDto.Validation.cs — generated or hand-written
+// UserDto.Validation.cs: generated or hand-written
 public partial record UserDto
 {
     public bool IsValid() => !string.IsNullOrWhiteSpace(Name) && Email.Contains('@');
@@ -233,7 +233,7 @@ A record fits when value equality and data-carrier members are part of the contr
 var a = new Wrapper(new List<int> { 1, 2 });
 var b = a with { };
 b.Items.Add(3);
-Console.WriteLine(a.Items.Count); // 3 — same list instance
+Console.WriteLine(a.Items.Count); // 3: same list instance
 
 public record Wrapper(List<int> Items);
 ```
@@ -318,7 +318,7 @@ public record Wrapper(List<int> Items);
 > 2. Record `b` differs only in `UpdatedAt`, so `a.Equals(b)` is `true`, but `b`'s hash code is computed from a different `UpdatedAt`.
 > 3. A lookup for `b` searches by `b`'s hash code and never compares it with `a`. `Contains(b)` returns `false`, and `Add(b)` stores a second entry equal to the first, unless the two hash codes happen to collide.
 > 
-> `GetHashCode` therefore must not depend on anything that can differ between two equal records, such as a property that `Equals` ignores. Hashing exactly the components that `Equals` compares is the usual choice. A coarser hash over a subset of them is also valid, because equal records agree on that subset; it only causes more collisions. The reverse is not required: unequal objects may share a hash code, which only costs extra `Equals` calls. For records, the compiler reports CS8851 when a record defines its own `Equals` but not `GetHashCode`.
+> `GetHashCode` therefore must not depend on anything that can differ between two equal records, such as a property that `Equals` ignores. Hashing exactly the components that `Equals` compares is the usual choice. A coarser hash over a subset of them is also valid, because equal records agree on that subset, and it only causes more collisions. The reverse is not required: unequal objects may share a hash code, which only costs extra `Equals` calls. For records, the compiler reports CS8851 when a record defines its own `Equals` but not `GetHashCode`.
 >
 > [Microsoft: Object.GetHashCode](https://learn.microsoft.com/en-us/dotnet/api/system.object.gethashcode?view=net-10.0) · [Microsoft: record declaration errors](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-messages/record-declaration-errors) · [Microsoft: define value equality](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/statements-expressions-operators/how-to-define-value-equality-for-a-type)
 
@@ -357,9 +357,9 @@ public record Wrapper(List<int> Items);
 
 <!-- qard-id: 06384d1e-85e8-4401-8052-3f99d7fea3c6 -->
 > [!qard]- How does a positional record such as `record Person(string Name)` differ from a class with a C# 12 primary constructor such as `class Person(string name)`?
-> The record turns `Name` into a public init-only property and adds value equality (`Equals`, `GetHashCode`, `==`, `!=`), a `ToString` that prints member values, `Deconstruct`, and `with`. The class primary constructor only puts `name` in scope throughout the type body. It is not a property, not public, and remains assignable inside the type. The compiler stores it in a hidden field only when an instance member body references it; a parameter used only in field or property initializers needs no storage. Equality stays reference-based, and the class gets no `ToString` override, `Deconstruct`, or `with`.
+> The record turns `Name` into a public init-only property and adds value equality (`Equals`, `GetHashCode`, `==`, `!=`), a `ToString` that prints member values, `Deconstruct`, and `with`. The class primary constructor only puts `name` in scope throughout the type body. It is not a property, not public, and remains assignable inside the type. The compiler stores it in a hidden field only when an instance member body references it, so a parameter used only in field or property initializers needs no storage. Equality stays reference-based, and the class gets no `ToString` override, `Deconstruct`, or `with`.
 >
-> A class primary constructor is a construction shortcut for dependencies or initial state; a positional record is a data-carrier contract. Exposing the class's state still requires a declared property, such as `public string Name { get; } = name;`.
+> A class primary constructor is a construction shortcut for dependencies or initial state, while a positional record is a data-carrier contract. Exposing the class's state still requires a declared property, such as `public string Name { get; } = name;`.
 >
 > [Microsoft: records](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record) · [Microsoft: primary constructors](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/instance-constructors#primary-constructors)
 
