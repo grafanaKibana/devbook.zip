@@ -26375,10 +26375,10 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "evaluating",
+    "phase": "author_reserved",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 392.32064190000006,
-    "calls_reserved": 6,
+    "elapsed_seconds": 398.10925310000005,
+    "calls_reserved": 7,
     "responses_received": 6,
     "attempted_paths": [
       "Vault/Home/Security/Authentication/Authentication.md",
@@ -28856,7 +28856,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:13:22.344180Z",
+    "checkpoint_at": "2026-12-04T08:13:28.132791Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -28881,7 +28881,7 @@
       "pr": null
     },
     "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
-    "reservation_deadline": "2026-12-04T08:36:50.023535Z",
+    "reservation_deadline": "2026-12-04T08:28:27.856210Z",
     "last_request": {
       "topic": "security-8f6fb4eb",
       "generation": 1,
