@@ -6,7 +6,7 @@ priority: High
 status: In Progress
 publish: true
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-04T08:13:46.942Z"
 published: "2026-07-08T13:14:17.500Z"
 ---
 
@@ -67,7 +67,7 @@ For a server-rendered browser application, tokens can remain server-side behind 
 
 The Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.
 
-OAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.
+OAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.
 
 # Device Authorization Message Flow
 

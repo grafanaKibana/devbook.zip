@@ -7,7 +7,7 @@ priority: High
 level: ["4"]
 status: In Progress
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-04T08:09:16.929Z"
 published: "2026-07-08T13:14:17.499Z"
 ---
 
@@ -98,7 +98,7 @@ x-timestamp:2026-07-16T08:30:00Z
 SHA-256(request-body)
 ```
 
-The client computes `HMAC-SHA-256(secret, canonical-request)` and sends the key ID, timestamp, nonce, and MAC. The server resolves the secret by key ID, rebuilds the canonical request from received bytes, compares the MAC in constant time, rejects timestamps outside a short window, and records accepted nonces until that window closes. Without the nonce/timestamp checks, a captured valid request can be replayed. The canonical target must bind the HTTP method, authority, path, and normalized query—or one normalized absolute target URI—so an attacker cannot replay a valid MAC against another host or change a query argument. The signing profile must define URI normalization, query ordering and encoding, header selection, whitespace, and body hashing exactly. A reverse proxy must preserve or supply the original target components used by both parties.
+The client computes `HMAC-SHA-256(secret, canonical-request)` and sends the key ID, timestamp, nonce, and MAC. The server resolves the secret by key ID, rebuilds the canonical request from received bytes, compares the MAC in constant time, rejects timestamps outside a short window, and records accepted nonces until that window closes. Without the nonce/timestamp checks, a captured valid request can be replayed. The canonical target must bind the HTTP method, authority, path, and normalized query (or one normalized absolute target URI), so an attacker cannot replay a valid MAC against another host or change a query argument. The signing profile must define URI normalization, query ordering and encoding, header selection, whitespace, and body hashing exactly. A reverse proxy must preserve or supply the original target components used by both parties.
 
 The key ID is public metadata, not a public cryptographic key. Both HMAC parties share the same secret. Each key belongs to one API and environment even when another system accidentally holds the same bytes. Rotation can overlap old and new key IDs while clients move. New designs should use a standard signing profile where possible. RFC 9421 defines HTTP Message Signatures. RFC 6151 rules out HMAC-MD5 for new protocols.
 
