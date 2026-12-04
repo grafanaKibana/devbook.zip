@@ -26485,16 +26485,17 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "selecting",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 686.1063424000001,
+    "elapsed_seconds": 691.4740251000002,
     "calls_reserved": 12,
     "responses_received": 12,
     "attempted_paths": [
       "Vault/Home/Security/Authentication/Authentication.md",
       "Vault/Home/Security/Authentication/Basic Auth.md",
       "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
-      "Vault/Home/Security/Authentication/Resource-based Auth.md"
+      "Vault/Home/Security/Authentication/Resource-based Auth.md",
+      "Vault/Home/Security/Authentication/SSO (Single Sign-On).md"
     ],
     "accepted_records": [
       {
@@ -30704,10 +30705,74 @@
           },
           "model_calls": 10
         }
+      },
+      {
+        "path": "Vault/Home/Security/Authentication/SSO (Single Sign-On).md",
+        "outcome": "no_worthwhile_changes",
+        "reason": "",
+        "result": {
+          "status": "no_worthwhile_changes",
+          "proposal": {
+            "version": 1,
+            "edits": [],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Security/Authentication/SSO (Single Sign-On).md",
+                "outcome": "keep",
+                "reason": "Audited the whole note against its text and the OIDC, OAuth and SAML specs. The opening separates IdP authentication from per-application validation, authorization and session creation. The flow trace includes state, nonce and PKCE, and it correctly notes that RFC 7636 treats an omitted code_challenge_method as plain. The callback checklist covers issuer, audience, signature, expiry, nonce, azp and the issuer-plus-sub identifier. The session and logout table matches the local, provider, front-channel and back-channel logout behaviors. The OIDC and SAML comparison and the failure modes (login CSRF, replay, open redirect, claim drift, IdP outage, recovery downgrade) are accurate and each carries its mitigation. References are topic-specific bare links. The note has no cards, no known violations and no semicolons or long dashes. No defect was found, and rewording would be churn."
+              }
+            ],
+            "feedback": [],
+            "decisions": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "notes": [
+              {
+                "path": "Vault/Home/Security/Authentication/SSO (Single Sign-On).md",
+                "verdict": "CLEAN",
+                "summary": "I read the whole note and found no concrete factual, clarity or rule defect. The mechanism is accurate and well ordered: IdP authentication comes first, then per-application validation and sessions, then logout, the OIDC and SAML comparison, and failure modes. Rewording would be churn.",
+                "page_type": "Concept: Security/Authentication concept note. It has typed frontmatter and no Qard cards. References are bare topic-specific links. It has no dashboard or generated content.",
+                "current_text_evidence": [
+                  {
+                    "quote": "Under RFC 7636, omitting that parameter means `plain`, not an implied `S256` default.",
+                    "line_start": 40,
+                    "reason": "This is a version-specific PKCE detail that is correct under RFC 7636. It prevents a common misconception and should be preserved."
+                  },
+                  {
+                    "quote": "Do not forward the ID token as an API credential.",
+                    "line_start": 55,
+                    "reason": "The callback checklist states the token-misuse boundary. It follows the order issuer, audience, expiry, then mapping to a local principal."
+                  },
+                  {
+                    "quote": "\"Log out everywhere\" needs its own protocol and failure policy.",
+                    "line_start": 68,
+                    "reason": "The paragraph separates local, provider, front-channel and back-channel logout. It names the operational costs, and the session table above it supports the explanation."
+                  }
+                ],
+                "target_resolution": "JUSTIFIED UNCHANGED",
+                "split_suggestion": "No split: SSO, its token validation, logout and the OIDC versus SAML comparison form one coherent topic. The note links to the OAuth/OIDC note for the underlying roles.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "question_quality": "NOT APPLICABLE",
+                  "identity_safety": "NOT APPLICABLE",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "overall_reason": "The keep is justified. The note is accurate and clear, it has no semicolons or long dashes, and it has no known violations. There are no edits, so no unsupported claims, rejection-equivalence matches or Qard identity issues arise.",
+            "change_checks": []
+          },
+          "model_calls": 12
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:18:16.129883Z",
+    "checkpoint_at": "2026-12-04T08:18:21.497567Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
