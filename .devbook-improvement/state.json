@@ -45496,7 +45496,7 @@
       "prepared_source_version": 1,
       "prepared_at": "2026-12-04T08:13:46.942033Z",
       "phase": "pr_updated",
-      "updated_at": "2026-12-04T21:04:24Z",
+      "updated_at": "2026-12-04T21:04:32Z",
       "evidence": {
         "commit_sha": "f58ec1fbcbd52c101e1f6161772e0db8a6e26553",
         "branch_sha": "f58ec1fbcbd52c101e1f6161772e0db8a6e26553",
@@ -45526,12 +45526,13 @@
           "run_attempt": "1",
           "bundle_sha256": "e2bd43d6b903eaffd772d7fe2afdeeb005ace791f271c3d8ebae013f45cf5e12"
         },
-        "export_phase": "artifact_registered",
+        "export_phase": "checks_dispatched",
         "export_refresh_registered": false,
         "validation_head": "f58ec1fbcbd52c101e1f6161772e0db8a6e26553",
         "validation_attempts": 1,
         "validation_last_dispatch_at": "2026-12-04T21:04:23Z",
-        "export_validation_dispatch_attempted_at": "2026-12-04T21:04:23Z"
+        "export_validation_dispatch_attempted_at": "2026-12-04T21:04:23Z",
+        "export_checks_dispatched_at": "2026-12-04T21:04:32Z"
       }
     }
   },
