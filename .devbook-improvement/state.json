@@ -26595,9 +26595,9 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "selecting",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 869.6108359000003,
+    "elapsed_seconds": 875.3625975000003,
     "calls_reserved": 16,
     "responses_received": 16,
     "attempted_paths": [
@@ -26606,7 +26606,8 @@
       "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
       "Vault/Home/Security/Authentication/Resource-based Auth.md",
       "Vault/Home/Security/Authentication/SSO (Single Sign-On).md",
-      "Vault/Home/Security/Authentication/TOTP.md"
+      "Vault/Home/Security/Authentication/TOTP.md",
+      "Vault/Home/Security/Authentication/Two-Factor Auth.md"
     ],
     "accepted_records": [
       {
@@ -30949,10 +30950,79 @@
           },
           "model_calls": 14
         }
+      },
+      {
+        "path": "Vault/Home/Security/Authentication/Two-Factor Auth.md",
+        "outcome": "no_worthwhile_changes",
+        "reason": "",
+        "result": {
+          "status": "no_worthwhile_changes",
+          "proposal": {
+            "version": 1,
+            "edits": [],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Security/Authentication/Two-Factor Auth.md",
+                "outcome": "keep",
+                "reason": "I read the whole note against its current text and found no defect that needs an edit. The opening separates 2FA from MFA and gives the factor-category rule, with the example that two passwords stay one factor. The method table compares proof, phishing and replay exposure, recovery boundary and when to choose each method, and the passkey/sync/attestation table adds the trade-offs of each choice. The WebAuthn section matches the W3C Web Authentication spec: a registration or authentication ceremony validates challenge, origin and RP ID hash, and user presence is distinct from user verification. It correctly says a credential counts as multi-factor only when UV is requested and the server validates the UV flag. It also says `none` attestation can have an empty statement, and that signature counters can be zero or non-increasing on some authenticators. The failure and recovery list covers one-time challenges, enrollment and removal protection, and session revocation after recovery. These claims also fit NIST SP 800-63B-4, so no prerequisite definition is missing. The note has no Qard cards and no known violations, and there are no semicolons, long dashes or untagged code fences. The references are relevant and primary. Any rewrite would only add churn."
+              }
+            ],
+            "feedback": [],
+            "decisions": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "notes": [
+              {
+                "path": "Vault/Home/Security/Authentication/Two-Factor Auth.md",
+                "verdict": "CLEAN",
+                "summary": "The whole note is accurate and well ordered. It moves from the factor definition to a method comparison, then to the WebAuthn ceremonies, then to trust choices and recovery. The unchanged keep is justified because I found no concrete error, repetition or readability defect that a rewrite would fix.",
+                "page_type": "Concept note under Security/Authentication. Typed frontmatter, text-tagged code fences, a bare-link References section, no Qard cards, no semicolons and no long dashes.",
+                "current_text_evidence": [
+                  {
+                    "quote": "Two passwords remain one factor category.",
+                    "line_start": 13,
+                    "reason": "The opening separates 2FA from MFA and gives the factor-category rule with a concrete counterexample."
+                  },
+                  {
+                    "quote": "Without verified UV, the credential is treated as a single-factor cryptographic authenticator.",
+                    "line_start": 37,
+                    "reason": "The note states the key WebAuthn boundary correctly: user presence is distinct from user verification, and multi-factor use needs a requested UV flag that the server validates."
+                  },
+                  {
+                    "quote": "With `none` attestation, the statement can be empty and no attestation signature is returned.",
+                    "line_start": 55,
+                    "reason": "The note states the attestation condition and exception precisely, and it ties them to enrollment policy."
+                  },
+                  {
+                    "quote": "A TOTP/SMS fallback restores the fallback's phishing resistance, not WebAuthn's.",
+                    "line_start": 92,
+                    "reason": "The note makes the recovery-path downgrade explicit and links it back to the opening claim that recovery sits inside the login boundary."
+                  }
+                ],
+                "target_resolution": "JUSTIFIED UNCHANGED",
+                "split_suggestion": "No split: 2FA concepts, method trade-offs and the WebAuthn ceremony form one coherent authentication topic, and TOTP mechanics already live in a separate linked note.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "question_quality": "NOT APPLICABLE",
+                  "identity_safety": "NOT APPLICABLE",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "overall_reason": "The note is accurate, coherent and compliant. There are no edits, no known violations, no Qard cards and no relevant rejected proposals, so the keep is justified.",
+            "change_checks": []
+          },
+          "model_calls": 16
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:21:19.634378Z",
+    "checkpoint_at": "2026-12-04T08:21:25.386141Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
