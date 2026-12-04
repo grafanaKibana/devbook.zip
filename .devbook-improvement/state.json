@@ -26375,11 +26375,11 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 567.7288161000001,
+    "elapsed_seconds": 591.5542149000001,
     "calls_reserved": 10,
-    "responses_received": 9,
+    "responses_received": 10,
     "attempted_paths": [
       "Vault/Home/Security/Authentication/Authentication.md",
       "Vault/Home/Security/Authentication/Basic Auth.md",
@@ -30523,7 +30523,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:16:17.752356Z",
+    "checkpoint_at": "2026-12-04T08:16:41.577755Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -74135,6 +74135,58 @@
       "Vault/Home/Security/Authentication/Resource-based Auth.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-04T08:16:12.606657Z"
+    "prepared_at": "2026-12-04T08:16:12.606657Z",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The unchanged note is accurate, clear and compliant. No known violations exist, and the keep is justified by whole-note review.",
+      "change_checks": [],
+      "notes": [
+        {
+          "path": "Vault/Home/Security/Authentication/Resource-based Auth.md",
+          "verdict": "CLEAN",
+          "summary": "The note defines resource-based authorization, places it among RBAC, ABAC and ReBAC, and gives a correct ASP.NET Core handler sample. It also covers test caveats, IDOR, the 404 versus 403 tradeoff, and one focused Qard. It already reads well, so edits would be cosmetic churn.",
+          "page_type": "Concept: Security/Authentication note with one Qard, References, and no special-page rules.",
+          "current_text_evidence": [
+            {
+              "quote": "Resource-based authorization is an evaluation shape rather than a fourth model.",
+              "line_start": 31,
+              "reason": "Correctly states the boundary relative to RBAC, ABAC and ReBAC, which avoids a common misconception."
+            },
+            {
+              "quote": "When `_repo.GetAsync` returns `null`, ASP.NET Core skips an `AuthorizationHandler<TRequirement, TResource>` whose resource type does not match.",
+              "line_start": 75,
+              "reason": "Accurate framework behavior: a typed handler does not run for a null resource. The note explains why the explicit NotFound check matters and also covers check-then-write races."
+            },
+            {
+              "quote": "`new ClaimsIdentity(claims)` has no authentication type, so its principal is unauthenticated.",
+              "line_start": 124,
+              "reason": "Correct, with a useful caveat that handler unit tests do not prove the production policy."
+            },
+            {
+              "quote": "`403` fits when authenticated callers may know that the resource exists.",
+              "line_start": 140,
+              "reason": "The tradeoff comes with the condition that changes the decision and the consistency caveat."
+            },
+            {
+              "quote": "> [!qard]- What is the difference between role-based and resource-based authorization?",
+              "line_start": 145,
+              "reason": "A single focused comparison with the same aspects compared, an answer-first opening, and sources on the answer side. The ID is intact."
+            }
+          ],
+          "target_resolution": "JUSTIFIED UNCHANGED",
+          "split_suggestion": "No split: the topic is one coherent concept. The model comparison, implementation, testing and pitfalls all serve resource-based authorization.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "PASS"
+          }
+        }
+      ]
+    }
   }
 }
