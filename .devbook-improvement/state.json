@@ -26375,16 +26375,16 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 44.390349,
+    "elapsed_seconds": 55.023099200000004,
     "calls_reserved": 1,
-    "responses_received": 0,
+    "responses_received": 1,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:07:34.413888Z",
+    "checkpoint_at": "2026-12-04T08:07:45.046635Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -69060,5 +69060,53 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+    "topic_id": "security-8f6fb4eb",
+    "batch": {
+      "topic": "Security",
+      "topic_id": "security-8f6fb4eb",
+      "notes": [
+        {
+          "path": "Vault/Home/Security/Authentication/Authentication.md",
+          "content": "---\ntopic: [Security]\nsubtopic: [Authentication]\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nAuthentication establishes a principal from evidence supplied during a protocol exchange. Authorization decides what that principal may do. A complete design also defines credential enrollment, proof, session continuity, revocation, and recovery. Collapsing those responsibilities into one \"authentication method\" hides the boundary that failed.\n\nFor a server-rendered browser application, one sound design is OIDC Authorization Code with PKCE followed by an opaque application session. The callback validates `state`, redeems the code with the PKCE verifier, and validates the ID token's signature, issuer, audience, expiry, and applicable nonce. A `Secure; HttpOnly; SameSite=Lax` cookie carries only the session identifier. Authorization still runs for every protected operation.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# Authentication Factors, Credentials, and Protocols\n\nFactors describe what the claimant proves. Credentials are the concrete secrets or keys used to prove it. Protocols define the messages and the verifier. Tokens normally carry a result or delegated authority. Possession of a bearer token authenticates the caller only as \"whoever has this token.\"\n\n| Category | Concrete credential and ceremony | Trust boundary | Main failure |\n| --- | --- | --- | --- |\n| Memorized secret | Password verified against a salted password hash | User, login UI, verifier, password store | Phishing, reuse, stuffing, weak recovery |\n| Possession factor | TOTP seed, security key, or passkey unlocked on a device | Authenticator, device or sync provider, verifier | Seed theft, device recovery, fallback downgrade |\n| Public-key challenge | SSH/WebAuthn private key signs a fresh challenge | Private-key holder, verifier, challenge store | Stolen key, weak key enrollment, replay if challenges are reused |\n| Certificate or workload identity | A CA binds a public key to a service. TLS proves private-key possession | Issuer, certificate chain, workload, verifier clock | Mis-issuance, leaked private key, stale trust roots |\n| Federated login | OIDC or SAML transfers an assertion from an identity provider to an application | Identity provider, browser, relying party | Issuer/audience confusion, redirect abuse, IdP outage |\n| Delegated authorization | OAuth access token grants a client bounded access to a resource server | Authorization server, client, API | Excessive scopes, wrong audience, bearer-token theft |\n\nMFA needs independent factor types: two passwords remain one knowledge factor. A passkey ceremony can combine local user verification with public-key proof. Enrollment, device sync, and account recovery may still provide an easier takeover path than the primary ceremony.\n\n# Separate the Layers\n\nThese components combine. They are not alternatives on one ladder:\n\n1. The **credential and ceremony** prove control of a password, key, certificate, or external identity.\n2. **Browser transport and storage** carry state between requests, commonly with a cookie.\n3. A **server session** maps an opaque handle to mutable server-side state, while a **bearer token** carries authority to whoever presents it.\n4. **JWT** and **PASETO** are token formats, not login protocols. A JWT can be stored in a cookie, and an opaque session can coexist with OAuth access tokens.\n5. **Federation/SSO** lets an application rely on an identity provider for authentication.\n6. **OAuth** delegates authorization to a client. **OIDC** adds an interoperable authentication result.\n\nThe distinction changes incident response. Deleting an opaque session record can stop later uses of that handle as soon as every verifier observes the deletion. A self-contained bearer token normally remains usable until expiry unless the resource server consults an online control or validates sender binding.\n\n# Cookies and Browser Sessions\n\nThe server creates state with a response header such as:\n\n```http\nSet-Cookie: __Host-session=J4p...; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=1800\n```\n\nThe browser stores the cookie and later sends it only when domain, path, expiry, and security rules match. `Secure` restricts transmission to HTTPS, `HttpOnly` blocks JavaScript reads, and `SameSite` limits cross-site sending. None of them encrypt the value or make a stolen session harmless. The `__Host-` prefix additionally requires `Secure`, `Path=/`, and no `Domain`, preventing a subdomain from setting a wider cookie.\n\nAn opaque random identifier should point to server-side state. Profile data and authorization decisions do not belong in an unsigned cookie. Identifier rotation after login and privilege changes stops session fixation. Expiry must exist in both the browser and session store. `SameSite=Lax` adds defense in depth, while state-changing requests still need CSRF protection wherever cross-site cookie delivery remains possible.\n\n![[Security/Security-Authentication-18120000-1.png|theme-aware]]\n\n![[Security/Security-Authentication-18120000.png|theme-aware]]\n\n> [!WARNING] Diagram caveat\n> Cookies use the browser's cookie store, not Web Storage. Omitting `Domain` creates a host-only cookie. A valid `Domain` can widen scope only to the current host's parent domain, never to an unrelated site or public suffix. `Path`, `Secure`, `HttpOnly`, and `SameSite` constrain delivery and access but do not encrypt the value.\n\n# Opaque Sessions versus Bearer Tokens\n\nCompare complete architectures, not cookies against JWTs:\n\n| Concern | Opaque server session | Self-contained bearer access token |\n| --- | --- | --- |\n| State | Mutable record in a session store. Browser usually carries a random cookie | Signed claims travel with each request. Resource server verifies signature and claims |\n| Revocation | Delete or disable the record for immediate effect | Short expiry, revocation/introspection, key rollover, or sender constraint |\n| Theft impact | Attacker acts until server revokes or session expires | Attacker acts until token expires or an online control rejects it |\n| Rotation | Rotate handle after login/privilege change. Renew server record | Rotate refresh token on use. Issue short-lived access tokens with fixed audience |\n| Browser boundary | Cookie can be `HttpOnly`, but ambient sending creates CSRF risk | JavaScript storage exposes tokens to XSS. A token in a cookie still has cookie/CSRF behavior |\n| Backend cost | Shared lookup and availability boundary | Larger requests and distributed key/claim validation. Stale authorization until renewal |\n\nOpaque sessions fit first-party browser applications that need mutable server-side state and prompt revocation. Short-lived OAuth access tokens fit API boundaries where resource servers need delegated authority issued by an authorization server. Both designs need expiry, audience restriction, rotation policy, and a response to replay after theft.\n\n# Token and HMAC API Authentication\n\nA bearer token is sufficient evidence for whoever possesses it. It must travel over TLS, be restricted to its intended resource audience, carry the smallest useful scope, expire quickly, and remain out of URLs and logs.\n\nKeyed request authentication instead proves possession of a shared secret for each request. The client and server must produce the same canonical byte string, for example:\n\n```text\nPOST\nhttps://api.example.com/payments/42?currency=USD&expand=receipt\ncontent-type:application/json\nx-key-id:merchant-7\nx-nonce:e1d0...\nx-timestamp:2026-07-16T08:30:00Z\nSHA-256(request-body)\n```\n\nThe client computes `HMAC-SHA-256(secret, canonical-request)` and sends the key ID, timestamp, nonce, and MAC. The server resolves the secret by key ID, rebuilds the canonical request from received bytes, compares the MAC in constant time, rejects timestamps outside a short window, and records accepted nonces until that window closes. Without the nonce/timestamp checks, a captured valid request can be replayed. The canonical target must bind the HTTP method, authority, path, and normalized query—or one normalized absolute target URI—so an attacker cannot replay a valid MAC against another host or change a query argument. The signing profile must define URI normalization, query ordering and encoding, header selection, whitespace, and body hashing exactly. A reverse proxy must preserve or supply the original target components used by both parties.\n\nThe key ID is public metadata, not a public cryptographic key. Both HMAC parties share the same secret. Each key belongs to one API and environment even when another system accidentally holds the same bytes. Rotation can overlap old and new key IDs while clients move. New designs should use a standard signing profile where possible. RFC 9421 defines HTTP Message Signatures. RFC 6151 rules out HMAC-MD5 for new protocols.\n\n# Choosing an Auth Approach\n\n| Surface | Recommended design | Cost and condition that changes it |\n| --- | --- | --- |\n| First-party browser app | OIDC login, opaque server session, hardened cookie | Needs a session store. Choose access tokens at a separately operated API boundary |\n| Native or SPA client | Authorization Code with PKCE and short-lived access tokens | Token handling is exposed to the client runtime. A backend-for-frontend can reduce browser exposure |\n| Service workload | Managed workload identity or certificate | Requires issuer and rotation infrastructure. HMAC is simpler for a small fixed partner set |\n| Partner webhook/API | HMAC-signed requests with timestamp and nonce | Shared-secret lifecycle grows poorly. Use asymmetric client authentication at larger trust scale |\n\n[[Home/Security/Authentication/SSO (Single Sign-On)|SSO]] federates login, [[Home/Security/Authentication/Two-Factor Auth|two-factor authentication]] strengthens the ceremony, and [[Home/Security/Authentication/Resource-based Auth|resource-based authorization]] applies authorization after the caller is known. None replaces the others.\n\n# References\n\n- [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)\n- [HTTP State Management Mechanism](https://www.rfc-editor.org/rfc/rfc6265)\n- [HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421.html)\n",
+          "hash": "d55865671f635f4d9ddb0055afead9d365f83935ea86ea2d8a0f9a824eb978c8",
+          "topic": "Security",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Security/Authentication/Authentication.md",
+          "outcome": "keep",
+          "reason": "Audited the whole note against the current text. The opening separates authentication from authorization and gives a sound OIDC code+PKCE plus opaque-session design. The factors table, layer list, cookie section (Secure, HttpOnly, SameSite and __Host- prefix semantics per RFC 6265bis), session-versus-bearer comparison, HMAC canonical-request explanation (replay, nonce, timestamp, URI binding, constant-time compare, RFC 9421, RFC 6151) and the approach-selection table are technically accurate and internally consistent. Prerequisite definitions appear before use, the references are three authoritative sources, and the code fences have language identifiers. There are no known violations and no card in the note. Prior prose is clear and avoids em dashes and semicolons. I found no concrete defect, so edits would be cosmetic churn."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Security/Authentication/Authentication.md": "d55865671f635f4d9ddb0055afead9d365f83935ea86ea2d8a0f9a824eb978c8"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Security/Authentication/Authentication.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-04T08:07:45.046607Z"
+  }
 }
