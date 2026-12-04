@@ -26375,16 +26375,16 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 60.36345120000001,
+    "elapsed_seconds": 82.315621,
     "calls_reserved": 2,
-    "responses_received": 1,
+    "responses_received": 2,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:07:50.386991Z",
+    "checkpoint_at": "2026-12-04T08:08:12.339160Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -69107,6 +69107,52 @@
       "Vault/Home/Security/Authentication/Authentication.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-04T08:07:45.046607Z"
+    "prepared_at": "2026-12-04T08:07:45.046607Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "notes": [
+        {
+          "path": "Vault/Home/Security/Authentication/Authentication.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The note is technically strong, but the HMAC paragraph contains two em dash characters. This violates the stored no-long-dashes rule, and the keep disposition wrongly claims the prose avoids em dashes.",
+          "page_type": "FolderNote: the Datacore folder map is protected. Questions are absent and optional. References are three authoritative sources.",
+          "current_text_evidence": [
+            {
+              "quote": "normalized query—or one normalized absolute target URI—so an attacker cannot replay",
+              "line_start": 101,
+              "reason": "Two em dash characters in authored prose violate the note-polish rule no-long-dashes. The disposition's claim that the prose avoids em dashes is false."
+            },
+            {
+              "quote": "Deleting an opaque session record can stop later uses of that handle as soon as every verifier observes the deletion.",
+              "line_start": 49,
+              "reason": "This line is accurate and states the practical difference between sessions and bearer tokens. It was audited and needs no change."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: authentication layers, sessions, tokens and HMAC form one comparative decision frame. Separate notes would lose the contrast between them.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (note-polish no-long-dashes)",
+              "location": "## Token and HMAC API Authentication, paragraph beginning 'The client computes', line 101",
+              "evidence": "normalized query—or one normalized absolute target URI—so an attacker",
+              "effect": "The authored prose departs from the stored rule that forbids em dash and en dash characters. The keep reason also misstates the note's compliance.",
+              "fix": "Replace the em dash pair with commas or parentheses, for example 'path, and normalized query (or one normalized absolute target URI), so an attacker cannot...'."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "overall_reason": "The keep is not justified. A concrete violation of the stored no-long-dashes rule remains at line 101, so the target is unresolved. Everything else in the note was audited and is accurate.",
+      "change_checks": []
+    }
   }
 }
