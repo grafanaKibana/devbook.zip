@@ -26375,13 +26375,14 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "validation_completed",
+    "phase": "selecting",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 349.3728856000001,
+    "elapsed_seconds": 354.5175457000001,
     "calls_reserved": 6,
     "responses_received": 6,
     "attempted_paths": [
-      "Vault/Home/Security/Authentication/Authentication.md"
+      "Vault/Home/Security/Authentication/Authentication.md",
+      "Vault/Home/Security/Authentication/Basic Auth.md"
     ],
     "accepted_records": [
       {
@@ -27478,10 +27479,1384 @@
             "prepared_at": "2026-12-04T08:09:16.929087Z"
           }
         }
+      },
+      {
+        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+        "outcome": "proposed",
+        "reason": "",
+        "result": {
+          "status": "proposed",
+          "topic": "Security",
+          "proposal": {
+            "version": 1,
+            "edits": [
+              {
+                "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                "expected_hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                "before": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                "after": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                "reason": "Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause.",
+                "kind": "rewrite",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "Base64 is reversible and gives no confidentiality",
+                  "Without TLS observers can recover and replay credentials",
+                  "TLS protects only to its termination point; logs and intermediaries remain exposure"
+                ],
+                "sources": [
+                  {
+                    "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                    "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                    "version": "RFC 7617"
+                  }
+                ],
+                "feedback_keys": [],
+                "problem": "The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids.",
+                "reader_benefit": "Smoother answer text with identical technical meaning."
+              }
+            ],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                "outcome": "changed",
+                "reason": "Audited the whole note against RFC 7617: challenge and realm, first-colon split, charset handling, TLS limits, code samples with caveats, tradeoff table and both cards are accurate and well ordered. Only a style defect, a semicolon in the first card, needed a minimal fix."
+              }
+            ],
+            "feedback": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "notes": [
+              {
+                "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                "verdict": "CLEAN",
+                "summary": "The whole note was audited against RFC 7617. The mechanism, charset handling, TLS limits, code caveats, tradeoff table and both cards are accurate and well ordered. The single edit removes a semicolon from the first card, as the Qard no-semicolons rule requires, and keeps the card's ID and meaning.",
+                "page_type": "Concept note (Security/Authentication) with Qard cards. Typed frontmatter and Qard IDs are protected metadata, and all code fences have language identifiers.",
+                "current_text_evidence": [
+                  {
+                    "quote": "The optional `charset` parameter appears on the challenge and is advisory.",
+                    "line_start": 26,
+                    "reason": "Matches RFC 7617 section 2.1: charset is advisory, only UTF-8 is defined, and the legacy default stays unspecified except for US-ASCII compatibility."
+                  },
+                  {
+                    "quote": "compares the scheme case-sensitively even though HTTP scheme names are case-insensitive",
+                    "line_start": 67,
+                    "reason": "Correct per the RFC, which says scheme names are matched case-insensitively. The caveat explains why the sample code is not production-ready."
+                  },
+                  {
+                    "quote": "Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality.",
+                    "line_start": 107,
+                    "reason": "The edited card sentence has no semicolon and the same technical meaning. It is supported by the RFC's cleartext and TLS statements."
+                  },
+                  {
+                    "quote": "Being on an internal network does not make Basic safe either.",
+                    "line_start": 121,
+                    "reason": "The second card is a single dependent task (when acceptable, with conditions and why). It is consistent with the tradeoffs section and needs no split."
+                  }
+                ],
+                "target_resolution": "RESOLVED",
+                "split_suggestion": "No split: the note covers one scheme, and its mechanism, pitfalls and tradeoffs depend on each other.",
+                "findings": [],
+                "source_checks": [
+                  {
+                    "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                    "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                    "result": "SUPPORTED",
+                    "reason": "RFC 7617 section 1 says the scheme is not secure unless used with an external system such as TLS, because the user-id and password are passed as cleartext. Section 4 says the same."
+                  }
+                ],
+                "rejection_equivalence": [
+                  {
+                    "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                    "equivalent": false,
+                    "reason": "That rejected proposal concerns a NoSQL note and has a different path and content."
+                  },
+                  {
+                    "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                    "equivalent": false,
+                    "reason": "It concerns a different note, Tarjan's SCC Algorithm."
+                  },
+                  {
+                    "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                    "equivalent": false,
+                    "reason": "It concerns a different note, Cyclic Sort."
+                  },
+                  {
+                    "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                    "equivalent": false,
+                    "reason": "It concerns a different note, Monotonic Stack and Queue."
+                  },
+                  {
+                    "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                    "equivalent": false,
+                    "reason": "It concerns a different note, Prefix Sum."
+                  },
+                  {
+                    "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                    "equivalent": false,
+                    "reason": "It concerns a different note, Prefix Sum."
+                  },
+                  {
+                    "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                    "equivalent": false,
+                    "reason": "It concerns a different note, Re-ranking."
+                  },
+                  {
+                    "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                    "equivalent": false,
+                    "reason": "It concerns a different note, Re-ranking."
+                  }
+                ],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "question_quality": "PASS",
+                  "identity_safety": "PASS",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "overall_reason": "The only change fixes a real violation of the Qard no-semicolons rule. It preserves the card's ID, question and technical meaning, and the RFC supports the claim. The rest of the note is accurate and clear, with no remaining violations.",
+            "change_checks": [
+              {
+                "edit_index": 0,
+                "verdict": "WORTHWHILE",
+                "reason": "The semicolon joining two clauses in the first card breaks the stored Qard no-semicolons rule. The rewrite uses a relative clause, keeps all three essential meanings, and retains the qard-id and question. Dropping the unneeded 'value' and adding 'the' is harmless."
+              }
+            ]
+          },
+          "review_evidence": {
+            "raw_review": {
+              "verdict": "CLEAN",
+              "notes": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                  "verdict": "CLEAN",
+                  "summary": "The whole note was audited against RFC 7617. The mechanism, charset handling, TLS limits, code caveats, tradeoff table and both cards are accurate and well ordered. The single edit removes a semicolon from the first card, as the Qard no-semicolons rule requires, and keeps the card's ID and meaning.",
+                  "page_type": "Concept note (Security/Authentication) with Qard cards. Typed frontmatter and Qard IDs are protected metadata, and all code fences have language identifiers.",
+                  "current_text_evidence": [
+                    {
+                      "quote": "The optional `charset` parameter appears on the challenge and is advisory.",
+                      "line_start": 26,
+                      "reason": "Matches RFC 7617 section 2.1: charset is advisory, only UTF-8 is defined, and the legacy default stays unspecified except for US-ASCII compatibility."
+                    },
+                    {
+                      "quote": "compares the scheme case-sensitively even though HTTP scheme names are case-insensitive",
+                      "line_start": 67,
+                      "reason": "Correct per the RFC, which says scheme names are matched case-insensitively. The caveat explains why the sample code is not production-ready."
+                    },
+                    {
+                      "quote": "Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality.",
+                      "line_start": 107,
+                      "reason": "The edited card sentence has no semicolon and the same technical meaning. It is supported by the RFC's cleartext and TLS statements."
+                    },
+                    {
+                      "quote": "Being on an internal network does not make Basic safe either.",
+                      "line_start": 115,
+                      "reason": "The second card is a single dependent task (when acceptable, with conditions and why). It is consistent with the tradeoffs section and needs no split."
+                    }
+                  ],
+                  "target_resolution": "RESOLVED",
+                  "split_suggestion": "No split: the note covers one scheme, and its mechanism, pitfalls and tradeoffs depend on each other.",
+                  "findings": [],
+                  "source_checks": [
+                    {
+                      "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                      "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                      "result": "SUPPORTED",
+                      "reason": "RFC 7617 section 1 says the scheme is not secure unless used with an external system such as TLS, because the user-id and password are passed as cleartext. Section 4 says the same."
+                    }
+                  ],
+                  "rejection_equivalence": [
+                    {
+                      "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                      "equivalent": false,
+                      "reason": "That rejected proposal concerns a NoSQL note and has a different path and content."
+                    },
+                    {
+                      "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Tarjan's SCC Algorithm."
+                    },
+                    {
+                      "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Cyclic Sort."
+                    },
+                    {
+                      "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Monotonic Stack and Queue."
+                    },
+                    {
+                      "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Prefix Sum."
+                    },
+                    {
+                      "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Prefix Sum."
+                    },
+                    {
+                      "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Re-ranking."
+                    },
+                    {
+                      "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Re-ranking."
+                    }
+                  ],
+                  "quality": {
+                    "accuracy": "PASS",
+                    "clarity": "PASS",
+                    "question_quality": "PASS",
+                    "identity_safety": "PASS",
+                    "rules_compliance": "PASS"
+                  }
+                }
+              ],
+              "overall_reason": "The only change fixes a real violation of the Qard no-semicolons rule. It preserves the card's ID, question and technical meaning, and the RFC supports the claim. The rest of the note is accurate and clear, with no remaining violations.",
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "The semicolon joining two clauses in the first card breaks the stored Qard no-semicolons rule. The rewrite uses a relative clause, keeps all three essential meanings, and retains the qard-id and question. Dropping the unneeded 'value' and adding 'the' is harmless."
+                }
+              ]
+            },
+            "bindings": [
+              {
+                "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                "citation_index": 3,
+                "reported_line_start": 115,
+                "resolved_line_start": 121
+              }
+            ],
+            "source_hashes": {
+              "Vault/Home/Security/Authentication/Basic Auth.md": "858285c1cc462d44249dc7422ba44068bd09b702fa282717f310d8da28cfbdd3"
+            },
+            "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+            "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+          },
+          "candidate": {
+            "Vault/Home/Security/Authentication/Basic Auth.md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:11:19.721Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n"
+          },
+          "summary": "## 1. Note improvements\n\n- No prose-only note changes.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 1\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- [`Security/Authentication/Basic Auth.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-security-8f6fb4eb-g1/Vault/Home/Security/Authentication/Basic%20Auth.md)\n  - Before: “Why is Basic Auth unsafe over HTTP?” — Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover cred\n  - After: “Why is Basic Auth unsafe over HTTP?” — Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the cre\n  - Rationale: The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids. Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause. Smoother answer text with identical technical meaning. [Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.](https://www.rfc-editor.org/rfc/rfc7617)\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n",
+          "validation": [
+            {
+              "check": "dotnet run --no-cache --file DevBook.Tooling/Scripts/ValidateVault.cs -- --all --repo-root ..",
+              "result": "passed"
+            }
+          ],
+          "question_changes": [
+            {
+              "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+              "expected_hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+              "before": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n",
+              "after": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n",
+              "reason": "Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause.",
+              "kind": "rewrite",
+              "learning_target": "same",
+              "essential_meanings": [
+                "Base64 is reversible and gives no confidentiality",
+                "Without TLS observers can recover and replay credentials",
+                "TLS protects only to its termination point; logs and intermediaries remain exposure"
+              ],
+              "sources": [
+                {
+                  "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                  "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                  "version": "RFC 7617"
+                }
+              ],
+              "feedback_keys": [],
+              "problem": "The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids.",
+              "reader_benefit": "Smoother answer text with identical technical meaning."
+            }
+          ],
+          "diff": "diff --git a/Vault/Home/Security/Authentication/Basic Auth.md b/Vault/Home/Security/Authentication/Basic Auth.md\nindex ba409dd..a07a68d 100644\n--- a/Vault/Home/Security/Authentication/Basic Auth.md\t\n+++ b/Vault/Home/Security/Authentication/Basic Auth.md\t\n@@ -10,7 +10,7 @@ qard-deck: \"Security\"\n qard-topic: \"Authentication/Basic Auth\"\n flashcard_uid: \"ebb77730\"\n created: \"2026-02-10T01:40:47.000Z\"\n-modified: \"2026-11-16T16:48:56.427Z\"\n+modified: \"2026-12-04T08:11:19.721Z\"\n published: \"2026-07-08T13:14:17.499Z\"\n ---\n \n@@ -104,7 +104,7 @@ Basic earns its place when interoperability requires it and its coarse credentia\n \n <!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n > [!qard]- Why is Basic Auth unsafe over HTTP?\n-> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n+> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n \n <!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n > [!qard]- When is Basic Auth acceptable in production?\n",
+          "model_calls": 6,
+          "accepted_record": {
+            "record_id": "cebde225d0fcc3e9a7cf21c7dac3a066610cdc46080d322faefa42b0c0d05479",
+            "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+            "batch": {
+              "topic": "Security",
+              "topic_id": "security-8f6fb4eb",
+              "notes": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                  "content": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n",
+                  "hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                  "topic": "Security",
+                  "violations": [],
+                  "needs_fixing_ids": [],
+                  "repair_input_hash": "",
+                  "selection_reason": "new"
+                }
+              ],
+              "feedback": [],
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+              "review_process": "focused-whole-note-v1",
+              "pr": null
+            },
+            "proposal": {
+              "version": 1,
+              "edits": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                  "expected_hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                  "before": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                  "after": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                  "reason": "Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause.",
+                  "kind": "rewrite",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Base64 is reversible and gives no confidentiality",
+                    "Without TLS observers can recover and replay credentials",
+                    "TLS protects only to its termination point; logs and intermediaries remain exposure"
+                  ],
+                  "sources": [
+                    {
+                      "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                      "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                      "version": "RFC 7617"
+                    }
+                  ],
+                  "feedback_keys": [],
+                  "problem": "The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids.",
+                  "reader_benefit": "Smoother answer text with identical technical meaning."
+                }
+              ],
+              "dispositions": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                  "outcome": "changed",
+                  "reason": "Audited the whole note against RFC 7617: challenge and realm, first-colon split, charset handling, TLS limits, code samples with caveats, tradeoff table and both cards are accurate and well ordered. Only a style defect, a semicolon in the first card, needed a minimal fix."
+                }
+              ],
+              "feedback": []
+            },
+            "result": {
+              "sources": {
+                "Vault/Home/Security/Authentication/Basic Auth.md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:11:19.721Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n"
+              },
+              "edits": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                  "expected_hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                  "before": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                  "after": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                  "reason": "Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause.",
+                  "kind": "rewrite",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Base64 is reversible and gives no confidentiality",
+                    "Without TLS observers can recover and replay credentials",
+                    "TLS protects only to its termination point; logs and intermediaries remain exposure"
+                  ],
+                  "sources": [
+                    {
+                      "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                      "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                      "version": "RFC 7617"
+                    }
+                  ],
+                  "feedback_keys": [],
+                  "problem": "The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids.",
+                  "reader_benefit": "Smoother answer text with identical technical meaning."
+                }
+              ],
+              "retired_ids": [],
+              "lineage": [],
+              "fingerprints": [
+                "87a92ac050e4b126d53aeaec60caf2637c2adcc6e003ae50976c3b06d07cd647"
+              ]
+            },
+            "review": {
+              "verdict": "CLEAN",
+              "notes": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                  "verdict": "CLEAN",
+                  "summary": "The whole note was audited against RFC 7617. The mechanism, charset handling, TLS limits, code caveats, tradeoff table and both cards are accurate and well ordered. The single edit removes a semicolon from the first card, as the Qard no-semicolons rule requires, and keeps the card's ID and meaning.",
+                  "page_type": "Concept note (Security/Authentication) with Qard cards. Typed frontmatter and Qard IDs are protected metadata, and all code fences have language identifiers.",
+                  "current_text_evidence": [
+                    {
+                      "quote": "The optional `charset` parameter appears on the challenge and is advisory.",
+                      "line_start": 26,
+                      "reason": "Matches RFC 7617 section 2.1: charset is advisory, only UTF-8 is defined, and the legacy default stays unspecified except for US-ASCII compatibility."
+                    },
+                    {
+                      "quote": "compares the scheme case-sensitively even though HTTP scheme names are case-insensitive",
+                      "line_start": 67,
+                      "reason": "Correct per the RFC, which says scheme names are matched case-insensitively. The caveat explains why the sample code is not production-ready."
+                    },
+                    {
+                      "quote": "Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality.",
+                      "line_start": 107,
+                      "reason": "The edited card sentence has no semicolon and the same technical meaning. It is supported by the RFC's cleartext and TLS statements."
+                    },
+                    {
+                      "quote": "Being on an internal network does not make Basic safe either.",
+                      "line_start": 121,
+                      "reason": "The second card is a single dependent task (when acceptable, with conditions and why). It is consistent with the tradeoffs section and needs no split."
+                    }
+                  ],
+                  "target_resolution": "RESOLVED",
+                  "split_suggestion": "No split: the note covers one scheme, and its mechanism, pitfalls and tradeoffs depend on each other.",
+                  "findings": [],
+                  "source_checks": [
+                    {
+                      "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                      "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                      "result": "SUPPORTED",
+                      "reason": "RFC 7617 section 1 says the scheme is not secure unless used with an external system such as TLS, because the user-id and password are passed as cleartext. Section 4 says the same."
+                    }
+                  ],
+                  "rejection_equivalence": [
+                    {
+                      "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                      "equivalent": false,
+                      "reason": "That rejected proposal concerns a NoSQL note and has a different path and content."
+                    },
+                    {
+                      "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Tarjan's SCC Algorithm."
+                    },
+                    {
+                      "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Cyclic Sort."
+                    },
+                    {
+                      "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Monotonic Stack and Queue."
+                    },
+                    {
+                      "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Prefix Sum."
+                    },
+                    {
+                      "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Prefix Sum."
+                    },
+                    {
+                      "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Re-ranking."
+                    },
+                    {
+                      "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                      "equivalent": false,
+                      "reason": "It concerns a different note, Re-ranking."
+                    }
+                  ],
+                  "quality": {
+                    "accuracy": "PASS",
+                    "clarity": "PASS",
+                    "question_quality": "PASS",
+                    "identity_safety": "PASS",
+                    "rules_compliance": "PASS"
+                  }
+                }
+              ],
+              "overall_reason": "The only change fixes a real violation of the Qard no-semicolons rule. It preserves the card's ID, question and technical meaning, and the RFC supports the claim. The rest of the note is accurate and clear, with no remaining violations.",
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "The semicolon joining two clauses in the first card breaks the stored Qard no-semicolons rule. The rewrite uses a relative clause, keeps all three essential meanings, and retains the qard-id and question. Dropping the unneeded 'value' and adding 'the' is harmless."
+                }
+              ]
+            },
+            "decisions": [],
+            "review_evidence": {
+              "raw_review": {
+                "verdict": "CLEAN",
+                "notes": [
+                  {
+                    "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                    "verdict": "CLEAN",
+                    "summary": "The whole note was audited against RFC 7617. The mechanism, charset handling, TLS limits, code caveats, tradeoff table and both cards are accurate and well ordered. The single edit removes a semicolon from the first card, as the Qard no-semicolons rule requires, and keeps the card's ID and meaning.",
+                    "page_type": "Concept note (Security/Authentication) with Qard cards. Typed frontmatter and Qard IDs are protected metadata, and all code fences have language identifiers.",
+                    "current_text_evidence": [
+                      {
+                        "quote": "The optional `charset` parameter appears on the challenge and is advisory.",
+                        "line_start": 26,
+                        "reason": "Matches RFC 7617 section 2.1: charset is advisory, only UTF-8 is defined, and the legacy default stays unspecified except for US-ASCII compatibility."
+                      },
+                      {
+                        "quote": "compares the scheme case-sensitively even though HTTP scheme names are case-insensitive",
+                        "line_start": 67,
+                        "reason": "Correct per the RFC, which says scheme names are matched case-insensitively. The caveat explains why the sample code is not production-ready."
+                      },
+                      {
+                        "quote": "Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality.",
+                        "line_start": 107,
+                        "reason": "The edited card sentence has no semicolon and the same technical meaning. It is supported by the RFC's cleartext and TLS statements."
+                      },
+                      {
+                        "quote": "Being on an internal network does not make Basic safe either.",
+                        "line_start": 115,
+                        "reason": "The second card is a single dependent task (when acceptable, with conditions and why). It is consistent with the tradeoffs section and needs no split."
+                      }
+                    ],
+                    "target_resolution": "RESOLVED",
+                    "split_suggestion": "No split: the note covers one scheme, and its mechanism, pitfalls and tradeoffs depend on each other.",
+                    "findings": [],
+                    "source_checks": [
+                      {
+                        "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                        "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                        "result": "SUPPORTED",
+                        "reason": "RFC 7617 section 1 says the scheme is not secure unless used with an external system such as TLS, because the user-id and password are passed as cleartext. Section 4 says the same."
+                      }
+                    ],
+                    "rejection_equivalence": [
+                      {
+                        "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                        "equivalent": false,
+                        "reason": "That rejected proposal concerns a NoSQL note and has a different path and content."
+                      },
+                      {
+                        "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                        "equivalent": false,
+                        "reason": "It concerns a different note, Tarjan's SCC Algorithm."
+                      },
+                      {
+                        "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                        "equivalent": false,
+                        "reason": "It concerns a different note, Cyclic Sort."
+                      },
+                      {
+                        "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                        "equivalent": false,
+                        "reason": "It concerns a different note, Monotonic Stack and Queue."
+                      },
+                      {
+                        "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                        "equivalent": false,
+                        "reason": "It concerns a different note, Prefix Sum."
+                      },
+                      {
+                        "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                        "equivalent": false,
+                        "reason": "It concerns a different note, Prefix Sum."
+                      },
+                      {
+                        "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                        "equivalent": false,
+                        "reason": "It concerns a different note, Re-ranking."
+                      },
+                      {
+                        "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                        "equivalent": false,
+                        "reason": "It concerns a different note, Re-ranking."
+                      }
+                    ],
+                    "quality": {
+                      "accuracy": "PASS",
+                      "clarity": "PASS",
+                      "question_quality": "PASS",
+                      "identity_safety": "PASS",
+                      "rules_compliance": "PASS"
+                    }
+                  }
+                ],
+                "overall_reason": "The only change fixes a real violation of the Qard no-semicolons rule. It preserves the card's ID, question and technical meaning, and the RFC supports the claim. The rest of the note is accurate and clear, with no remaining violations.",
+                "change_checks": [
+                  {
+                    "edit_index": 0,
+                    "verdict": "WORTHWHILE",
+                    "reason": "The semicolon joining two clauses in the first card breaks the stored Qard no-semicolons rule. The rewrite uses a relative clause, keeps all three essential meanings, and retains the qard-id and question. Dropping the unneeded 'value' and adding 'the' is harmless."
+                  }
+                ]
+              },
+              "bindings": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                  "citation_index": 3,
+                  "reported_line_start": 115,
+                  "resolved_line_start": 121
+                }
+              ],
+              "source_hashes": {
+                "Vault/Home/Security/Authentication/Basic Auth.md": "858285c1cc462d44249dc7422ba44068bd09b702fa282717f310d8da28cfbdd3"
+              },
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+            },
+            "source_hashes": {
+              "Vault/Home/Security/Authentication/Basic Auth.md": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1"
+            },
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-04T08:11:19.721525Z",
+            "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+            "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+            "calls_reserved": 6,
+            "elapsed_seconds": 349.3673345000001,
+            "accepted_at": "2026-12-04T08:12:39.390997Z",
+            "phase": "accepted"
+          },
+          "publication_request": {
+            "topic": "security-8f6fb4eb",
+            "generation": 1,
+            "branch": "notes/automated-security-8f6fb4eb-g1",
+            "base_sources": {
+              "Vault/Home/Security/Authentication/Basic Auth.md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n"
+            },
+            "pr_sources": {
+              "Vault/Home/Security/Authentication/Basic Auth.md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:11:19.721Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n"
+            },
+            "expected_sources": {
+              "Vault/Home/Security/Authentication/Basic Auth.md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n"
+            },
+            "candidate": {
+              "Vault/Home/Security/Authentication/Basic Auth.md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:11:19.721Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n"
+            },
+            "title": "notes: improve Security",
+            "body": "<!-- devbook-improvement:start topic=security-8f6fb4eb -->\n## 1. Note improvements\n\n- No prose-only note changes.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 1\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- [`Security/Authentication/Basic Auth.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-security-8f6fb4eb-g1/Vault/Home/Security/Authentication/Basic%20Auth.md)\n  - Before: “Why is Basic Auth unsafe over HTTP?” — Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover cred\n  - After: “Why is Basic Auth unsafe over HTTP?” — Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the cre\n  - Rationale: The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids. Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause. Smoother answer text with identical technical meaning. [Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.](https://www.rfc-editor.org/rfc/rfc7617)\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n<!-- devbook-improvement:end -->\n",
+            "feedback_revision": {
+              "allowlist": [
+                "45916288:grafanaKibana"
+              ],
+              "processed": {}
+            },
+            "expected_base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
+            "expected_branch_sha": null,
+            "expected_pr_number": null,
+            "freeze": false,
+            "pending_feedback": [],
+            "edits": [
+              {
+                "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                "expected_hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                "before": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                "after": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                "reason": "Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause.",
+                "kind": "rewrite",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "Base64 is reversible and gives no confidentiality",
+                  "Without TLS observers can recover and replay credentials",
+                  "TLS protects only to its termination point; logs and intermediaries remain exposure"
+                ],
+                "sources": [
+                  {
+                    "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                    "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                    "version": "RFC 7617"
+                  }
+                ],
+                "feedback_keys": [],
+                "problem": "The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids.",
+                "reader_benefit": "Smoother answer text with identical technical meaning."
+              }
+            ],
+            "operation_receipts": {
+              "version": 2,
+              "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+              "records": [
+                {
+                  "record_id": "cebde225d0fcc3e9a7cf21c7dac3a066610cdc46080d322faefa42b0c0d05479",
+                  "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+                  "batch": {
+                    "topic": "Security",
+                    "topic_id": "security-8f6fb4eb",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "content": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n",
+                        "hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                        "topic": "Security",
+                        "violations": [],
+                        "needs_fixing_ids": [],
+                        "repair_input_hash": "",
+                        "selection_reason": "new"
+                      }
+                    ],
+                    "feedback": [],
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                    "review_process": "focused-whole-note-v1",
+                    "pr": null
+                  },
+                  "proposal": {
+                    "version": 1,
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "expected_hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                        "before": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                        "after": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                        "reason": "Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause.",
+                        "kind": "rewrite",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Base64 is reversible and gives no confidentiality",
+                          "Without TLS observers can recover and replay credentials",
+                          "TLS protects only to its termination point; logs and intermediaries remain exposure"
+                        ],
+                        "sources": [
+                          {
+                            "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                            "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                            "version": "RFC 7617"
+                          }
+                        ],
+                        "feedback_keys": [],
+                        "problem": "The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids.",
+                        "reader_benefit": "Smoother answer text with identical technical meaning."
+                      }
+                    ],
+                    "dispositions": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "outcome": "changed",
+                        "reason": "Audited the whole note against RFC 7617: challenge and realm, first-colon split, charset handling, TLS limits, code samples with caveats, tradeoff table and both cards are accurate and well ordered. Only a style defect, a semicolon in the first card, needed a minimal fix."
+                      }
+                    ],
+                    "feedback": []
+                  },
+                  "result": {
+                    "sources": {
+                      "Vault/Home/Security/Authentication/Basic Auth.md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:11:19.721Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n"
+                    },
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "expected_hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                        "before": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                        "after": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                        "reason": "Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause.",
+                        "kind": "rewrite",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Base64 is reversible and gives no confidentiality",
+                          "Without TLS observers can recover and replay credentials",
+                          "TLS protects only to its termination point; logs and intermediaries remain exposure"
+                        ],
+                        "sources": [
+                          {
+                            "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                            "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                            "version": "RFC 7617"
+                          }
+                        ],
+                        "feedback_keys": [],
+                        "problem": "The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids.",
+                        "reader_benefit": "Smoother answer text with identical technical meaning."
+                      }
+                    ],
+                    "retired_ids": [],
+                    "lineage": [],
+                    "fingerprints": [
+                      "87a92ac050e4b126d53aeaec60caf2637c2adcc6e003ae50976c3b06d07cd647"
+                    ]
+                  },
+                  "review": {
+                    "verdict": "CLEAN",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "verdict": "CLEAN",
+                        "summary": "The whole note was audited against RFC 7617. The mechanism, charset handling, TLS limits, code caveats, tradeoff table and both cards are accurate and well ordered. The single edit removes a semicolon from the first card, as the Qard no-semicolons rule requires, and keeps the card's ID and meaning.",
+                        "page_type": "Concept note (Security/Authentication) with Qard cards. Typed frontmatter and Qard IDs are protected metadata, and all code fences have language identifiers.",
+                        "current_text_evidence": [
+                          {
+                            "quote": "The optional `charset` parameter appears on the challenge and is advisory.",
+                            "line_start": 26,
+                            "reason": "Matches RFC 7617 section 2.1: charset is advisory, only UTF-8 is defined, and the legacy default stays unspecified except for US-ASCII compatibility."
+                          },
+                          {
+                            "quote": "compares the scheme case-sensitively even though HTTP scheme names are case-insensitive",
+                            "line_start": 67,
+                            "reason": "Correct per the RFC, which says scheme names are matched case-insensitively. The caveat explains why the sample code is not production-ready."
+                          },
+                          {
+                            "quote": "Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality.",
+                            "line_start": 107,
+                            "reason": "The edited card sentence has no semicolon and the same technical meaning. It is supported by the RFC's cleartext and TLS statements."
+                          },
+                          {
+                            "quote": "Being on an internal network does not make Basic safe either.",
+                            "line_start": 121,
+                            "reason": "The second card is a single dependent task (when acceptable, with conditions and why). It is consistent with the tradeoffs section and needs no split."
+                          }
+                        ],
+                        "target_resolution": "RESOLVED",
+                        "split_suggestion": "No split: the note covers one scheme, and its mechanism, pitfalls and tradeoffs depend on each other.",
+                        "findings": [],
+                        "source_checks": [
+                          {
+                            "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                            "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                            "result": "SUPPORTED",
+                            "reason": "RFC 7617 section 1 says the scheme is not secure unless used with an external system such as TLS, because the user-id and password are passed as cleartext. Section 4 says the same."
+                          }
+                        ],
+                        "rejection_equivalence": [
+                          {
+                            "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                            "equivalent": false,
+                            "reason": "That rejected proposal concerns a NoSQL note and has a different path and content."
+                          },
+                          {
+                            "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Tarjan's SCC Algorithm."
+                          },
+                          {
+                            "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Cyclic Sort."
+                          },
+                          {
+                            "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Monotonic Stack and Queue."
+                          },
+                          {
+                            "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Prefix Sum."
+                          },
+                          {
+                            "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Prefix Sum."
+                          },
+                          {
+                            "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Re-ranking."
+                          },
+                          {
+                            "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Re-ranking."
+                          }
+                        ],
+                        "quality": {
+                          "accuracy": "PASS",
+                          "clarity": "PASS",
+                          "question_quality": "PASS",
+                          "identity_safety": "PASS",
+                          "rules_compliance": "PASS"
+                        }
+                      }
+                    ],
+                    "overall_reason": "The only change fixes a real violation of the Qard no-semicolons rule. It preserves the card's ID, question and technical meaning, and the RFC supports the claim. The rest of the note is accurate and clear, with no remaining violations.",
+                    "change_checks": [
+                      {
+                        "edit_index": 0,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The semicolon joining two clauses in the first card breaks the stored Qard no-semicolons rule. The rewrite uses a relative clause, keeps all three essential meanings, and retains the qard-id and question. Dropping the unneeded 'value' and adding 'the' is harmless."
+                      }
+                    ]
+                  },
+                  "decisions": [],
+                  "review_evidence": {
+                    "raw_review": {
+                      "verdict": "CLEAN",
+                      "notes": [
+                        {
+                          "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                          "verdict": "CLEAN",
+                          "summary": "The whole note was audited against RFC 7617. The mechanism, charset handling, TLS limits, code caveats, tradeoff table and both cards are accurate and well ordered. The single edit removes a semicolon from the first card, as the Qard no-semicolons rule requires, and keeps the card's ID and meaning.",
+                          "page_type": "Concept note (Security/Authentication) with Qard cards. Typed frontmatter and Qard IDs are protected metadata, and all code fences have language identifiers.",
+                          "current_text_evidence": [
+                            {
+                              "quote": "The optional `charset` parameter appears on the challenge and is advisory.",
+                              "line_start": 26,
+                              "reason": "Matches RFC 7617 section 2.1: charset is advisory, only UTF-8 is defined, and the legacy default stays unspecified except for US-ASCII compatibility."
+                            },
+                            {
+                              "quote": "compares the scheme case-sensitively even though HTTP scheme names are case-insensitive",
+                              "line_start": 67,
+                              "reason": "Correct per the RFC, which says scheme names are matched case-insensitively. The caveat explains why the sample code is not production-ready."
+                            },
+                            {
+                              "quote": "Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality.",
+                              "line_start": 107,
+                              "reason": "The edited card sentence has no semicolon and the same technical meaning. It is supported by the RFC's cleartext and TLS statements."
+                            },
+                            {
+                              "quote": "Being on an internal network does not make Basic safe either.",
+                              "line_start": 115,
+                              "reason": "The second card is a single dependent task (when acceptable, with conditions and why). It is consistent with the tradeoffs section and needs no split."
+                            }
+                          ],
+                          "target_resolution": "RESOLVED",
+                          "split_suggestion": "No split: the note covers one scheme, and its mechanism, pitfalls and tradeoffs depend on each other.",
+                          "findings": [],
+                          "source_checks": [
+                            {
+                              "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                              "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                              "result": "SUPPORTED",
+                              "reason": "RFC 7617 section 1 says the scheme is not secure unless used with an external system such as TLS, because the user-id and password are passed as cleartext. Section 4 says the same."
+                            }
+                          ],
+                          "rejection_equivalence": [
+                            {
+                              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                              "equivalent": false,
+                              "reason": "That rejected proposal concerns a NoSQL note and has a different path and content."
+                            },
+                            {
+                              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Tarjan's SCC Algorithm."
+                            },
+                            {
+                              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Cyclic Sort."
+                            },
+                            {
+                              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Monotonic Stack and Queue."
+                            },
+                            {
+                              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Prefix Sum."
+                            },
+                            {
+                              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Prefix Sum."
+                            },
+                            {
+                              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Re-ranking."
+                            },
+                            {
+                              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Re-ranking."
+                            }
+                          ],
+                          "quality": {
+                            "accuracy": "PASS",
+                            "clarity": "PASS",
+                            "question_quality": "PASS",
+                            "identity_safety": "PASS",
+                            "rules_compliance": "PASS"
+                          }
+                        }
+                      ],
+                      "overall_reason": "The only change fixes a real violation of the Qard no-semicolons rule. It preserves the card's ID, question and technical meaning, and the RFC supports the claim. The rest of the note is accurate and clear, with no remaining violations.",
+                      "change_checks": [
+                        {
+                          "edit_index": 0,
+                          "verdict": "WORTHWHILE",
+                          "reason": "The semicolon joining two clauses in the first card breaks the stored Qard no-semicolons rule. The rewrite uses a relative clause, keeps all three essential meanings, and retains the qard-id and question. Dropping the unneeded 'value' and adding 'the' is harmless."
+                        }
+                      ]
+                    },
+                    "bindings": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "citation_index": 3,
+                        "reported_line_start": 115,
+                        "resolved_line_start": 121
+                      }
+                    ],
+                    "source_hashes": {
+                      "Vault/Home/Security/Authentication/Basic Auth.md": "858285c1cc462d44249dc7422ba44068bd09b702fa282717f310d8da28cfbdd3"
+                    },
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+                  },
+                  "source_hashes": {
+                    "Vault/Home/Security/Authentication/Basic Auth.md": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1"
+                  },
+                  "prepared_source_version": 1,
+                  "prepared_at": "2026-12-04T08:11:19.721525Z",
+                  "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                  "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                  "calls_reserved": 6,
+                  "elapsed_seconds": 349.3673345000001,
+                  "accepted_at": "2026-12-04T08:12:39.390997Z",
+                  "phase": "accepted"
+                }
+              ],
+              "proposal_history": [
+                {
+                  "record_id": "cebde225d0fcc3e9a7cf21c7dac3a066610cdc46080d322faefa42b0c0d05479",
+                  "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+                  "batch": {
+                    "topic": "Security",
+                    "topic_id": "security-8f6fb4eb",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "content": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n",
+                        "hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                        "topic": "Security",
+                        "violations": [],
+                        "needs_fixing_ids": [],
+                        "repair_input_hash": "",
+                        "selection_reason": "new"
+                      }
+                    ],
+                    "feedback": [],
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                    "review_process": "focused-whole-note-v1",
+                    "pr": null
+                  },
+                  "proposal": {
+                    "version": 1,
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "expected_hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                        "before": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                        "after": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                        "reason": "Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause.",
+                        "kind": "rewrite",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Base64 is reversible and gives no confidentiality",
+                          "Without TLS observers can recover and replay credentials",
+                          "TLS protects only to its termination point; logs and intermediaries remain exposure"
+                        ],
+                        "sources": [
+                          {
+                            "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                            "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                            "version": "RFC 7617"
+                          }
+                        ],
+                        "feedback_keys": [],
+                        "problem": "The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids.",
+                        "reader_benefit": "Smoother answer text with identical technical meaning."
+                      }
+                    ],
+                    "dispositions": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "outcome": "changed",
+                        "reason": "Audited the whole note against RFC 7617: challenge and realm, first-colon split, charset handling, TLS limits, code samples with caveats, tradeoff table and both cards are accurate and well ordered. Only a style defect, a semicolon in the first card, needed a minimal fix."
+                      }
+                    ],
+                    "feedback": []
+                  },
+                  "result": {
+                    "sources": {
+                      "Vault/Home/Security/Authentication/Basic Auth.md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Basic Auth\"\nflashcard_uid: \"ebb77730\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:11:19.721Z\"\npublished: \"2026-07-08T13:14:17.499Z\"\n---\n\nHTTP Basic authentication sends a reusable user identifier and password in the `Authorization` header. Base64 makes the bytes safe for the header syntax. It provides no confidentiality. RFC 7617 defines the scheme and its protection-space behavior.\n\n# Mechanism\n\n1. A server challenges with `WWW-Authenticate: Basic realm=\"My API\"`.\n2. The client sends `Authorization: Basic base64(username:password)` after the challenge or preemptively when reusing credentials for the same protection space.\n3. The server decodes the credential, separates the user identifier at the first colon, and verifies the password.\n4. Missing or invalid credentials produce `401 Unauthorized` with an applicable challenge.\n\nThe optional `charset` parameter appears on the challenge and is advisory. RFC 7617 defines only `UTF-8`. It signals NFC normalization followed by UTF-8 encoding. When the parameter is absent, the legacy default remains deliberately unspecified for compatibility, except that it must map US-ASCII characters to their matching single-byte values. Non-ASCII credentials therefore need an agreed encoding profile rather than an assumed default.\n\nTLS is mandatory because the credential is otherwise exposed to every observer on the path. TLS protects transit to its termination point. Logs, proxies, traces, and the verifier can still disclose the reusable password.\n\n# ASP.NET Core Example\n\n```csharp\n// Middleware to validate Basic Auth credentials\napp.Use(async (context, next) =>\n{\n    var authHeader = context.Request.Headers.Authorization.ToString();\n    if (!authHeader.StartsWith(\"Basic \"))\n    {\n        context.Response.StatusCode = 401;\n        context.Response.Headers.WWWAuthenticate = \"Basic realm=\\\"My API\\\"\";\n        return;\n    }\n    var credentials = System.Text.Encoding.UTF8.GetString(\n        Convert.FromBase64String(authHeader[\"Basic \".Length..]));\n    var parts = credentials.Split(':', 2);\n    if (parts[0] != \"admin\" || parts[1] != \"secret\")\n    {\n        context.Response.StatusCode = 401;\n        return;\n    }\n    await next();\n});\n```\n\nFor service-to-service calls, Basic Auth is typically sent via `HttpClient`:\n\n```csharp\n// Sending Basic Auth from a client\nvar credentials = Convert.ToBase64String(\n    System.Text.Encoding.UTF8.GetBytes(\"service-account:secret-password\"));\nhttpClient.DefaultRequestHeaders.Authorization =\n    new System.Net.Http.Headers.AuthenticationHeaderValue(\"Basic\", credentials);\n\nvar response = await httpClient.GetAsync(\"/api/internal/data\");\n```\n\nThese snippets show the wire format, not a production authentication handler. The server sketch assumes valid Base64 and a colon, compares the scheme case-sensitively even though HTTP scheme names are case-insensitive, and embeds a plaintext secret. A real implementation must reject malformed input without crashing the pipeline, handle the negotiated character encoding, verify a stored password hash through a credential-verification library, emit the correct challenge, rate-limit guessing, and keep credentials out of configuration files and logs. ASP.NET Core authentication handlers provide the right pipeline boundary for that work.\n\n# When to Use\n\n- A constrained legacy integration that already requires the scheme.\n- A small machine-to-machine boundary with TLS, vaulted credentials, narrow authorization, rotation, and monitoring.\n- Temporary development tooling that never reuses production credentials.\n\nBasic is a poor default for interactive login and broad external APIs because every request presents the primary secret. Browser sessions, workload identity, mutual TLS, or OAuth client authentication usually provide a better lifecycle.\n\n# Pitfalls\n\n## Credentials on Every Request\n\nThe same password appears on every request in the protection space. A misconfigured TLS hop, proxy, trace, or header log can disclose it.\n\nMitigation requires TLS across every hop, redaction of the `Authorization` header, restricted credential scope, and rotation through a secret manager. Short rotation intervals reduce exposure but do not prevent replay between rotations.\n\n## Coarse Revocation\n\nBasic defines no access-token lifetime or refresh protocol. Revocation means disabling the account or replacing its password, which can interrupt every client sharing that credential.\n\nA distinct credential for each client allows one client to be disabled without rotating an entire fleet. Where supported, workload identity, mutual TLS, or OAuth client authentication provides stronger client identity and rotation boundaries.\n\n# Tradeoffs\n\n| Mechanism | Presented secret | Revocation boundary | Fit |\n|---|---|---|---|\n| Basic | Reusable identifier and password | Account disable or password replacement | Legacy HTTP authentication and small controlled integrations |\n| API key | Reusable opaque key | Disable or replace one issued key | Product-specific client identification with per-key lifecycle |\n| Bearer access token | Shorter-lived token | Expiry plus issuer/resource-server controls | Delegated API access. Token format may be opaque or JWT |\n| Mutual TLS | Client-certificate private-key proof | Certificate issuance, rotation, and revocation | Service identity where both peers can operate a certificate trust model |\n| Managed workload identity | Platform-issued credential or attestation | Platform identity assignment and token lifecycle | Service identity without an application-managed long-lived secret |\n\nBasic earns its place when interoperability requires it and its coarse credential lifecycle is acceptable. Network location alone does not make it safe. TLS, per-client credentials, narrow authorization, secret rotation, and redaction are minimum controls.\n\n# Questions\n\n<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)\n\n<!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->\n> [!qard]- When is Basic Auth acceptable in production?\n> Basic Auth is acceptable in production only for a narrow, controlled integration that needs it. A typical case is a legacy or machine-to-machine interface whose protocol requires Basic. Its coarse credential lifecycle must be acceptable, and the credential must be protected on every hop.\n>\n> Basic itself provides none of this protection, so the deployment must supply it:\n>\n> - **TLS on every hop:** without it, anyone on the path can read the Base64 credential.\n> - **A distinct credential per client:** one client can be disabled without rotating every other client.\n> - **Narrow authorization:** the credential can perform only the operations its integration needs.\n> - **Rotation and revocation:** the password is long-lived and reusable. It is therefore kept in a secret store and replaced on a schedule and after any suspected exposure.\n> - **Redaction and abuse controls:** the `Authorization` header stays out of logs and traces, and repeated failed attempts are rate-limited.\n> \n> Basic is a poor default for interactive login and broad external APIs. Every request presents the primary secret, and revocation means disabling the account or changing its password. Workload identity, mutual TLS or OAuth client authentication usually give a better credential lifecycle. Being on an internal network does not make Basic safe either.\n>\n> Sources: [RFC 7617: The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html)\n\n# References\n\n- [HTTP Basic Authentication](https://www.rfc-editor.org/rfc/rfc7617)\n"
+                    },
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "expected_hash": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                        "before": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                        "after": "<!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->\n> [!qard]- Why is Basic Auth unsafe over HTTP?\n> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)",
+                        "reason": "Removes a semicolon joining clauses, per the Qard no-semicolons preference, and makes the sentence flow with a relative clause.",
+                        "kind": "rewrite",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Base64 is reversible and gives no confidentiality",
+                          "Without TLS observers can recover and replay credentials",
+                          "TLS protects only to its termination point; logs and intermediaries remain exposure"
+                        ],
+                        "sources": [
+                          {
+                            "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                            "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                            "version": "RFC 7617"
+                          }
+                        ],
+                        "feedback_keys": [],
+                        "problem": "The first card joins two clauses with a semicolon, which the stored Qard writing rule forbids.",
+                        "reader_benefit": "Smoother answer text with identical technical meaning."
+                      }
+                    ],
+                    "retired_ids": [],
+                    "lineage": [],
+                    "fingerprints": [
+                      "87a92ac050e4b126d53aeaec60caf2637c2adcc6e003ae50976c3b06d07cd647"
+                    ]
+                  },
+                  "review": {
+                    "verdict": "CLEAN",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "verdict": "CLEAN",
+                        "summary": "The whole note was audited against RFC 7617. The mechanism, charset handling, TLS limits, code caveats, tradeoff table and both cards are accurate and well ordered. The single edit removes a semicolon from the first card, as the Qard no-semicolons rule requires, and keeps the card's ID and meaning.",
+                        "page_type": "Concept note (Security/Authentication) with Qard cards. Typed frontmatter and Qard IDs are protected metadata, and all code fences have language identifiers.",
+                        "current_text_evidence": [
+                          {
+                            "quote": "The optional `charset` parameter appears on the challenge and is advisory.",
+                            "line_start": 26,
+                            "reason": "Matches RFC 7617 section 2.1: charset is advisory, only UTF-8 is defined, and the legacy default stays unspecified except for US-ASCII compatibility."
+                          },
+                          {
+                            "quote": "compares the scheme case-sensitively even though HTTP scheme names are case-insensitive",
+                            "line_start": 67,
+                            "reason": "Correct per the RFC, which says scheme names are matched case-insensitively. The caveat explains why the sample code is not production-ready."
+                          },
+                          {
+                            "quote": "Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality.",
+                            "line_start": 107,
+                            "reason": "The edited card sentence has no semicolon and the same technical meaning. It is supported by the RFC's cleartext and TLS statements."
+                          },
+                          {
+                            "quote": "Being on an internal network does not make Basic safe either.",
+                            "line_start": 121,
+                            "reason": "The second card is a single dependent task (when acceptable, with conditions and why). It is consistent with the tradeoffs section and needs no split."
+                          }
+                        ],
+                        "target_resolution": "RESOLVED",
+                        "split_suggestion": "No split: the note covers one scheme, and its mechanism, pitfalls and tradeoffs depend on each other.",
+                        "findings": [],
+                        "source_checks": [
+                          {
+                            "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                            "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                            "result": "SUPPORTED",
+                            "reason": "RFC 7617 section 1 says the scheme is not secure unless used with an external system such as TLS, because the user-id and password are passed as cleartext. Section 4 says the same."
+                          }
+                        ],
+                        "rejection_equivalence": [
+                          {
+                            "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                            "equivalent": false,
+                            "reason": "That rejected proposal concerns a NoSQL note and has a different path and content."
+                          },
+                          {
+                            "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Tarjan's SCC Algorithm."
+                          },
+                          {
+                            "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Cyclic Sort."
+                          },
+                          {
+                            "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Monotonic Stack and Queue."
+                          },
+                          {
+                            "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Prefix Sum."
+                          },
+                          {
+                            "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Prefix Sum."
+                          },
+                          {
+                            "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Re-ranking."
+                          },
+                          {
+                            "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                            "equivalent": false,
+                            "reason": "It concerns a different note, Re-ranking."
+                          }
+                        ],
+                        "quality": {
+                          "accuracy": "PASS",
+                          "clarity": "PASS",
+                          "question_quality": "PASS",
+                          "identity_safety": "PASS",
+                          "rules_compliance": "PASS"
+                        }
+                      }
+                    ],
+                    "overall_reason": "The only change fixes a real violation of the Qard no-semicolons rule. It preserves the card's ID, question and technical meaning, and the RFC supports the claim. The rest of the note is accurate and clear, with no remaining violations.",
+                    "change_checks": [
+                      {
+                        "edit_index": 0,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The semicolon joining two clauses in the first card breaks the stored Qard no-semicolons rule. The rewrite uses a relative clause, keeps all three essential meanings, and retains the qard-id and question. Dropping the unneeded 'value' and adding 'the' is harmless."
+                      }
+                    ]
+                  },
+                  "decisions": [],
+                  "review_evidence": {
+                    "raw_review": {
+                      "verdict": "CLEAN",
+                      "notes": [
+                        {
+                          "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                          "verdict": "CLEAN",
+                          "summary": "The whole note was audited against RFC 7617. The mechanism, charset handling, TLS limits, code caveats, tradeoff table and both cards are accurate and well ordered. The single edit removes a semicolon from the first card, as the Qard no-semicolons rule requires, and keeps the card's ID and meaning.",
+                          "page_type": "Concept note (Security/Authentication) with Qard cards. Typed frontmatter and Qard IDs are protected metadata, and all code fences have language identifiers.",
+                          "current_text_evidence": [
+                            {
+                              "quote": "The optional `charset` parameter appears on the challenge and is advisory.",
+                              "line_start": 26,
+                              "reason": "Matches RFC 7617 section 2.1: charset is advisory, only UTF-8 is defined, and the legacy default stays unspecified except for US-ASCII compatibility."
+                            },
+                            {
+                              "quote": "compares the scheme case-sensitively even though HTTP scheme names are case-insensitive",
+                              "line_start": 67,
+                              "reason": "Correct per the RFC, which says scheme names are matched case-insensitively. The caveat explains why the sample code is not production-ready."
+                            },
+                            {
+                              "quote": "Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality.",
+                              "line_start": 107,
+                              "reason": "The edited card sentence has no semicolon and the same technical meaning. It is supported by the RFC's cleartext and TLS statements."
+                            },
+                            {
+                              "quote": "Being on an internal network does not make Basic safe either.",
+                              "line_start": 115,
+                              "reason": "The second card is a single dependent task (when acceptable, with conditions and why). It is consistent with the tradeoffs section and needs no split."
+                            }
+                          ],
+                          "target_resolution": "RESOLVED",
+                          "split_suggestion": "No split: the note covers one scheme, and its mechanism, pitfalls and tradeoffs depend on each other.",
+                          "findings": [],
+                          "source_checks": [
+                            {
+                              "url": "https://www.rfc-editor.org/rfc/rfc7617",
+                              "claim": "Basic transmits credentials as Base64 user-id:password, which is not encrypted, so it must be used with a confidentiality-providing transport such as TLS.",
+                              "result": "SUPPORTED",
+                              "reason": "RFC 7617 section 1 says the scheme is not secure unless used with an external system such as TLS, because the user-id and password are passed as cleartext. Section 4 says the same."
+                            }
+                          ],
+                          "rejection_equivalence": [
+                            {
+                              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                              "equivalent": false,
+                              "reason": "That rejected proposal concerns a NoSQL note and has a different path and content."
+                            },
+                            {
+                              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Tarjan's SCC Algorithm."
+                            },
+                            {
+                              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Cyclic Sort."
+                            },
+                            {
+                              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Monotonic Stack and Queue."
+                            },
+                            {
+                              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Prefix Sum."
+                            },
+                            {
+                              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Prefix Sum."
+                            },
+                            {
+                              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Re-ranking."
+                            },
+                            {
+                              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                              "equivalent": false,
+                              "reason": "It concerns a different note, Re-ranking."
+                            }
+                          ],
+                          "quality": {
+                            "accuracy": "PASS",
+                            "clarity": "PASS",
+                            "question_quality": "PASS",
+                            "identity_safety": "PASS",
+                            "rules_compliance": "PASS"
+                          }
+                        }
+                      ],
+                      "overall_reason": "The only change fixes a real violation of the Qard no-semicolons rule. It preserves the card's ID, question and technical meaning, and the RFC supports the claim. The rest of the note is accurate and clear, with no remaining violations.",
+                      "change_checks": [
+                        {
+                          "edit_index": 0,
+                          "verdict": "WORTHWHILE",
+                          "reason": "The semicolon joining two clauses in the first card breaks the stored Qard no-semicolons rule. The rewrite uses a relative clause, keeps all three essential meanings, and retains the qard-id and question. Dropping the unneeded 'value' and adding 'the' is harmless."
+                        }
+                      ]
+                    },
+                    "bindings": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Basic Auth.md",
+                        "citation_index": 3,
+                        "reported_line_start": 115,
+                        "resolved_line_start": 121
+                      }
+                    ],
+                    "source_hashes": {
+                      "Vault/Home/Security/Authentication/Basic Auth.md": "858285c1cc462d44249dc7422ba44068bd09b702fa282717f310d8da28cfbdd3"
+                    },
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+                  },
+                  "source_hashes": {
+                    "Vault/Home/Security/Authentication/Basic Auth.md": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1"
+                  },
+                  "prepared_source_version": 1,
+                  "prepared_at": "2026-12-04T08:11:19.721525Z",
+                  "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                  "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                  "calls_reserved": 6,
+                  "elapsed_seconds": 349.3673345000001,
+                  "accepted_at": "2026-12-04T08:12:39.390997Z",
+                  "phase": "accepted"
+                }
+              ],
+              "topic_id": "security-8f6fb4eb",
+              "generation": 1,
+              "base_note_hashes": {
+                "Vault/Home/Security/Authentication/Authentication.md": "d55865671f635f4d9ddb0055afead9d365f83935ea86ea2d8a0f9a824eb978c8",
+                "Vault/Home/Security/Authentication/Basic Auth.md": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                "Vault/Home/Security/Authentication/Resource-based Auth.md": "b49f8f637162e70c662420cc0a8dec019bd44fb116812f3cb6dd8e884a15ee72",
+                "Vault/Home/Security/Authentication/SSO (Single Sign-On).md": "0c4f233b602596747ac5d54100fb6a59872948548d54f04dba93b304a4f4f4be",
+                "Vault/Home/Security/Authentication/TOTP.md": "5167eb50cc3730fc6e3bb49f845da05de45bd9fe5275dc7db3bd8c3d564e70ce",
+                "Vault/Home/Security/Authentication/Two-Factor Auth.md": "f7a96918c039351487abfbda67bf0d3e9cc9f14cebfdb577d0bf06a089c3707e",
+                "Vault/Home/Security/Authorization Models.md": "c2188aef58f8dd06febb15963c80dab0cc210647dc583cbbefaf3d170781c54d",
+                "Vault/Home/Security/Block-chain.md": "09242b41743dbd64e0aa0a52cdaac67ee89d8e6671895fb64c86342bb94be093",
+                "Vault/Home/Security/Digital Signature.md": "5bb809ca9ec9950a7f3e50cd774cb9c2f1764c76a3957ea20228f1e64a552d29",
+                "Vault/Home/Security/Encryption.md": "899f5b2f8af8c47e6b1d03addc4a53ae04acbf8fdbb3dea16523e8cdd0d1713c",
+                "Vault/Home/Security/Firewall.md": "cc1f4527a61a90536af2aad6002f78cd309670ae418047e1e47585d7b4b9f509",
+                "Vault/Home/Security/Hashing.md": "42bee3bdae3b7f8cb28093e42c1ec986f585725f3e355a92d8093132cabe82fb",
+                "Vault/Home/Security/JWT Bearer.md": "3f028ee461882feb961b2042872e3501d4468f643ef7a82d8efdc2e36ba09fe4",
+                "Vault/Home/Security/OWASP.md": "10cd4e4cb340946f744a58b6b78243887c0582b1b4ab556be0df805f87e20dc1",
+                "Vault/Home/Security/Password Storage.md": "c83600a3a02f61046e28b54dbe02035c6b31610d8a0fb3f74e95290e3d157621",
+                "Vault/Home/Security/Secrets Management.md": "63ae73ba9cae9d552ad3e13d6b7fc07b0af7ac42eb71a00694ad177070f34222",
+                "Vault/Home/Security/Security.md": "77038916acd3c1f2c5751307757994a4b67aba7fdf1ce92ebc57763aee4bc241",
+                "Vault/Home/Security/Sensitive Data.md": "815a3c925fa7519b8ad6cc7e8c4001e5e5002f9302b2c647797aa73e7f806baa",
+                "Vault/Home/Security/Web Vulnerabilities.md": "179b86eefe49bb62e4ecb25f1dac5a1e4fb496e5821ffdb2f427edb7edd708ad"
+              }
+            },
+            "export_required": true,
+            "automatic_export": true,
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-04T08:11:19.721525Z"
+          }
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:12:39.396422Z",
+    "checkpoint_at": "2026-12-04T08:12:44.541083Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
