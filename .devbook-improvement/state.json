@@ -26375,16 +26375,16 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 152.3864257,
+    "elapsed_seconds": 172.3970291,
     "calls_reserved": 4,
-    "responses_received": 3,
+    "responses_received": 4,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:09:22.409964Z",
+    "checkpoint_at": "2026-12-04T08:09:42.420566Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -69328,6 +69328,54 @@
       ],
       "feedback": []
     },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The single edit removes the only em dash pair, which the previous review flagged, and leaves the meaning unchanged. I found no other dash characters or semicolons joining clauses. The rest of the note is accurate and well ordered.",
+      "notes": [
+        {
+          "path": "Vault/Home/Security/Authentication/Authentication.md",
+          "verdict": "CLEAN",
+          "summary": "The only defect was a pair of em dashes in the HMAC paragraph, and the edit replaces them with parentheses. That fixes the prior no-long-dashes finding without changing the technical claim. The rest of the note is accurate: layers, cookie attributes, session versus bearer comparison, HMAC canonicalization and the approach table.",
+          "page_type": "FolderNote: the Datacore folder map is protected. Questions are absent and optional. References are three authoritative sources.",
+          "current_text_evidence": [
+            {
+              "quote": "normalized query (or one normalized absolute target URI), so an attacker cannot replay",
+              "line_start": 101,
+              "reason": "The em dash pair is gone, so the sentence now follows the no-long-dashes rule, and the requirement to bind method, authority, path and query is unchanged."
+            },
+            {
+              "quote": "Deleting an opaque session record can stop later uses of that handle as soon as every verifier observes the deletion.",
+              "line_start": 49,
+              "reason": "This sentence is accurate and states the practical incident-response difference between opaque sessions and self-contained bearer tokens, so it needs no change."
+            },
+            {
+              "quote": "The `__Host-` prefix additionally requires `Secure`, `Path=/`, and no `Domain`",
+              "line_start": 59,
+              "reason": "This cookie prefix rule matches RFC 6265bis semantics, and the explanation is clear."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: authentication layers, sessions, tokens and HMAC form one comparative decision frame, and separate notes would lose the contrast between them.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "identity_safety": "NOT APPLICABLE",
+            "question_quality": "NOT APPLICABLE",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The edit fixes a real no-long-dashes violation that the previous review confirmed. Parentheses keep the meaning, the alternative of one normalized absolute URI is still stated, and no other text changed."
+        }
+      ]
+    }
   }
 }
