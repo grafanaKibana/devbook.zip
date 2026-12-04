@@ -47618,11 +47618,13 @@
     "automatic_export": true,
     "prepared_source_version": 1,
     "prepared_at": "2026-12-04T08:13:46.942033Z",
-    "phase": "branch_updated",
-    "updated_at": "2026-12-04T08:25:11Z",
+    "phase": "pr_updated",
+    "updated_at": "2026-12-04T08:25:21Z",
     "evidence": {
       "commit_sha": "f58ec1fbcbd52c101e1f6161772e0db8a6e26553",
-      "branch_sha": "f58ec1fbcbd52c101e1f6161772e0db8a6e26553"
+      "branch_sha": "f58ec1fbcbd52c101e1f6161772e0db8a6e26553",
+      "pr_number": 279,
+      "created": true
     }
   },
   "export_operations": {
