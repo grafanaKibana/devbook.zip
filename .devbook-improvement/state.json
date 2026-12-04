@@ -26673,7 +26673,7 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 975.6148682000002,
+    "elapsed_seconds": 981.4466167000002,
     "calls_reserved": 18,
     "responses_received": 18,
     "attempted_paths": [
@@ -31188,7 +31188,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:23:05.638413Z",
+    "checkpoint_at": "2026-12-04T08:23:11.470161Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
