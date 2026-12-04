@@ -26375,16 +26375,16 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 133.80267859999998,
+    "elapsed_seconds": 146.90557969999998,
     "calls_reserved": 3,
-    "responses_received": 2,
+    "responses_received": 3,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:09:03.826219Z",
+    "checkpoint_at": "2026-12-04T08:09:16.929123Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -69229,12 +69229,30 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Security/Authentication/Authentication.md",
+          "expected_hash": "d55865671f635f4d9ddb0055afead9d365f83935ea86ea2d8a0f9a824eb978c8",
+          "before": "The canonical target must bind the HTTP method, authority, path, and normalized query—or one normalized absolute target URI—so an attacker cannot replay a valid MAC against another host or change a query argument.",
+          "after": "The canonical target must bind the HTTP method, authority, path, and normalized query (or one normalized absolute target URI), so an attacker cannot replay a valid MAC against another host or change a query argument.",
+          "reason": "Replaces the two em dash characters with parentheses, keeping the technical meaning identical and complying with the no-long-dashes rule.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "The canonical request must bind method, authority, path and normalized query, or one normalized absolute URI",
+            "Binding prevents replay against another host or query tampering"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The HMAC paragraph uses em dash characters, which the stored note-polish no-long-dashes rule forbids.",
+          "reader_benefit": "The sentence reads the same and follows the vault's punctuation rule."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Security/Authentication/Authentication.md",
-          "outcome": "keep",
-          "reason": "Audited the whole note against the current text. The opening separates authentication from authorization and gives a sound OIDC code+PKCE plus opaque-session design. The factors table, layer list, cookie section (Secure, HttpOnly, SameSite and __Host- prefix semantics per RFC 6265bis), session-versus-bearer comparison, HMAC canonical-request explanation (replay, nonce, timestamp, URI binding, constant-time compare, RFC 9421, RFC 6151) and the approach-selection table are technically accurate and internally consistent. Prerequisite definitions appear before use, the references are three authoritative sources, and the code fences have language identifiers. There are no known violations and no card in the note. Prior prose is clear and avoids em dashes and semicolons. I found no concrete defect, so edits would be cosmetic churn."
+          "outcome": "changed",
+          "reason": "Whole note re-audited: the layers, cookie attribute semantics, session versus bearer comparison, HMAC canonicalization and approach table are accurate. The one defect was a pair of em dashes in the HMAC paragraph, now replaced with parentheses without changing the meaning."
         }
       ],
       "feedback": []
@@ -69249,8 +69267,10 @@
       "Vault/Home/Security/Authentication/Authentication.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-04T08:07:45.046607Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-04T08:09:16.929087Z",
+    "review_repair_key": "a7a1100fd98633d61af8a258167b96e1f7f35c018e9a1a4482342f8b43e54e2a",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "notes": [
         {
@@ -69308,55 +69328,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "notes": [
-        {
-          "path": "Vault/Home/Security/Authentication/Authentication.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The note is technically strong, but the HMAC paragraph contains two em dash characters. This violates the stored no-long-dashes rule, and the keep disposition wrongly claims the prose avoids em dashes.",
-          "page_type": "FolderNote: the Datacore folder map is protected. Questions are absent and optional. References are three authoritative sources.",
-          "current_text_evidence": [
-            {
-              "quote": "normalized query—or one normalized absolute target URI—so an attacker cannot replay",
-              "line_start": 101,
-              "reason": "Two em dash characters in authored prose violate the note-polish rule no-long-dashes. The disposition's claim that the prose avoids em dashes is false."
-            },
-            {
-              "quote": "Deleting an opaque session record can stop later uses of that handle as soon as every verifier observes the deletion.",
-              "line_start": 49,
-              "reason": "This line is accurate and states the practical difference between sessions and bearer tokens. It was audited and needs no change."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: authentication layers, sessions, tokens and HMAC form one comparative decision frame. Separate notes would lose the contrast between them.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (note-polish no-long-dashes)",
-              "location": "## Token and HMAC API Authentication, paragraph beginning 'The client computes', line 101",
-              "evidence": "normalized query—or one normalized absolute target URI—so an attacker",
-              "effect": "The authored prose departs from the stored rule that forbids em dash and en dash characters. The keep reason also misstates the note's compliance.",
-              "fix": "Replace the em dash pair with commas or parentheses, for example 'path, and normalized query (or one normalized absolute target URI), so an attacker cannot...'."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "overall_reason": "The keep is not justified. A concrete violation of the stored no-long-dashes rule remains at line 101, so the target is unresolved. Everything else in the note was audited and is accurate.",
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "a7a1100fd98633d61af8a258167b96e1f7f35c018e9a1a4482342f8b43e54e2a",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
