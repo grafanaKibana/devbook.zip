@@ -26731,9 +26731,9 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "selecting",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 1054.5044659000002,
+    "elapsed_seconds": 1059.6328996000002,
     "calls_reserved": 20,
     "responses_received": 20,
     "attempted_paths": [
@@ -26744,7 +26744,8 @@
       "Vault/Home/Security/Authentication/SSO (Single Sign-On).md",
       "Vault/Home/Security/Authentication/TOTP.md",
       "Vault/Home/Security/Authentication/Two-Factor Auth.md",
-      "Vault/Home/Security/Authorization Models.md"
+      "Vault/Home/Security/Authorization Models.md",
+      "Vault/Home/Security/Block-chain.md"
     ],
     "accepted_records": [
       {
@@ -31245,10 +31246,83 @@
           },
           "model_calls": 18
         }
+      },
+      {
+        "path": "Vault/Home/Security/Block-chain.md",
+        "outcome": "no_worthwhile_changes",
+        "reason": "",
+        "result": {
+          "status": "no_worthwhile_changes",
+          "proposal": {
+            "version": 1,
+            "edits": [],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Security/Block-chain.md",
+                "outcome": "keep",
+                "reason": "I read the whole note and found no verified defect. The opening gives the operating idea: hash-linked blocks plus consensus. It states that hash links make rewrites detectable but do not make history immutable, and the example is labelled as hash linkage only. The C# snippet uses valid SHA256.HashData and Convert.ToHexString. The pitfalls cover the database-versus-chain decision test and GDPR, and they correctly say hashed data can still be personal data. The PoW, PoS and permissioned table and the public, consortium and database table each state their trust assumptions and the condition that changes the choice, with no unsupported ranking. The note has no semicolons or long dashes, and the code fence has a language identifier. The References are the Bitcoin paper, Ethereum PoS documentation and Hyperledger Fabric documentation, which fit the claims made. known_violations is empty and no Qards are present. Any rewrite would be cosmetic churn."
+              }
+            ],
+            "feedback": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "overall_reason": "The note was audited in full. I found no factual, editorial, structural or rule defect, so keeping it unchanged is justified. No edits or decisions are proposed.",
+            "change_checks": [],
+            "notes": [
+              {
+                "path": "Vault/Home/Security/Block-chain.md",
+                "verdict": "CLEAN",
+                "summary": "The note explains hash-linked blocks plus consensus and states the main boundary: hash links make rewrites detectable but do not make history immutable. Its decision framework is governance-first, with correct caveats on GDPR and hashing. The example is labelled hash-linkage only, and the tables name trust assumptions without unsupported rankings. No concrete defect justifies a rewrite.",
+                "page_type": "Concept note (Security). It has typed frontmatter, no Qards, a References section with three real primary or official sources as bare links, and one fenced block with a language identifier.",
+                "current_text_evidence": [
+                  {
+                    "quote": "Hash links make a rewritten history detectable because changing one block changes every later commitment.",
+                    "line_start": 16,
+                    "reason": "States the operating mechanism and, in the next sentence, the limit that hash links alone do not give immutability."
+                  },
+                  {
+                    "quote": "This toy chain shows only hash linkage. It has no transaction validation, signatures, peer network, fork choice, or consensus.",
+                    "line_start": 20,
+                    "reason": "Scopes the example honestly, so the code is not read as a blockchain implementation."
+                  },
+                  {
+                    "quote": "Even encrypted or hashed values can remain personal data when they can be linked back to an identifiable person.",
+                    "line_start": 53,
+                    "reason": "Accurate GDPR caveat that stops the reader from treating hashing as anonymization."
+                  },
+                  {
+                    "quote": "Neither supplies a universal security ranking.",
+                    "line_start": 67,
+                    "reason": "Avoids an unsupported PoW versus PoS comparison and keeps the tradeoff conditional."
+                  },
+                  {
+                    "quote": "The decision starts with governance.",
+                    "line_start": 77,
+                    "reason": "Gives a decided engineering rule and names the conditions (privacy, finality, throughput, recovery) that change the choice."
+                  }
+                ],
+                "target_resolution": "JUSTIFIED UNCHANGED",
+                "split_suggestion": "No split: the topic is one coherent concept. The pitfalls and tradeoffs depend on the same hash-link and consensus explanation.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "question_quality": "NOT APPLICABLE",
+                  "identity_safety": "NOT APPLICABLE",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ]
+          },
+          "model_calls": 20
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:24:24.528010Z",
+    "checkpoint_at": "2026-12-04T08:24:29.656445Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
