@@ -26671,9 +26671,9 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "selecting",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 964.3160325000002,
+    "elapsed_seconds": 969.5980566000002,
     "calls_reserved": 18,
     "responses_received": 18,
     "attempted_paths": [
@@ -26683,7 +26683,8 @@
       "Vault/Home/Security/Authentication/Resource-based Auth.md",
       "Vault/Home/Security/Authentication/SSO (Single Sign-On).md",
       "Vault/Home/Security/Authentication/TOTP.md",
-      "Vault/Home/Security/Authentication/Two-Factor Auth.md"
+      "Vault/Home/Security/Authentication/Two-Factor Auth.md",
+      "Vault/Home/Security/Authorization Models.md"
     ],
     "accepted_records": [
       {
@@ -31095,10 +31096,99 @@
           },
           "model_calls": 16
         }
+      },
+      {
+        "path": "Vault/Home/Security/Authorization Models.md",
+        "outcome": "no_worthwhile_changes",
+        "reason": "",
+        "result": {
+          "status": "no_worthwhile_changes",
+          "proposal": {
+            "version": 1,
+            "edits": [],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Security/Authorization Models.md",
+                "outcome": "keep",
+                "reason": "I read the whole note and found no defect worth an edit. The opening defines authorization as a decision over (principal, action, resource, context) and states default deny. It also states that composing models needs explicit precedence. The comparison table uses the same axes for ACL, DAC, MAC, RBAC, ABAC and ReBAC. The definitions match NIST SP 800-162 for ABAC and the OWASP Authorization Cheat Sheet on least privilege, deny by default and per-object checks. The invoice example shows what each model contributes and the insecure direct object reference risk when only the UI is checked. The ASP.NET Core section correctly maps roles to RBAC, policies and claims to ABAC-like checks, and resource-based handlers to ownership checks. It uses AuthorizeAsync(User, resource, policy), which matches the framework API. The prose has no semicolons and no long dashes, and the code fence has a language. The note has no Qard cards, there are no native violations, and the two references are authoritative. Any rewrite would be cosmetic."
+              }
+            ],
+            "feedback": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "notes": [
+              {
+                "path": "Vault/Home/Security/Authorization Models.md",
+                "verdict": "CLEAN",
+                "summary": "The whole note was read and the keep is justified. It opens with a precise definition and default deny, compares six models on the same axes, and shows them on one invoice request. It then maps them to ASP.NET Core with resource-based authorization. The facts match NIST SP 800-162 and the OWASP Authorization Cheat Sheet. The prose is plain and has no semicolons or long dashes. The code fence has a language identifier, and there are no Qard cards.",
+                "page_type": "Concept note (Security). Frontmatter is typed, the optional References section is present with two authoritative bare links, and there are no Qard cards, so no card-identity or course-assignment rules are triggered.",
+                "current_text_evidence": [
+                  {
+                    "quote": "The enforcement point must obtain a decision for every protected operation and deny when no rule matches.",
+                    "line_start": 13,
+                    "reason": "States the operating idea and the default-deny boundary in the opening, so the topic is recoverable quickly."
+                  },
+                  {
+                    "quote": "Composition needs explicit precedence. An exception that silently overrides a mandatory restriction is a policy defect.",
+                    "line_start": 15,
+                    "reason": "Gives the condition under which composing models goes wrong, which is the engineering judgment the note needs."
+                  },
+                  {
+                    "quote": "| ABAC | Subject, resource, action, and environment attributes evaluated by policy |",
+                    "line_start": 25,
+                    "reason": "Compares each model on the same axes of input, controller, fit and cost, and the ABAC definition matches NIST SP 800-162."
+                  },
+                  {
+                    "quote": "Hiding the identifier or checking only the UI menu leaves an insecure direct object reference",
+                    "line_start": 38,
+                    "reason": "The invoice example makes the per-object check concrete and names the failure when only the UI is checked."
+                  },
+                  {
+                    "quote": "var decision = await authorizationService.AuthorizeAsync(",
+                    "line_start": 49,
+                    "reason": "The code uses the real IAuthorizationService resource-based overload with a language-tagged fence."
+                  },
+                  {
+                    "quote": "Test explicit allow, explicit deny, missing attributes, stale relationships, and the default-deny path.",
+                    "line_start": 57,
+                    "reason": "Gives practical verification guidance without padding."
+                  }
+                ],
+                "target_resolution": "JUSTIFIED UNCHANGED",
+                "split_suggestion": "No split: the models, the invoice example and the ASP.NET Core mapping form one coherent comparison, and the topic is short enough to stay together.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [
+                  {
+                    "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                    "equivalent": false,
+                    "reason": "Concerns a different note. The keep makes no edit to this note."
+                  },
+                  {
+                    "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                    "equivalent": false,
+                    "reason": "Concerns a different note. The keep makes no edit to this note."
+                  }
+                ],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "question_quality": "NOT APPLICABLE",
+                  "identity_safety": "NOT APPLICABLE",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "overall_reason": "The note is accurate, clear and well ordered, with no concrete violations. The keep is justified with current-text evidence, and no edits are proposed.",
+            "change_checks": []
+          },
+          "model_calls": 18
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:22:54.339576Z",
+    "checkpoint_at": "2026-12-04T08:22:59.621601Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
