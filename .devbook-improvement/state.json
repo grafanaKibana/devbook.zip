@@ -47618,8 +47618,11 @@
     "automatic_export": true,
     "prepared_source_version": 1,
     "prepared_at": "2026-12-04T08:13:46.942033Z",
-    "phase": "prepared",
-    "updated_at": "2026-12-04T08:24:53Z"
+    "phase": "commit_created",
+    "updated_at": "2026-12-04T08:25:02Z",
+    "evidence": {
+      "commit_sha": "f58ec1fbcbd52c101e1f6161772e0db8a6e26553"
+    }
   },
   "export_operations": {
     "8ee974ce274c4cbc": {
