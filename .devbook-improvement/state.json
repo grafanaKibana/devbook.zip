@@ -26019,14 +26019,14 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 5.9978152,
+    "elapsed_seconds": 12.9754674,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:06:56.021352Z"
+    "checkpoint_at": "2026-12-04T08:07:02.999003Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
@@ -42199,7 +42199,9 @@
         },
         "export_attempts": 3,
         "export_last_dispatch_at": "2026-12-03T07:52:26Z",
-        "reason": "Same-workflow native artifact render queued"
+        "reason": "Same-workflow native artifact render queued",
+        "export_paused": true,
+        "export_error": "Automatic export reached three bounded attempts. Inspect the failed run before explicitly resuming this operation."
       }
     }
   },
