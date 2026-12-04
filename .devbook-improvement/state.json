@@ -26375,9 +26375,9 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "author_completed",
+    "phase": "source_reserved",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 416.9185061,
+    "elapsed_seconds": 421.9690229,
     "calls_reserved": 7,
     "responses_received": 7,
     "attempted_paths": [
@@ -28856,7 +28856,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:13:46.942044Z",
+    "checkpoint_at": "2026-12-04T08:13:51.992560Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -28881,7 +28881,7 @@
       "pr": null
     },
     "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
-    "reservation_deadline": "2026-12-04T08:28:27.856210Z",
+    "reservation_deadline": "2026-12-04T08:36:50.023536Z",
     "last_request": {
       "topic": "security-8f6fb4eb",
       "generation": 1,
