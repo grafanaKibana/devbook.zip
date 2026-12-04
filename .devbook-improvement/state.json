@@ -26485,11 +26485,11 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 732.8919578000003,
+    "elapsed_seconds": 747.3825406000003,
     "calls_reserved": 13,
-    "responses_received": 12,
+    "responses_received": 13,
     "attempted_paths": [
       "Vault/Home/Security/Authentication/Authentication.md",
       "Vault/Home/Security/Authentication/Basic Auth.md",
@@ -30772,7 +30772,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:19:02.915500Z",
+    "checkpoint_at": "2026-12-04T08:19:17.406082Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -74337,5 +74337,54 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+    "topic_id": "security-8f6fb4eb",
+    "batch": {
+      "topic": "Security",
+      "topic_id": "security-8f6fb4eb",
+      "notes": [
+        {
+          "path": "Vault/Home/Security/Authentication/TOTP.md",
+          "content": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T11:18:07.073Z\"\n---\n\nTOTP is a possession-factor protocol built on a secret shared by an authenticator and a verifier. Both derive the same time-step counter, compute HMAC, and truncate the result into a short decimal code. No network connection is needed to generate it. The code strengthens password-only login while remaining phishable and replayable inside the verifier's acceptance window.\n\nTOTP fits systems that need broad offline authenticator compatibility. WebAuthn and passkeys are the stronger choice when phishing resistance matters.\n\n# Provisioning\n\n1. After fresh primary authentication, the server generates a random secret for this account and device.\n2. It stores the secret encrypted under a separately managed key. Verification needs the original bytes, so a one-way password hash cannot replace encryption.\n3. It returns an `otpauth://` URI over an authenticated TLS session, commonly rendered as a QR code. `otpauth://` is an authenticator-app provisioning convention documented by Google Authenticator, not part of RFC 6238.\n4. The authenticator stores the secret. The user enters one generated code so the server can confirm enrollment before enabling the factor.\n5. The server generates high-entropy, single-use recovery codes, stores only their hashes, and shows the plaintext once.\n\n```text\notpauth://totp/DevBook:alice@example.com\n  ?secret=<base32-secret>\n  &issuer=DevBook\n  &algorithm=SHA1\n  &digits=6\n  &period=30\n```\n\nThe QR code contains the shared secret. Screenshots, analytics, logs, and backup exports can therefore clone the authenticator. Display and replacement require recent authentication, and rotation invalidates the previous secret once the new factor is confirmed.\n\n![[Security/Security-TOTP-18120000.jpg|theme-aware]]\n\n> [!WARNING] Diagram caveat\n> TOTP does not concatenate a secret and timestamp. It converts time to a moving counter, computes HMAC over the encoded counter, applies dynamic truncation, and reduces the result to the configured number of digits. The verifier accepts only a bounded time-step window.\n\n# Moving Factor and Code Generation\n\nFor Unix time `t`, start time `T0`, and step size `X`, TOTP derives the moving factor:\n\n```text\ncounter = floor((t - T0) / X)\nhotp = HMAC(secret, counter encoded as an 8-byte big-endian integer)\noffset = low 4 bits of the last HMAC byte\nbinary = 31-bit integer selected at offset\ncode = binary mod 10^digits, left-padded with zeroes\n```\n\nThe common interoperable profile uses a 30-second step and six digits. RFC 6238 permits HMAC-SHA-1, SHA-256, or SHA-512. Algorithm, digit count, and period are shared protocol parameters, so changing one side alone breaks verification. SHA-1 here is the HMAC primitive used by the widespread profile. It is neither a password hash nor a digital signature.\n\n# Validation\n\nA six-digit shape proves nothing by itself. The verifier loads the enrolled secret, derives the current time step, evaluates a small configured window, compares candidates with a constant-time routine, and applies account-level rate limits.\n\n```text\nsubmitted step candidates: current - 1, current, current + 1\nfor each candidate:\n  calculate TOTP with the enrolled secret\n  compare without early exit\naccept only if:\n  one candidate matches\n  candidate step is newer than the last accepted step for this authenticator\n  account and source have not exceeded attempt limits\n```\n\nA ±1 window tolerates modest clock skew and triples the valid code set. With six digits and three accepted steps, one random attempt succeeds with probability no greater than about 3 in 1,000,000 before rate limiting. Attackers can distribute guesses and try again in later windows, so the verifier throttles per account and source, delays or blocks abuse, and alerts on bursts.\n\nThe verifier stores the last accepted time step for each authenticator. Two simultaneous submissions of one code must pass through a single atomic compare-and-update, leaving at most one accepted. Server clocks stay synchronized and monitored. Widening the window is not a substitute for fixing drift.\n\n# Recovery and Lifecycle\n\n- Require a recent strong authentication before enrolling, replacing, or removing TOTP.\n- Notify the account through an independent channel when a factor changes.\n- Hash recovery codes, mark each used code atomically, and rotate the entire set after use or exposure.\n- Revoke sessions or require step-up authentication after sensitive recovery, depending on the threat model.\n- Support multiple named authenticators when losing one device must not force an insecure help-desk bypass.\n- Do not let knowledge-based questions or email-only recovery silently downgrade a high-assurance account.\n\nThe shared secret is present at both ends, so a server database/key compromise can clone every affected authenticator. WebAuthn instead stores a public key at the server and produces an origin-bound signature over a fresh challenge. That is why passkeys resist real-time phishing better than TOTP, even though their sync and account-recovery providers introduce different trust decisions.\n\n# Tradeoffs\n\n| Method | Verifier stores | Phishing/replay boundary | Recovery cost | Use when |\n| --- | --- | --- | --- | --- |\n| SMS OTP | Phone destination and delivery state | Phishable. SIM swap and carrier path add risk | Familiar but tied to phone-number recovery | Legacy compatibility is mandatory |\n| TOTP | Decryptable shared secret | Phishable. Replayable inside accepted window unless step is recorded | Requires backup codes or additional authenticators | Offline, broadly compatible app factor is needed |\n| WebAuthn/passkey | Public key and credential metadata | Origin-bound challenge/response. No reusable server secret | Depends on device, sync, and account recovery model | Phishing resistance or passwordless login matters |\n\n# References\n\n- [TOTP: Time-Based One-Time Password Algorithm](https://www.rfc-editor.org/rfc/rfc6238)\n- [Google Authenticator Key URI Format](https://github.com/google/google-authenticator/wiki/Key-Uri-Format)\n- [OWASP Multifactor Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html)\n",
+          "hash": "5167eb50cc3730fc6e3bb49f845da05de45bd9fe5275dc7db3bd8c3d564e70ce",
+          "topic": "Security",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Security/Authentication/TOTP.md",
+          "outcome": "keep",
+          "reason": "Audited the whole note against RFC 6238 and RFC 4226 mechanics. The counter formula floor((t-T0)/X), the 8-byte big-endian counter, dynamic truncation to a 31-bit value, mod 10^digits with zero padding, and the SHA-1/256/512 options are all correct. The otpauth URI is correctly attributed to the Google Key URI convention rather than the RFC. The probability bound of about 3 in 1,000,000 for a ±1 window with six digits is right. The note also covers replay protection through last-accepted-step tracking, atomic compare-and-update, encrypted secret storage and hashed recovery codes. These points match the RFC and OWASP guidance. The explanation order runs from provisioning to generation, validation, recovery and tradeoffs. The comparison table names the condition that changes the decision. There are no semicolons or long dashes, the code fences have languages, and the note has no cards or known violations. No defect was found, so an edit would be cosmetic churn."
+        }
+      ],
+      "feedback": [],
+      "decisions": []
+    },
+    "source_hashes": {
+      "Vault/Home/Security/Authentication/TOTP.md": "5167eb50cc3730fc6e3bb49f845da05de45bd9fe5275dc7db3bd8c3d564e70ce"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Security/Authentication/TOTP.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-04T08:19:17.406071Z"
+  }
 }
