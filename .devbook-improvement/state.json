@@ -26435,11 +26435,11 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 645.2926099000001,
+    "elapsed_seconds": 656.3570509000001,
     "calls_reserved": 11,
-    "responses_received": 10,
+    "responses_received": 11,
     "attempted_paths": [
       "Vault/Home/Security/Authentication/Authentication.md",
       "Vault/Home/Security/Authentication/Basic Auth.md",
@@ -30657,7 +30657,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:17:35.316151Z",
+    "checkpoint_at": "2026-12-04T08:17:46.380591Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -74222,5 +74222,54 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+    "topic_id": "security-8f6fb4eb",
+    "batch": {
+      "topic": "Security",
+      "topic_id": "security-8f6fb4eb",
+      "notes": [
+        {
+          "path": "Vault/Home/Security/Authentication/SSO (Single Sign-On).md",
+          "content": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.501Z\"\n---\n\nSingle Sign-On (SSO) lets several applications trust one identity provider (IdP) for authentication. An existing IdP session can remove the next credential prompt. Each application still validates a new assertion or ID token, applies local authorization, and creates its own session.\n\nThis centralizes sign-in policy and account lifecycle. It also concentrates risk. An IdP outage blocks new logins, while an IdP compromise can reach every relying application.\n\nSee [[Home/Security/Authentication/Oauth OIDC (OpenId Connect)|OAuth/OIDC]] for the underlying OAuth roles and token rules.\n\n# Federated Browser Flow\n\n```text\nBrowser -> Application: GET /reports\nApplication -> Browser: redirect to the trusted IdP /authorize endpoint\n  client_id=reports-app\n  redirect_uri=https://reports.example/callback\n  response_type=code\n  scope=openid profile\n  state=<browser-session binding>\n  nonce=<ID-token replay binding>\n  code_challenge=<PKCE challenge>\n\nBrowser -> IdP: authenticate, or reuse the existing IdP session\nIdP -> Browser -> Application: callback with authorization code + state\nApplication -> IdP: exchange code + PKCE verifier\nIdP -> Application: signed ID token + optional access token\nApplication: validate issuer, signature, audience, expiry, nonce, and policy claims\nApplication -> Browser: set a new application-session cookie\n```\n\nThe trace abbreviates the authorization request. A secure PKCE request also sends `code_challenge_method=S256`. Under RFC 7636, omitting that parameter means `plain`, not an implied `S256` default.\n\nThe flow crosses separate IdP, federation, and application-session boundaries. Reusing the IdP session can make the next login silent, but the relying party still validates a fresh result and controls its own session. The diagram omits token-endpoint client authentication. A confidential client normally authenticates there in addition to proving the PKCE verifier.\n\nCookie delivery follows the host-only or `Domain` match and the `Path` attribute, with controls such as `Secure` and `SameSite`. `Path` scopes sending but is not a confidentiality boundary, and cookies are not isolated by port or full origin. Distinct, narrowly scoped session cookies keep sibling applications from sharing authority accidentally.\n\n# Trust Configuration\n\nThe application pins an expected issuer, then obtains endpoints and signing keys from that issuer's trusted discovery metadata. It registers exact redirect URIs and a `client_id`. Callback processing must:\n\n1. Match `state` to the browser session that initiated the flow.\n2. Validate the ID token signature using a current key for the configured issuer.\n3. Require the exact issuer and an audience containing this application's `client_id`.\n4. Check expiry, issued-at constraints, and `nonce`. Apply `azp` rules when multiple audiences are present.\n5. Map the stable issuer-plus-`sub` pair to a local principal. Email is mutable and is not a globally stable identifier.\n6. Create a fresh local session and apply local authorization. Do not forward the ID token as an API credential.\n\nSAML follows the same trust shape. The service provider starts from configured IdP metadata and validates signature, issuer, audience, recipient, time bounds, and request correlation before creating a local session.\n\n# Sessions and Logout\n\n| Event | IdP session | Application A | Application B |\n| --- | --- | --- | --- |\n| User signs in to A | Created or reused | New local session | Unchanged |\n| User opens B | Reused for silent authentication | Unchanged | New local session after token validation |\n| User logs out of A locally | Usually remains | Deleted | Unchanged |\n| IdP session is revoked | Deleted | May remain until local expiry/back-channel event | May remain until local expiry/back-channel event |\n\n\"Log out everywhere\" needs its own protocol and failure policy. Local logout deletes one application session. Provider logout ends the IdP browser session, but relying-party sessions can survive. Front-channel logout depends on browser navigation and cookie behavior. Back-channel logout sends a signed server-to-server event, so delivery, retries, and endpoint availability become operational concerns. High-risk applications also need bounded local sessions and a response to account-disable or revocation events.\n\n# OIDC versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Artifact | JSON/JWT ID token through an OAuth-based flow | XML assertion through browser bindings |\n| Trust setup | Issuer discovery, client registration, redirect URIs, JWKS | IdP/SP metadata, entity IDs, endpoints, certificates |\n| Client fit | Web, native, and modern cloud applications | Browser-centric enterprise federation |\n| Validation risk | Token type/audience confusion and redirect mistakes | XML signature, canonicalization, audience, and recipient mistakes |\n| Operational cost | Key rotation and client metadata | Certificate and metadata rotation, larger XML payloads |\n\nOIDC is the default for new applications. SAML remains appropriate when an enterprise IdP or SaaS product exposes only SAML. XML signature processing belongs in a maintained federation library.\n\n# Failure Modes\n\n- **Login CSRF:** an attacker starts a login for their own account and tricks the victim into completing the callback. Bind callback to the initiating browser with `state` and correlate the transaction server-side.\n- **Token replay:** validate `nonce`, one-time authorization codes, expiry, issuer, and audience. A token valid for Application A must not create a session at B.\n- **Open redirect:** register exact callback URIs and validate any post-login return path as a local relative destination.\n- **Claim drift:** groups, roles, and email can change. Treat federation claims as input to local policy and define how removals propagate.\n- **IdP outage:** existing local sessions may continue under policy, but new logins and token renewal fail. Design explicit degraded behavior. Do not bypass authentication.\n- **Account recovery downgrade:** central recovery now unlocks every relying application. Require stronger checks and notify/revoke sessions after sensitive recovery.\n\n# References\n\n- [OpenID Connect Discovery 1.0](https://openid.net/specs/openid-connect-discovery-1_0.html)\n- [OpenID Connect Back-Channel Logout 1.0](https://openid.net/specs/openid-connect-backchannel-1_0.html)\n- [Secure an ASP.NET Core Blazor Web App with OpenID Connect](https://learn.microsoft.com/aspnet/core/blazor/security/blazor-web-app-with-oidc)\n- [SAML 2.0 Technical Overview](https://docs.oasis-open.org/security/saml/Post2.0/sstc-saml-tech-overview-2.0.html)\n",
+          "hash": "0c4f233b602596747ac5d54100fb6a59872948548d54f04dba93b304a4f4f4be",
+          "topic": "Security",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Security/Authentication/SSO (Single Sign-On).md",
+          "outcome": "keep",
+          "reason": "Audited the whole note against its text and the OIDC, OAuth and SAML specs. The opening separates IdP authentication from per-application validation, authorization and session creation. The flow trace includes state, nonce and PKCE, and it correctly notes that RFC 7636 treats an omitted code_challenge_method as plain. The callback checklist covers issuer, audience, signature, expiry, nonce, azp and the issuer-plus-sub identifier. The session and logout table matches the local, provider, front-channel and back-channel logout behaviors. The OIDC and SAML comparison and the failure modes (login CSRF, replay, open redirect, claim drift, IdP outage, recovery downgrade) are accurate and each carries its mitigation. References are topic-specific bare links. The note has no cards, no known violations and no semicolons or long dashes. No defect was found, and rewording would be churn."
+        }
+      ],
+      "feedback": [],
+      "decisions": []
+    },
+    "source_hashes": {
+      "Vault/Home/Security/Authentication/SSO (Single Sign-On).md": "0c4f233b602596747ac5d54100fb6a59872948548d54f04dba93b304a4f4f4be"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Security/Authentication/SSO (Single Sign-On).md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-04T08:17:46.380580Z"
+  }
 }
