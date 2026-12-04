@@ -26671,11 +26671,11 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 1011.1448553000001,
+    "elapsed_seconds": 1022.9804972000001,
     "calls_reserved": 19,
-    "responses_received": 18,
+    "responses_received": 19,
     "attempted_paths": [
       "Vault/Home/Security/Authentication/Authentication.md",
       "Vault/Home/Security/Authentication/Basic Auth.md",
@@ -31188,7 +31188,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:23:41.168400Z",
+    "checkpoint_at": "2026-12-04T08:23:53.004041Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -74815,5 +74815,53 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+    "topic_id": "security-8f6fb4eb",
+    "batch": {
+      "topic": "Security",
+      "topic_id": "security-8f6fb4eb",
+      "notes": [
+        {
+          "path": "Vault/Home/Security/Block-chain.md",
+          "content": "---\ntopic: [Security]\nsubtopic: [Security]\nlevel: [\"1\"]\npriority: Low\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-15T15:01:57.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.502Z\"\n---\n\nA blockchain replicates an ordered ledger across several nodes. Blocks commit to earlier blocks through cryptographic hashes, while consensus rules decide which proposed history the nodes accept. That combination is useful when no participant should control the shared record alone. It is usually needless overhead when one trusted operator can own a database and audit log.\n\nHash links make a rewritten history detectable because changing one block changes every later commitment. They do not make history immutable by themselves. Resistance to replacement comes from validation rules, replicated state, consensus, and the economic or organizational cost of persuading the network to accept the rewrite.\n\n# Example\n\nThis toy chain shows only hash linkage. It has no transaction validation, signatures, peer network, fork choice, or consensus.\n\n```csharp\nusing System;\nusing System.Security.Cryptography;\nusing System.Text;\n\nstatic string Sha256Hex(string s)\n{\n    var bytes = Encoding.UTF8.GetBytes(s);\n    var hash = SHA256.HashData(bytes);\n    return Convert.ToHexString(hash).ToLowerInvariant();\n}\n\nvar genesisPrev = new string('0', 64);\nvar genesisData = \"genesis\";\nvar genesisHash = Sha256Hex(genesisPrev + genesisData);\n\nvar block2Prev = genesisHash;\nvar block2Data = \"tx: alice -> bob (10)\";\nvar block2Hash = Sha256Hex(block2Prev + block2Data);\n```\n\n# Pitfalls\n\n## Using Blockchain When a Database Suffices\n\n**What goes wrong**: teams adopt blockchain for internal systems where all parties trust one authority, gaining none of the decentralization benefit while paying the cost in throughput, complexity, and compliance risk. The useful test is structural: identify the writers, validators, dispute process, and party trusted to change the rules. One effective owner removes much of the reason for decentralized consensus.\n\nA conventional database with append-only audit records is the normal fit when one organization controls the writers and can be held accountable. A blockchain earns its cost when independent parties need a common history, cannot appoint one operator, and accept the governance and failure model of the chosen consensus protocol.\n\n## GDPR Conflict with Immutability\n\nWriting personal data to a broadly replicated append-only ledger makes correction, retention limits, and erasure difficult. Even encrypted or hashed values can remain personal data when they can be linked back to an identifiable person.\n\nKeep personal data off-chain where it can be corrected or deleted. An on-chain commitment may prove that off-chain data existed, but the commitment and surrounding metadata still need a data-protection assessment. Hashing does not automatically anonymize a record.\n\n# Tradeoffs\n\n## Consensus Mechanisms\n\n| Mechanism | Sybil-resistance basis | Main operating cost | Trust boundary |\n|-----------|-----------|--------|-----------------|\n| Proof-of-Work (PoW) | Expenditure on competitive computation | Energy, mining hardware, and probabilistic confirmation | Security depends on honest work outweighing an attacker's work |\n| Proof-of-Stake (PoS) | Capital locked under protocol rules | Validator operations, incentive design, and slashing/finality logic | Security depends on stake distribution, client diversity, and social recovery assumptions |\n| Permissioned consensus | Membership controlled by an organization or consortium | Identity governance, quorum availability, and member coordination | Validators are known. The membership authority becomes part of the trust model |\n\nPoW and PoS make different economic assumptions. Neither supplies a universal security ranking. A permissioned network trades open participation for governed membership. If that membership authority could operate the ledger directly, a replicated database may expose the same trust more simply.\n\n## Public Vs Private Chains\n\n| Type | Participants | Rewrite resistance | Use when |\n| --- | --- | --- | --- |\n| Public (Bitcoin, Ethereum) | Permissionless readers and protocol-defined participation | Economic consensus plus widely replicated history | Unknown parties need one public ordering rule |\n| Private/Consortium (Hyperledger Fabric) | Known members under a governance agreement | Configured endorsement, ordering, and membership policies | Independent organizations need a shared record and accept consortium governance |\n| Traditional DB + audit log | Authorized internal or partner clients | Access control, backups, tamper-evident logs, and operator accountability | One accountable authority is trusted to operate the record |\n\nThe decision starts with governance. A central operator points toward a database. A blockchain is a candidate when several independent parties need shared ordering and no single party may own it, but only after its privacy, finality, throughput, and recovery costs are acceptable.\n\n# Limitations for Enterprise Use\n\n- **Capacity and latency:** replication, validation, and finality consume resources that a single database operator does not need to spend.\n- **Privacy and retention:** replicated append-only data is hard to confine, correct, or erase. Off-chain storage reduces this conflict but does not remove metadata risk.\n- **Governance:** software cannot eliminate decisions about membership, upgrades, emergencies, and dispute resolution.\n- **Key loss:** control often follows signing keys. Recovery can require social or governance intervention that the protocol itself does not provide.\n\n# References\n\n- [Bitcoin: A Peer-to-Peer Electronic Cash System](https://bitcoin.org/bitcoin.pdf)\n- [Proof-of-stake](https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/)\n- [Hyperledger Fabric introduction](https://hyperledger-fabric.readthedocs.io/en/latest/whatis.html)\n",
+          "hash": "09242b41743dbd64e0aa0a52cdaac67ee89d8e6671895fb64c86342bb94be093",
+          "topic": "Security",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Security/Block-chain.md",
+          "outcome": "keep",
+          "reason": "I read the whole note and found no verified defect. The opening gives the operating idea: hash-linked blocks plus consensus. It states that hash links make rewrites detectable but do not make history immutable, and the example is labelled as hash linkage only. The C# snippet uses valid SHA256.HashData and Convert.ToHexString. The pitfalls cover the database-versus-chain decision test and GDPR, and they correctly say hashed data can still be personal data. The PoW, PoS and permissioned table and the public, consortium and database table each state their trust assumptions and the condition that changes the choice, with no unsupported ranking. The note has no semicolons or long dashes, and the code fence has a language identifier. The References are the Bitcoin paper, Ethereum PoS documentation and Hyperledger Fabric documentation, which fit the claims made. known_violations is empty and no Qards are present. Any rewrite would be cosmetic churn."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Security/Block-chain.md": "09242b41743dbd64e0aa0a52cdaac67ee89d8e6671895fb64c86342bb94be093"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Security/Block-chain.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-04T08:23:53.004031Z"
+  }
 }
