@@ -26375,16 +26375,16 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "validation_reserved",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 172.3970291,
+    "elapsed_seconds": 177.5843505,
     "calls_reserved": 4,
     "responses_received": 4,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:09:42.420566Z",
+    "checkpoint_at": "2026-12-04T08:09:47.607885Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -26409,7 +26409,7 @@
       "pr": null
     },
     "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
-    "reservation_deadline": "2026-12-04T08:24:22.074052Z"
+    "reservation_deadline": "2026-12-04T08:36:50.023534Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
