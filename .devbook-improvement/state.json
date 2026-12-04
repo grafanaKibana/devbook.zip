@@ -14576,6 +14576,66 @@
       "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "review_process": "focused-whole-note-v1",
       "violation_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "Vault/Home/Security/Authentication/Resource-based Auth.md": {
+      "content_hash": "b49f8f637162e70c662420cc0a8dec019bd44fb116812f3cb6dd8e884a15ee72",
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "outcome": "keep",
+      "repair_input_hash": "",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "violation_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "keep_review": {
+        "content_hash": "b49f8f637162e70c662420cc0a8dec019bd44fb116812f3cb6dd8e884a15ee72",
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "review": {
+          "path": "Vault/Home/Security/Authentication/Resource-based Auth.md",
+          "verdict": "CLEAN",
+          "summary": "The note defines resource-based authorization, places it among RBAC, ABAC and ReBAC, and gives a correct ASP.NET Core handler sample. It also covers test caveats, IDOR, the 404 versus 403 tradeoff, and one focused Qard. It already reads well, so edits would be cosmetic churn.",
+          "page_type": "Concept: Security/Authentication note with one Qard, References, and no special-page rules.",
+          "current_text_evidence": [
+            {
+              "quote": "Resource-based authorization is an evaluation shape rather than a fourth model.",
+              "line_start": 31,
+              "reason": "Correctly states the boundary relative to RBAC, ABAC and ReBAC, which avoids a common misconception."
+            },
+            {
+              "quote": "When `_repo.GetAsync` returns `null`, ASP.NET Core skips an `AuthorizationHandler<TRequirement, TResource>` whose resource type does not match.",
+              "line_start": 75,
+              "reason": "Accurate framework behavior: a typed handler does not run for a null resource. The note explains why the explicit NotFound check matters and also covers check-then-write races."
+            },
+            {
+              "quote": "`new ClaimsIdentity(claims)` has no authentication type, so its principal is unauthenticated.",
+              "line_start": 124,
+              "reason": "Correct, with a useful caveat that handler unit tests do not prove the production policy."
+            },
+            {
+              "quote": "`403` fits when authenticated callers may know that the resource exists.",
+              "line_start": 140,
+              "reason": "The tradeoff comes with the condition that changes the decision and the consistency caveat."
+            },
+            {
+              "quote": "> [!qard]- What is the difference between role-based and resource-based authorization?",
+              "line_start": 145,
+              "reason": "A single focused comparison with the same aspects compared, an answer-first opening, and sources on the answer side. The ID is intact."
+            }
+          ],
+          "target_resolution": "JUSTIFIED UNCHANGED",
+          "split_suggestion": "No split: the topic is one coherent concept. The model comparison, implementation, testing and pitfalls all serve resource-based authorization.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "PASS"
+          }
+        },
+        "review_process": "focused-whole-note-v1"
+      }
     }
   },
   "topics": {
@@ -26377,7 +26437,7 @@
     "status": "active",
     "phase": "review_completed",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 591.5542149000001,
+    "elapsed_seconds": 596.5494752000002,
     "calls_reserved": 10,
     "responses_received": 10,
     "attempted_paths": [
@@ -30523,7 +30583,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:16:41.577755Z",
+    "checkpoint_at": "2026-12-04T08:16:46.573015Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -74088,105 +74148,5 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {},
-  "pending_author_proposal": {
-    "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
-    "topic_id": "security-8f6fb4eb",
-    "batch": {
-      "topic": "Security",
-      "topic_id": "security-8f6fb4eb",
-      "notes": [
-        {
-          "path": "Vault/Home/Security/Authentication/Resource-based Auth.md",
-          "content": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"Security\"\nqard-topic: \"Authentication/Resource-based Auth\"\nflashcard_uid: \"55d97186\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.501Z\"\n---\n\nResource-based authorization decides whether a principal may perform an operation on one concrete resource. A role can grant document-editing capability in general. The resource check decides whether this document falls within that principal's authority.\n\n# When to Use\n\nRole authorization such as `[Authorize(Roles = \"Admin\")]` evaluates assigned roles without loading the target object. Resource-based authorization is needed when the decision depends on object data such as owner, tenant, project, classification, or current state. The application loads the resource first, then passes it to the authorization service.\n\n## Where it Sits among Authorization Models\n\nRBAC, ABAC, and ReBAC describe where an authorization decision gets its facts:\n\n- **RBAC (Role-Based):** permissions attach to roles, and roles attach to principals. It is easy to audit, though a rule such as \"Admin can edit documents\" cannot express ownership of one document.\n- **ABAC (Attribute-Based):** the policy evaluates attributes of the principal, resource, action, and environment. It handles rules such as tenant membership or data classification, but large policy sets can become difficult to trace.\n- **ReBAC (Relationship-Based):** the decision follows relationships between subjects and resources, such as membership in the team that owns a folder. Zanzibar-style systems fit sharing and hierarchy-heavy products.\n\nResource-based authorization is an evaluation shape rather than a fourth model. An ASP.NET Core handler receives the concrete resource and can apply role, attribute, or relationship rules to it. Coarse route policy can reject obviously ineligible principals early. The per-resource handler makes the final instance-level decision. See [[Authorization|ASP.NET Authorization]].\n\n# ASP.NET Core Implementation\n\n```csharp\n// 1. Define a requirement\npublic class DocumentOwnerRequirement : IAuthorizationRequirement { }\n\n// 2. Implement the handler\npublic class DocumentOwnerHandler : AuthorizationHandler<DocumentOwnerRequirement, Document>\n{\n    protected override Task HandleRequirementAsync(\n        AuthorizationHandlerContext context,\n        DocumentOwnerRequirement requirement,\n        Document resource)\n    {\n        var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);\n        if (resource.OwnerId == userId)\n            context.Succeed(requirement);\n        return Task.CompletedTask;\n    }\n}\n\n// 3. Register in DI\nbuilder.Services.AddSingleton<IAuthorizationHandler, DocumentOwnerHandler>();\nbuilder.Services.AddAuthorization(options =>\n{\n    options.AddPolicy(\"DocumentOwner\", policy =>\n        policy.Requirements.Add(new DocumentOwnerRequirement()));\n});\n\n// 4. Use in a controller\npublic async Task<IActionResult> Edit(int id)\n{\n    var document = await _repo.GetAsync(id);\n    if (document is null) return NotFound();\n    var authResult = await _authorizationService.AuthorizeAsync(User, document, \"DocumentOwner\");\n    if (!authResult.Succeeded) return Forbid();\n    // proceed with edit\n}\n```\n\nThe sample shows the handler shape, not a hardened production policy. The policy should call `RequireAuthenticatedUser()` before adding the ownership requirement. The handler must also require a non-null stable subject identifier and a non-null owner identifier before comparing them. Otherwise two absent values can compare equal.\n\nWhen `_repo.GetAsync` returns `null`, ASP.NET Core skips an `AuthorizationHandler<TRequirement, TResource>` whose resource type does not match. Without the explicit `NotFound` check, this sample would collapse a missing document into the later `Forbid` result rather than dereference `OwnerId`. The authorization check must also stay coupled to the write: if ownership or tenant state can change between the check and update, the repository command needs the same predicate or a transaction that prevents a stale decision from authorizing a later state.\n\n# Testing Authorization Handlers\n\nAuthorization handlers are plain classes, so their decisions can be tested without starting an ASP.NET Core host:\n\n```csharp\n// Unit test for DocumentOwnerHandler\npublic class DocumentOwnerHandlerTests\n{\n    [Fact]\n    public async Task Succeeds_WhenUserIsOwner()\n    {\n        var handler = new DocumentOwnerHandler();\n        var userId = \"user-123\";\n        var document = new Document { OwnerId = userId };\n\n        var claims = new[] { new Claim(ClaimTypes.NameIdentifier, userId) };\n        var user = new ClaimsPrincipal(new ClaimsIdentity(claims));\n        var requirement = new DocumentOwnerRequirement();\n\n        var context = new AuthorizationHandlerContext(\n            new[] { requirement }, user, document);\n\n        await handler.HandleAsync(context);\n\n        Assert.True(context.HasSucceeded);\n    }\n\n    [Fact]\n    public async Task Fails_WhenUserIsNotOwner()\n    {\n        var handler = new DocumentOwnerHandler();\n        var document = new Document { OwnerId = \"other-user\" };\n\n        var claims = new[] { new Claim(ClaimTypes.NameIdentifier, \"user-123\") };\n        var user = new ClaimsPrincipal(new ClaimsIdentity(claims));\n        var requirement = new DocumentOwnerRequirement();\n\n        var context = new AuthorizationHandlerContext(\n            new[] { requirement }, user, document);\n\n        await handler.HandleAsync(context);\n\n        Assert.False(context.HasSucceeded);\n    }\n}\n```\n\nThese tests exercise the handler alone. `new ClaimsIdentity(claims)` has no authentication type, so its principal is unauthenticated. The sample handler can still succeed because it only compares the identifier claim. Production policy tests should use an authenticated identity, evaluate the configured policy with `RequireAuthenticatedUser()`, and include an unauthenticated negative case.\n\n# Pitfalls\n\n## Missing Authorization Check After Fetching Resource\n\nThe controller loads a resource and returns or mutates it without an instance-level decision. An authenticated principal can then enumerate identifiers and cross an ownership or tenant boundary. This is an insecure direct object reference under OWASP Broken Access Control.\n\nRole checks often create false confidence because they establish broad capability while saying nothing about this object's owner or tenant.\n\nThe remedy is a call to `IAuthorizationService.AuthorizeAsync(User, resource, policy)` after the resource is loaded and before any data is released or any change is applied. The data-access boundary should enforce the same ownership or tenant constraint when concurrent changes are possible.\n\n## Returning 404 Vs 403\n\n`403 Forbidden` reveals that the resource exists. `404 Not Found` can conceal existence, but it also makes a missing object indistinguishable from a hidden one.\n\n`403` fits when authenticated callers may know that the resource exists. `404` fits when existence itself is sensitive, and that policy must be applied consistently so response timing or list endpoints do not undo the concealment.\n\n# Questions\n\n<!-- qard-id: 235fa0a0-b160-4ef3-b4b1-0d6040e5be7d -->\n> [!qard]- What is the difference between role-based and resource-based authorization?\n> Role-based authorization decides whether a principal holds a broad capability, such as being an editor. Resource-based authorization decides whether the principal may perform an operation on one specific resource, using facts from that resource such as its owner, tenant or current state.\n>\n> | Aspect | Role-based | Resource-based |\n> |---|---|---|\n> | Question answered | Whether the principal may perform this kind of operation at all. | Whether the principal may perform the operation on this particular instance. |\n> | Facts evaluated | The principal's assigned roles. A conventional role check does not need the target object. | Data from the loaded resource, such as owner, tenant, project or classification, compared with the principal's identity and claims. |\n> | When the check can run | Before the action executes, for example declaratively with `[Authorize(Roles = \"Editor\")]`. | Only after the resource is loaded. The code passes the resource to `IAuthorizationService.AuthorizeAsync(User, document, \"DocumentOwner\")` before returning data or applying a change. |\n> | Limit | A global role cannot express ownership or tenancy of one object. An `Editor` role alone lets every editor edit every document. | The resource must be loaded before the decision, and every code path that reads or changes the instance needs the check. |\n>\n> The two work together. A role check can act as a coarse early gate, and the resource check makes the final decision for the instance. Resource-based authorization is an evaluation shape rather than a separate model: the handler that receives the resource can apply role, attribute or relationship rules to it. When permission depends on the instance but only a role check runs, an authenticated user can change an identifier and reach another owner's or tenant's object. This flaw is called an insecure direct object reference.\n>\n> Sources: [Microsoft Learn: Resource-based authorization in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased?view=aspnetcore-10.0) · [Microsoft Learn: Role-based authorization in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/roles?view=aspnetcore-10.0)\n\n# References\n\n- [Resource-based authorization in ASP.NET Core](https://learn.microsoft.com/aspnet/core/security/authorization/resourcebased)\n- [OWASP Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/)\n",
-          "hash": "b49f8f637162e70c662420cc0a8dec019bd44fb116812f3cb6dd8e884a15ee72",
-          "topic": "Security",
-          "violations": [],
-          "needs_fixing_ids": [],
-          "repair_input_hash": "",
-          "selection_reason": "new"
-        }
-      ],
-      "feedback": [],
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-      "review_process": "focused-whole-note-v1",
-      "pr": null
-    },
-    "proposal": {
-      "version": 1,
-      "edits": [],
-      "dispositions": [
-        {
-          "path": "Vault/Home/Security/Authentication/Resource-based Auth.md",
-          "outcome": "keep",
-          "reason": "I read the whole note against the current text and the Microsoft Learn resource-based authorization model. The opening definition and the RBAC/ABAC/ReBAC comparison are accurate. They correctly describe resource-based authorization as an evaluation shape, not a fourth model. The handler sample uses the correct generic AuthorizationHandler<TRequirement, TResource> shape, and AuthorizeAsync(User, resource, policy) is the right call. The note correctly says a null resource skips a typed handler, so the explicit NotFound check matters. The test section is accurate: HandleAsync is public, and a ClaimsIdentity with no authentication type is unauthenticated. The hardening caveats (RequireAuthenticatedUser, non-null identifiers, check-then-write races) are sound. The pitfalls cover IDOR and the 403 versus 404 tradeoff with their conditions. The single Qard is one focused comparison with sources, and it matches the note. The prose has no long dashes or semicolons. No known violations exist, so editing would only be cosmetic churn."
-        }
-      ],
-      "feedback": []
-    },
-    "source_hashes": {
-      "Vault/Home/Security/Authentication/Resource-based Auth.md": "b49f8f637162e70c662420cc0a8dec019bd44fb116812f3cb6dd8e884a15ee72"
-    },
-    "feedback_keys": [],
-    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "repair_inputs": {
-      "Vault/Home/Security/Authentication/Resource-based Auth.md": ""
-    },
-    "prepared_source_version": 1,
-    "prepared_at": "2026-12-04T08:16:12.606657Z",
-    "completed_review": {
-      "verdict": "CLEAN",
-      "overall_reason": "The unchanged note is accurate, clear and compliant. No known violations exist, and the keep is justified by whole-note review.",
-      "change_checks": [],
-      "notes": [
-        {
-          "path": "Vault/Home/Security/Authentication/Resource-based Auth.md",
-          "verdict": "CLEAN",
-          "summary": "The note defines resource-based authorization, places it among RBAC, ABAC and ReBAC, and gives a correct ASP.NET Core handler sample. It also covers test caveats, IDOR, the 404 versus 403 tradeoff, and one focused Qard. It already reads well, so edits would be cosmetic churn.",
-          "page_type": "Concept: Security/Authentication note with one Qard, References, and no special-page rules.",
-          "current_text_evidence": [
-            {
-              "quote": "Resource-based authorization is an evaluation shape rather than a fourth model.",
-              "line_start": 31,
-              "reason": "Correctly states the boundary relative to RBAC, ABAC and ReBAC, which avoids a common misconception."
-            },
-            {
-              "quote": "When `_repo.GetAsync` returns `null`, ASP.NET Core skips an `AuthorizationHandler<TRequirement, TResource>` whose resource type does not match.",
-              "line_start": 75,
-              "reason": "Accurate framework behavior: a typed handler does not run for a null resource. The note explains why the explicit NotFound check matters and also covers check-then-write races."
-            },
-            {
-              "quote": "`new ClaimsIdentity(claims)` has no authentication type, so its principal is unauthenticated.",
-              "line_start": 124,
-              "reason": "Correct, with a useful caveat that handler unit tests do not prove the production policy."
-            },
-            {
-              "quote": "`403` fits when authenticated callers may know that the resource exists.",
-              "line_start": 140,
-              "reason": "The tradeoff comes with the condition that changes the decision and the consistency caveat."
-            },
-            {
-              "quote": "> [!qard]- What is the difference between role-based and resource-based authorization?",
-              "line_start": 145,
-              "reason": "A single focused comparison with the same aspects compared, an answer-first opening, and sources on the answer side. The ID is intact."
-            }
-          ],
-          "target_resolution": "JUSTIFIED UNCHANGED",
-          "split_suggestion": "No split: the topic is one coherent concept. The model comparison, implementation, testing and pitfalls all serve resource-based authorization.",
-          "findings": [],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "PASS",
-            "identity_safety": "PASS",
-            "rules_compliance": "PASS"
-          }
-        }
-      ]
-    }
-  }
+  "parked_author_proposals": {}
 }
