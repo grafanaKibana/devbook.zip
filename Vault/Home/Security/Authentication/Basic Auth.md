@@ -10,7 +10,7 @@ qard-deck: "Security"
 qard-topic: "Authentication/Basic Auth"
 flashcard_uid: "ebb77730"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-04T08:11:19.721Z"
 published: "2026-07-08T13:14:17.499Z"
 ---
 
@@ -104,7 +104,7 @@ Basic earns its place when interoperability requires it and its coarse credentia
 
 <!-- qard-id: 5c001546-86f0-41e0-9eea-867440f7a0f6 -->
 > [!qard]- Why is Basic Auth unsafe over HTTP?
-> Basic Auth sends a reusable username/password value encoded with Base64; Base64 is reversible and provides no confidentiality. Without TLS, an observer on the path can recover credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)
+> Basic Auth sends a reusable username and password encoded with Base64, which is reversible and provides no confidentiality. Without TLS, an observer on the path can recover the credentials and replay them. TLS protects only up to its termination point, so logs and trusted intermediaries remain separate exposure boundaries. [RFC 7617: Basic authentication](https://www.rfc-editor.org/rfc/rfc7617)
 
 <!-- qard-id: 343f05cb-bfd5-4906-bf26-e72f11083c42 -->
 > [!qard]- When is Basic Auth acceptable in production?
