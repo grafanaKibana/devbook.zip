@@ -26377,14 +26377,14 @@
     "status": "active",
     "phase": "evaluating",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 123.60066259999999,
+    "elapsed_seconds": 128.86027289999998,
     "calls_reserved": 2,
     "responses_received": 2,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:08:53.624203Z",
+    "checkpoint_at": "2026-12-04T08:08:58.883811Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
@@ -53199,7 +53199,8 @@
     "14b8c06b301d73047105c70e3e8151d70b70ffda8190e609517ff457f628cd88": 1,
     "0c9b7e1cdb08f6f94a825b5582c4f76d3714cf6f90cea0e26f3330106f07c450": 1,
     "70c3573a1435e1c273d84aed8a1e945e8294b78b4736a26f40e38435592f810e": 1,
-    "37fdbbaebb2117afc679bdebd442ef1df08a788fb7981a1aa0c215454cc4c866": 1
+    "37fdbbaebb2117afc679bdebd442ef1df08a788fb7981a1aa0c215454cc4c866": 1,
+    "a7a1100fd98633d61af8a258167b96e1f7f35c018e9a1a4482342f8b43e54e2a": 1
   },
   "invalid_proposals": {
     "9fee84ff84d9689d5dfad3c6fe703f665c86a6d2a18f6f2293d1638835cd347c": {
@@ -69355,6 +69356,7 @@
     },
     "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
     "review_repair_key": "a7a1100fd98633d61af8a258167b96e1f7f35c018e9a1a4482342f8b43e54e2a",
-    "author_repair_pending": true
+    "author_repair_pending": true,
+    "repair_reserved": true
   }
 }
