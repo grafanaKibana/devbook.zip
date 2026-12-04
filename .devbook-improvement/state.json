@@ -26435,15 +26435,16 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "selecting",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 596.5494752000002,
+    "elapsed_seconds": 602.9855219000002,
     "calls_reserved": 10,
     "responses_received": 10,
     "attempted_paths": [
       "Vault/Home/Security/Authentication/Authentication.md",
       "Vault/Home/Security/Authentication/Basic Auth.md",
-      "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md"
+      "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+      "Vault/Home/Security/Authentication/Resource-based Auth.md"
     ],
     "accepted_records": [
       {
@@ -30580,10 +30581,83 @@
             "prepared_at": "2026-12-04T08:13:46.942033Z"
           }
         }
+      },
+      {
+        "path": "Vault/Home/Security/Authentication/Resource-based Auth.md",
+        "outcome": "no_worthwhile_changes",
+        "reason": "",
+        "result": {
+          "status": "no_worthwhile_changes",
+          "proposal": {
+            "version": 1,
+            "edits": [],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Security/Authentication/Resource-based Auth.md",
+                "outcome": "keep",
+                "reason": "I read the whole note against the current text and the Microsoft Learn resource-based authorization model. The opening definition and the RBAC/ABAC/ReBAC comparison are accurate. They correctly describe resource-based authorization as an evaluation shape, not a fourth model. The handler sample uses the correct generic AuthorizationHandler<TRequirement, TResource> shape, and AuthorizeAsync(User, resource, policy) is the right call. The note correctly says a null resource skips a typed handler, so the explicit NotFound check matters. The test section is accurate: HandleAsync is public, and a ClaimsIdentity with no authentication type is unauthenticated. The hardening caveats (RequireAuthenticatedUser, non-null identifiers, check-then-write races) are sound. The pitfalls cover IDOR and the 403 versus 404 tradeoff with their conditions. The single Qard is one focused comparison with sources, and it matches the note. The prose has no long dashes or semicolons. No known violations exist, so editing would only be cosmetic churn."
+              }
+            ],
+            "feedback": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "overall_reason": "The unchanged note is accurate, clear and compliant. No known violations exist, and the keep is justified by whole-note review.",
+            "change_checks": [],
+            "notes": [
+              {
+                "path": "Vault/Home/Security/Authentication/Resource-based Auth.md",
+                "verdict": "CLEAN",
+                "summary": "The note defines resource-based authorization, places it among RBAC, ABAC and ReBAC, and gives a correct ASP.NET Core handler sample. It also covers test caveats, IDOR, the 404 versus 403 tradeoff, and one focused Qard. It already reads well, so edits would be cosmetic churn.",
+                "page_type": "Concept: Security/Authentication note with one Qard, References, and no special-page rules.",
+                "current_text_evidence": [
+                  {
+                    "quote": "Resource-based authorization is an evaluation shape rather than a fourth model.",
+                    "line_start": 31,
+                    "reason": "Correctly states the boundary relative to RBAC, ABAC and ReBAC, which avoids a common misconception."
+                  },
+                  {
+                    "quote": "When `_repo.GetAsync` returns `null`, ASP.NET Core skips an `AuthorizationHandler<TRequirement, TResource>` whose resource type does not match.",
+                    "line_start": 75,
+                    "reason": "Accurate framework behavior: a typed handler does not run for a null resource. The note explains why the explicit NotFound check matters and also covers check-then-write races."
+                  },
+                  {
+                    "quote": "`new ClaimsIdentity(claims)` has no authentication type, so its principal is unauthenticated.",
+                    "line_start": 124,
+                    "reason": "Correct, with a useful caveat that handler unit tests do not prove the production policy."
+                  },
+                  {
+                    "quote": "`403` fits when authenticated callers may know that the resource exists.",
+                    "line_start": 140,
+                    "reason": "The tradeoff comes with the condition that changes the decision and the consistency caveat."
+                  },
+                  {
+                    "quote": "> [!qard]- What is the difference between role-based and resource-based authorization?",
+                    "line_start": 145,
+                    "reason": "A single focused comparison with the same aspects compared, an answer-first opening, and sources on the answer side. The ID is intact."
+                  }
+                ],
+                "target_resolution": "JUSTIFIED UNCHANGED",
+                "split_suggestion": "No split: the topic is one coherent concept. The model comparison, implementation, testing and pitfalls all serve resource-based authorization.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "question_quality": "PASS",
+                  "identity_safety": "PASS",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ]
+          },
+          "model_calls": 10
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:16:46.573015Z",
+    "checkpoint_at": "2026-12-04T08:16:53.009062Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
