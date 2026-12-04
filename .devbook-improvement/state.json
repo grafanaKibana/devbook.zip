@@ -26375,14 +26375,15 @@
     "version": 1,
     "id": "847ce0ea116643c99b449c6fb6d5be30",
     "status": "active",
-    "phase": "validation_completed",
+    "phase": "selecting",
     "started_at": "2026-12-04T08:06:50.024136Z",
-    "elapsed_seconds": 502.29655560000015,
+    "elapsed_seconds": 507.53980510000014,
     "calls_reserved": 8,
     "responses_received": 8,
     "attempted_paths": [
       "Vault/Home/Security/Authentication/Authentication.md",
-      "Vault/Home/Security/Authentication/Basic Auth.md"
+      "Vault/Home/Security/Authentication/Basic Auth.md",
+      "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md"
     ],
     "accepted_records": [
       {
@@ -29178,10 +29179,1351 @@
             "prepared_at": "2026-12-04T08:11:19.721525Z"
           }
         }
+      },
+      {
+        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+        "outcome": "proposed",
+        "reason": "",
+        "result": {
+          "status": "proposed",
+          "topic": "Security",
+          "proposal": {
+            "version": 1,
+            "edits": [
+              {
+                "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                "expected_hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                "before": "The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress.",
+                "after": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                "reason": "Updates the stale draft revision and date to the current Datatracker state.",
+                "kind": "note",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "OAuth 2.1 is still an Internet-Draft",
+                  "current revision is 17, October 2026"
+                ],
+                "sources": [
+                  {
+                    "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                    "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                    "version": "draft-ietf-oauth-v2-1-17"
+                  }
+                ],
+                "feedback_keys": [],
+                "problem": "The note cites draft 15 from March 2026, which is outdated.",
+                "reader_benefit": "The reader gets the correct current status of OAuth 2.1 and does not repeat an obsolete revision."
+              }
+            ],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                "outcome": "changed",
+                "reason": "I audited the whole note: roles and artifacts, the PKCE flow, the flow selector, the device flow error codes, the failure modes and the SAML comparison. All are technically sound and consistent with RFC 9700, RFC 8628 and OIDC Core. The one stale fact was the OAuth 2.1 draft revision and date, which is now corrected against Datatracker."
+              }
+            ],
+            "feedback": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "notes": [
+              {
+                "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                "verdict": "CLEAN",
+                "summary": "The whole note was audited. The only stale fact was the OAuth 2.1 draft revision and date. The edit corrects it to draft 17, October 2026, which matches the Datatracker page. The remaining technical content is accurate, clear and well ordered.",
+                "page_type": "Concept: no Qard cards, so no course assignment or card checks apply. References are bare descriptive links. Code fences carry language identifiers.",
+                "current_text_evidence": [
+                  {
+                    "quote": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                    "line_start": 70,
+                    "reason": "This corrects the stale revision and date. Datatracker shows draft-ietf-oauth-v2-1-17, last updated 2026-10-30 and dated 31 October 2026, as an Active Internet-Draft. It preserves the conclusion that production guidance should cite the published RFCs."
+                  },
+                  {
+                    "quote": "The distinction prevents a common failure: an API access token may be intended for another audience",
+                    "line_start": 15,
+                    "reason": "The opening separates the ID token (consumed by the client) from the access token (consumed by the API) before the detail sections. Later sections build on this and the order is sound."
+                  },
+                  {
+                    "quote": "PKCE stops an intercepted code from being redeemed without the `code_verifier`.",
+                    "line_start": 56,
+                    "reason": "The mechanism and its limits are stated correctly: PKCE does not replace state, redirect URI validation or client authentication. This agrees with the draft and RFC 9700."
+                  },
+                  {
+                    "quote": "The token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`.",
+                    "line_start": 83,
+                    "reason": "The note flags that the sketch abbreviates two of these errors and gives the exact wire values. This is precise and avoids misleading the reader."
+                  }
+                ],
+                "target_resolution": "RESOLVED",
+                "split_suggestion": "No split: OAuth roles, the PKCE flow, the flow selector, device flow, failure modes and the SAML comparison form one coherent federation topic. The depth is moderate, so splitting would only fragment it.",
+                "findings": [],
+                "source_checks": [
+                  {
+                    "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                    "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                    "result": "SUPPORTED",
+                    "reason": "The fetched Datatracker page lists draft-ietf-oauth-v2-1-17, last updated 2026-10-30, and the draft header reads 31 October 2026. It shows 'Active Internet-Draft' and 17 as the last version listed."
+                  }
+                ],
+                "rejection_equivalence": [
+                  {
+                    "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                    "equivalent": false,
+                    "reason": "This is a different note, a C# variable rename in a graph algorithm. It has no overlap with the OAuth draft status edit."
+                  },
+                  {
+                    "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                    "equivalent": false,
+                    "reason": "Different note and different change (blank-line cleanup in a code block)."
+                  },
+                  {
+                    "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                    "equivalent": false,
+                    "reason": "Different note (monotonic stack and queue code comment). Unrelated to this edit."
+                  },
+                  {
+                    "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                    "equivalent": false,
+                    "reason": "Different note (prefix sum code block formatting)."
+                  },
+                  {
+                    "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                    "equivalent": false,
+                    "reason": "Different note (prefix sum prose). Unrelated to this edit."
+                  },
+                  {
+                    "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                    "equivalent": false,
+                    "reason": "Different note (NoSQL Qard answer rewrite)."
+                  },
+                  {
+                    "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                    "equivalent": false,
+                    "reason": "Different note (re-ranking paragraph join)."
+                  },
+                  {
+                    "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                    "equivalent": false,
+                    "reason": "Different note (re-ranking Recall@k prose). Unrelated to this edit."
+                  }
+                ],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "question_quality": "NOT APPLICABLE",
+                  "identity_safety": "NOT APPLICABLE",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "overall_reason": "The single edit corrects a verifiably stale OAuth 2.1 draft revision and date against the Datatracker primary source. The independent whole-note audit found no remaining factual, structural or prose defects. The note has no Qards or owner feedback, and none of the rejected proposals are equivalent to this edit.",
+            "change_checks": [
+              {
+                "edit_index": 0,
+                "verdict": "WORTHWHILE",
+                "reason": "The original said draft 15 from March 2026, but Datatracker shows draft 17 dated October 2026, so the stale fact was real. The edit fixes it, keeps the 'active Internet-Draft' meaning, and changes nothing else. Wording is concise and sourced."
+              }
+            ]
+          },
+          "review_evidence": {
+            "raw_review": {
+              "verdict": "CLEAN",
+              "notes": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                  "verdict": "CLEAN",
+                  "summary": "The whole note was audited. The only stale fact was the OAuth 2.1 draft revision and date. The edit corrects it to draft 17, October 2026, which matches the Datatracker page. The remaining technical content is accurate, clear and well ordered.",
+                  "page_type": "Concept: no Qard cards, so no course assignment or card checks apply. References are bare descriptive links. Code fences carry language identifiers.",
+                  "current_text_evidence": [
+                    {
+                      "quote": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                      "line_start": 70,
+                      "reason": "This corrects the stale revision and date. Datatracker shows draft-ietf-oauth-v2-1-17, last updated 2026-10-30 and dated 31 October 2026, as an Active Internet-Draft. It preserves the conclusion that production guidance should cite the published RFCs."
+                    },
+                    {
+                      "quote": "The distinction prevents a common failure: an API access token may be intended for another audience",
+                      "line_start": 15,
+                      "reason": "The opening separates the ID token (consumed by the client) from the access token (consumed by the API) before the detail sections. Later sections build on this and the order is sound."
+                    },
+                    {
+                      "quote": "PKCE stops an intercepted code from being redeemed without the `code_verifier`.",
+                      "line_start": 56,
+                      "reason": "The mechanism and its limits are stated correctly: PKCE does not replace state, redirect URI validation or client authentication. This agrees with the draft and RFC 9700."
+                    },
+                    {
+                      "quote": "The token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`.",
+                      "line_start": 84,
+                      "reason": "The note flags that the sketch abbreviates two of these errors and gives the exact wire values. This is precise and avoids misleading the reader."
+                    }
+                  ],
+                  "target_resolution": "RESOLVED",
+                  "split_suggestion": "No split: OAuth roles, the PKCE flow, the flow selector, device flow, failure modes and the SAML comparison form one coherent federation topic. The depth is moderate, so splitting would only fragment it.",
+                  "findings": [],
+                  "source_checks": [
+                    {
+                      "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                      "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                      "result": "SUPPORTED",
+                      "reason": "The fetched Datatracker page lists draft-ietf-oauth-v2-1-17, last updated 2026-10-30, and the draft header reads 31 October 2026. It shows 'Active Internet-Draft' and 17 as the last version listed."
+                    }
+                  ],
+                  "rejection_equivalence": [
+                    {
+                      "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                      "equivalent": false,
+                      "reason": "This is a different note, a C# variable rename in a graph algorithm. It has no overlap with the OAuth draft status edit."
+                    },
+                    {
+                      "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                      "equivalent": false,
+                      "reason": "Different note and different change (blank-line cleanup in a code block)."
+                    },
+                    {
+                      "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                      "equivalent": false,
+                      "reason": "Different note (monotonic stack and queue code comment). Unrelated to this edit."
+                    },
+                    {
+                      "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                      "equivalent": false,
+                      "reason": "Different note (prefix sum code block formatting)."
+                    },
+                    {
+                      "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                      "equivalent": false,
+                      "reason": "Different note (prefix sum prose). Unrelated to this edit."
+                    },
+                    {
+                      "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                      "equivalent": false,
+                      "reason": "Different note (NoSQL Qard answer rewrite)."
+                    },
+                    {
+                      "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                      "equivalent": false,
+                      "reason": "Different note (re-ranking paragraph join)."
+                    },
+                    {
+                      "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                      "equivalent": false,
+                      "reason": "Different note (re-ranking Recall@k prose). Unrelated to this edit."
+                    }
+                  ],
+                  "quality": {
+                    "accuracy": "PASS",
+                    "clarity": "PASS",
+                    "question_quality": "NOT APPLICABLE",
+                    "identity_safety": "NOT APPLICABLE",
+                    "rules_compliance": "PASS"
+                  }
+                }
+              ],
+              "overall_reason": "The single edit corrects a verifiably stale OAuth 2.1 draft revision and date against the Datatracker primary source. The independent whole-note audit found no remaining factual, structural or prose defects. The note has no Qards or owner feedback, and none of the rejected proposals are equivalent to this edit.",
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "The original said draft 15 from March 2026, but Datatracker shows draft 17 dated October 2026, so the stale fact was real. The edit fixes it, keeps the 'active Internet-Draft' meaning, and changes nothing else. Wording is concise and sourced."
+                }
+              ]
+            },
+            "bindings": [
+              {
+                "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                "citation_index": 3,
+                "reported_line_start": 84,
+                "resolved_line_start": 83
+              }
+            ],
+            "source_hashes": {
+              "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "5a3b8ad71809fb38df143cf2848f5e777fed16ed69729981f320378f3ee476ee"
+            },
+            "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+            "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+          },
+          "candidate": {
+            "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:13:46.942Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n"
+          },
+          "summary": "## 1. Note improvements\n\n- [`Security/Authentication/Oauth OIDC (OpenId Connect).md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-security-8f6fb4eb-g1/Vault/Home/Security/Authentication/Oauth%20OIDC%20%28OpenId%20Connect%29.md) — The note cites draft 15 from March 2026, which is outdated. Updates the stale draft revision and date to the current Datatracker state. The reader gets the correct current status of OAuth 2.1 and does not repeat an obsolete revision. [Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n",
+          "validation": [
+            {
+              "check": "dotnet run --no-cache --file DevBook.Tooling/Scripts/ValidateVault.cs -- --all --repo-root ..",
+              "result": "passed"
+            }
+          ],
+          "question_changes": [],
+          "diff": "diff --git a/Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md b/Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md\nindex 4ae2eb7..6feba94 100644\n--- a/Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md\t\n+++ b/Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md\t\n@@ -6,7 +6,7 @@ priority: High\n status: In Progress\n publish: true\n created: \"2026-02-10T01:40:47.000Z\"\n-modified: \"2026-11-16T16:48:56.427Z\"\n+modified: \"2026-12-04T08:13:46.942Z\"\n published: \"2026-07-08T13:14:17.500Z\"\n ---\n \n@@ -67,7 +67,7 @@ For a server-rendered browser application, tokens can remain server-side behind\n \n The Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n \n-OAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n+OAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n \n # Device Authorization Message Flow\n \n",
+          "model_calls": 8,
+          "accepted_record": {
+            "record_id": "a52ce811f6e151c76a5693a155b9a2f98eae63045d6ea05fd3b4f68d5dcad47a",
+            "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+            "batch": {
+              "topic": "Security",
+              "topic_id": "security-8f6fb4eb",
+              "notes": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                  "content": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n",
+                  "hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                  "topic": "Security",
+                  "violations": [],
+                  "needs_fixing_ids": [],
+                  "repair_input_hash": "",
+                  "selection_reason": "new"
+                }
+              ],
+              "feedback": [],
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+              "review_process": "focused-whole-note-v1",
+              "pr": null
+            },
+            "proposal": {
+              "version": 1,
+              "edits": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                  "expected_hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                  "before": "The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress.",
+                  "after": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                  "reason": "Updates the stale draft revision and date to the current Datatracker state.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "OAuth 2.1 is still an Internet-Draft",
+                    "current revision is 17, October 2026"
+                  ],
+                  "sources": [
+                    {
+                      "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                      "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                      "version": "draft-ietf-oauth-v2-1-17"
+                    }
+                  ],
+                  "feedback_keys": [],
+                  "problem": "The note cites draft 15 from March 2026, which is outdated.",
+                  "reader_benefit": "The reader gets the correct current status of OAuth 2.1 and does not repeat an obsolete revision."
+                }
+              ],
+              "dispositions": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                  "outcome": "changed",
+                  "reason": "I audited the whole note: roles and artifacts, the PKCE flow, the flow selector, the device flow error codes, the failure modes and the SAML comparison. All are technically sound and consistent with RFC 9700, RFC 8628 and OIDC Core. The one stale fact was the OAuth 2.1 draft revision and date, which is now corrected against Datatracker."
+                }
+              ],
+              "feedback": []
+            },
+            "result": {
+              "sources": {
+                "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:13:46.942Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n"
+              },
+              "edits": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                  "expected_hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                  "before": "The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress.",
+                  "after": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                  "reason": "Updates the stale draft revision and date to the current Datatracker state.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "OAuth 2.1 is still an Internet-Draft",
+                    "current revision is 17, October 2026"
+                  ],
+                  "sources": [
+                    {
+                      "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                      "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                      "version": "draft-ietf-oauth-v2-1-17"
+                    }
+                  ],
+                  "feedback_keys": [],
+                  "problem": "The note cites draft 15 from March 2026, which is outdated.",
+                  "reader_benefit": "The reader gets the correct current status of OAuth 2.1 and does not repeat an obsolete revision."
+                }
+              ],
+              "retired_ids": [],
+              "lineage": [],
+              "fingerprints": [
+                "e8f38867f3f3bdc2f9afbc9f29a9f1da59d24549c2cedafc52104688f8bf3699"
+              ]
+            },
+            "review": {
+              "verdict": "CLEAN",
+              "notes": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                  "verdict": "CLEAN",
+                  "summary": "The whole note was audited. The only stale fact was the OAuth 2.1 draft revision and date. The edit corrects it to draft 17, October 2026, which matches the Datatracker page. The remaining technical content is accurate, clear and well ordered.",
+                  "page_type": "Concept: no Qard cards, so no course assignment or card checks apply. References are bare descriptive links. Code fences carry language identifiers.",
+                  "current_text_evidence": [
+                    {
+                      "quote": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                      "line_start": 70,
+                      "reason": "This corrects the stale revision and date. Datatracker shows draft-ietf-oauth-v2-1-17, last updated 2026-10-30 and dated 31 October 2026, as an Active Internet-Draft. It preserves the conclusion that production guidance should cite the published RFCs."
+                    },
+                    {
+                      "quote": "The distinction prevents a common failure: an API access token may be intended for another audience",
+                      "line_start": 15,
+                      "reason": "The opening separates the ID token (consumed by the client) from the access token (consumed by the API) before the detail sections. Later sections build on this and the order is sound."
+                    },
+                    {
+                      "quote": "PKCE stops an intercepted code from being redeemed without the `code_verifier`.",
+                      "line_start": 56,
+                      "reason": "The mechanism and its limits are stated correctly: PKCE does not replace state, redirect URI validation or client authentication. This agrees with the draft and RFC 9700."
+                    },
+                    {
+                      "quote": "The token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`.",
+                      "line_start": 83,
+                      "reason": "The note flags that the sketch abbreviates two of these errors and gives the exact wire values. This is precise and avoids misleading the reader."
+                    }
+                  ],
+                  "target_resolution": "RESOLVED",
+                  "split_suggestion": "No split: OAuth roles, the PKCE flow, the flow selector, device flow, failure modes and the SAML comparison form one coherent federation topic. The depth is moderate, so splitting would only fragment it.",
+                  "findings": [],
+                  "source_checks": [
+                    {
+                      "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                      "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                      "result": "SUPPORTED",
+                      "reason": "The fetched Datatracker page lists draft-ietf-oauth-v2-1-17, last updated 2026-10-30, and the draft header reads 31 October 2026. It shows 'Active Internet-Draft' and 17 as the last version listed."
+                    }
+                  ],
+                  "rejection_equivalence": [
+                    {
+                      "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                      "equivalent": false,
+                      "reason": "This is a different note, a C# variable rename in a graph algorithm. It has no overlap with the OAuth draft status edit."
+                    },
+                    {
+                      "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                      "equivalent": false,
+                      "reason": "Different note and different change (blank-line cleanup in a code block)."
+                    },
+                    {
+                      "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                      "equivalent": false,
+                      "reason": "Different note (monotonic stack and queue code comment). Unrelated to this edit."
+                    },
+                    {
+                      "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                      "equivalent": false,
+                      "reason": "Different note (prefix sum code block formatting)."
+                    },
+                    {
+                      "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                      "equivalent": false,
+                      "reason": "Different note (prefix sum prose). Unrelated to this edit."
+                    },
+                    {
+                      "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                      "equivalent": false,
+                      "reason": "Different note (NoSQL Qard answer rewrite)."
+                    },
+                    {
+                      "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                      "equivalent": false,
+                      "reason": "Different note (re-ranking paragraph join)."
+                    },
+                    {
+                      "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                      "equivalent": false,
+                      "reason": "Different note (re-ranking Recall@k prose). Unrelated to this edit."
+                    }
+                  ],
+                  "quality": {
+                    "accuracy": "PASS",
+                    "clarity": "PASS",
+                    "question_quality": "NOT APPLICABLE",
+                    "identity_safety": "NOT APPLICABLE",
+                    "rules_compliance": "PASS"
+                  }
+                }
+              ],
+              "overall_reason": "The single edit corrects a verifiably stale OAuth 2.1 draft revision and date against the Datatracker primary source. The independent whole-note audit found no remaining factual, structural or prose defects. The note has no Qards or owner feedback, and none of the rejected proposals are equivalent to this edit.",
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "The original said draft 15 from March 2026, but Datatracker shows draft 17 dated October 2026, so the stale fact was real. The edit fixes it, keeps the 'active Internet-Draft' meaning, and changes nothing else. Wording is concise and sourced."
+                }
+              ]
+            },
+            "decisions": [],
+            "review_evidence": {
+              "raw_review": {
+                "verdict": "CLEAN",
+                "notes": [
+                  {
+                    "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                    "verdict": "CLEAN",
+                    "summary": "The whole note was audited. The only stale fact was the OAuth 2.1 draft revision and date. The edit corrects it to draft 17, October 2026, which matches the Datatracker page. The remaining technical content is accurate, clear and well ordered.",
+                    "page_type": "Concept: no Qard cards, so no course assignment or card checks apply. References are bare descriptive links. Code fences carry language identifiers.",
+                    "current_text_evidence": [
+                      {
+                        "quote": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                        "line_start": 70,
+                        "reason": "This corrects the stale revision and date. Datatracker shows draft-ietf-oauth-v2-1-17, last updated 2026-10-30 and dated 31 October 2026, as an Active Internet-Draft. It preserves the conclusion that production guidance should cite the published RFCs."
+                      },
+                      {
+                        "quote": "The distinction prevents a common failure: an API access token may be intended for another audience",
+                        "line_start": 15,
+                        "reason": "The opening separates the ID token (consumed by the client) from the access token (consumed by the API) before the detail sections. Later sections build on this and the order is sound."
+                      },
+                      {
+                        "quote": "PKCE stops an intercepted code from being redeemed without the `code_verifier`.",
+                        "line_start": 56,
+                        "reason": "The mechanism and its limits are stated correctly: PKCE does not replace state, redirect URI validation or client authentication. This agrees with the draft and RFC 9700."
+                      },
+                      {
+                        "quote": "The token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`.",
+                        "line_start": 84,
+                        "reason": "The note flags that the sketch abbreviates two of these errors and gives the exact wire values. This is precise and avoids misleading the reader."
+                      }
+                    ],
+                    "target_resolution": "RESOLVED",
+                    "split_suggestion": "No split: OAuth roles, the PKCE flow, the flow selector, device flow, failure modes and the SAML comparison form one coherent federation topic. The depth is moderate, so splitting would only fragment it.",
+                    "findings": [],
+                    "source_checks": [
+                      {
+                        "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                        "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                        "result": "SUPPORTED",
+                        "reason": "The fetched Datatracker page lists draft-ietf-oauth-v2-1-17, last updated 2026-10-30, and the draft header reads 31 October 2026. It shows 'Active Internet-Draft' and 17 as the last version listed."
+                      }
+                    ],
+                    "rejection_equivalence": [
+                      {
+                        "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                        "equivalent": false,
+                        "reason": "This is a different note, a C# variable rename in a graph algorithm. It has no overlap with the OAuth draft status edit."
+                      },
+                      {
+                        "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                        "equivalent": false,
+                        "reason": "Different note and different change (blank-line cleanup in a code block)."
+                      },
+                      {
+                        "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                        "equivalent": false,
+                        "reason": "Different note (monotonic stack and queue code comment). Unrelated to this edit."
+                      },
+                      {
+                        "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                        "equivalent": false,
+                        "reason": "Different note (prefix sum code block formatting)."
+                      },
+                      {
+                        "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                        "equivalent": false,
+                        "reason": "Different note (prefix sum prose). Unrelated to this edit."
+                      },
+                      {
+                        "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                        "equivalent": false,
+                        "reason": "Different note (NoSQL Qard answer rewrite)."
+                      },
+                      {
+                        "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                        "equivalent": false,
+                        "reason": "Different note (re-ranking paragraph join)."
+                      },
+                      {
+                        "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                        "equivalent": false,
+                        "reason": "Different note (re-ranking Recall@k prose). Unrelated to this edit."
+                      }
+                    ],
+                    "quality": {
+                      "accuracy": "PASS",
+                      "clarity": "PASS",
+                      "question_quality": "NOT APPLICABLE",
+                      "identity_safety": "NOT APPLICABLE",
+                      "rules_compliance": "PASS"
+                    }
+                  }
+                ],
+                "overall_reason": "The single edit corrects a verifiably stale OAuth 2.1 draft revision and date against the Datatracker primary source. The independent whole-note audit found no remaining factual, structural or prose defects. The note has no Qards or owner feedback, and none of the rejected proposals are equivalent to this edit.",
+                "change_checks": [
+                  {
+                    "edit_index": 0,
+                    "verdict": "WORTHWHILE",
+                    "reason": "The original said draft 15 from March 2026, but Datatracker shows draft 17 dated October 2026, so the stale fact was real. The edit fixes it, keeps the 'active Internet-Draft' meaning, and changes nothing else. Wording is concise and sourced."
+                  }
+                ]
+              },
+              "bindings": [
+                {
+                  "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                  "citation_index": 3,
+                  "reported_line_start": 84,
+                  "resolved_line_start": 83
+                }
+              ],
+              "source_hashes": {
+                "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "5a3b8ad71809fb38df143cf2848f5e777fed16ed69729981f320378f3ee476ee"
+              },
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+            },
+            "source_hashes": {
+              "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621"
+            },
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-04T08:13:46.942033Z",
+            "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+            "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+            "calls_reserved": 8,
+            "elapsed_seconds": 502.29545320000017,
+            "accepted_at": "2026-12-04T08:15:12.319108Z",
+            "phase": "accepted"
+          },
+          "publication_request": {
+            "topic": "security-8f6fb4eb",
+            "generation": 1,
+            "branch": "notes/automated-security-8f6fb4eb-g1",
+            "base_sources": {
+              "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n"
+            },
+            "pr_sources": {
+              "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:13:46.942Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n"
+            },
+            "expected_sources": {
+              "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n"
+            },
+            "candidate": {
+              "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:13:46.942Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n"
+            },
+            "title": "notes: improve Security",
+            "body": "<!-- devbook-improvement:start topic=security-8f6fb4eb -->\n## 1. Note improvements\n\n- [`Security/Authentication/Oauth OIDC (OpenId Connect).md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-security-8f6fb4eb-g1/Vault/Home/Security/Authentication/Oauth%20OIDC%20%28OpenId%20Connect%29.md) — The note cites draft 15 from March 2026, which is outdated. Updates the stale draft revision and date to the current Datatracker state. The reader gets the correct current status of OAuth 2.1 and does not repeat an obsolete revision. [Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n<!-- devbook-improvement:end -->\n",
+            "feedback_revision": {
+              "allowlist": [
+                "45916288:grafanaKibana"
+              ],
+              "processed": {}
+            },
+            "expected_base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
+            "expected_branch_sha": null,
+            "expected_pr_number": null,
+            "freeze": false,
+            "pending_feedback": [],
+            "edits": [
+              {
+                "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                "expected_hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                "before": "The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress.",
+                "after": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                "reason": "Updates the stale draft revision and date to the current Datatracker state.",
+                "kind": "note",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "OAuth 2.1 is still an Internet-Draft",
+                  "current revision is 17, October 2026"
+                ],
+                "sources": [
+                  {
+                    "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                    "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                    "version": "draft-ietf-oauth-v2-1-17"
+                  }
+                ],
+                "feedback_keys": [],
+                "problem": "The note cites draft 15 from March 2026, which is outdated.",
+                "reader_benefit": "The reader gets the correct current status of OAuth 2.1 and does not repeat an obsolete revision."
+              }
+            ],
+            "operation_receipts": {
+              "version": 2,
+              "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+              "records": [
+                {
+                  "record_id": "a52ce811f6e151c76a5693a155b9a2f98eae63045d6ea05fd3b4f68d5dcad47a",
+                  "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+                  "batch": {
+                    "topic": "Security",
+                    "topic_id": "security-8f6fb4eb",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "content": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n",
+                        "hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                        "topic": "Security",
+                        "violations": [],
+                        "needs_fixing_ids": [],
+                        "repair_input_hash": "",
+                        "selection_reason": "new"
+                      }
+                    ],
+                    "feedback": [],
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                    "review_process": "focused-whole-note-v1",
+                    "pr": null
+                  },
+                  "proposal": {
+                    "version": 1,
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "expected_hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                        "before": "The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress.",
+                        "after": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                        "reason": "Updates the stale draft revision and date to the current Datatracker state.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "OAuth 2.1 is still an Internet-Draft",
+                          "current revision is 17, October 2026"
+                        ],
+                        "sources": [
+                          {
+                            "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                            "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                            "version": "draft-ietf-oauth-v2-1-17"
+                          }
+                        ],
+                        "feedback_keys": [],
+                        "problem": "The note cites draft 15 from March 2026, which is outdated.",
+                        "reader_benefit": "The reader gets the correct current status of OAuth 2.1 and does not repeat an obsolete revision."
+                      }
+                    ],
+                    "dispositions": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "outcome": "changed",
+                        "reason": "I audited the whole note: roles and artifacts, the PKCE flow, the flow selector, the device flow error codes, the failure modes and the SAML comparison. All are technically sound and consistent with RFC 9700, RFC 8628 and OIDC Core. The one stale fact was the OAuth 2.1 draft revision and date, which is now corrected against Datatracker."
+                      }
+                    ],
+                    "feedback": []
+                  },
+                  "result": {
+                    "sources": {
+                      "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:13:46.942Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n"
+                    },
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "expected_hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                        "before": "The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress.",
+                        "after": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                        "reason": "Updates the stale draft revision and date to the current Datatracker state.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "OAuth 2.1 is still an Internet-Draft",
+                          "current revision is 17, October 2026"
+                        ],
+                        "sources": [
+                          {
+                            "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                            "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                            "version": "draft-ietf-oauth-v2-1-17"
+                          }
+                        ],
+                        "feedback_keys": [],
+                        "problem": "The note cites draft 15 from March 2026, which is outdated.",
+                        "reader_benefit": "The reader gets the correct current status of OAuth 2.1 and does not repeat an obsolete revision."
+                      }
+                    ],
+                    "retired_ids": [],
+                    "lineage": [],
+                    "fingerprints": [
+                      "e8f38867f3f3bdc2f9afbc9f29a9f1da59d24549c2cedafc52104688f8bf3699"
+                    ]
+                  },
+                  "review": {
+                    "verdict": "CLEAN",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "verdict": "CLEAN",
+                        "summary": "The whole note was audited. The only stale fact was the OAuth 2.1 draft revision and date. The edit corrects it to draft 17, October 2026, which matches the Datatracker page. The remaining technical content is accurate, clear and well ordered.",
+                        "page_type": "Concept: no Qard cards, so no course assignment or card checks apply. References are bare descriptive links. Code fences carry language identifiers.",
+                        "current_text_evidence": [
+                          {
+                            "quote": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                            "line_start": 70,
+                            "reason": "This corrects the stale revision and date. Datatracker shows draft-ietf-oauth-v2-1-17, last updated 2026-10-30 and dated 31 October 2026, as an Active Internet-Draft. It preserves the conclusion that production guidance should cite the published RFCs."
+                          },
+                          {
+                            "quote": "The distinction prevents a common failure: an API access token may be intended for another audience",
+                            "line_start": 15,
+                            "reason": "The opening separates the ID token (consumed by the client) from the access token (consumed by the API) before the detail sections. Later sections build on this and the order is sound."
+                          },
+                          {
+                            "quote": "PKCE stops an intercepted code from being redeemed without the `code_verifier`.",
+                            "line_start": 56,
+                            "reason": "The mechanism and its limits are stated correctly: PKCE does not replace state, redirect URI validation or client authentication. This agrees with the draft and RFC 9700."
+                          },
+                          {
+                            "quote": "The token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`.",
+                            "line_start": 83,
+                            "reason": "The note flags that the sketch abbreviates two of these errors and gives the exact wire values. This is precise and avoids misleading the reader."
+                          }
+                        ],
+                        "target_resolution": "RESOLVED",
+                        "split_suggestion": "No split: OAuth roles, the PKCE flow, the flow selector, device flow, failure modes and the SAML comparison form one coherent federation topic. The depth is moderate, so splitting would only fragment it.",
+                        "findings": [],
+                        "source_checks": [
+                          {
+                            "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                            "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                            "result": "SUPPORTED",
+                            "reason": "The fetched Datatracker page lists draft-ietf-oauth-v2-1-17, last updated 2026-10-30, and the draft header reads 31 October 2026. It shows 'Active Internet-Draft' and 17 as the last version listed."
+                          }
+                        ],
+                        "rejection_equivalence": [
+                          {
+                            "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                            "equivalent": false,
+                            "reason": "This is a different note, a C# variable rename in a graph algorithm. It has no overlap with the OAuth draft status edit."
+                          },
+                          {
+                            "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                            "equivalent": false,
+                            "reason": "Different note and different change (blank-line cleanup in a code block)."
+                          },
+                          {
+                            "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                            "equivalent": false,
+                            "reason": "Different note (monotonic stack and queue code comment). Unrelated to this edit."
+                          },
+                          {
+                            "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                            "equivalent": false,
+                            "reason": "Different note (prefix sum code block formatting)."
+                          },
+                          {
+                            "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                            "equivalent": false,
+                            "reason": "Different note (prefix sum prose). Unrelated to this edit."
+                          },
+                          {
+                            "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                            "equivalent": false,
+                            "reason": "Different note (NoSQL Qard answer rewrite)."
+                          },
+                          {
+                            "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                            "equivalent": false,
+                            "reason": "Different note (re-ranking paragraph join)."
+                          },
+                          {
+                            "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                            "equivalent": false,
+                            "reason": "Different note (re-ranking Recall@k prose). Unrelated to this edit."
+                          }
+                        ],
+                        "quality": {
+                          "accuracy": "PASS",
+                          "clarity": "PASS",
+                          "question_quality": "NOT APPLICABLE",
+                          "identity_safety": "NOT APPLICABLE",
+                          "rules_compliance": "PASS"
+                        }
+                      }
+                    ],
+                    "overall_reason": "The single edit corrects a verifiably stale OAuth 2.1 draft revision and date against the Datatracker primary source. The independent whole-note audit found no remaining factual, structural or prose defects. The note has no Qards or owner feedback, and none of the rejected proposals are equivalent to this edit.",
+                    "change_checks": [
+                      {
+                        "edit_index": 0,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The original said draft 15 from March 2026, but Datatracker shows draft 17 dated October 2026, so the stale fact was real. The edit fixes it, keeps the 'active Internet-Draft' meaning, and changes nothing else. Wording is concise and sourced."
+                      }
+                    ]
+                  },
+                  "decisions": [],
+                  "review_evidence": {
+                    "raw_review": {
+                      "verdict": "CLEAN",
+                      "notes": [
+                        {
+                          "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                          "verdict": "CLEAN",
+                          "summary": "The whole note was audited. The only stale fact was the OAuth 2.1 draft revision and date. The edit corrects it to draft 17, October 2026, which matches the Datatracker page. The remaining technical content is accurate, clear and well ordered.",
+                          "page_type": "Concept: no Qard cards, so no course assignment or card checks apply. References are bare descriptive links. Code fences carry language identifiers.",
+                          "current_text_evidence": [
+                            {
+                              "quote": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                              "line_start": 70,
+                              "reason": "This corrects the stale revision and date. Datatracker shows draft-ietf-oauth-v2-1-17, last updated 2026-10-30 and dated 31 October 2026, as an Active Internet-Draft. It preserves the conclusion that production guidance should cite the published RFCs."
+                            },
+                            {
+                              "quote": "The distinction prevents a common failure: an API access token may be intended for another audience",
+                              "line_start": 15,
+                              "reason": "The opening separates the ID token (consumed by the client) from the access token (consumed by the API) before the detail sections. Later sections build on this and the order is sound."
+                            },
+                            {
+                              "quote": "PKCE stops an intercepted code from being redeemed without the `code_verifier`.",
+                              "line_start": 56,
+                              "reason": "The mechanism and its limits are stated correctly: PKCE does not replace state, redirect URI validation or client authentication. This agrees with the draft and RFC 9700."
+                            },
+                            {
+                              "quote": "The token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`.",
+                              "line_start": 84,
+                              "reason": "The note flags that the sketch abbreviates two of these errors and gives the exact wire values. This is precise and avoids misleading the reader."
+                            }
+                          ],
+                          "target_resolution": "RESOLVED",
+                          "split_suggestion": "No split: OAuth roles, the PKCE flow, the flow selector, device flow, failure modes and the SAML comparison form one coherent federation topic. The depth is moderate, so splitting would only fragment it.",
+                          "findings": [],
+                          "source_checks": [
+                            {
+                              "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                              "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                              "result": "SUPPORTED",
+                              "reason": "The fetched Datatracker page lists draft-ietf-oauth-v2-1-17, last updated 2026-10-30, and the draft header reads 31 October 2026. It shows 'Active Internet-Draft' and 17 as the last version listed."
+                            }
+                          ],
+                          "rejection_equivalence": [
+                            {
+                              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                              "equivalent": false,
+                              "reason": "This is a different note, a C# variable rename in a graph algorithm. It has no overlap with the OAuth draft status edit."
+                            },
+                            {
+                              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                              "equivalent": false,
+                              "reason": "Different note and different change (blank-line cleanup in a code block)."
+                            },
+                            {
+                              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                              "equivalent": false,
+                              "reason": "Different note (monotonic stack and queue code comment). Unrelated to this edit."
+                            },
+                            {
+                              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                              "equivalent": false,
+                              "reason": "Different note (prefix sum code block formatting)."
+                            },
+                            {
+                              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                              "equivalent": false,
+                              "reason": "Different note (prefix sum prose). Unrelated to this edit."
+                            },
+                            {
+                              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                              "equivalent": false,
+                              "reason": "Different note (NoSQL Qard answer rewrite)."
+                            },
+                            {
+                              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                              "equivalent": false,
+                              "reason": "Different note (re-ranking paragraph join)."
+                            },
+                            {
+                              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                              "equivalent": false,
+                              "reason": "Different note (re-ranking Recall@k prose). Unrelated to this edit."
+                            }
+                          ],
+                          "quality": {
+                            "accuracy": "PASS",
+                            "clarity": "PASS",
+                            "question_quality": "NOT APPLICABLE",
+                            "identity_safety": "NOT APPLICABLE",
+                            "rules_compliance": "PASS"
+                          }
+                        }
+                      ],
+                      "overall_reason": "The single edit corrects a verifiably stale OAuth 2.1 draft revision and date against the Datatracker primary source. The independent whole-note audit found no remaining factual, structural or prose defects. The note has no Qards or owner feedback, and none of the rejected proposals are equivalent to this edit.",
+                      "change_checks": [
+                        {
+                          "edit_index": 0,
+                          "verdict": "WORTHWHILE",
+                          "reason": "The original said draft 15 from March 2026, but Datatracker shows draft 17 dated October 2026, so the stale fact was real. The edit fixes it, keeps the 'active Internet-Draft' meaning, and changes nothing else. Wording is concise and sourced."
+                        }
+                      ]
+                    },
+                    "bindings": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "citation_index": 3,
+                        "reported_line_start": 84,
+                        "resolved_line_start": 83
+                      }
+                    ],
+                    "source_hashes": {
+                      "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "5a3b8ad71809fb38df143cf2848f5e777fed16ed69729981f320378f3ee476ee"
+                    },
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+                  },
+                  "source_hashes": {
+                    "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621"
+                  },
+                  "prepared_source_version": 1,
+                  "prepared_at": "2026-12-04T08:13:46.942033Z",
+                  "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                  "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                  "calls_reserved": 8,
+                  "elapsed_seconds": 502.29545320000017,
+                  "accepted_at": "2026-12-04T08:15:12.319108Z",
+                  "phase": "accepted"
+                }
+              ],
+              "proposal_history": [
+                {
+                  "record_id": "a52ce811f6e151c76a5693a155b9a2f98eae63045d6ea05fd3b4f68d5dcad47a",
+                  "workload_id": "847ce0ea116643c99b449c6fb6d5be30",
+                  "batch": {
+                    "topic": "Security",
+                    "topic_id": "security-8f6fb4eb",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "content": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n",
+                        "hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                        "topic": "Security",
+                        "violations": [],
+                        "needs_fixing_ids": [],
+                        "repair_input_hash": "",
+                        "selection_reason": "new"
+                      }
+                    ],
+                    "feedback": [],
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                    "review_process": "focused-whole-note-v1",
+                    "pr": null
+                  },
+                  "proposal": {
+                    "version": 1,
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "expected_hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                        "before": "The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress.",
+                        "after": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                        "reason": "Updates the stale draft revision and date to the current Datatracker state.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "OAuth 2.1 is still an Internet-Draft",
+                          "current revision is 17, October 2026"
+                        ],
+                        "sources": [
+                          {
+                            "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                            "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                            "version": "draft-ietf-oauth-v2-1-17"
+                          }
+                        ],
+                        "feedback_keys": [],
+                        "problem": "The note cites draft 15 from March 2026, which is outdated.",
+                        "reader_benefit": "The reader gets the correct current status of OAuth 2.1 and does not repeat an obsolete revision."
+                      }
+                    ],
+                    "dispositions": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "outcome": "changed",
+                        "reason": "I audited the whole note: roles and artifacts, the PKCE flow, the flow selector, the device flow error codes, the failure modes and the SAML comparison. All are technically sound and consistent with RFC 9700, RFC 8628 and OIDC Core. The one stale fact was the OAuth 2.1 draft revision and date, which is now corrected against Datatracker."
+                      }
+                    ],
+                    "feedback": []
+                  },
+                  "result": {
+                    "sources": {
+                      "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "---\ntopic: [Security]\nsubtopic: [Authentication]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-04T08:13:46.942Z\"\npublished: \"2026-07-08T13:14:17.500Z\"\n---\n\nOAuth 2.0 lets a client obtain bounded authority to call a resource server. It is an authorization framework, not a login protocol. OpenID Connect adds an interoperable authentication result through ID tokens and defines discovery, UserInfo, and validation behavior. An OIDC client consumes the ID token. An API consumes an access token issued for that resource.\n\nThe distinction prevents a common failure: an API access token may be intended for another audience and does not, by itself, prove a login to the client. The client validates an ID token for its own `client_id`. The resource server validates an access token whose audience identifies that API.\n\n# Roles and Artifacts\n\n| Item | Consumed by | What it means | Boundary to validate |\n| --- | --- | --- | --- |\n| Resource owner | Authorization server | The user who can approve access | Authentication and consent policy |\n| Client | Authorization server and resource server | The application requesting access | Registered redirect URIs and client identity |\n| Authorization server | Client and resource server | Issues tokens after policy evaluation | Exact issuer, signing keys, endpoints |\n| Resource server | Client | API holding protected resources | Access-token audience and scopes |\n| Authorization code | Token endpoint | Short-lived, one-time intermediate result | Client, redirect URI, PKCE verifier |\n| Access token | Resource server | Delegated authority for an audience and scope | Signature/introspection, issuer, audience, expiry |\n| ID token | OIDC client | Authentication result about a subject | Signature, issuer, audience, expiry, nonce |\n| Refresh token | Token endpoint | Authority to request replacement tokens | Client binding, rotation, replay detection |\n\nScopes bound what the client asks to do, such as `calendar.read`. Consent records a user's approval where the authorization server requires it. It does not replace API-side authorization. The API must still check audience, scope, subject/tenant, and the requested resource.\n\n# Authorization Code with PKCE\n\nAuthorization Code is the current user-facing flow for web, native, and browser-based clients. PKCE binds the front-channel authorization code to a verifier generated for that authorization request.\n\n```text\nClient -> Browser: redirect to /authorize\n  response_type=code\n  client_id=app-7\n  redirect_uri=https://app.example/callback\n  scope=openid profile calendar.read\n  state=<unpredictable browser-session binding>\n  nonce=<unpredictable OIDC replay binding>\n  code_challenge=BASE64URL(SHA-256(code_verifier))\n  code_challenge_method=S256\n\nBrowser -> Authorization server: authenticate user and approve requested access\nAuthorization server -> Browser -> Client: /callback?code=...&state=...\nClient -> Token endpoint: code + exact redirect_uri + code_verifier + client authentication when applicable\nToken endpoint -> Client: ID token + access token + optional refresh token\nClient: validate ID token, then create its own application session\nClient -> Resource server: Authorization: Bearer <access token>\nResource server: validate issuer, audience, expiry, scope, and authorization policy\n```\n\nThe client rejects a callback whose `state` does not match the initiating browser session. It validates the ID token's signature, exact issuer, audience (and `azp` when required), expiry, and `nonce`. PKCE stops an intercepted code from being redeemed without the `code_verifier`. It does not replace `state`, redirect URI validation, or client authentication.\n\nFor a server-rendered browser application, tokens can remain server-side behind a hardened opaque session cookie. A SPA or native app is a public client and cannot prove identity with a distributed static secret. PKCE and strict redirect URI validation are required controls. A backend-for-frontend can keep tokens out of browser JavaScript. Native applications can use platform-protected storage where available.\n\n# Current Flow Selector\n\n| Situation | Flow | Why | Cost / failure boundary |\n| --- | --- | --- | --- |\n| Human uses web, SPA, or native app | Authorization Code with PKCE | Keeps tokens out of the authorization response and binds the code to the initiating client | Requires redirects, state/nonce storage, and a token exchange |\n| Service acts as itself | Client Credentials | No resource owner is involved. Client receives its own bounded authority | Client credential or workload identity must be protected and rotated |\n| TV, CLI, or input-constrained device | Device Authorization | User completes authorization on a separate browser-capable device | Device must poll at the specified interval and expire/stop on denial |\n\nThe Implicit grant returns tokens through the authorization response and should not be used. The Resource Owner Password Credentials grant requires the client to collect the user's password and must not be used. RFC 9700 records those current security requirements. Client Credentials is for a confidential machine client acting as itself, not a SPA.\n\nOAuth 2.1 consolidates these restrictions and requires PKCE, but it remains an IETF Internet-Draft rather than a published RFC. The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft. Production guidance should therefore cite the published OAuth 2.0 RFCs and RFC 9700 while tracking the draft's evolution.\n\n# Device Authorization Message Flow\n\n```text\nDevice -> Authorization server: client_id + requested scope\nAuthorization server -> Device: device_code + user_code + verification_uri + expires_in + interval\nDevice -> User: show URI and short code\nUser -> Browser -> Authorization server: authenticate and approve code\nDevice -> Token endpoint: poll with device_code, respecting interval\nToken endpoint -> Device: access token, or authorization_pending / slow_down / denied / expired\n```\n\nThe token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`. The sketch abbreviates the last two as `denied` and `expired`. An implementation must match the full protocol values.\n\nThe `user_code` is designed for typing and is not the bearer credential. The device keeps `device_code` secret, stops when it expires, and slows polling when instructed.\n\n# Client Credentials Example\n\n```csharp\nusing var client = new HttpClient();\nvar response = await client.PostAsync(\n    \"https://issuer.example/oauth2/token\",\n    new FormUrlEncodedContent(new Dictionary<string, string>\n    {\n        [\"grant_type\"] = \"client_credentials\",\n        [\"client_id\"] = \"invoice-worker\",\n        [\"client_secret\"] = configuration[\"OAuth:ClientSecret\"]!,\n        [\"scope\"] = \"invoices.write\"\n    }));\n\nresponse.EnsureSuccessStatusCode();\n```\n\nPrefer a managed workload identity or asymmetric client authentication over a long-lived shared secret when the authorization server supports it. Never place the secret in source control or a public client.\n\n# Failure Modes\n\n- **Authorization response injection:** bind each code to the client's request with PKCE and reject mismatched `state`.\n- **Redirect abuse:** register exact redirect URIs and do not use an attacker-controlled continuation URL after callback.\n- **Token substitution:** an ID token is for the client. An access token is for the resource server. Validate each token's intended audience.\n- **Replay:** validate `nonce` for OIDC, rotate refresh tokens, reject reuse, keep access tokens short-lived, and sender-constrain high-value tokens where supported.\n- **Session confusion:** federated login ends when the client creates its local session. Rotate that session at login and define local, provider, and global logout separately.\n- **Token leakage:** do not put tokens in query strings, logs, browser history, or analytics. TLS protects transit, not storage or logs.\n\n# Tradeoffs versus SAML\n\n| Concern | OIDC | SAML 2.0 |\n| --- | --- | --- |\n| Authentication artifact | JSON/JWT ID token | XML assertion |\n| Typical client | Web, native, SPA, API-adjacent application | Browser-based enterprise application |\n| Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |\n| Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |\n| Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |\n\n# References\n\n- [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)\n- [OAuth 2.1 Authorization Framework draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)\n- [OAuth 2.0 Device Authorization Grant](https://www.rfc-editor.org/rfc/rfc8628)\n- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)\n- [Microsoft identity platform OAuth 2.0 and OpenID Connect protocols](https://learn.microsoft.com/entra/identity-platform/v2-protocols)\n"
+                    },
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "expected_hash": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                        "before": "The current Datatracker entry is draft 15, published in March 2026 and explicitly marked work in progress.",
+                        "after": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                        "reason": "Updates the stale draft revision and date to the current Datatracker state.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "OAuth 2.1 is still an Internet-Draft",
+                          "current revision is 17, October 2026"
+                        ],
+                        "sources": [
+                          {
+                            "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                            "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                            "version": "draft-ietf-oauth-v2-1-17"
+                          }
+                        ],
+                        "feedback_keys": [],
+                        "problem": "The note cites draft 15 from March 2026, which is outdated.",
+                        "reader_benefit": "The reader gets the correct current status of OAuth 2.1 and does not repeat an obsolete revision."
+                      }
+                    ],
+                    "retired_ids": [],
+                    "lineage": [],
+                    "fingerprints": [
+                      "e8f38867f3f3bdc2f9afbc9f29a9f1da59d24549c2cedafc52104688f8bf3699"
+                    ]
+                  },
+                  "review": {
+                    "verdict": "CLEAN",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "verdict": "CLEAN",
+                        "summary": "The whole note was audited. The only stale fact was the OAuth 2.1 draft revision and date. The edit corrects it to draft 17, October 2026, which matches the Datatracker page. The remaining technical content is accurate, clear and well ordered.",
+                        "page_type": "Concept: no Qard cards, so no course assignment or card checks apply. References are bare descriptive links. Code fences carry language identifiers.",
+                        "current_text_evidence": [
+                          {
+                            "quote": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                            "line_start": 70,
+                            "reason": "This corrects the stale revision and date. Datatracker shows draft-ietf-oauth-v2-1-17, last updated 2026-10-30 and dated 31 October 2026, as an Active Internet-Draft. It preserves the conclusion that production guidance should cite the published RFCs."
+                          },
+                          {
+                            "quote": "The distinction prevents a common failure: an API access token may be intended for another audience",
+                            "line_start": 15,
+                            "reason": "The opening separates the ID token (consumed by the client) from the access token (consumed by the API) before the detail sections. Later sections build on this and the order is sound."
+                          },
+                          {
+                            "quote": "PKCE stops an intercepted code from being redeemed without the `code_verifier`.",
+                            "line_start": 56,
+                            "reason": "The mechanism and its limits are stated correctly: PKCE does not replace state, redirect URI validation or client authentication. This agrees with the draft and RFC 9700."
+                          },
+                          {
+                            "quote": "The token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`.",
+                            "line_start": 83,
+                            "reason": "The note flags that the sketch abbreviates two of these errors and gives the exact wire values. This is precise and avoids misleading the reader."
+                          }
+                        ],
+                        "target_resolution": "RESOLVED",
+                        "split_suggestion": "No split: OAuth roles, the PKCE flow, the flow selector, device flow, failure modes and the SAML comparison form one coherent federation topic. The depth is moderate, so splitting would only fragment it.",
+                        "findings": [],
+                        "source_checks": [
+                          {
+                            "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                            "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                            "result": "SUPPORTED",
+                            "reason": "The fetched Datatracker page lists draft-ietf-oauth-v2-1-17, last updated 2026-10-30, and the draft header reads 31 October 2026. It shows 'Active Internet-Draft' and 17 as the last version listed."
+                          }
+                        ],
+                        "rejection_equivalence": [
+                          {
+                            "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                            "equivalent": false,
+                            "reason": "This is a different note, a C# variable rename in a graph algorithm. It has no overlap with the OAuth draft status edit."
+                          },
+                          {
+                            "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                            "equivalent": false,
+                            "reason": "Different note and different change (blank-line cleanup in a code block)."
+                          },
+                          {
+                            "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                            "equivalent": false,
+                            "reason": "Different note (monotonic stack and queue code comment). Unrelated to this edit."
+                          },
+                          {
+                            "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                            "equivalent": false,
+                            "reason": "Different note (prefix sum code block formatting)."
+                          },
+                          {
+                            "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                            "equivalent": false,
+                            "reason": "Different note (prefix sum prose). Unrelated to this edit."
+                          },
+                          {
+                            "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                            "equivalent": false,
+                            "reason": "Different note (NoSQL Qard answer rewrite)."
+                          },
+                          {
+                            "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                            "equivalent": false,
+                            "reason": "Different note (re-ranking paragraph join)."
+                          },
+                          {
+                            "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                            "equivalent": false,
+                            "reason": "Different note (re-ranking Recall@k prose). Unrelated to this edit."
+                          }
+                        ],
+                        "quality": {
+                          "accuracy": "PASS",
+                          "clarity": "PASS",
+                          "question_quality": "NOT APPLICABLE",
+                          "identity_safety": "NOT APPLICABLE",
+                          "rules_compliance": "PASS"
+                        }
+                      }
+                    ],
+                    "overall_reason": "The single edit corrects a verifiably stale OAuth 2.1 draft revision and date against the Datatracker primary source. The independent whole-note audit found no remaining factual, structural or prose defects. The note has no Qards or owner feedback, and none of the rejected proposals are equivalent to this edit.",
+                    "change_checks": [
+                      {
+                        "edit_index": 0,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The original said draft 15 from March 2026, but Datatracker shows draft 17 dated October 2026, so the stale fact was real. The edit fixes it, keeps the 'active Internet-Draft' meaning, and changes nothing else. Wording is concise and sourced."
+                      }
+                    ]
+                  },
+                  "decisions": [],
+                  "review_evidence": {
+                    "raw_review": {
+                      "verdict": "CLEAN",
+                      "notes": [
+                        {
+                          "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                          "verdict": "CLEAN",
+                          "summary": "The whole note was audited. The only stale fact was the OAuth 2.1 draft revision and date. The edit corrects it to draft 17, October 2026, which matches the Datatracker page. The remaining technical content is accurate, clear and well ordered.",
+                          "page_type": "Concept: no Qard cards, so no course assignment or card checks apply. References are bare descriptive links. Code fences carry language identifiers.",
+                          "current_text_evidence": [
+                            {
+                              "quote": "The current Datatracker entry is draft 17, dated October 2026, and remains an active Internet-Draft.",
+                              "line_start": 70,
+                              "reason": "This corrects the stale revision and date. Datatracker shows draft-ietf-oauth-v2-1-17, last updated 2026-10-30 and dated 31 October 2026, as an Active Internet-Draft. It preserves the conclusion that production guidance should cite the published RFCs."
+                            },
+                            {
+                              "quote": "The distinction prevents a common failure: an API access token may be intended for another audience",
+                              "line_start": 15,
+                              "reason": "The opening separates the ID token (consumed by the client) from the access token (consumed by the API) before the detail sections. Later sections build on this and the order is sound."
+                            },
+                            {
+                              "quote": "PKCE stops an intercepted code from being redeemed without the `code_verifier`.",
+                              "line_start": 56,
+                              "reason": "The mechanism and its limits are stated correctly: PKCE does not replace state, redirect URI validation or client authentication. This agrees with the draft and RFC 9700."
+                            },
+                            {
+                              "quote": "The token endpoint's exact RFC 8628 wire errors are `authorization_pending`, `slow_down`, `access_denied`, and `expired_token`.",
+                              "line_start": 84,
+                              "reason": "The note flags that the sketch abbreviates two of these errors and gives the exact wire values. This is precise and avoids misleading the reader."
+                            }
+                          ],
+                          "target_resolution": "RESOLVED",
+                          "split_suggestion": "No split: OAuth roles, the PKCE flow, the flow selector, device flow, failure modes and the SAML comparison form one coherent federation topic. The depth is moderate, so splitting would only fragment it.",
+                          "findings": [],
+                          "source_checks": [
+                            {
+                              "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/",
+                              "claim": "Latest revision is draft-ietf-oauth-v2-1-17, dated 31 October 2026, still an active Internet-Draft.",
+                              "result": "SUPPORTED",
+                              "reason": "The fetched Datatracker page lists draft-ietf-oauth-v2-1-17, last updated 2026-10-30, and the draft header reads 31 October 2026. It shows 'Active Internet-Draft' and 17 as the last version listed."
+                            }
+                          ],
+                          "rejection_equivalence": [
+                            {
+                              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                              "equivalent": false,
+                              "reason": "This is a different note, a C# variable rename in a graph algorithm. It has no overlap with the OAuth draft status edit."
+                            },
+                            {
+                              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                              "equivalent": false,
+                              "reason": "Different note and different change (blank-line cleanup in a code block)."
+                            },
+                            {
+                              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                              "equivalent": false,
+                              "reason": "Different note (monotonic stack and queue code comment). Unrelated to this edit."
+                            },
+                            {
+                              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                              "equivalent": false,
+                              "reason": "Different note (prefix sum code block formatting)."
+                            },
+                            {
+                              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                              "equivalent": false,
+                              "reason": "Different note (prefix sum prose). Unrelated to this edit."
+                            },
+                            {
+                              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                              "equivalent": false,
+                              "reason": "Different note (NoSQL Qard answer rewrite)."
+                            },
+                            {
+                              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                              "equivalent": false,
+                              "reason": "Different note (re-ranking paragraph join)."
+                            },
+                            {
+                              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                              "equivalent": false,
+                              "reason": "Different note (re-ranking Recall@k prose). Unrelated to this edit."
+                            }
+                          ],
+                          "quality": {
+                            "accuracy": "PASS",
+                            "clarity": "PASS",
+                            "question_quality": "NOT APPLICABLE",
+                            "identity_safety": "NOT APPLICABLE",
+                            "rules_compliance": "PASS"
+                          }
+                        }
+                      ],
+                      "overall_reason": "The single edit corrects a verifiably stale OAuth 2.1 draft revision and date against the Datatracker primary source. The independent whole-note audit found no remaining factual, structural or prose defects. The note has no Qards or owner feedback, and none of the rejected proposals are equivalent to this edit.",
+                      "change_checks": [
+                        {
+                          "edit_index": 0,
+                          "verdict": "WORTHWHILE",
+                          "reason": "The original said draft 15 from March 2026, but Datatracker shows draft 17 dated October 2026, so the stale fact was real. The edit fixes it, keeps the 'active Internet-Draft' meaning, and changes nothing else. Wording is concise and sourced."
+                        }
+                      ]
+                    },
+                    "bindings": [
+                      {
+                        "path": "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md",
+                        "citation_index": 3,
+                        "reported_line_start": 84,
+                        "resolved_line_start": 83
+                      }
+                    ],
+                    "source_hashes": {
+                      "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "5a3b8ad71809fb38df143cf2848f5e777fed16ed69729981f320378f3ee476ee"
+                    },
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+                  },
+                  "source_hashes": {
+                    "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621"
+                  },
+                  "prepared_source_version": 1,
+                  "prepared_at": "2026-12-04T08:13:46.942033Z",
+                  "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                  "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                  "calls_reserved": 8,
+                  "elapsed_seconds": 502.29545320000017,
+                  "accepted_at": "2026-12-04T08:15:12.319108Z",
+                  "phase": "accepted"
+                }
+              ],
+              "topic_id": "security-8f6fb4eb",
+              "generation": 1,
+              "base_note_hashes": {
+                "Vault/Home/Security/Authentication/Authentication.md": "d55865671f635f4d9ddb0055afead9d365f83935ea86ea2d8a0f9a824eb978c8",
+                "Vault/Home/Security/Authentication/Basic Auth.md": "d6085b36a919deb4ffb04ef10ca9007b0c6e529557e0a42385554fece14067f1",
+                "Vault/Home/Security/Authentication/Oauth OIDC (OpenId Connect).md": "1f55a2bf1482641bb9380a3aa66ca79b35104619fcfe276d461a97832ed0e621",
+                "Vault/Home/Security/Authentication/Resource-based Auth.md": "b49f8f637162e70c662420cc0a8dec019bd44fb116812f3cb6dd8e884a15ee72",
+                "Vault/Home/Security/Authentication/SSO (Single Sign-On).md": "0c4f233b602596747ac5d54100fb6a59872948548d54f04dba93b304a4f4f4be",
+                "Vault/Home/Security/Authentication/TOTP.md": "5167eb50cc3730fc6e3bb49f845da05de45bd9fe5275dc7db3bd8c3d564e70ce",
+                "Vault/Home/Security/Authentication/Two-Factor Auth.md": "f7a96918c039351487abfbda67bf0d3e9cc9f14cebfdb577d0bf06a089c3707e",
+                "Vault/Home/Security/Authorization Models.md": "c2188aef58f8dd06febb15963c80dab0cc210647dc583cbbefaf3d170781c54d",
+                "Vault/Home/Security/Block-chain.md": "09242b41743dbd64e0aa0a52cdaac67ee89d8e6671895fb64c86342bb94be093",
+                "Vault/Home/Security/Digital Signature.md": "5bb809ca9ec9950a7f3e50cd774cb9c2f1764c76a3957ea20228f1e64a552d29",
+                "Vault/Home/Security/Encryption.md": "899f5b2f8af8c47e6b1d03addc4a53ae04acbf8fdbb3dea16523e8cdd0d1713c",
+                "Vault/Home/Security/Firewall.md": "cc1f4527a61a90536af2aad6002f78cd309670ae418047e1e47585d7b4b9f509",
+                "Vault/Home/Security/Hashing.md": "42bee3bdae3b7f8cb28093e42c1ec986f585725f3e355a92d8093132cabe82fb",
+                "Vault/Home/Security/JWT Bearer.md": "3f028ee461882feb961b2042872e3501d4468f643ef7a82d8efdc2e36ba09fe4",
+                "Vault/Home/Security/OWASP.md": "10cd4e4cb340946f744a58b6b78243887c0582b1b4ab556be0df805f87e20dc1",
+                "Vault/Home/Security/Password Storage.md": "c83600a3a02f61046e28b54dbe02035c6b31610d8a0fb3f74e95290e3d157621",
+                "Vault/Home/Security/Secrets Management.md": "63ae73ba9cae9d552ad3e13d6b7fc07b0af7ac42eb71a00694ad177070f34222",
+                "Vault/Home/Security/Security.md": "77038916acd3c1f2c5751307757994a4b67aba7fdf1ce92ebc57763aee4bc241",
+                "Vault/Home/Security/Sensitive Data.md": "815a3c925fa7519b8ad6cc7e8c4001e5e5002f9302b2c647797aa73e7f806baa",
+                "Vault/Home/Security/Web Vulnerabilities.md": "179b86eefe49bb62e4ecb25f1dac5a1e4fb496e5821ffdb2f427edb7edd708ad"
+              }
+            },
+            "export_required": true,
+            "automatic_export": true,
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-04T08:13:46.942033Z"
+          }
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-04T08:15:12.320094Z",
+    "checkpoint_at": "2026-12-04T08:15:17.563345Z",
     "topic": "Security",
     "topic_id": "security-8f6fb4eb",
     "current_batch": {
