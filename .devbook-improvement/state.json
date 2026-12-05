@@ -60216,8 +60216,11 @@
     "automatic_export": true,
     "prepared_source_version": 1,
     "prepared_at": "2026-12-05T21:01:40.717964Z",
-    "phase": "prepared",
-    "updated_at": "2026-12-05T21:04:39Z"
+    "phase": "commit_created",
+    "updated_at": "2026-12-05T21:04:47Z",
+    "evidence": {
+      "commit_sha": "8d424c1380bfcc95f5b6bd3f911d38b00ee643e5"
+    }
   },
   "export_operations": {
     "8ee974ce274c4cbc": {
