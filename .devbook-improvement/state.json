@@ -27954,11 +27954,11 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 934.3051514,
+    "elapsed_seconds": 952.8158910999999,
     "calls_reserved": 16,
-    "responses_received": 15,
+    "responses_received": 16,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
@@ -34514,7 +34514,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:20:54.013617Z",
+    "checkpoint_at": "2026-12-05T08:21:12.524356Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -80222,12 +80222,31 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md",
+          "expected_hash": "c269099ff230a1ec3e8e8f5a4e210ffd572e1b04072710e2d1d33e4cd0871202",
+          "before": "<!-- qard-id: 0fe15750-bc1e-470f-bcae-0356e989b2da -->\n> [!qard]- What is the key difference between MVC and MVVM?\n> In MVC, a controller receives each user action, works with the model, and then selects a view and supplies the data it renders. In MVVM, the view binds to properties and commands exposed by a view-model. The view-model changes its own state and raises change notifications, and the bindings refresh the view. The view-model never references the view.\n>\n> | Aspect | MVC | MVVM |\n> |---|---|---|\n> | Handling input | The controller receives the request, calls application behavior and chooses the response. The path from input to output is explicit in the action code. | The view forwards user actions to view-model commands through bindings. The same view stays on screen and reflects the new state; navigation is handled separately. |\n> | Updating the view | The controller passes data to the selected view, which renders it for that response. | Bound controls refresh when the view-model raises a change notification, such as `PropertyChanged` from `INotifyPropertyChanged`. A missed notification leaves the screen showing stale data. |\n> | Testing | Controller logic can be unit-tested without rendering a view. | View-model state and commands can be unit-tested without creating any UI controls. |\n> | Typical fit | Server-rendered request/response interfaces where a controller selects the view for each response. | Long-lived client screens on platforms with data binding, such as .NET MAUI. |\n>\n> The cost of MVVM is its binding infrastructure: observable properties, commands and change notifications must be implemented and kept correct.\n>\n> [Microsoft: Overview of ASP.NET Core MVC](https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-10.0) · [Microsoft: Model-View-ViewModel (.NET MAUI)](https://learn.microsoft.com/en-us/dotnet/architecture/maui/mvvm)",
+          "after": "<!-- qard-id: 0fe15750-bc1e-470f-bcae-0356e989b2da -->\n> [!qard]- What is the key difference between MVC and MVVM?\n> In MVC, a controller receives each user action, works with the model, and then selects a view and supplies the data it renders. In MVVM, the view binds to properties and commands exposed by a view-model. The view-model changes its own state and raises change notifications, and the bindings refresh the view. The view-model never references the view.\n>\n> | Aspect | MVC | MVVM |\n> |---|---|---|\n> | Handling input | The controller receives the request, calls application behavior and chooses the response. The path from input to output is explicit in the action code. | The view forwards user actions to view-model commands through bindings. The same view stays on screen and reflects the new state, while navigation is handled separately. |\n> | Updating the view | The controller passes data to the selected view, which renders it for that response. | Bound controls refresh when the view-model raises a change notification, such as `PropertyChanged` from `INotifyPropertyChanged`. A missed notification leaves the screen showing stale data. |\n> | Testing | Controller logic can be unit-tested without rendering a view. | View-model state and commands can be unit-tested without creating any UI controls. |\n> | Typical fit | Server-rendered request/response interfaces where a controller selects the view for each response. | Long-lived client screens on platforms with data binding, such as .NET MAUI. |\n>\n> The cost of MVVM is its binding infrastructure: observable properties, commands and change notifications must be implemented and kept correct.\n>\n> [Microsoft: Overview of ASP.NET Core MVC](https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-10.0) · [Microsoft: Model-View-ViewModel (.NET MAUI)](https://learn.microsoft.com/en-us/dotnet/architecture/maui/mvvm)",
+          "reason": "Replace the semicolon joining two clauses in the MVVM input-handling cell with a conjunction, as the no-semicolons rule requires. The card ID, target and sources are unchanged.",
+          "kind": "rewrite",
+          "learning_target": "same",
+          "essential_meanings": [
+            "MVC controller receives input, calls application behavior and selects the view",
+            "MVVM view binds to view-model commands and state, with change notifications refreshing the view",
+            "MVVM navigation is handled separately from the view-model"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The Qard answer joins two clauses with a semicolon in the MVVM 'Handling input' cell, departing from the qard-polish no-semicolons rule.",
+          "reader_benefit": "The answer reads in the vault's required style with identical technical meaning."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md",
-          "outcome": "keep",
-          "reason": "Audited the whole note against current text. The ownership table (MVC, MVVM, MVP, MVU, MVVM-C, VIPER) matches the sections that follow. The MVC controller and MVVM view-model examples are consistent with their prose and with the Microsoft ASP.NET Core MVC and .NET MAUI MVVM documentation. The comparison table and the cost of two-way binding (stale UI on a missed notification) are accurate. The Blazor statement, that its native unit is a component rather than classic MVVM, is correct. The MVU transition table and the MVVM-C coordinator example teach the navigation difference concretely. Pitfalls sit under their patterns. The single Qard asks one focused comparison, has an answer-first opening, and has its metadata and sources intact. The note has no known violations and uses no semicolons or long dashes in prose. No factual or editorial defect justified an edit, and rewording would only churn."
+          "outcome": "changed",
+          "reason": "The whole-note audit found the ownership table, MVC and MVVM examples, comparison, MVU and coordinator material, Blazor statement and pitfalls accurate and coherent. The only defect was a semicolon in the Qard answer, which violated the no-semicolons rule. It is now a conjunction, and the card ID, metadata and sources are preserved."
         }
       ],
       "feedback": []
@@ -80242,8 +80261,10 @@
       "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T08:19:29.026373Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-05T08:21:12.524335Z",
+    "review_repair_key": "9bb2a511a174d5a4b8c1cbcc2c01ae86205374794df16367c0bdbea50427734f",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The note is technically sound and the keep is mostly justified. However, the Qard answer still contains a semicolon joining two clauses. That violates the stored qard-polish rule no-semicolons, and the keep disposition does not address it. It is a concrete native rule violation, so the target is unresolved.",
       "notes": [
@@ -80311,65 +80332,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The note is technically sound and the keep is mostly justified. However, the Qard answer still contains a semicolon joining two clauses. That violates the stored qard-polish rule no-semicolons, and the keep disposition does not address it. It is a concrete native rule violation, so the target is unresolved.",
-      "notes": [
-        {
-          "path": "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The prose, ownership table, examples, pitfalls and references are accurate and well ordered. The single Qard has a semicolon in the MVVM 'Handling input' cell, which breaks the no-semicolons rule. The keep claim that the Qard is clean is therefore incorrect.",
-          "page_type": "Concept note (Software Architecture / Application Architecture). Concept rules apply, with the optional Questions and References sections present. The Qard ID and metadata are protected.",
-          "current_text_evidence": [
-            {
-              "quote": "Their real differences are ownership: who receives input, where screen state lives, what causes a render, and who chooses the next screen.",
-              "line_start": 16,
-              "reason": "The opening states the operating idea, ownership, which the table and later sections develop consistently."
-            },
-            {
-              "quote": "Once a controller makes those decisions itself, HTTP has become the accidental business boundary.",
-              "line_start": 56,
-              "reason": "This states the MVC limit and the condition that changes the engineering decision."
-            },
-            {
-              "quote": "Blazor supports binding, but its native unit is a component with state, event callbacks, and a render cycle.",
-              "line_start": 143,
-              "reason": "This is an accurate boundary statement, and it is not forced into the MVVM model."
-            },
-            {
-              "quote": "The same view stays on screen and reflects the new state; navigation is handled separately.",
-              "line_start": 169,
-              "reason": "A semicolon joins two clauses in Qard answer text. This violates the qard-polish rule no-semicolons."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: MVC, MVVM and the variants are one comparison of presentation ownership, and the topic is coherent at this size.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (qard-polish no-semicolons)",
-              "location": "# Questions, Qard table, row 'Handling input', MVVM cell (line 169)",
-              "evidence": "\"The same view stays on screen and reflects the new state; navigation is handled separately.\"",
-              "effect": "The answer departs from the stored rule against semicolons joining clauses. The keep disposition missed this, and a native rule violation remains in an unchanged note.",
-              "fix": "Replace the semicolon with a period or a conjunction, for example '...reflects the new state, while navigation is handled separately.' Keep the Qard ID and the other metadata unchanged."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "PASS",
-            "identity_safety": "PASS",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "9bb2a511a174d5a4b8c1cbcc2c01ae86205374794df16367c0bdbea50427734f",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
