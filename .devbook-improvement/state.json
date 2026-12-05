@@ -27954,11 +27954,11 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 304.79056309999993,
+    "elapsed_seconds": 339.46414809999993,
     "calls_reserved": 6,
-    "responses_received": 5,
+    "responses_received": 6,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md"
     ],
@@ -30533,7 +30533,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:10:24.499037Z",
+    "checkpoint_at": "2026-12-05T08:10:59.172608Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -75287,6 +75287,227 @@
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T08:10:18.904985Z"
+    "prepared_at": "2026-12-05T08:10:18.904985Z",
+    "review_evidence": {
+      "raw_review": {
+        "verdict": "CLEAN",
+        "overall_reason": "The note is accurate and coherent. The single edit removes the only clause-joining semicolon and keeps the meaning, so the verdict is clean.",
+        "change_checks": [
+          {
+            "edit_index": 0,
+            "verdict": "WORTHWHILE",
+            "reason": "The semicolon in the WebAPI reference bullet violated the no-semicolons note rule. The conjunction 'but' keeps both facts: WebAPI references Application and Infrastructure, and only the composition root names concrete adapters. Nothing was added or lost, and no metadata changed."
+          }
+        ],
+        "notes": [
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
+            "verdict": "CLEAN",
+            "summary": "I read the whole note. The dependency rule, the source-dependency diagram, the project references, the C# example and the uniqueness-constraint caveat are all accurate and consistent. The one edit fixes the note's only clause-joining semicolon, which departed from the stored no-semicolons rule, and leaves the meaning unchanged.",
+            "page_type": "Concept note in Software Architecture. Applicable rules are the note-polish store, the one-task Qard rule and MD040.",
+            "current_text_evidence": [
+              {
+                "quote": "The arrows show source dependencies, not runtime call direction.",
+                "line_start": 39,
+                "reason": "This correctly separates source dependency from control flow, which is the point learners most often confuse."
+              },
+              {
+                "quote": "but only its composition root names concrete adapters while wiring them into DI.",
+                "line_start": 70,
+                "reason": "The semicolon is gone and the composition-root exception is still stated explicitly."
+              },
+              {
+                "quote": "The existence read is advisory fast feedback, not the uniqueness guarantee.",
+                "line_start": 215,
+                "reason": "This keeps the concurrency caveat that a database unique constraint must enforce uniqueness, so the example stays technically sound."
+              },
+              {
+                "quote": "> [!qard]- What is Clean Architecture?",
+                "line_start": 233,
+                "reason": "This is one named-concept card. The answer opens with the definition and then gives layers, the dependency rule and an example, so it is a single coherent recall task. The existing ID is preserved."
+              }
+            ],
+            "target_resolution": "RESOLVED",
+            "split_suggestion": "No split: the note is one coherent topic. The pitfalls, tradeoffs and example all serve the Dependency Rule.",
+            "findings": [],
+            "source_checks": [],
+            "rejection_equivalence": [
+              {
+                "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                "equivalent": false,
+                "reason": "This rejected proposal targets a different note (Tarjan's SCC) and different text."
+              },
+              {
+                "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                "equivalent": false,
+                "reason": "This rejected proposal targets a different note (Cyclic Sort)."
+              },
+              {
+                "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                "equivalent": false,
+                "reason": "This rejected proposal targets a different note (Monotonic Stack and Queue)."
+              },
+              {
+                "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                "equivalent": false,
+                "reason": "This rejected proposal targets a different note (Prefix Sum)."
+              },
+              {
+                "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                "equivalent": false,
+                "reason": "This rejected proposal targets a different note (Prefix Sum)."
+              },
+              {
+                "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                "equivalent": false,
+                "reason": "This rejected proposal targets a different note (NoSQL)."
+              },
+              {
+                "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                "equivalent": false,
+                "reason": "This rejected proposal targets a different note (Re-ranking)."
+              },
+              {
+                "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                "equivalent": false,
+                "reason": "This rejected proposal targets a different note (Re-ranking)."
+              }
+            ],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "PASS"
+            }
+          }
+        ]
+      },
+      "bindings": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
+          "citation_index": 0,
+          "reported_line_start": 39,
+          "resolved_line_start": 40
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
+          "citation_index": 1,
+          "reported_line_start": 70,
+          "resolved_line_start": 71
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
+          "citation_index": 2,
+          "reported_line_start": 215,
+          "resolved_line_start": 216
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
+          "citation_index": 3,
+          "reported_line_start": 233,
+          "resolved_line_start": 252
+        }
+      ],
+      "source_hashes": {
+        "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md": "6833bb895ad613dcea7cba9ed89ca1b0e5ea11ee81f43af6f76b527d97e90847"
+      },
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    },
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The note is accurate and coherent. The single edit removes the only clause-joining semicolon and keeps the meaning, so the verdict is clean.",
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The semicolon in the WebAPI reference bullet violated the no-semicolons note rule. The conjunction 'but' keeps both facts: WebAPI references Application and Infrastructure, and only the composition root names concrete adapters. Nothing was added or lost, and no metadata changed."
+        }
+      ],
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
+          "verdict": "CLEAN",
+          "summary": "I read the whole note. The dependency rule, the source-dependency diagram, the project references, the C# example and the uniqueness-constraint caveat are all accurate and consistent. The one edit fixes the note's only clause-joining semicolon, which departed from the stored no-semicolons rule, and leaves the meaning unchanged.",
+          "page_type": "Concept note in Software Architecture. Applicable rules are the note-polish store, the one-task Qard rule and MD040.",
+          "current_text_evidence": [
+            {
+              "quote": "The arrows show source dependencies, not runtime call direction.",
+              "line_start": 40,
+              "reason": "This correctly separates source dependency from control flow, which is the point learners most often confuse."
+            },
+            {
+              "quote": "but only its composition root names concrete adapters while wiring them into DI.",
+              "line_start": 71,
+              "reason": "The semicolon is gone and the composition-root exception is still stated explicitly."
+            },
+            {
+              "quote": "The existence read is advisory fast feedback, not the uniqueness guarantee.",
+              "line_start": 216,
+              "reason": "This keeps the concurrency caveat that a database unique constraint must enforce uniqueness, so the example stays technically sound."
+            },
+            {
+              "quote": "> [!qard]- What is Clean Architecture?",
+              "line_start": 252,
+              "reason": "This is one named-concept card. The answer opens with the definition and then gives layers, the dependency rule and an example, so it is a single coherent recall task. The existing ID is preserved."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: the note is one coherent topic. The pitfalls, tradeoffs and example all serve the Dependency Rule.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "This rejected proposal targets a different note (Tarjan's SCC) and different text."
+            },
+            {
+              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+              "equivalent": false,
+              "reason": "This rejected proposal targets a different note (Cyclic Sort)."
+            },
+            {
+              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+              "equivalent": false,
+              "reason": "This rejected proposal targets a different note (Monotonic Stack and Queue)."
+            },
+            {
+              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+              "equivalent": false,
+              "reason": "This rejected proposal targets a different note (Prefix Sum)."
+            },
+            {
+              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+              "equivalent": false,
+              "reason": "This rejected proposal targets a different note (Prefix Sum)."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "This rejected proposal targets a different note (NoSQL)."
+            },
+            {
+              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+              "equivalent": false,
+              "reason": "This rejected proposal targets a different note (Re-ranking)."
+            },
+            {
+              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+              "equivalent": false,
+              "reason": "This rejected proposal targets a different note (Re-ranking)."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "PASS"
+          }
+        }
+      ]
+    }
   }
 }
