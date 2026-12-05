@@ -29973,10 +29973,10 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "evaluating",
+    "phase": "author_reserved",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 503.3151788999998,
-    "calls_reserved": 8,
+    "elapsed_seconds": 507.6986428999998,
+    "calls_reserved": 9,
     "responses_received": 8,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md",
@@ -33552,7 +33552,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:54:57.325617Z",
+    "checkpoint_at": "2026-12-05T20:55:01.709081Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -33577,7 +33577,7 @@
       "pr": null
     },
     "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
-    "reservation_deadline": "2026-12-05T21:08:52.621475Z",
+    "reservation_deadline": "2026-12-05T21:10:01.448883Z",
     "last_request": {
       "topic": "software-design-adfe4a67",
       "generation": 1,
