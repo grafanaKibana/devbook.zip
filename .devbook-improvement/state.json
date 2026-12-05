@@ -30164,11 +30164,11 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 779.2034395000001,
+    "elapsed_seconds": 809.0850306,
     "calls_reserved": 16,
-    "responses_received": 15,
+    "responses_received": 16,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md",
       "Vault/Home/Software Design/Paradigms/Functional Programming.md",
@@ -33976,7 +33976,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:59:33.213880Z",
+    "checkpoint_at": "2026-12-05T21:00:03.095471Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -80045,6 +80045,70 @@
       "Vault/Home/Software Design/Principles/SOLID.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T20:59:28.395855Z"
+    "prepared_at": "2026-12-05T20:59:28.395855Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The technical content is accurate and well structured. The keep disposition is wrong, though, because the claim that the note has no em dashes or semicolons is false. The note still breaks the stored note-polish rules no-long-dashes and no-semicolons.",
+          "page_type": "Concept note (Software Design/Principles). Note-polish general rules apply. No Qard cards. References are present.",
+          "current_text_evidence": [
+            {
+              "quote": "# S — Single Responsibility Principle",
+              "line_start": 23,
+              "reason": "The heading uses an em dash, which the no-long-dashes rule forbids in authored text. The same pattern repeats in the O, L, I and D headings and in every bold 'Violation —' and 'Fix —' label."
+            },
+            {
+              "quote": "// Actor 1: warehouse — storage rules",
+              "line_start": 41,
+              "reason": "An em dash appears in a code comment. It also appears in other comments, such as the 'No call to base.SaveAsync — writes are silently lost' comment. The keep reason's claim that there are no em or en dashes is not accurate."
+            },
+            {
+              "quote": "a successful write invalidates them; mutable EF-tracked entities are never shared through the process cache",
+              "line_start": 255,
+              "reason": "This semicolon joins two independent clauses in prose. The no-semicolons rule forbids that."
+            },
+            {
+              "quote": "Each principle identifies a different failure mode:",
+              "line_start": 13,
+              "reason": "The audit confirmed the intro and the summary table are accurate and give a quick overview. This passage is worth preserving and does not need to change."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the five principles are one cohesive topic. Each section is self-contained, and the note's length is justified by its paired violation and fix examples.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (no-long-dashes)",
+              "location": "Headings of the S, O, L, I and D sections, the bold 'Violation —' and 'Fix —' labels, and code comments such as line 41",
+              "evidence": "The note uses em dashes in its headings, in the bold example labels and in code comments. An example is '# S — Single Responsibility Principle'.",
+              "effect": "The note departs from the applicable stored rule no-long-dashes. The keep reason wrongly says no such dashes exist.",
+              "fix": "Replace the em dashes with a colon, a hyphen or a rephrase, for example '# S: Single Responsibility Principle' and '**Violation: one class, three actors:**'. Do the same in the code comments."
+            },
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (no-semicolons)",
+              "location": "LSP section, paragraph after the decorator code (line 255)",
+              "evidence": "'a successful write invalidates them; mutable EF-tracked entities are never shared through the process cache'",
+              "effect": "A semicolon joins two clauses, which violates the stored no-semicolons rule.",
+              "fix": "Split it into two sentences, or join the clauses with 'so' or 'because'."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "overall_reason": "The note is technically sound, but it contains em dashes in headings, labels and comments, and a clause-joining semicolon in prose. Both break stored note-polish rules. The author's keep reason denied that these exist, so the audit target is UNRESOLVED.",
+      "change_checks": []
+    }
   }
 }
