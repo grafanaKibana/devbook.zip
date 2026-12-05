@@ -29918,11 +29918,11 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 289.2352859,
+    "elapsed_seconds": 307.17529749999994,
     "calls_reserved": 5,
-    "responses_received": 4,
+    "responses_received": 5,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md",
       "Vault/Home/Software Design/Paradigms/Functional Programming.md"
@@ -31879,7 +31879,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:51:23.245721Z",
+    "checkpoint_at": "2026-12-05T20:51:41.185732Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -77562,5 +77562,118 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "2500af39c31f42e49f9ae544329a4543",
+    "topic_id": "software-design-adfe4a67",
+    "batch": {
+      "topic": "Software Design",
+      "topic_id": "software-design-adfe4a67",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Paradigms/OOP.md",
+          "content": "---\ntopic: [Software Design]\nsubtopic: [Paradigms]\nlevel: [\"4\"]\npriority: Medium\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.464Z\"\n---\n\nObject-oriented programming places state beside the operations allowed to change it. The useful boundary is an object that owns an invariant, not a class that merely groups fields. Interfaces name capabilities, composition assembles behavior that can vary independently, and runtime dispatch lets a caller depend on a contract instead of a concrete implementation. Inheritance is optional. It earns its place only when a genuine subtype can preserve the base contract.\n\n# Abstraction and Invariants\n\nAn object should make invalid transitions difficult to express. A bank account exposes `Deposit` and `Withdraw` rather than a public balance setter that lets any caller bypass its rules.\n\n```csharp\npublic sealed class BankAccount\n{\n    public decimal Balance { get; private set; }\n\n    public void Deposit(decimal amount)\n    {\n        if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));\n        Balance += amount;\n    }\n\n    public void Withdraw(decimal amount)\n    {\n        if (amount <= 0 || amount > Balance)\n            throw new InvalidOperationException(\"The withdrawal is not valid.\");\n\n        Balance -= amount;\n    }\n}\n```\n\nThe private setter only limits access. The methods establish what counts as a legal transition. Encapsulation is control over those transitions, not the mechanical act of wrapping fields in a class.\n\nAbstraction exposes only the contract a caller needs:\n\n```csharp\npublic interface IPaymentGateway\n{\n    Task<PaymentResult> ChargeAsync(\n        Money amount,\n        CancellationToken cancellationToken);\n}\n\npublic sealed class CheckoutService(IPaymentGateway gateway)\n{\n    public Task<PaymentResult> CheckoutAsync(\n        Money total,\n        CancellationToken cancellationToken) =>\n        gateway.ChargeAsync(total, cancellationToken);\n}\n```\n\nThe caller depends on the ability to charge a payment. An implementation owns the remote protocol and credentials. C# interfaces can provide default members, but the default still needs semantics that make sense for every implementer. A fallback that exists only to avoid changing implementations usually means the interface contains more than one coherent capability.\n\n# Inheritance and Composition\n\nInheritance binds a derived type to both a base contract and part of its implementation. Composition binds an object to a collaborator's contract and delegates a capability. A real subtype shares stable expectations with its base. A composed behavior can vary on its own or at runtime. Borrowing code is not, by itself, a reason to publish a subtype relationship.\n\n```csharp\npublic interface IMovementStrategy\n{\n    Task MoveToAsync(string destination, CancellationToken cancellationToken);\n}\n\npublic abstract class Robot\n{\n    protected Robot(IMovementStrategy movement) => Movement = movement;\n\n    protected IMovementStrategy Movement { get; }\n    public abstract Task PerformTaskAsync(CancellationToken cancellationToken);\n}\n\npublic sealed class WaiterRobot(IMovementStrategy movement) : Robot(movement)\n{\n    public override Task PerformTaskAsync(CancellationToken cancellationToken) =>\n        Movement.MoveToAsync(\"serving-counter\", cancellationToken);\n}\n```\n\n`WaiterRobot` is a `Robot` only if callers can rely on the same robot lifecycle and invariants for every subtype. Movement is composed because A*, waypoints, and direct movement vary independently. Encoding both dimensions in inheritance would create a class for every combination.\n\n| Signal | Prefer inheritance | Prefer composition |\n| --- | --- | --- |\n| Relationship | A durable “is-a” subtype | A “has-a” collaborator |\n| Shared state | Base class protects a real invariant | State belongs to the delegated capability |\n| Variation | Fixed by the concrete type | Swappable by configuration or request |\n| Change cost | Base changes are safe for every subtype | Implementations should evolve independently |\n| Reuse | Consequence of the hierarchy | Explicit delegation is the intended reuse |\n\nA derived class can quietly depend on call order, protected state, or a virtual method invoked during construction. A later base-class change may compile cleanly and still break that dependency. Keep extension points small, document their preconditions and postconditions, and seal classes that were not designed and tested for derivation.\n\nDeep hierarchies multiply the risk. An override that suppresses required base behavior, rejects a supported operation, or needs knowledge of base internals is evidence of a false subtype. Capability interfaces and composed policies usually expose the real variation more directly.\n\n# Subtyping and Polymorphism\n\nInheritance and interface implementation create assignability relationships in C#. Sound design also requires behavioral substitutability: a value used through the base contract must preserve the expectations available to callers that know only that contract.\n\n```csharp\npublic abstract class Account\n{\n    public abstract void Withdraw(decimal amount);\n}\n\npublic sealed class FixedTermAccount : Account\n{\n    public override void Withdraw(decimal amount) =>\n        throw new InvalidOperationException(\"Funds are locked.\");\n}\n```\n\nThe code is assignable, but `FixedTermAccount` makes `Withdraw` unavailable for an otherwise valid account. That is a stronger precondition than the base contract advertises. The model should expose the real capabilities instead.\n\n```csharp\npublic interface IAccount\n{\n    decimal Balance { get; }\n}\n\npublic interface IWithdrawableAccount : IAccount\n{\n    void Withdraw(decimal amount);\n}\n```\n\nA reporting service accepts `IAccount`. A transfer service requires `IWithdrawableAccount`. Neither must discover capability failure at runtime.\n\nThe substitution rule can be read operationally:\n\n- Do not require more than the base contract requires.\n- Do not promise less than the base contract promises.\n- Preserve invariants visible to callers.\n- Keep failures within the contract’s documented semantics.\n\nSubtype polymorphism dispatches an operation through a base type or interface to the concrete implementation:\n\n```csharp\npublic interface IDiscountPolicy\n{\n    decimal Calculate(Order order);\n}\n\ndecimal discount = policy.Calculate(order);\n```\n\nAt runtime, an interface call is resolved against the concrete type's implementation, while virtual class methods dispatch through the type's virtual method table. The JIT can devirtualize calls when it proves the target. Contract clarity is therefore a better design criterion than assumed dispatch overhead. Performance-sensitive paths still need measurement.\n\nOverloading is different. The compiler selects an overload from the static argument types, so it does not provide runtime substitution behind one contract.\n\nPolymorphism pays off when each implementation owns coherent behavior and implementations evolve independently. A closed `switch` can be clearer when the cases form one finite workflow. Spreading a small, closed decision across several types can hide the state machine without creating useful extensibility.\n\n# Pitfalls\n\n**Anemic domain model** — a type with public setters while every rule lives in services is procedural code wearing class syntax. A public `Order.Status` setter lets any caller skip payment checks. An `Order.Ship()` method can reject an illegal transition where the state changes.\n\n**Interfaces for every class** — a one-to-one `IThing`/`Thing` pair adds navigation and mocking ceremony without defining a useful boundary. An interface is justified when it names a capability across an architectural boundary, supports meaningful alternatives, or isolates an external dependency that tests must replace.\n\n**Inheritance for reuse alone** — deriving `EmailNotifier` from `SmtpClient` exposes the wrong public contract and couples notification behavior to transport internals. Inject an SMTP collaborator instead.\n\n**Assignable but not substitutable** — a subtype that throws for a base operation or strengthens its preconditions satisfies the method shape while breaking the behavioral contract.\n\n# Tradeoffs\n\n| Choice | Cost | Use it when |\n| --- | --- | --- |\n| Rich object with guarded methods | More types and transition methods | Identity and legal state transitions dominate the domain |\n| Immutable data plus pure functions | State changes become explicit copies | The work is a deterministic transformation or pipeline |\n| Interface boundary | Indirection and contract-evolution work | Multiple implementations or an architectural boundary are real |\n| Concrete dependency | Tighter coupling | One stable implementation is local and replacement has no value |\n| Inheritance | Base-class coupling and fragile extension points | A genuine subtype shares a stable lifecycle and invariant |\n| Composition | Constructor wiring and delegation | Capabilities vary independently or at runtime |\n\nMost production C# systems mix styles. Objects protect identity and legal state transitions. Records, LINQ, and pure functions express transformations. The right boundary is the smallest one that makes state ownership, substitution, and failure behavior obvious.\n\n# References\n\n- [C# object-oriented programming](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/tutorials/oop)\n- [A Behavioral Notion of Subtyping](https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf)\n",
+          "hash": "b2a0496842c8a2acdb59f67d1c3567600242eece5f7831146b64ae1f0c6a6602",
+          "topic": "Software Design",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [
+        {
+          "path": "Vault/Home/Software Design/Paradigms/OOP.md",
+          "expected_hash": "b2a0496842c8a2acdb59f67d1c3567600242eece5f7831146b64ae1f0c6a6602",
+          "before": "**Anemic domain model** — a type with public setters",
+          "after": "**Anemic domain model.** A type with public setters",
+          "reason": "Remove em dash used as a separator in the pitfall label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Anemic domain model: public setters with rules in services is procedural code"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The Pitfalls section uses em dash characters, which the note style rules forbid.",
+          "reader_benefit": "Consistent punctuation with the vault style, with no change in meaning."
+        },
+        {
+          "path": "Vault/Home/Software Design/Paradigms/OOP.md",
+          "expected_hash": "b2a0496842c8a2acdb59f67d1c3567600242eece5f7831146b64ae1f0c6a6602",
+          "before": "**Interfaces for every class** — a one-to-one",
+          "after": "**Interfaces for every class.** A one-to-one",
+          "reason": "Remove em dash.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "One-to-one interface/class pairs add ceremony without a useful boundary"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash in the Pitfalls label violates the style rule.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Paradigms/OOP.md",
+          "expected_hash": "b2a0496842c8a2acdb59f67d1c3567600242eece5f7831146b64ae1f0c6a6602",
+          "before": "**Inheritance for reuse alone** — deriving",
+          "after": "**Inheritance for reuse alone.** Deriving",
+          "reason": "Remove em dash.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Inheriting only for reuse exposes the wrong contract; inject a collaborator"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash in the Pitfalls label violates the style rule.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Paradigms/OOP.md",
+          "expected_hash": "b2a0496842c8a2acdb59f67d1c3567600242eece5f7831146b64ae1f0c6a6602",
+          "before": "**Assignable but not substitutable** — a subtype",
+          "after": "**Assignable but not substitutable.** A subtype",
+          "reason": "Remove em dash.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Assignability does not guarantee behavioral substitutability"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dash in the Pitfalls label violates the style rule.",
+          "reader_benefit": "Consistent punctuation."
+        }
+      ],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Design/Paradigms/OOP.md",
+          "outcome": "changed",
+          "reason": "Technical content (invariants, composition vs inheritance, LSP, dispatch, JIT devirtualization, default interface members) checked and accurate. Only the four em dashes in the Pitfalls section violated the no-long-dashes rule, so they were replaced with sentence breaks."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Software Design/Paradigms/OOP.md": "b2a0496842c8a2acdb59f67d1c3567600242eece5f7831146b64ae1f0c6a6602"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Software Design/Paradigms/OOP.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-05T20:51:41.185722Z"
+  }
 }
