@@ -27954,11 +27954,11 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 283.57752229999994,
+    "elapsed_seconds": 299.19654019999996,
     "calls_reserved": 5,
-    "responses_received": 4,
+    "responses_received": 5,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md"
     ],
@@ -30533,7 +30533,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:10:03.285984Z",
+    "checkpoint_at": "2026-12-05T08:10:18.905002Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -75222,5 +75222,71 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "cbfea7eea16a462b81b5ad62c1854b85",
+    "topic_id": "software-architecture-97b503dd",
+    "batch": {
+      "topic": "Software Architecture",
+      "topic_id": "software-architecture-97b503dd",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
+          "content": "---\ntopic: [Software Architecture]\nsubtopic: [Application Architecture]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\nqard-deck: \"Software Architecture\"\nqard-topic: \"Application Architecture/Clean Architecture\"\nflashcard_uid: \"1f408830\"\ncreated: \"2026-03-06T22:43:56.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.365Z\"\n---\n\nClean Architecture, popularized by Robert C. Martin, keeps business policy independent of delivery technology. Its Dependency Rule is strict: source dependencies point inward, so inner policy code cannot name a web framework, database adapter, or UI type. That separation keeps domain behavior testable while outer details change. It earns its cost in systems with substantial business rules and a longer life than the current infrastructure stack.\n\n# How Dependencies Point Inward\n\n## The Dependency Rule in Practice\n\nCode at the center defines policy. Code farther out supplies details. A use case may depend on an `IOrderRepository` contract, while the EF Core repository depends on and implements that contract. The application owns the boundary. Storage, HTTP, and messaging remain replaceable adapters.\n\nWhen the rule holds, an MVC endpoint can become a Minimal API or gRPC adapter without rewriting domain rules. EF Core can give way to Dapper or Cosmos DB without changing use-case code. Entity and use-case tests also run without booting ASP.NET Core.\n\n## Four Concentric Layers\n\n- **Entities**: Enterprise-wide business rules and domain objects that hold the most stable invariants.\n- **Use Cases / Application**: Application-specific rules that orchestrate entities and define input and output boundaries.\n- **Interface Adapters**: Controllers, presenters, and gateways that translate between external contracts and use-case models.\n- **Frameworks and Drivers**: ASP.NET Core, EF Core, queues, and third-party services at the outer edge.\n\n```mermaid\ngraph LR\n    F[Frameworks and Drivers] --> I[Interface Adapters]\n    I --> U[Use Cases Application]\n    U --> E[Entities]\n```\n\nThe arrows show source dependencies, not runtime call direction. Control may enter through a controller and leave through a repository, but every type-level dependency still points toward policy. Inner projects therefore compile without outer packages.\n\n# Clean Architecture Vs Simple Layered Architecture\n\nA traditional layered system often points dependencies from UI to business logic to data access. That arrangement can pull repository contracts and ORM behavior into the business layer. Clean Architecture keeps many of the same responsibilities but moves ownership of boundary contracts inward: domain or use-case code defines what it needs, and infrastructure implements it. Layering separates responsibilities. Clean Architecture also constrains source dependencies. [[Home/Software Architecture/Application Architecture/Layered Architecture]] covers the broader model and the relationship among its traditional and inward-facing variants.\n\n# .NET Project Structure\n\n```text\nsrc\n  Ordering Domain\n    Entities\n    ValueObjects\n    Exceptions\n  Ordering Application\n    Abstractions\n    UseCases\n    DTOs\n  Ordering Infrastructure\n    Persistence\n    ExternalServices\n  Ordering WebAPI\n    Controllers\n    Contracts\n    CompositionRoot\n```\n\nProject references carry the rule into the build:\n- `Ordering Domain` references nothing from other projects.\n- `Ordering Application` references only `Ordering Domain`.\n- `Ordering Infrastructure` references `Ordering Application` and `Ordering Domain`.\n- `Ordering WebAPI` references `Ordering Application` and `Ordering Infrastructure`; only its composition root names concrete adapters while wiring them into DI.\n\n## C# Use Case Example\n\n```csharp\nnamespace Ordering.Application.Abstractions;\n\npublic interface IOrderRepository\n{\n    Task AddAsync(Order order, CancellationToken cancellationToken);\n    Task<bool> ExistsByExternalIdAsync(string externalId, CancellationToken cancellationToken);\n    Task SaveChangesAsync(CancellationToken cancellationToken);\n}\n```\n\n```csharp\nnamespace Ordering.Domain.Entities;\n\npublic sealed class Order\n{\n    private readonly List<OrderLine> _lines = new();\n\n    public Guid Id { get; }\n    public string ExternalId { get; }\n    public string CustomerId { get; }\n    public decimal TotalAmount => _lines.Sum(x => x.UnitPrice * x.Quantity);\n    public IReadOnlyCollection<OrderLine> Lines => _lines;\n\n    private Order(Guid id, string externalId, string customerId)\n    {\n        Id = id;\n        ExternalId = externalId;\n        CustomerId = customerId;\n    }\n\n    public static Order Create(Guid id, string externalId, string customerId, IEnumerable<OrderLineInput> lines)\n    {\n        ArgumentNullException.ThrowIfNull(lines);\n        var materialized = lines.ToList();\n        if (string.IsNullOrWhiteSpace(externalId))\n            throw new DomainException(\"External id is required\");\n        if (string.IsNullOrWhiteSpace(customerId))\n            throw new DomainException(\"Customer id is required\");\n        if (materialized.Count == 0)\n            throw new DomainException(\"Order must contain at least one line\");\n\n        var order = new Order(id, externalId, customerId);\n        foreach (var line in materialized)\n        {\n            if (line is null)\n                throw new DomainException(\"Order lines cannot contain null values\");\n            if (string.IsNullOrWhiteSpace(line.Sku))\n                throw new DomainException(\"Line SKU is required\");\n            if (line.Quantity <= 0)\n                throw new DomainException($\"Invalid quantity for sku {line.Sku}\");\n            if (line.UnitPrice < 0)\n                throw new DomainException($\"Invalid unit price for sku {line.Sku}\");\n\n            order._lines.Add(new OrderLine(line.Sku, line.Quantity, line.UnitPrice));\n        }\n\n        return order;\n    }\n}\n\npublic sealed record OrderLineInput(string Sku, int Quantity, decimal UnitPrice);\npublic sealed record OrderLine(string Sku, int Quantity, decimal UnitPrice);\n\npublic sealed class DomainException : Exception\n{\n    public DomainException(string message) : base(message) { }\n}\n```\n\n```csharp\nusing Ordering.Application.Abstractions;\nusing Ordering.Domain.Entities;\n\nnamespace Ordering.Application.UseCases;\n\npublic sealed record PlaceOrderCommand(\n    string ExternalId,\n    string CustomerId,\n    IReadOnlyList<OrderLineInput> Lines);\n\npublic sealed class PlaceOrderUseCase\n{\n    private readonly IOrderRepository _orderRepository;\n\n    public PlaceOrderUseCase(IOrderRepository orderRepository)\n    {\n        _orderRepository = orderRepository;\n    }\n\n    public async Task<Guid> ExecuteAsync(PlaceOrderCommand command, CancellationToken cancellationToken)\n    {\n        if (await _orderRepository.ExistsByExternalIdAsync(command.ExternalId, cancellationToken))\n            throw new InvalidOperationException($\"Order {command.ExternalId} already exists\");\n\n        var order = Order.Create(\n            Guid.NewGuid(),\n            command.ExternalId,\n            command.CustomerId,\n            command.Lines);\n\n        if (order.TotalAmount > 100000m)\n            throw new InvalidOperationException(\"Manual approval required for high value orders\");\n\n        await _orderRepository.AddAsync(order, cancellationToken);\n        await _orderRepository.SaveChangesAsync(cancellationToken);\n\n        return order.Id;\n    }\n}\n```\n\n```csharp\nusing Microsoft.EntityFrameworkCore;\nusing Ordering.Application.Abstractions;\nusing Ordering.Domain.Entities;\n\nnamespace Ordering.Infrastructure.Persistence;\n\npublic sealed class EfOrderRepository : IOrderRepository\n{\n    private readonly OrderingDbContext _dbContext;\n\n    public EfOrderRepository(OrderingDbContext dbContext)\n    {\n        _dbContext = dbContext;\n    }\n\n    public Task AddAsync(Order order, CancellationToken cancellationToken)\n        => _dbContext.Orders.AddAsync(order, cancellationToken).AsTask();\n\n    public Task<bool> ExistsByExternalIdAsync(string externalId, CancellationToken cancellationToken)\n        => _dbContext.Orders.AnyAsync(x => x.ExternalId == externalId, cancellationToken);\n\n    public Task SaveChangesAsync(CancellationToken cancellationToken)\n        => _dbContext.SaveChangesAsync(cancellationToken);\n}\n```\n\nThe important edge is visible in the types. `PlaceOrderUseCase` depends on `IOrderRepository`. `EfOrderRepository` points back to the Application and Domain contracts it implements and persists.\n\nThe existence read is advisory fast feedback, not the uniqueness guarantee. Infrastructure must enforce a unique database constraint on `ExternalId` and translate a duplicate-key failure into the same application conflict, because two requests can pass the pre-check concurrently.\n\n# Pitfalls\n\n## Over Engineering Simple CRUD\n\nA thin endpoint that copies fields into one table does not become safer because it gained a command, use case, and pair of ports. Those boundaries charge maintenance cost before there is policy to protect. A thinner design fits until behavior or invariants give a use-case boundary a real job.\n\n## Framework Leakage into Domain and Use Cases\n\nEF mapping attributes on entities and ASP.NET request models passed into use cases make outer technology part of the inner API. The shortcut is cheap once and expensive on every later change. Mapping belongs in Interface Adapters or Infrastructure, while project-reference rules keep Domain and Application free of web and ORM assemblies.\n\n## Treating Clean Architecture as Folder Naming\n\nNames such as Domain, Application, and Infrastructure prove nothing when use cases still depend on EF Core or concrete HTTP clients. CI can validate project references. Architecture tests with **NetArchTest** or **ArchUnitNET** can fail the build when inner layers reference outer packages, turning the Dependency Rule into an executable constraint.\n\n## Premature Abstraction Everywhere\n\nDependency inversion does not require an interface for every class. Interfaces belong at boundaries where an inner policy must describe an outer capability, or where multiple behaviors genuinely exist. Concrete implementation details inside one boundary can stay concrete.\n\n# Tradeoffs\n\n| Criterion | Clean Architecture | Layered | Vertical Slice |\n|---|---|---|---|\n| Dependency direction | Strict inward rule with policy at center | Usually top-down layering | Feature-scoped dependency chains per slice |\n| Domain protection | Strong for rich business rules and invariants | Moderate and often erodes over time | Strong per feature if slices keep domain boundaries |\n| Delivery speed for simple CRUD | Slower due to more boundaries and wiring | Fastest to start | Fast for incremental feature delivery |\n| Change isolation | High for framework or database swaps | Medium because data concerns often leak upward | High for localized feature changes |\n| Cognitive load | Higher at first due to ports adapters and composition root | Lower initial mental model | Medium with many slices and duplicated patterns |\n| Best fit | Long-lived systems with complex policy | Small-to-medium apps with simple behavior | Product teams optimizing for independent feature flow |\n\nA simpler layered or vertical-slice structure fits a shallow domain. Tighter dependency boundaries become worthwhile when stable policy, expected infrastructure churn, or fast isolated tests make the added indirection cheaper than continued coupling.\n\n# Questions\n\n<!-- qard-id: 81caa6e2-7b0d-463a-af9a-b48b849ac077 -->\n> [!qard]- What is Clean Architecture?\n> Clean Architecture structures an application so its business rules sit at the center, independent of frameworks, UI and databases. Its purpose is core logic that can be understood, tested and changed independently of those details.\n>\n> - **Entities:** general business rules, such as an `Order` that rejects zero quantities.\n> - **Use cases:** application-specific rules that coordinate entities, such as `PlaceOrder`.\n> - **Adapters:** translate between use cases and the outside world. Examples are controllers, presenters and repository implementations.\n> - **Frameworks and drivers (infrastructure):** outer details such as ASP.NET Core, EF Core and the database.\n>\n> **Dependency rule:** *inward* means toward the business rules. Any source-code dependency that crosses one of these boundaries must point inward, so inner code never names an outer detail. Code at the same level may still refer to its peers.\n>\n> **Example:** `PlaceOrder` declares and calls `IOrderRepository`. `SqlOrderRepository`, a database adapter, implements that interface, and dependency injection supplies it at runtime. Control flows outward to the database, but the source dependency points inward. A fake repository therefore allows `PlaceOrder` to be tested without a database.\n>\n> The circles describe dependency direction. They do not require a particular number of projects or folders.\n>\n> [Robert C. Martin: The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) · [Microsoft: Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures)\n\n# References\n\n- [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)\n- [Jason Taylor Clean Architecture template](https://github.com/jasontaylordev/CleanArchitecture)\n",
+          "hash": "c77cb49e51f825fbe30e3ff95447bb1e190f718471254c1a7302ebcdc57829fc",
+          "topic": "Software Architecture",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
+          "expected_hash": "c77cb49e51f825fbe30e3ff95447bb1e190f718471254c1a7302ebcdc57829fc",
+          "before": "- `Ordering WebAPI` references `Ordering Application` and `Ordering Infrastructure`; only its composition root names concrete adapters while wiring them into DI.",
+          "after": "- `Ordering WebAPI` references `Ordering Application` and `Ordering Infrastructure`, but only its composition root names concrete adapters while wiring them into DI.",
+          "reason": "Replaces the clause-joining semicolon with a conjunction, as the note-prose rule requires, and makes the contrast between the project reference and the restricted use explicit.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "WebAPI references Application and Infrastructure",
+            "Only the composition root names concrete adapters when wiring DI"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The project-reference list uses a semicolon to join two clauses, which departs from the stored no-semicolons note rule.",
+          "reader_benefit": "The sentence reads smoothly and the exception for the composition root is stated as an explicit contrast."
+        }
+      ],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
+          "outcome": "changed",
+          "reason": "The whole note was checked: the dependency-rule explanation, the diagram (arrows as source dependencies), the project reference list, the C# example and the uniqueness-constraint caveat are consistent and accurate. The tradeoff table and the single Qard are also sound. The only defect found was a clause-joining semicolon in the WebAPI reference bullet, now replaced with a conjunction."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md": "c77cb49e51f825fbe30e3ff95447bb1e190f718471254c1a7302ebcdc57829fc"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-05T08:10:18.904985Z"
+  }
 }
