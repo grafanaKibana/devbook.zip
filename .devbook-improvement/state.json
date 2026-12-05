@@ -29918,16 +29918,16 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 66.7952503,
+    "elapsed_seconds": 93.67884040000001,
     "calls_reserved": 2,
-    "responses_received": 1,
+    "responses_received": 2,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:47:40.805687Z",
+    "checkpoint_at": "2026-12-05T20:48:07.689277Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -75212,6 +75212,95 @@
       "Vault/Home/Software Design/Paradigms/Event-driven.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T20:47:35.808024Z"
+    "prepared_at": "2026-12-05T20:47:35.808024Z",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The single edit fixes a real contradiction between a code comment and the surrounding prose. The rest of the note was audited and is accurate and coherent.",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Paradigms/Event-driven.md",
+          "verdict": "CLEAN",
+          "summary": "The note is accurate and well ordered. The one edit removes a code comment that claimed the event reflects committed state, which contradicted the prose saying save and publish are not atomic. The comment also had a long dash. Together these corrections make the example consistent with the Outbox and Pitfalls sections.",
+          "page_type": "Concept note with no Qards. It has optional References, a language identifier on every fence, and no generated navigation.",
+          "current_text_evidence": [
+            {
+              "quote": "// Publish after the save call returns, but not atomically with it",
+              "line_start": 51,
+              "reason": "The comment now matches the caveat paragraph and no longer implies a committed-state guarantee. It also has no long dash."
+            },
+            {
+              "quote": "It demonstrates dispatch shape, not reliable integration delivery.",
+              "line_start": 39,
+              "reason": "The prose sets the correct expectation for the example, and the corrected comment agrees with it."
+            },
+            {
+              "quote": "This closes the lost-message gap, though the relay can publish more than once",
+              "line_start": 71,
+              "reason": "The Outbox section states its limits accurately (at-least-once publishing), so the explanation is complete and consistent."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: events versus commands, the styles, in-process dispatch and the outbox form one coherent topic, and none would be independently useful as a separate note.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "That rejected proposal targets a different note (Tarjan's SCC) and a variable rename."
+            },
+            {
+              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+              "equivalent": false,
+              "reason": "That proposal concerns Cyclic Sort callout whitespace, not this note."
+            },
+            {
+              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+              "equivalent": false,
+              "reason": "That proposal concerns Monotonic Stack and Queue, not this note."
+            },
+            {
+              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+              "equivalent": false,
+              "reason": "That proposal concerns Prefix Sum, not this note."
+            },
+            {
+              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+              "equivalent": false,
+              "reason": "That proposal concerns Prefix Sum prose, not this note."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "That proposal concerns a NoSQL Qard, not this note."
+            },
+            {
+              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+              "equivalent": false,
+              "reason": "That proposal concerns Re-ranking, not this note."
+            },
+            {
+              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+              "equivalent": false,
+              "reason": "That proposal concerns Re-ranking, not this note."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The original comment 'event reflects committed state' contradicted the paragraph above it, which says the save and publish are not atomic. The new comment states the real ordering and the lack of atomicity. It also removes a long dash and keeps the essential meanings."
+        }
+      ]
+    }
   }
 }
