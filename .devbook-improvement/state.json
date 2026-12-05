@@ -60216,11 +60216,13 @@
     "automatic_export": true,
     "prepared_source_version": 1,
     "prepared_at": "2026-12-05T21:01:40.717964Z",
-    "phase": "branch_updated",
-    "updated_at": "2026-12-05T21:04:53Z",
+    "phase": "pr_updated",
+    "updated_at": "2026-12-05T21:05:02Z",
     "evidence": {
       "commit_sha": "8d424c1380bfcc95f5b6bd3f911d38b00ee643e5",
-      "branch_sha": "8d424c1380bfcc95f5b6bd3f911d38b00ee643e5"
+      "branch_sha": "8d424c1380bfcc95f5b6bd3f911d38b00ee643e5",
+      "pr_number": 281,
+      "created": true
     }
   },
   "export_operations": {
