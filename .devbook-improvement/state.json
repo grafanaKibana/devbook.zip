@@ -27954,16 +27954,16 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "evaluating",
+    "phase": "author_reserved",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 39.3454566,
-    "calls_reserved": 0,
+    "elapsed_seconds": 48.3084729,
+    "calls_reserved": 1,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:05:59.053919Z",
+    "checkpoint_at": "2026-12-05T08:06:08.016937Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -27987,7 +27987,8 @@
       "review_process": "focused-whole-note-v1",
       "pr": null
     },
-    "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316"
+    "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
+    "reservation_deadline": "2026-12-05T08:21:07.713779Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
