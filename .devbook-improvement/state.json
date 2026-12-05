@@ -30164,9 +30164,9 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "validation_reserved",
+    "phase": "validation_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 939.7245264,
+    "elapsed_seconds": 973.3340484,
     "calls_reserved": 18,
     "responses_received": 18,
     "attempted_paths": [
@@ -33976,7 +33976,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T21:02:13.734966Z",
+    "checkpoint_at": "2026-12-05T21:02:47.344490Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
