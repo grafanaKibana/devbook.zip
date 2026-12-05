@@ -27954,11 +27954,11 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 837.9965449000001,
+    "elapsed_seconds": 849.3179213000001,
     "calls_reserved": 14,
-    "responses_received": 13,
+    "responses_received": 14,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
@@ -34514,7 +34514,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:19:17.705010Z",
+    "checkpoint_at": "2026-12-05T08:19:29.026386Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -80033,5 +80033,53 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "cbfea7eea16a462b81b5ad62c1854b85",
+    "topic_id": "software-architecture-97b503dd",
+    "batch": {
+      "topic": "Software Architecture",
+      "topic_id": "software-architecture-97b503dd",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md",
+          "content": "---\ntopic: [Software Architecture]\nsubtopic: [Application Architecture]\nlevel: [\"3\"]\npriority: Medium\nstatus: In Progress\npublish: true\nqard-deck: \"Software Architecture\"\nqard-topic: \"Application Architecture/Presentation Architecture Variants\"\nflashcard_uid: \"864352fa\"\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T16:55:26.602Z\"\n---\n\nPresentation patterns separate a UI from the state and decisions behind it. Their real differences are ownership: who receives input, where screen state lives, what causes a render, and who chooses the next screen. The patterns fit different interaction models. They are not a maturity ladder, and the smallest boundary that keeps domain behavior out of the UI framework is usually enough.\n\n![[Software Architecture/Software Architecture-Presentation Architecture Variants-18120000.png|theme-aware]]\n\n# Who Owns State, Rendering, and Navigation\n\n| Pattern | State and decisions | View update | Navigation | Good fit |\n| --- | --- | --- | --- | --- |\n| MVC | Controller handles a request and selects a response view. Domain state stays in the model | Controller passes data to the view | Routing and controller result | Server-rendered request/response applications |\n| MVVM | View-model exposes observable presentation state and commands | Binding updates the view | View, service, or coordinator | Stateful desktop/mobile UI with strong binding infrastructure |\n| MVP | Presenter coordinates a passive view interface | Presenter calls the view | Presenter or injected navigator | UI toolkits without strong binding |\n| MVU | Immutable model plus `update(message, model)` | Render function derives the view | Message interpreted by update/runtime | Unidirectional component UIs and deterministic state transitions |\n| MVVM-C | View-model owns screen state. Coordinator owns flow | Binding | Coordinator | Stateful clients with non-trivial navigation graphs |\n| VIPER | Interactor owns use cases. Presenter maps display state | Presenter calls a view interface | Router | Large client modules where independent seams repay the ceremony |\n\n# MVC\n\nMVC maps naturally to a server request: the controller accepts input, invokes application behavior, and selects a view. The model remains independent of HTTP and rendering.\n\n```csharp\npublic sealed class ProductsController(IProductService service) : Controller\n{\n    public async Task<IActionResult> Details(int id)\n    {\n        var product = await service.GetByIdAsync(id);\n        if (product is null)\n        {\n            return NotFound();\n        }\n\n        var model = new ProductDetailsVm(\n            product.Id,\n            product.Name,\n            product.Price);\n\n        return View(model);\n    }\n}\n```\n\nThe controller translates the request and result. Pricing rules belong in the domain, while retries and side effects sit behind application boundaries. Once a controller makes those decisions itself, HTTP has become the accidental business boundary.\n\n# MVVM\n\nMVVM fits a long-lived view whose controls bind to observable state and commands. The view-model exposes presentation behavior without referencing the view.\n\n```csharp\npublic sealed class ProductDetailsViewModel : INotifyPropertyChanged\n{\n    private string _name = string.Empty;\n    private string? _error;\n\n    public ProductDetailsViewModel(IProductService service)\n    {\n        LoadCommand = new AsyncRelayCommand(async () =>\n        {\n            var product = await service.GetByIdAsync(42);\n            if (product is null)\n            {\n                Name = string.Empty;\n                Error = \"Product not found.\";\n                return;\n            }\n\n            Error = null;\n            Name = product.Name;\n        });\n    }\n\n    public string? Error\n    {\n        get => _error;\n        private set\n        {\n            _error = value;\n            PropertyChanged?.Invoke(\n                this,\n                new PropertyChangedEventArgs(nameof(Error)));\n        }\n    }\n\n    public string Name\n    {\n        get => _name;\n        private set\n        {\n            _name = value;\n            PropertyChanged?.Invoke(\n                this,\n                new PropertyChangedEventArgs(nameof(Name)));\n        }\n    }\n\n    public ICommand LoadCommand { get; }\n\n    public event PropertyChangedEventHandler? PropertyChanged;\n}\n```\n\nSmall control adapters can remain in code-behind. Presentation state belongs behind the binding boundary, and business decisions stay in application or domain services. View-model tests then run without constructing controls.\n\n# MVC and MVVM Compared\n\n| Dimension | MVC | MVVM |\n| --- | --- | --- |\n| Communication | The controller receives input, pulls or changes model data, and pushes a response model to a selected view | The view sends actions through commands and observes state exposed by the view-model |\n| Binding | Usually explicit: the controller constructs data for each rendered response | Usually automatic: bindings react to property-change notifications and can write values back |\n| Test seam | Controller actions can be tested without rendering the view, although HTTP result types and routing remain part of the boundary | View-model commands and state transitions can be tested as plain objects without constructing controls |\n| Primary platform | Server-rendered request/response applications such as ASP.NET Core MVC | Long-lived desktop and mobile clients with binding infrastructure such as WPF and .NET MAUI |\n| Boilerplate | Lower for stateless flows. Request mapping and response selection are explicit | Higher because observable properties, commands, validation, and binding diagnostics need infrastructure |\n\nMVVM's binding convenience has a cost. Two-way bindings can hide control flow, and a missed notification leaves stale UI without a compile-time failure. MVC keeps the request path explicit. A controller still becomes a hard-to-test transaction script when it takes over business decisions or external calls. In either pattern, the useful seam surrounds presentation behavior. The label does not create that seam.\n\n# When MVC and MVVM Are Not Enough\n\nMVP suits UI toolkits where a passive view interface is the clearest test seam. MVU makes state transitions explicit and keeps updates one-way. Navigation can move into a coordinator once route selection becomes policy rather than a simple view action. VIPER goes farther by separating view, presentation, use-case, and routing roles. That amount of ceremony only pays back in a large client module.\n\nFor checkout, MVU makes the transition table explicit:\n\n```text\nupdate(Submit, Editing) -> Submitting\nupdate(PaymentDeclined, Submitting) -> Declined(reason)\nupdate(PaymentCaptured(orderId), Submitting) -> Completed(orderId)\n```\n\nMVVM-C keeps bound screen state in `CheckoutViewModel`. On completion, it reports `CheckoutCompleted(orderId)` to a coordinator, which selects confirmation, authentication, or recovery. The view-model stays testable without knowing route details.\n\nBlazor supports binding, but its native unit is a component with state, event callbacks, and a render cycle. That model is closer to component architecture with optional one-way flow than classic WPF MVVM. A component may use a view-model. The framework does not require one.\n\n# Choosing the Smallest Useful Boundary\n\nMVC fits server-rendered request/response applications. MVVM fits a stateful client when the framework already provides binding, observable state, and commands. MVP is useful with a passive view, while MVU favors explicit state transitions. A coordinator earns its place when navigation has branching policy. A small form with legible state and flow does not need VIPER-sized separation.\n\nA pattern change is warranted when a boundary fails, not when a file crosses a size threshold. In WPF or .NET MAUI, code-behind should move when it duplicates presentation state or coordinates asynchronous work. Business decisions move farther inward. Event wiring that only adapts a control can stay in the view. A growing ASP.NET Core controller usually needs application behavior extracted before it needs a new presentation pattern. Razor Pages or another UI shape becomes relevant when controller-and-view routing itself is the ceremony in a page-focused flow.\n\n# Pitfalls\n\n## Massive Controllers\n\nA controller becomes difficult to test once it owns provider calls, retry policy, or notification side effects. A testable HTTP path is limited to transport validation, one application operation, result mapping, and response selection.\n\n## Fat View-models\n\nA view-model becomes a second controller when it owns data access or domain rules. Observable screen state and commands belong there. Application services provide business behavior, and a coordinator or navigation service owns any non-trivial flow.\n\n# Questions\n\n<!-- qard-id: 0fe15750-bc1e-470f-bcae-0356e989b2da -->\n> [!qard]- What is the key difference between MVC and MVVM?\n> In MVC, a controller receives each user action, works with the model, and then selects a view and supplies the data it renders. In MVVM, the view binds to properties and commands exposed by a view-model. The view-model changes its own state and raises change notifications, and the bindings refresh the view. The view-model never references the view.\n>\n> | Aspect | MVC | MVVM |\n> |---|---|---|\n> | Handling input | The controller receives the request, calls application behavior and chooses the response. The path from input to output is explicit in the action code. | The view forwards user actions to view-model commands through bindings. The same view stays on screen and reflects the new state; navigation is handled separately. |\n> | Updating the view | The controller passes data to the selected view, which renders it for that response. | Bound controls refresh when the view-model raises a change notification, such as `PropertyChanged` from `INotifyPropertyChanged`. A missed notification leaves the screen showing stale data. |\n> | Testing | Controller logic can be unit-tested without rendering a view. | View-model state and commands can be unit-tested without creating any UI controls. |\n> | Typical fit | Server-rendered request/response interfaces where a controller selects the view for each response. | Long-lived client screens on platforms with data binding, such as .NET MAUI. |\n>\n> The cost of MVVM is its binding infrastructure: observable properties, commands and change notifications must be implemented and kept correct.\n>\n> [Microsoft: Overview of ASP.NET Core MVC](https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-10.0) · [Microsoft: Model-View-ViewModel (.NET MAUI)](https://learn.microsoft.com/en-us/dotnet/architecture/maui/mvvm)\n\n# References\n\n- [MVVM in .NET MAUI](https://learn.microsoft.com/en-us/dotnet/maui/xaml/fundamentals/mvvm)\n- [Passive View](https://martinfowler.com/eaaDev/PassiveScreen.html)\n- [The Elm Architecture](https://guide.elm-lang.org/architecture/)\n- [Redux fundamentals](https://redux.js.org/tutorials/fundamentals/part-2-concepts-data-flow)\n",
+          "hash": "c269099ff230a1ec3e8e8f5a4e210ffd572e1b04072710e2d1d33e4cd0871202",
+          "topic": "Software Architecture",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md",
+          "outcome": "keep",
+          "reason": "Audited the whole note against current text. The ownership table (MVC, MVVM, MVP, MVU, MVVM-C, VIPER) matches the sections that follow. The MVC controller and MVVM view-model examples are consistent with their prose and with the Microsoft ASP.NET Core MVC and .NET MAUI MVVM documentation. The comparison table and the cost of two-way binding (stale UI on a missed notification) are accurate. The Blazor statement, that its native unit is a component rather than classic MVVM, is correct. The MVU transition table and the MVVM-C coordinator example teach the navigation difference concretely. Pitfalls sit under their patterns. The single Qard asks one focused comparison, has an answer-first opening, and has its metadata and sources intact. The note has no known violations and uses no semicolons or long dashes in prose. No factual or editorial defect justified an edit, and rewording would only churn."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md": "c269099ff230a1ec3e8e8f5a4e210ffd572e1b04072710e2d1d33e4cd0871202"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-05T08:19:29.026373Z"
+  }
 }
