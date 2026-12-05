@@ -27954,16 +27954,16 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 69.182337,
+    "elapsed_seconds": 99.73701809999999,
     "calls_reserved": 2,
-    "responses_received": 1,
+    "responses_received": 2,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:06:28.890802Z",
+    "checkpoint_at": "2026-12-05T08:06:59.445483Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -71236,6 +71236,112 @@
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T08:06:23.793849Z"
+    "prepared_at": "2026-12-05T08:06:23.793849Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The proposed edit is correct, but the note still has the same defect it targets. Two em dashes remain in the Clean Architecture table row, and a semicolon remains in the closing paragraph. The target is therefore unresolved.",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The edit removes one em dash from the Layered row, but the same table still has two em dashes in the Clean Architecture row. The semicolon rule is also still violated in the final integration-platform paragraph. The technical content is otherwise sound.",
+          "page_type": "FolderNote. The Datacore folder map is protected, and Questions and References are optional. The note-polish rules no-long-dashes and no-semicolons apply.",
+          "current_text_evidence": [
+            {
+              "quote": "Strict inward rule — inner layers define contracts, outer layers implement them.",
+              "line_start": 31,
+              "reason": "An em dash remains in the Clean Architecture row, so the no-long-dashes target is not fully resolved."
+            },
+            {
+              "quote": "High — Entities and Use Cases run in fast unit tests",
+              "line_start": 31,
+              "reason": "A second em dash remains in the same row."
+            },
+            {
+              "quote": "High-value business invariants belong in an owned service; the integration platform handles replaceable coordination.",
+              "line_start": 64,
+              "reason": "A semicolon joins two clauses, which the no-semicolons rule forbids."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the note is a hub that compares four related styles. The request-path and integration-platform sections are brief supporting material, so no separable topic is large enough to justify a split.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (note-polish no-long-dashes)",
+              "location": "Comparison table, Clean Architecture row (line 31)",
+              "evidence": "The cells contain \"Strict inward rule — inner layers\" and \"High — Entities and Use Cases\". The edit fixed only the Layered row.",
+              "effect": "The stated defect, em dashes in the table, persists. The edit is only a partial fix.",
+              "fix": "Replace both dashes with commas or periods, for example \"Strict inward rule: inner layers define contracts...\" and \"High. Entities and Use Cases run...\"."
+            },
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (note-polish no-semicolons)",
+              "location": "Final paragraph of Trigger-action Integration Platforms (line 64)",
+              "evidence": "\"...belong in an owned service; the integration platform handles replaceable coordination.\"",
+              "effect": "An applicable writing rule is violated in prose this pass could have corrected.",
+              "fix": "Split into two sentences, or join with \"while\"."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "The rejected proposal concerns another note and unrelated code."
+            },
+            {
+              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+              "equivalent": false,
+              "reason": "The rejected proposal concerns another note."
+            },
+            {
+              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+              "equivalent": false,
+              "reason": "The rejected proposal concerns another note."
+            },
+            {
+              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+              "equivalent": false,
+              "reason": "The rejected proposal concerns another note."
+            },
+            {
+              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+              "equivalent": false,
+              "reason": "The rejected proposal concerns another note."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "The rejected proposal concerns another note."
+            },
+            {
+              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+              "equivalent": false,
+              "reason": "The rejected proposal concerns another note."
+            },
+            {
+              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+              "equivalent": false,
+              "reason": "The rejected proposal concerns another note."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The edit correctly removes a real em dash from the Layered row without changing the meaning. It is incomplete, though, because the same table and the closing paragraph still violate the punctuation rules."
+        }
+      ]
+    }
   }
 }
