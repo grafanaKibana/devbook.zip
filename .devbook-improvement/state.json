@@ -30164,11 +30164,11 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 1025.6755615999998,
+    "elapsed_seconds": 1035.9423884999999,
     "calls_reserved": 19,
-    "responses_received": 18,
+    "responses_received": 19,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md",
       "Vault/Home/Software Design/Paradigms/Functional Programming.md",
@@ -38344,7 +38344,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T21:03:39.686004Z",
+    "checkpoint_at": "2026-12-05T21:03:49.952830Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -85934,5 +85934,53 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "2500af39c31f42e49f9ae544329a4543",
+    "topic_id": "software-design-adfe4a67",
+    "batch": {
+      "topic": "Software Design",
+      "topic_id": "software-design-adfe4a67",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Software Design.md",
+          "content": "---\nicon: ruler\norder: 60\ncolor: \"#84cc16\"\ntopic: [Software Design]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\nlevel: [\"4\"]\npriority: High\ncreated: \"2026-07-15T12:08:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-15T11:53:27.615Z\"\nsummary: \"How code is structured at the module and class scale — the principles, paradigms, and testing discipline that shape good design.\"\n---\n\nSoftware design determines how far a code change travels. If adding a payment method requires edits in checkout, invoicing, and unrelated tests, the code has put behavior or dependencies in the wrong places. A useful design gives each change a clear home, keeps state close to the rules that use it, and makes collaboration and failure visible in the code.\n\nThe subject has four complementary views. **Principles** such as SOLID, DRY, KISS, and YAGNI are heuristics for judging a decision. **Paradigms** such as object-oriented, functional, and event-driven programming provide different models for state and collaboration. **Testing** exposes coupling and verifies behaviour, but testability is evidence rather than proof of good design. **UML class diagrams** make selected static relationships discussable before or alongside code.\n\nSplitting an overloaded service helps when the pieces change for different reasons. Smaller classes and easier tests may show that coupling fell, but neither property is the goal. A fragmented model with behavior in the wrong class can be small and testable while still forcing one change through many files.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n",
+          "hash": "eb193660c1e270cd5f1489009cff7178b7c894be6f46ea8ae88ca2affc6ba2d4",
+          "topic": "Software Design",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Design/Software Design.md",
+          "outcome": "keep",
+          "reason": "Audited the whole folder note. The opening gives a concrete cost-of-change example (adding a payment method touching checkout, invoicing and tests) that motivates design. The four views are named with accurate one-line roles: principles as heuristics, paradigms as state and collaboration models, testing as evidence not proof, UML as selected static relationships. The closing paragraph correctly warns that small, testable classes do not prove low coupling. No factual claims need external sources, since this is general design guidance and nothing is version-specific. There are no semicolons or long dashes in the prose (the summary frontmatter's dash is protected metadata). The Datacore map block is protected and intact. No Questions or References sections exist, and neither is required. No cards exist, so there are no card defects. There are no known violations, and the earlier rejected proposals concern unrelated notes."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Software Design/Software Design.md": "eb193660c1e270cd5f1489009cff7178b7c894be6f46ea8ae88ca2affc6ba2d4"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Software Design/Software Design.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-05T21:03:49.952820Z"
+  }
 }
