@@ -27956,7 +27956,7 @@
     "status": "active",
     "phase": "evaluating",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 751.1394763,
+    "elapsed_seconds": 757.0254827,
     "calls_reserved": 12,
     "responses_received": 12,
     "attempted_paths": [
@@ -34502,7 +34502,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:17:50.847940Z",
+    "checkpoint_at": "2026-12-05T08:17:56.733946Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -62908,7 +62908,8 @@
     "37fdbbaebb2117afc679bdebd442ef1df08a788fb7981a1aa0c215454cc4c866": 1,
     "a7a1100fd98633d61af8a258167b96e1f7f35c018e9a1a4482342f8b43e54e2a": 1,
     "ef42ce173ab28b3510e7788a2fcb782625284c9d16c8e403696d643f8997f1b8": 1,
-    "56e28385111a681dd0c43cc00d5d1404e6e2290f6ce34d1d04656d53d4918cc8": 1
+    "56e28385111a681dd0c43cc00d5d1404e6e2290f6ce34d1d04656d53d4918cc8": 1,
+    "b185e9b2d265f4988c8b84d65015bfcc2db7edf349c92da6fd79c52178d43be1": 1
   },
   "invalid_proposals": {
     "9fee84ff84d9689d5dfad3c6fe703f665c86a6d2a18f6f2293d1638835cd347c": {
@@ -79840,6 +79841,7 @@
     },
     "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
     "review_repair_key": "b185e9b2d265f4988c8b84d65015bfcc2db7edf349c92da6fd79c52178d43be1",
-    "author_repair_pending": true
+    "author_repair_pending": true,
+    "repair_reserved": true
   }
 }
