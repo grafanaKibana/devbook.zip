@@ -27954,11 +27954,11 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 414.80826119999995,
+    "elapsed_seconds": 433.8643916,
     "calls_reserved": 7,
-    "responses_received": 6,
+    "responses_received": 7,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md"
@@ -32214,7 +32214,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:12:14.516723Z",
+    "checkpoint_at": "2026-12-05T08:12:33.572852Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -76481,5 +76481,102 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "cbfea7eea16a462b81b5ad62c1854b85",
+    "topic_id": "software-architecture-97b503dd",
+    "batch": {
+      "topic": "Software Architecture",
+      "topic_id": "software-architecture-97b503dd",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+          "content": "---\ntopic: [Software Architecture]\nsubtopic: [Application Architecture]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\npublish: true\nqard-deck: \"Software Architecture\"\nqard-topic: \"Application Architecture/Layered Architecture\"\nflashcard_uid: \"90fb828a\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.366Z\"\n---\n\nLayered architecture groups code by responsibility and defines which groups may depend on which. Traditional layering points dependencies downward, usually from presentation through business logic to data access. Onion and Clean variants reverse selected edges so infrastructure depends on inner policy. The useful part is the boundary: business rules stop drifting into controllers and persistence code.\n\n# Layer Responsibilities\n\nA common four-layer split looks like this:\n\n| Layer | Responsibility | Examples |\n|-------|---------------|---------|\n| **Presentation** | Handle input, render output | ASP.NET Core controllers, Razor views, Blazor components |\n| **Application** | Orchestrate use cases, coordinate domain + infrastructure | Service classes, CQRS handlers, DTOs |\n| **Domain** | Business rules, entities, invariants | Entities, value objects, domain events, domain services |\n| **Infrastructure** | Technical details: persistence, messaging, external APIs | EF Core `DbContext`, HTTP clients, email senders |\n\n# Dependency Rule\n\nIn an inward-facing layered design, the Domain knows nothing about databases, frameworks, or UI. Infrastructure implements interfaces owned by inner layers. Traditional N Layer uses a different rule, shown in the next comparison: dependencies move down the stack, often including a business-layer dependency on data access.\n\n```mermaid\ngraph TD\n    subgraph OUTER[Infrastructure and Presentation - outermost]\n        UI[Controllers and Views]\n        DB[EF Core and SQL Server]\n        EXT[HTTP clients and Email and File system]\n    end\n\n    subgraph MIDDLE[Application Layer]\n        UC[Use Cases and Services]\n        IPORT[[IOrderRepository]]\n        OPORT[[IEmailSender]]\n    end\n\n    subgraph CORE[Domain Layer - innermost and zero dependencies]\n        ENT[Entities and Value Objects]\n        RULES[Business Rules]\n        DEVT[Domain Events]\n    end\n\n    UI --> UC\n    UC --> ENT\n    UC --> RULES\n\n    DB -.->|implements| IPORT\n    EXT -.->|implements| OPORT\n    IPORT --> ENT\n    UC --> IPORT\n    UC --> OPORT\n```\n\n# Traditional Vs Onion/Clean\n\n```mermaid\ngraph LR\n    subgraph TRADITIONAL[Traditional Layered - dependencies go down]\n        direction TB\n        T_UI[UI] --> T_BL[Business Logic]\n        T_BL --> T_DA[Data Access]\n        T_DA --> T_DB[(Database)]\n    end\n\n    subgraph ONION[Onion and Clean - dependencies go inward]\n        direction TB\n        O_INFRA[Infrastructure] --> O_APP[Application]\n        O_UI[Presentation] --> O_APP\n        O_APP --> O_DOM[Domain]\n    end\n```\n\nTraditional layering makes the business layer a client of the data-access layer. A change to that lower layer's public contract can therefore ripple upward, even when the database engine itself remains hidden. Onion and Clean designs invert ownership of the boundary: an inner layer defines the persistence capability it needs, and Infrastructure implements it. Database-specific changes can then stay behind the adapter.\n\n# Layered, Hexagonal, Onion, and Clean\n\nThese names overlap, but they are not synonyms. Layered architecture is the broad structure. Hexagonal, Onion, and Clean describe stronger ways to protect policy from outer details.\n\n- **Traditional layered (N Layer)** uses a top-down chain: UI → Business → Data. It is easy to read, but the business layer remains a client of data access.\n- **Hexagonal (Ports and Adapters, Alistair Cockburn)** separates the application from outside actors. The application exposes or consumes **ports**, and adapters connect HTTP, persistence, tests, or other technologies. The `IOrderRepository` and `IEmailSender` interfaces in the diagrams are ports.\n- **Onion (Jeffrey Palermo)** draws dependencies as concentric rings with the domain model at the center. Outer infrastructure depends on inner interfaces.\n- **Clean (Robert C. Martin)** names the rings Entities, Use Cases, Interface Adapters, and Frameworks, then applies the Dependency Rule across every boundary.\n\nThe choice is less about diagram shape than the dependency contract the code actually enforces. [[Home/Software Architecture/Application Architecture/Clean Architecture]] covers the most explicit inward rule. The same module-boundary discipline also matters inside a [[Home/Software Architecture/System Architecture/Modular Monolith]], where compile-time references determine whether modules remain independent.\n\n# .NET Example\n\n```csharp\n// Domain layer — no dependencies on EF Core or ASP.NET\npublic class Order\n{\n    public int Id { get; private set; }\n    public Money Total { get; private set; } = Money.Zero;\n\n    public void AddItem(Product product, int quantity)\n    {\n        // Business rule: enforce invariants here\n        if (quantity <= 0) throw new DomainException(\"Quantity must be positive\");\n        Total = Total.Add(product.Price.Multiply(quantity));\n    }\n}\n\n// Application layer — depends on domain + abstractions\npublic class PlaceOrderHandler(IOrderRepository orders, IEmailSender email)\n{\n    public async Task HandleAsync(PlaceOrderCommand cmd, CancellationToken ct)\n    {\n        var order = new Order();\n        foreach (var item in cmd.Items)\n            order.AddItem(item.Product, item.Quantity);\n\n        await orders.SaveAsync(order, ct);\n        await email.SendConfirmationAsync(cmd.CustomerEmail, order, ct);\n    }\n}\n\n// Infrastructure layer — implements application abstractions\npublic class EfOrderRepository(AppDbContext db) : IOrderRepository\n{\n    public async Task SaveAsync(Order order, CancellationToken ct)\n        => await db.Orders.AddAsync(order, ct);\n}\n```\n\nThis sketch only stages the entity in EF Core. A complete transaction or Unit of Work must call `SaveChangesAsync(ct)` before sending the external confirmation. Otherwise the email can describe an order that was never committed.\n\n# Pitfalls\n\n**Anemic domain model.** Service classes accumulate the rules while Domain objects become data bags. The project references may be correct, yet there is little policy at the center for the architecture to protect.\n\n**Layer bypass.** A controller that calls repositories directly now coordinates application behavior at the HTTP boundary. Routing that operation through an application use case restores the separation; removing the unused layer instead makes the smaller structure explicit. A ceremonial boundary is worse than an honest, smaller structure.\n\n**Over-engineering small apps.** Four projects and an interface for every class add ceremony to a three-endpoint CRUD API. A thin structure is enough until behavior becomes complex enough to need isolation.\n\n# Questions\n\n<!-- qard-id: 6f3ec2a2-8880-4ee1-b5a3-03f00f167401 -->\n> [!qard]- What is the difference between traditional layered and Onion/Clean Architecture?\n> In traditional layering, source dependencies usually follow the call chain downward, so business logic depends on data access. In Onion and Clean Architecture, dependencies point toward the business rules. The business and application code defines the interfaces it needs, and infrastructure implements them.\n>\n> In the table, A → B means that code in A refers to types in B.\n>\n> | Aspect | Traditional layered | Onion/Clean |\n> |---|---|---|\n> | Typical source dependencies | UI → business logic → data access. Business logic compiles against the data layer. | UI → core, and infrastructure → core. The business and application core refers to nothing outside itself. |\n> | How business rules reach storage | Business logic calls classes or interfaces that the data-access layer owns. | The core declares the interface it needs, such as IOrderRepository. Infrastructure implements it, and dependency injection supplies it at runtime. |\n> | Testing business rules | Isolating the rules is harder because they refer to data-access types. | The rules can be tested with simple fakes of core-owned interfaces, without a database. |\n> | Changing infrastructure | Changes to data-access types can ripple into business code. | Changes stay behind the core's interfaces unless the core's needs change. |\n>\n> Layered designs can also use dependency inversion. For example, business logic can own a repository interface that the data layer implements. Onion and Clean make that inward direction a defining rule rather than an optional technique. Onion and Clean share this rule but name their layers differently, and neither requires a particular number of projects.\n>\n> [Common web application architectures (Microsoft Learn)](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures) · [The Clean Architecture (Robert C. Martin)](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)\n\n# References\n\n- [Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures)\n- [Onion Architecture](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/)\n",
+          "hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
+          "topic": "Software Architecture",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+          "expected_hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
+          "before": "// Domain layer — no dependencies on EF Core or ASP.NET",
+          "after": "// Domain layer: no dependencies on EF Core or ASP.NET",
+          "reason": "Removes a long dash from the authored code comment to follow the no-long-dashes rule.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Domain layer has no dependency on EF Core or ASP.NET"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The .NET example comments use em dash characters, which the note style rule forbids in authored text.",
+          "reader_benefit": "Consistent punctuation in the example with no change in meaning."
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+          "expected_hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
+          "before": "// Application layer — depends on domain + abstractions",
+          "after": "// Application layer: depends on domain + abstractions",
+          "reason": "Same punctuation fix for the application-layer comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Application layer depends on domain and abstractions"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The .NET example comments use em dash characters, which the note style rule forbids in authored text.",
+          "reader_benefit": "Consistent punctuation in the example with no change in meaning."
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+          "expected_hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
+          "before": "// Infrastructure layer — implements application abstractions",
+          "after": "// Infrastructure layer: implements application abstractions",
+          "reason": "Same punctuation fix for the infrastructure-layer comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Infrastructure implements application abstractions"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The .NET example comments use em dash characters, which the note style rule forbids in authored text.",
+          "reader_benefit": "Consistent punctuation in the example with no change in meaning."
+        }
+      ],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+          "outcome": "changed",
+          "reason": "Audited the whole note: layer table, dependency-rule diagram, traditional versus Onion/Clean comparison, hexagonal/onion/clean attributions, the EF Core sketch caveat about SaveChangesAsync, pitfalls and the single card all read as accurate and consistent. The only defect found was em dashes in the three code comments, now replaced with colons. Everything else is preserved."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-05T08:12:33.572839Z"
+  }
 }
