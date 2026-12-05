@@ -30028,11 +30028,11 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 593.3908646,
+    "elapsed_seconds": 605.0299524,
     "calls_reserved": 11,
-    "responses_received": 10,
+    "responses_received": 11,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md",
       "Vault/Home/Software Design/Paradigms/Functional Programming.md",
@@ -33676,7 +33676,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:56:27.401303Z",
+    "checkpoint_at": "2026-12-05T20:56:39.040391Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -79697,5 +79697,53 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "2500af39c31f42e49f9ae544329a4543",
+    "topic_id": "software-design-adfe4a67",
+    "batch": {
+      "topic": "Software Design",
+      "topic_id": "software-design-adfe4a67",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Principles/KISS.md",
+          "content": "---\ntopic: [Software Design]\nsubtopic: [Principles]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.466Z\"\n---\n\nKISS (Keep It Simple, Stupid) favors the least complicated design that satisfies the actual requirements. Simple does not mean improvised or incomplete. It means that the essential state changes, dependencies, and failure modes remain visible without machinery that serves only a hypothetical future.\n\nComplexity continues to charge rent through testing, deployment, diagnosis, and change. An abstraction or infrastructure component earns that cost when it contains a known variation, failure mode, or operational constraint.\n\n# A Direct Implementation\n\n**Over-engineered:**\n\n```csharp\n// A generic event-sourced, CQRS-based, plugin-extensible system\n// for storing a user's display name preference\npublic class UserPreferenceCommandHandler<TCommand, TResult>\n    where TCommand : ICommand<TResult>\n{\n    // 200 lines of infrastructure for: user.DisplayName = name\n}\n```\n\n**KISS:**\n\n```csharp\npublic class UserService\n{\n    public async Task SetDisplayNameAsync(int userId, string name, CancellationToken ct)\n    {\n        var user = await _db.Users.FindAsync(new object?[] { userId }, ct);\n        user!.DisplayName = name;\n        await _db.SaveChangesAsync(ct);\n    }\n}\n```\n\nThe second version exposes the required state change directly. A production implementation still needs the validation, authorization, concurrency handling, and error behavior required by its contract. Event sourcing becomes defensible when durable history, temporal reconstruction, or another concrete requirement needs it.\n\n# When KISS Is the Wrong Choice\n\nKISS does not erase requirements. Some constraints make a more elaborate design necessary:\n\n- **Security:** authentication, authorization, validation, abuse controls, and auditability belong where the threat model requires them.\n- **Correctness:** overflow, null handling, retries, ordering, and races matter when they can violate the operation's contract.\n- **Compliance:** privacy, retention, payment, and audit obligations can require controls that a purely local design would not need.\n\nThe simpler design is the one that meets these constraints with the fewest independent concepts, not the one with the fewest lines.\n\n# KISS in Distributed Systems\n\nDistributed systems make unnecessary complexity especially expensive. A message broker, cache, service mesh, or saga coordinator introduces another failure domain, consistency boundary, deployment dependency, and source of operational state.\n\n**Common over-engineering patterns:**\n- Adding a message broker between two services solely because asynchronous work may be needed later.\n- Implementing event sourcing for a domain that has no audit or temporal query requirements.\n- Splitting a system into independently deployed services before independent scaling, ownership, or failure isolation requires it.\n\n**The KISS test for distributed systems:** every network hop, data store, and asynchronous boundary needs a present reason. “Future scalability” without a known constraint is not enough because the operational cost begins immediately.\n\nA direct call and one durable store may be sufficient at first. A queue, cache, replica, or additional service belongs when measurements or requirements identify the constraint it resolves.\n\n# Pitfalls\n\n**Confusing simple with unstructured**\n\nA single large composition file can hide ordering, lifetime, and configuration relationships even though it uses no formal abstractions. Structure is useful when it separates concerns that change or fail independently.\n\n**Avoiding necessary abstractions**\n\nRepeated syntax does not determine whether an abstraction is needed. Extraction is simpler when several callers depend on the same rule and must change together. Duplication is safer when similar code represents independent knowledge.\n\n**Premature simplification**\n\nRemoving a safety mechanism because it adds moving parts can merely hide the failure it handled. Retries, circuit breakers, and idempotency each belong only where the operation's failure and delivery semantics require them.\n\n# References\n\n- [Simple Made Easy](https://www.infoq.com/presentations/Simple-Made-Easy/)\n",
+          "hash": "a7419aa19afd954129adc3402c76a07547b327bde03c14115a88d7410a7e47f6",
+          "topic": "Software Design",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Design/Principles/KISS.md",
+          "outcome": "keep",
+          "reason": "Audited the whole note against its text and general engineering knowledge. The opening defines KISS and says simple does not mean incomplete. The over-engineered versus direct example is paired and labelled. The EF Core FindAsync(object?[], CancellationToken) call matches the real overload, and the following paragraph says a real implementation still needs validation, authorization, concurrency and error handling, which covers the null-forgiving shortcut. The section on when KISS is wrong (security, correctness, compliance) states the limits. The distributed-systems section gives a concrete test, and each pitfall states its condition: duplication versus shared rules, and retries or idempotency only where delivery semantics need them. I found no semicolons or long dashes. The References entry is a single bare, relevant link. The note has no Qards and no known violations, so there are no flagged cards to repair. I found no factual error or clarity gap that would justify an edit."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Software Design/Principles/KISS.md": "a7419aa19afd954129adc3402c76a07547b327bde03c14115a88d7410a7e47f6"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Software Design/Principles/KISS.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-05T20:56:39.040381Z"
+  }
 }
