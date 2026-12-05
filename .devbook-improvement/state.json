@@ -27954,11 +27954,11 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 855.0288424,
+    "elapsed_seconds": 879.3178209000001,
     "calls_reserved": 15,
-    "responses_received": 14,
+    "responses_received": 15,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
@@ -34514,7 +34514,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:19:34.737308Z",
+    "checkpoint_at": "2026-12-05T08:19:59.026286Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -80080,6 +80080,62 @@
       "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T08:19:29.026373Z"
+    "prepared_at": "2026-12-05T08:19:29.026373Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The note is technically sound and the keep is mostly justified. However, the Qard answer still contains a semicolon joining two clauses. That violates the stored qard-polish rule no-semicolons, and the keep disposition does not address it. It is a concrete native rule violation, so the target is unresolved.",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The prose, ownership table, examples, pitfalls and references are accurate and well ordered. The single Qard has a semicolon in the MVVM 'Handling input' cell, which breaks the no-semicolons rule. The keep claim that the Qard is clean is therefore incorrect.",
+          "page_type": "Concept note (Software Architecture / Application Architecture). Concept rules apply, with the optional Questions and References sections present. The Qard ID and metadata are protected.",
+          "current_text_evidence": [
+            {
+              "quote": "Their real differences are ownership: who receives input, where screen state lives, what causes a render, and who chooses the next screen.",
+              "line_start": 16,
+              "reason": "The opening states the operating idea, ownership, which the table and later sections develop consistently."
+            },
+            {
+              "quote": "Once a controller makes those decisions itself, HTTP has become the accidental business boundary.",
+              "line_start": 56,
+              "reason": "This states the MVC limit and the condition that changes the engineering decision."
+            },
+            {
+              "quote": "Blazor supports binding, but its native unit is a component with state, event callbacks, and a render cycle.",
+              "line_start": 143,
+              "reason": "This is an accurate boundary statement, and it is not forced into the MVVM model."
+            },
+            {
+              "quote": "The same view stays on screen and reflects the new state; navigation is handled separately.",
+              "line_start": 169,
+              "reason": "A semicolon joins two clauses in Qard answer text. This violates the qard-polish rule no-semicolons."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: MVC, MVVM and the variants are one comparison of presentation ownership, and the topic is coherent at this size.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (qard-polish no-semicolons)",
+              "location": "# Questions, Qard table, row 'Handling input', MVVM cell (line 169)",
+              "evidence": "\"The same view stays on screen and reflects the new state; navigation is handled separately.\"",
+              "effect": "The answer departs from the stored rule against semicolons joining clauses. The keep disposition missed this, and a native rule violation remains in an unchanged note.",
+              "fix": "Replace the semicolon with a period or a conjunction, for example '...reflects the new state, while navigation is handled separately.' Keep the Qard ID and the other metadata unchanged."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "change_checks": []
+    }
   }
 }
