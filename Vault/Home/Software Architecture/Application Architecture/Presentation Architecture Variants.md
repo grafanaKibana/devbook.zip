@@ -9,7 +9,7 @@ qard-deck: "Software Architecture"
 qard-topic: "Application Architecture/Presentation Architecture Variants"
 flashcard_uid: "864352fa"
 created: "2026-07-18T07:07:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-05T08:21:12.524Z"
 published: "2026-07-16T16:55:26.602Z"
 ---
 
@@ -166,7 +166,7 @@ A view-model becomes a second controller when it owns data access or domain rule
 >
 > | Aspect | MVC | MVVM |
 > |---|---|---|
-> | Handling input | The controller receives the request, calls application behavior and chooses the response. The path from input to output is explicit in the action code. | The view forwards user actions to view-model commands through bindings. The same view stays on screen and reflects the new state; navigation is handled separately. |
+> | Handling input | The controller receives the request, calls application behavior and chooses the response. The path from input to output is explicit in the action code. | The view forwards user actions to view-model commands through bindings. The same view stays on screen and reflects the new state, while navigation is handled separately. |
 > | Updating the view | The controller passes data to the selected view, which renders it for that response. | Bound controls refresh when the view-model raises a change notification, such as `PropertyChanged` from `INotifyPropertyChanged`. A missed notification leaves the screen showing stale data. |
 > | Testing | Controller logic can be unit-tested without rendering a view. | View-model state and commands can be unit-tested without creating any UI controls. |
 > | Typical fit | Server-rendered request/response interfaces where a controller selects the view for each response. | Long-lived client screens on platforms with data binding, such as .NET MAUI. |

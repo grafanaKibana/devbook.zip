@@ -9,7 +9,7 @@ qard-deck: "Software Architecture"
 qard-topic: "Application Architecture/Clean Architecture"
 flashcard_uid: "1f408830"
 created: "2026-03-06T22:43:56.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-05T08:10:18.904Z"
 published: "2026-07-08T13:14:17.365Z"
 ---
 
@@ -68,7 +68,7 @@ Project references carry the rule into the build:
 - `Ordering Domain` references nothing from other projects.
 - `Ordering Application` references only `Ordering Domain`.
 - `Ordering Infrastructure` references `Ordering Application` and `Ordering Domain`.
-- `Ordering WebAPI` references `Ordering Application` and `Ordering Infrastructure`; only its composition root names concrete adapters while wiring them into DI.
+- `Ordering WebAPI` references `Ordering Application` and `Ordering Infrastructure`, but only its composition root names concrete adapters while wiring them into DI.
 
 ## C# Use Case Example
 
