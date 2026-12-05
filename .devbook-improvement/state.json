@@ -30093,11 +30093,11 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 678.2264917,
+    "elapsed_seconds": 691.2213538,
     "calls_reserved": 13,
-    "responses_received": 12,
+    "responses_received": 13,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md",
       "Vault/Home/Software Design/Paradigms/Functional Programming.md",
@@ -33820,7 +33820,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:57:52.236931Z",
+    "checkpoint_at": "2026-12-05T20:58:05.231793Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -79841,5 +79841,53 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "2500af39c31f42e49f9ae544329a4543",
+    "topic_id": "software-design-adfe4a67",
+    "batch": {
+      "topic": "Software Design",
+      "topic_id": "software-design-adfe4a67",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Principles/Principles.md",
+          "content": "---\ntopic: [Software Design]\nsubtopic: [Principles]\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: New\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-15T11:47:56.722Z\"\n---\n\nPrinciples like SOLID, DRY, KISS, and YAGNI are decision checks, not a scoring system. Each one names a recurring risk: responsibilities that change for different reasons, duplicated rules that drift, unnecessary moving parts, or flexibility built before its requirements are known.\n\nApplying single responsibility usually means splitting a module at a stable reason to change, not splitting every method. Likewise, DRY does not require a shared abstraction for two lines that merely look alike. A principle earns its cost only when it removes a concrete change or failure risk.\n\n# Why Software Design Principles Matter\n\nThe value of a principle appears in the behavior of the codebase, not in the label attached to a design. Useful principles make change costs and failure boundaries easier to reason about.\n\n| Design effect | What becomes easier to judge |\n| --- | --- |\n| Change locality | A requirement change reaches a bounded set of modules instead of leaking through unrelated code. |\n| Explicit dependencies | Construction, data flow, and external effects are visible rather than hidden behind global state or incidental calls. |\n| Verifiable behavior | Business rules and boundaries can be exercised without reproducing the entire production environment. |\n| Consistent decisions | Shared heuristics let a team discuss tradeoffs in terms of change, ownership, and failure risk. |\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# Code Quality as an Operating Discipline\n\nConsider an endpoint that charges a card and records an order. The first version constructs an HTTP client, calls the payment provider, writes SQL, catches every exception, and logs the request body in one method. Each quality practice repairs a different failure surface:\n\n| Practice | Concrete move | Failure it prevents |\n| --- | --- | --- |\n| Coding standard | Name the operation `PlaceOrderAsync`, pass a `CancellationToken`, and use one error contract | Callers and maintainers no longer guess at lifecycle and failure semantics |\n| Testability | Move price calculation into a deterministic function and test boundary cases | Arithmetic and validation regressions fail before provider integration |\n| Dependency control | Depend on `IPaymentGateway` and an order repository at the use-case boundary | Provider and persistence changes do not rewrite business rules |\n| Continuous refactoring | Extract only after a stable boundary appears in tests and changes | The method does not become a permanent knot, and premature abstractions are avoided |\n| Security assurance | Validate authorization, keep card data out of logs, and use parameterized persistence | A clean design does not accidentally become a data-exposure path |\n\nThese practices reinforce one another. Tests make a refactor safe. Dependency inversion gives the test a controllable seam. A smaller seam makes security review more precise. The loop is continuous because the evidence changes as the code and threat model change.\n\nTwo common overcorrections break the loop:\n\n- **Abstraction becomes an interface per class.** An abstraction with one implementation and no substitution pressure often adds navigation without reducing coupling. Extract the interface when an external boundary, test seam, or independent change rate justifies it.\n- **Pattern literacy becomes pattern collection.** A `FactoryStrategyProvider` around a constructor is not flexibility. Use a pattern when it names and contains a recurring force. Delete it when direct code makes the machine clearer.\n\n# References\n\n- [.NET Framework Design Guidelines](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/)\n- [OWASP Application Security Verification Standard](https://owasp.org/www-project-application-security-verification-standard/)\n",
+          "hash": "5f19c554d4d2d32024dc02a251335d3b7f1197670c8c1f0eed17355e3d31431a",
+          "topic": "Software Design",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Design/Principles/Principles.md",
+          "outcome": "keep",
+          "reason": "I read the whole note and found no verified defect that an edit would repair. The opening frames SOLID, DRY, KISS and YAGNI as decision checks, each tied to a named risk. The SRP and DRY boundary examples are accurate and they state when a principle stops paying off. The design-effects table and the payment-endpoint practices table are internally consistent. Each practice maps to a concrete move and a failure it prevents. The practices-reinforce-each-other paragraph and the two overcorrections (an interface per class, pattern collection) are correct engineering judgment and match the Microsoft design guidelines and OWASP ASVS references. The prose has no em or en dashes and no semicolons, and it uses familiar examples as the stored preferences require. The Datacore folder-map block is protected and intact. The note has no Qard cards, so there is no card-granularity issue, and known_violations is empty. The two References are real, topic-specific bare links. The claims here are general design practice, not version-specific facts that need fresh sources. Rewording would be cosmetic churn."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Software Design/Principles/Principles.md": "5f19c554d4d2d32024dc02a251335d3b7f1197670c8c1f0eed17355e3d31431a"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Software Design/Principles/Principles.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-05T20:58:05.231784Z"
+  }
 }
