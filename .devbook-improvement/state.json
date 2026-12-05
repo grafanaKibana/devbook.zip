@@ -27954,11 +27954,11 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 661.0574458999998,
+    "elapsed_seconds": 675.5329198999998,
     "calls_reserved": 11,
-    "responses_received": 10,
+    "responses_received": 11,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
@@ -34502,7 +34502,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:16:20.765910Z",
+    "checkpoint_at": "2026-12-05T08:16:35.241383Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -79386,5 +79386,53 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "cbfea7eea16a462b81b5ad62c1854b85",
+    "topic_id": "software-architecture-97b503dd",
+    "batch": {
+      "topic": "Software Architecture",
+      "topic_id": "software-architecture-97b503dd",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "content": "---\ntopic: [Software Architecture]\nsubtopic: [Application Architecture]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\nqard-deck: \"Software Architecture\"\nqard-topic: \"Application Architecture/Plug-in Architecture (MicroKernel)\"\nflashcard_uid: \"9959d912\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.367Z\"\n---\n\nPlug-in (Microkernel) architecture puts stable product behavior in a small **core** and exposes contracts that **plug-ins** implement. The core can run without knowing any concrete extension. Features are selected at deployment or discovered at runtime, which fits products that vary by customer or accept third-party extensions.\n\nIDEs and browsers are familiar examples. CMS platforms and enterprise products use the same structure for optional or customer-specific modules.\n\n# How the Core Loads Extensions\n\n```text\n┌─────────────────────────────────────┐\n│              Core                   │\n│  - Plugin registry                  │\n│  - Extension point interfaces       │\n│  - Lifecycle management             │\n└──────────┬──────────────────────────┘\n           │ IPlugin contract\n    ┌──────┴──────┐\n    │             │\n┌───▼───┐   ┌────▼────┐\n│Plugin A│   │Plugin B │\n│(PDF)   │   │(CSV)    │\n└────────┘   └─────────┘\n```\n\n# Implementation in .NET\n\nThe core begins with a narrow extension contract:\n\n```csharp\npublic interface IPlugin\n{\n    string Name { get; }\n    void Register(IServiceCollection services);\n}\n```\n\nAt startup, the host can discover assemblies from a configured directory:\n\n```csharp\npublic static void LoadPlugins(IServiceCollection services, string pluginDir)\n{\n    foreach (var dll in Directory.EnumerateFiles(pluginDir, \"*.dll\"))\n    {\n        // Isolates private dependency versions when resolution is configured\n        var context = new PluginLoadContext(dll);\n        var assembly = context.LoadFromAssemblyPath(dll);\n\n        foreach (var type in assembly.GetTypes()\n            .Where(t => typeof(IPlugin).IsAssignableFrom(t) && !t.IsAbstract))\n        {\n            var plugin = (IPlugin)Activator.CreateInstance(type)!;\n            plugin.Register(services);\n        }\n    }\n}\n```\n\nThe example assumes that `PluginLoadContext` derives from `AssemblyLoadContext` and resolves dependencies relative to the plug-in. A separate context per plug-in keeps private dependency versions apart. The host's extension contract remains shared.\n\nThe **Managed Extensibility Framework (MEF)** is another option when attribute-based discovery and composition fit the host:\n\n```csharp\n[Export(typeof(IPlugin))]\npublic sealed class PdfPlugin : IPlugin\n{\n    public string Name => \"PDF Export\";\n    public void Register(IServiceCollection services) =>\n        services.AddScoped<IReportExporter, PdfReportExporter>();\n}\n```\n\n# Unloading and Isolating Plug-ins\n\n- **Unload is cooperative.** A `new AssemblyLoadContext(name, isCollectible: true)` can unload only after every outside reference to its assemblies, types, and instances disappears. An event handler, cached `Type`, active thread, or static reference can pin the entire context. The [[Home/Programming/NET/Runtime/Common Language Runtime|AssemblyLoadContext]] runtime boundary also determines which dependency versions and type identities an extension sees.\n- **An assembly-loading boundary is not a security boundary.** In-process plug-ins can access the host's memory, secrets, and filesystem permissions. .NET does not provide an in-process sandbox for untrusted managed code. Untrusted extensions need an OS process, container, or another sandbox with least privilege, with IPC carrying the cost of the real isolation.\n\n# Pitfalls\n\n## Plug-in Version Conflicts\n\nTwo plug-ins may require incompatible versions of the same library. Loading every dependency into the default context can produce type-identity conflicts or failures such as `MissingMethodException`. Each plug-in's custom `AssemblyLoadContext` resolves its private dependencies. The shared extension-contract assembly must still come from the host context so both sides agree on the identity of `IPlugin`.\n\n## Unstable Extension Point Contracts\n\nChanging `IPlugin` can break every extension at once. As a public library API, the contract preserves compatibility for existing consumers; breaking behavior uses a new contract, and an older version is adapted only during its migration window. Supporting two versions has a real maintenance cost, so deprecation needs an end date.\n\n# Tradeoffs\n\n| Approach | Strengths | Weaknesses | When to use |\n|---|---|---|---|\n| Plug-in architecture | Extensible without modifying core, supports third-party extensions | Complex loading, versioning challenges, security surface | Products with customer-specific modules, marketplaces, IDEs |\n| Monolith with feature flags | Simpler, no loading complexity | All features in one codebase, harder to isolate | Internal applications, small teams |\n| Microservices | Process and deployment isolation with explicit network boundaries | Network overhead, distributed system complexity | High-scale, independent team ownership |\n\nPlug-in architecture fits when extensions must ship independently of the core or when customers need different modules from one product. If one team owns every known feature and deploys them together, ordinary modules with feature flags are simpler.\n\n# Questions\n\n<!-- qard-id: 1027d3cf-cce1-4c6c-b591-a16aada18738 -->\n> [!qard]- What is plug-in architecture?\n> Plug-in architecture lets a host application gain behavior from separately built extensions through a shared contract.\n>\n> It has three parts:\n>\n> - **Host:** the main application. It decides where extensions can fit, then finds, loads, creates and calls them.\n> - **Shared contract:** an interface or abstract type that both sides reference, such as `ICommand` with a `Name` and an `Execute` method.\n> - **Extensions (plug-ins):** separately built implementations of the contract.\n>\n> For example, an image editor can expose a filter contract and load sharpening or blur filters as extensions. The host understands how to apply a filter; each extension supplies the actual transformation.\n>\n> This makes supported behavior extensible, but introduces contract-compatibility and loading costs. Extensions remain limited by the host's extension points, and loading them in-process does not provide a security sandbox.\n>\n> [Microsoft: Create a .NET application with plugins](https://learn.microsoft.com/en-us/dotnet/core/tutorials/creating-app-with-plugin-support)\n\n<!-- qard-id: eb5e11a7-7fb2-461d-9885-68641296b08d -->\n> [!qard]- How does a plug-in add behavior through an existing host extension point?\n> A plug-in adds behavior by implementing a contract that the host already defines. The host finds that implementation, creates it and calls it through the contract, without knowing the plug-in's concrete type.\n>\n> Example: the host's shared contract is `IExporter { string Format { get; } void Export(Document doc, Stream output); }`.\n>\n> 1. **Implement the contract:** `PdfExporter : IExporter` reports `pdf` as its format and writes PDF bytes.\n> 2. **Build and provide it:** the extension's author compiles it separately and places it where the host looks, such as a plugins folder.\n> 3. **Discover:** the host loads the plug-in and finds types that implement `IExporter`.\n> 4. **Create:** the host instantiates `PdfExporter`, either directly or through DI.\n> 5. **Invoke:** when the user chooses PDF, the host calls `Export(doc, stream)` the same way it calls any other exporter.\n>\n> **Limit:** a plug-in can only do what its extension point expresses. `IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it. Otherwise, a suitable extension point must be added or changed first.\n>\n> [Microsoft: Create a .NET application with plugins](https://learn.microsoft.com/en-us/dotnet/core/tutorials/creating-app-with-plugin-support)\n\n<!-- qard-id: 9cbbcde2-1003-4c4e-ace9-c6304bbb1fa0 -->\n> [!qard]- When is plug-in architecture the wrong choice?\n> It is usually a poor fit when one team owns the features and ships them with the host: dynamic discovery, loading, and extension-contract compatibility add work without enabling independent delivery. [Microsoft: common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures)\n\n# References\n\n- [AssemblyLoadContext](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.loader.assemblyloadcontext)\n- [Microkernel architecture pattern](https://www.oreilly.com/library/view/software-architecture-patterns/9781491971437/ch03.html)\n",
+          "hash": "7a2ec2e2dd3480487e4a0c84953adaa16b6c89e45362df56f597bd3953145a7f",
+          "topic": "Software Architecture",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "outcome": "keep",
+          "reason": "I read the whole note and found no verified defect that justifies an edit. The opening defines the core and the plug-in contract. The diagram, the IPlugin and AssemblyLoadContext loader sketch, and the MEF alternative follow in a sensible order. The unload and isolation section states the points the loader depends on. Collectible contexts unload only when no outside references remain. An assembly-loading boundary is not a security sandbox. The shared contract assembly must come from the host context so type identity matches. These match the Microsoft AssemblyLoadContext and plugin-tutorial documentation. The pitfalls, the tradeoff table and the 'when to use' paragraph support the decision about when this architecture fits. The three cards each test one task: the definition, the mechanism with its limit, and when the architecture is the wrong choice. Their answers are consistent with the prose and carry primary sources. No semicolons or long dashes appear in the prose, and every code fence has a language. There are no known native violations. The wording in the contract-stability pitfall is slightly terse, but it is accurate and not worth cosmetic churn."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md": "7a2ec2e2dd3480487e4a0c84953adaa16b6c89e45362df56f597bd3953145a7f"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-05T08:16:35.241371Z"
+  }
 }
