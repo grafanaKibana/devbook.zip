@@ -54643,10 +54643,11 @@
     "automatic_export": true,
     "prepared_source_version": 1,
     "prepared_at": "2026-12-05T08:21:12.524335Z",
-    "phase": "commit_created",
-    "updated_at": "2026-12-05T08:25:08Z",
+    "phase": "branch_updated",
+    "updated_at": "2026-12-05T08:25:16Z",
     "evidence": {
-      "commit_sha": "ca141332c41dd54407177573fd61312721b20302"
+      "commit_sha": "ca141332c41dd54407177573fd61312721b20302",
+      "branch_sha": "ca141332c41dd54407177573fd61312721b20302"
     }
   },
   "export_operations": {
