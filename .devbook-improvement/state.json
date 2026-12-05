@@ -29918,16 +29918,16 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 47.828195,
+    "elapsed_seconds": 61.797612900000004,
     "calls_reserved": 1,
-    "responses_received": 0,
+    "responses_received": 1,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:47:21.838631Z",
+    "checkpoint_at": "2026-12-05T20:47:35.808047Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -75147,5 +75147,71 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "2500af39c31f42e49f9ae544329a4543",
+    "topic_id": "software-design-adfe4a67",
+    "batch": {
+      "topic": "Software Design",
+      "topic_id": "software-design-adfe4a67",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Paradigms/Event-driven.md",
+          "content": "---\ntopic: [Software Design]\nsubtopic: [Paradigms]\nlevel: [\"3\"]\npriority: Medium\nstatus: In Progress\npublish: true\ncreated: \"2026-02-15T15:01:57.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:28:37.400Z\"\n---\n\nEvent-driven systems move work forward by representing that something happened and letting handlers react. An order service can publish `OrderPlaced` without calling inventory directly. Inventory handles the event under its own delivery and retry rules. The event should be treated as an immutable fact once published, even if its serialized payload is technically mutable.\n\nThe same control model appears inside one process and across services. In-process dispatch keeps handlers in the application's failure boundary and may run them synchronously. Distributed delivery crosses a durable broker, so acknowledgement, redelivery, ordering, and schema evolution become part of the design.\n\n# Events vs. Commands\n\nA command asks for a state change. An event reports a state change that already happened.\n\n- A **command** targets one logical handler and can be refused because its preconditions do not hold. `ReserveStock` is a request, not a fact.\n- An **event** is named in the past tense, such as `OrderPlaced`, and can have zero or many interested handlers. A consumer may reject a malformed message, but it cannot undo the fact represented by a valid event.\n\nRouting a command to one handler fits the [[Home/Software Architecture/Patterns/Design Patterns/Behavioral/Mediator]] pattern. Fan-out uses an [[Home/Software Architecture/Patterns/Event Bus]] and, across services, commonly relies on a [[Home/Software Architecture/Distributed Systems/Message Queues/Message Queues|message broker]].\n\n# Four Styles of \"Event-Driven\" (Fowler)\n\nThe label covers several designs with different consistency and ownership rules:\n\n1. **Event Notification** carries a reference such as an order ID. A consumer fetches current details from the source, which keeps the event small but adds a runtime dependency on that source.\n2. **Event-Carried State Transfer** includes the data needed to update a local projection. Consumers avoid a callback, at the cost of duplicated data and eventual consistency.\n3. **[[Home/Software Architecture/Patterns/Architectural Patterns/Event Sourcing|Event Sourcing]]** stores events as the source of truth and reconstructs current state from them.\n4. **[[Home/Software Architecture/Patterns/Architectural Patterns/CQRS]]** separates the write model from one or more read models, which are often updated from events.\n\nThe first two describe message content between components. Event sourcing and CQRS change how state is modeled. They can be combined, but neither is required for ordinary event publication.\n\n# In-Process Domain Events\n\nAn in-process event separates the publisher from its handlers, but it does not create a durability boundary. If the process stops before a handler finishes, the event and the unfinished work disappear unless they were persisted elsewhere. The following example also publishes after the repository call without making the state change and publication atomic. It demonstrates dispatch shape, not reliable integration delivery.\n\n```csharp\n// Event: an immutable fact\npublic sealed record OrderPlaced(string OrderId, decimal Total, DateTimeOffset OccurredAt);\n\n// Publisher: raises the event after persisting state\npublic sealed class OrderService(IEventBus bus, IOrderRepository repo)\n{\n    public async Task PlaceAsync(string orderId, decimal total, CancellationToken ct)\n    {\n        await repo.SaveAsync(new Order(orderId, total), ct);\n        // Publish AFTER save — event reflects committed state\n        await bus.PublishAsync(new OrderPlaced(orderId, total, DateTimeOffset.UtcNow), ct);\n    }\n}\n\n// Consumer: reacts without being called directly\npublic sealed class InventoryHandler : IEventHandler<OrderPlaced>\n{\n    public Task HandleAsync(OrderPlaced evt, CancellationToken ct)\n    {\n        // Reserve stock for the placed order\n        return Task.CompletedTask;\n    }\n}\n```\n\n# Distributed Events and the Outbox Pattern\n\nA database commit and a broker publish are two separate operations. If the commit succeeds and publication fails, downstream consumers never see the change.\n\nThe **Outbox pattern** stores an outgoing message in the same local transaction as the domain change. A relay reads committed outbox rows and publishes them. This closes the lost-message gap, though the relay can publish more than once when it crashes between broker acknowledgement and marking a row complete. Consumers still need idempotency.\n\n```csharp\n// In the same transaction: save order + write outbox entry\nawait using var tx = await db.Database.BeginTransactionAsync(ct);\nawait repo.SaveAsync(order, ct);\nawait db.OutboxMessages.AddAsync(new OutboxMessage\n{\n    Type    = nameof(OrderPlaced),\n    Payload = JsonSerializer.Serialize(new OrderPlaced(order.Id, order.Total, DateTimeOffset.UtcNow))\n}, ct);\nawait db.SaveChangesAsync(ct);\nawait tx.CommitAsync(ct);\n// Background worker publishes OutboxMessages to the broker\n```\n\n# Pitfalls\n\n## Publishing Before Persisting\n\nPublishing near the end of an application flow can still happen before the database confirms the transaction. If the event reaches the broker and the commit fails, consumers react to a state change that is absent from the source system.\n\nPublish only facts backed by committed state. When the database update and broker publish must form one reliable handoff, persist an outbox record in the database transaction and relay it afterward.\n\n## Ignoring Consumer Idempotency\n\nCommon queue and broker configurations provide at-least-once delivery across failures. If processing succeeds but acknowledgement is lost, the next delivery can repeat a charge or reservation. An outbox relay creates the same possibility on the publishing side.\n\nMake the consumer's state change idempotent. A processed-message record must commit atomically with that change, or the deduplication check has its own failure gap. Naturally idempotent operations, such as setting a versioned value, can avoid a separate record.\n\n# Tradeoffs\n\n| Approach | Strengths | Weaknesses | When to use |\n|---|---|---|---|\n| In-process events (MediatR) | No broker. Handlers share the application boundary | No durable handoff. A slow handler can delay the publisher | Domain reactions that belong to one application boundary |\n| Distributed broker (Service Bus, Kafka) | Durable handoff and independent consumers | Redelivery, partial ordering, schema evolution, and broker operations | Cross-service workflows or fan-out that must survive restarts |\n\nKeep an event in-process when its handlers share the publisher's deployment and failure boundary. Use a broker when the handoff must survive restarts or cross service ownership. Add an outbox when a local database commit and broker publication must remain consistent. Systems that publish from an already durable log may use that log as the handoff instead.\n\n# References\n\n- [What do you mean by Event-Driven?](https://martinfowler.com/articles/201701-event-driven.html)\n- [MediatR](https://github.com/jbogard/MediatR)\n",
+          "hash": "e4909c6cbca7433e154bf7aaf111d9820c003a17403ed8cd2ad84848ed5431df",
+          "topic": "Software Design",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [
+        {
+          "path": "Vault/Home/Software Design/Paradigms/Event-driven.md",
+          "expected_hash": "e4909c6cbca7433e154bf7aaf111d9820c003a17403ed8cd2ad84848ed5431df",
+          "before": "        // Publish AFTER save — event reflects committed state",
+          "after": "        // Publish after the save call returns, but not atomically with it",
+          "reason": "The comment claimed the event reflects committed state, which contradicts the paragraph above the example saying the save and publish are not atomic. It also used a long dash against the style rules.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Publication follows the save call",
+            "Save and publish are not atomic"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The example's comment overstates safety and contradicts the surrounding prose about non-atomic publication.",
+          "reader_benefit": "The code comment now agrees with the caveat and the Outbox section, so the reader is not misled about reliability."
+        }
+      ],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Design/Paradigms/Event-driven.md",
+          "outcome": "changed",
+          "reason": "Audited the whole note: commands versus events, Fowler's four styles, in-process dispatch, outbox, pitfalls and tradeoffs are accurate and coherent, and no Qards exist. The one inconsistency was a code comment claiming committed state while the prose says publication is non-atomic, and it also had a long dash. It is now aligned with the prose."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Software Design/Paradigms/Event-driven.md": "e4909c6cbca7433e154bf7aaf111d9820c003a17403ed8cd2ad84848ed5431df"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Software Design/Paradigms/Event-driven.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-05T20:47:35.808024Z"
+  }
 }
