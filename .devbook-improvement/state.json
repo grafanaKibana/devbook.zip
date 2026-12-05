@@ -30164,11 +30164,11 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 860.7978965,
+    "elapsed_seconds": 906.7075406,
     "calls_reserved": 17,
-    "responses_received": 16,
+    "responses_received": 17,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md",
       "Vault/Home/Software Design/Paradigms/Functional Programming.md",
@@ -33976,7 +33976,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T21:00:54.808338Z",
+    "checkpoint_at": "2026-12-05T21:01:40.717982Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -80203,16 +80203,336 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "# S — Single Responsibility Principle",
+          "after": "# S: Single Responsibility Principle",
+          "reason": "Remove em dash from heading.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "SRP heading"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in headings, labels and code comments, breaking the no-long-dashes rule.",
+          "reader_benefit": "Consistent punctuation with the stored writing rules."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "# O — Open/Closed Principle",
+          "after": "# O: Open/Closed Principle",
+          "reason": "Remove em dash from heading.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "OCP heading"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in headings, labels and code comments.",
+          "reader_benefit": "Consistent punctuation with the stored writing rules."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "# L — Liskov Substitution Principle",
+          "after": "# L: Liskov Substitution Principle",
+          "reason": "Remove em dash from heading.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "LSP heading"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in headings, labels and code comments.",
+          "reader_benefit": "Consistent punctuation with the stored writing rules."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "# I — Interface Segregation Principle",
+          "after": "# I: Interface Segregation Principle",
+          "reason": "Remove em dash from heading.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "ISP heading"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in headings, labels and code comments.",
+          "reader_benefit": "Consistent punctuation with the stored writing rules."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "# D — Dependency Inversion Principle",
+          "after": "# D: Dependency Inversion Principle",
+          "reason": "Remove em dash from heading.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "DIP heading"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in headings, labels and code comments.",
+          "reader_benefit": "Consistent punctuation with the stored writing rules."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "**Violation — one class, three actors:**",
+          "after": "**Violation: one class, three actors:**",
+          "reason": "Remove em dash from label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "SRP violation label"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in labels.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "**Fix — each actor gets its own class:**",
+          "after": "**Fix: each actor gets its own class:**",
+          "reason": "Remove em dash from label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "SRP fix label"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in labels.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "**Violation — switch statement that grows with every new shipping carrier:**",
+          "after": "**Violation: switch statement that grows with every new shipping carrier:**",
+          "reason": "Remove em dash from label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "OCP violation label"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in labels.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "**Refactor — stable dispatch with carrier strategies:**",
+          "after": "**Refactor: stable dispatch with carrier strategies:**",
+          "reason": "Remove em dash from label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "OCP refactor label"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in labels.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "**Violation — a caching repository that silently drops writes:**",
+          "after": "**Violation: a caching repository that silently drops writes:**",
+          "reason": "Remove em dash from label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "LSP violation label"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in labels.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "**Fix — composition instead of inheritance, explicit contracts:**",
+          "after": "**Fix: composition instead of inheritance, explicit contracts:**",
+          "reason": "Remove em dash from label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "LSP fix label"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in labels.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "**Violation — one interface forces every implementation to handle everything:**",
+          "after": "**Violation: one interface forces every implementation to handle everything:**",
+          "reason": "Remove em dash from label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "ISP violation label"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in labels.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "**Fix — interfaces split by client need:**",
+          "after": "**Fix: interfaces split by client need:**",
+          "reason": "Remove em dash from label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "ISP fix label"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in labels.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "**Violation — business logic hardcoded to infrastructure:**",
+          "after": "**Violation: business logic hardcoded to infrastructure:**",
+          "reason": "Remove em dash from label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "DIP violation label"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in labels.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "**Fix — depend on abstractions, inject implementations:**",
+          "after": "**Fix: depend on abstractions, inject implementations:**",
+          "reason": "Remove em dash from label.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "DIP fix label"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes appear in labels.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "// Actor 1: warehouse — storage rules",
+          "after": "// Actor 1: warehouse, storage rules",
+          "reason": "Remove em dash from code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "actor comment"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes in code comments.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "// Actor 2: marketing — email content and design",
+          "after": "// Actor 2: marketing, email content and design",
+          "reason": "Remove em dash from code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "actor comment"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes in code comments.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "// Actor 3: finance — invoice format, tax rules",
+          "after": "// Actor 3: finance, invoice format and tax rules",
+          "reason": "Remove em dash from code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "actor comment"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes in code comments.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "// No call to base.SaveAsync — writes are silently lost",
+          "after": "// No call to base.SaveAsync, so writes are silently lost",
+          "reason": "Remove em dash from code comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "lost writes comment"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Em dashes in code comments.",
+          "reader_benefit": "Consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "expected_hash": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728",
+          "before": "a successful write invalidates them; mutable EF-tracked entities are never shared through the process cache.",
+          "after": "a successful write invalidates them, so mutable EF-tracked entities are never shared through the process cache.",
+          "reason": "Replace semicolon with a conjunction.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "snapshots invalidated on write; tracked entities not cached"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "A semicolon joins two clauses, breaking the no-semicolons rule.",
+          "reader_benefit": "Compliant, readable sentence."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Software Design/Principles/SOLID.md",
-          "outcome": "keep",
-          "reason": "I audited the whole note against its text and the standard definitions of SOLID. The summary table and each principle section (SRP, OCP, LSP, ISP, DIP) match the accepted meanings. SRP is tied to an actor and cohesion. OCP is relative to an expected axis of change, and the note says the composition root may still change. LSP is framed by behavioral contract, and the decorator fix returns detached immutable snapshots and invalidates the cache on write. ISP is client-role based, and DIP is described as source-dependency direction rather than dependency injection. Each section pairs a violation with a fix and the signs that the principle is being violated. The sections on how the principles interact, the tradeoffs table and the pitfalls are consistent with those sections and add no repetition. The code examples are coherent, and every fence has a language. There are no Qard cards, no em or en dashes in the prose, and no semicolons joining clauses in the prose. The two references are relevant, and the Microsoft architectural principles page is a primary source. No factual defect, learning gap or readability problem was found that would justify an edit, so the note is left unchanged."
+          "outcome": "changed",
+          "reason": "Technical content was audited and is accurate. Em dashes in headings, labels and code comments and one clause-joining semicolon were replaced to comply with the stored note-polish rules, with no change in meaning."
         }
       ],
-      "feedback": [],
-      "decisions": []
+      "feedback": []
     },
     "source_hashes": {
       "Vault/Home/Software Design/Principles/SOLID.md": "074d066f6f6da5bac56b3b93c9d1d117624cd73d89ec2fb8ee3d38a8af8d6728"
@@ -80224,8 +80544,10 @@
       "Vault/Home/Software Design/Principles/SOLID.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T20:59:28.395855Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-05T21:01:40.717964Z",
+    "review_repair_key": "41a6633c440778c6ff3f67ab0592b51544fe97902b6dd4c5b75e7b08a1634dae",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "notes": [
         {
@@ -80302,73 +80624,6 @@
       "feedback": [],
       "decisions": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "notes": [
-        {
-          "path": "Vault/Home/Software Design/Principles/SOLID.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The technical content is accurate and well structured. The keep disposition is wrong, though, because the claim that the note has no em dashes or semicolons is false. The note still breaks the stored note-polish rules no-long-dashes and no-semicolons.",
-          "page_type": "Concept note (Software Design/Principles). Note-polish general rules apply. No Qard cards. References are present.",
-          "current_text_evidence": [
-            {
-              "quote": "# S — Single Responsibility Principle",
-              "line_start": 23,
-              "reason": "The heading uses an em dash, which the no-long-dashes rule forbids in authored text. The same pattern repeats in the O, L, I and D headings and in every bold 'Violation —' and 'Fix —' label."
-            },
-            {
-              "quote": "// Actor 1: warehouse — storage rules",
-              "line_start": 41,
-              "reason": "An em dash appears in a code comment. It also appears in other comments, such as the 'No call to base.SaveAsync — writes are silently lost' comment. The keep reason's claim that there are no em or en dashes is not accurate."
-            },
-            {
-              "quote": "a successful write invalidates them; mutable EF-tracked entities are never shared through the process cache",
-              "line_start": 255,
-              "reason": "This semicolon joins two independent clauses in prose. The no-semicolons rule forbids that."
-            },
-            {
-              "quote": "Each principle identifies a different failure mode:",
-              "line_start": 13,
-              "reason": "The audit confirmed the intro and the summary table are accurate and give a quick overview. This passage is worth preserving and does not need to change."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the five principles are one cohesive topic. Each section is self-contained, and the note's length is justified by its paired violation and fix examples.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (no-long-dashes)",
-              "location": "Headings of the S, O, L, I and D sections, the bold 'Violation —' and 'Fix —' labels, and code comments such as line 41",
-              "evidence": "The note uses em dashes in its headings, in the bold example labels and in code comments. An example is '# S — Single Responsibility Principle'.",
-              "effect": "The note departs from the applicable stored rule no-long-dashes. The keep reason wrongly says no such dashes exist.",
-              "fix": "Replace the em dashes with a colon, a hyphen or a rephrase, for example '# S: Single Responsibility Principle' and '**Violation: one class, three actors:**'. Do the same in the code comments."
-            },
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (no-semicolons)",
-              "location": "LSP section, paragraph after the decorator code (line 255)",
-              "evidence": "'a successful write invalidates them; mutable EF-tracked entities are never shared through the process cache'",
-              "effect": "A semicolon joins two clauses, which violates the stored no-semicolons rule.",
-              "fix": "Split it into two sentences, or join the clauses with 'so' or 'because'."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "overall_reason": "The note is technically sound, but it contains em dashes in headings, labels and comments, and a clause-joining semicolon in prose. Both break stored note-polish rules. The author's keep reason denied that these exist, so the audit target is UNRESOLVED.",
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "41a6633c440778c6ff3f67ab0592b51544fe97902b6dd4c5b75e7b08a1634dae",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
