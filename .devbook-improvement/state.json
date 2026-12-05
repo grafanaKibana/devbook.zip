@@ -27954,9 +27954,9 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "validation_reserved",
+    "phase": "validation_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 588.2125948999999,
+    "elapsed_seconds": 601.5673525999998,
     "calls_reserved": 10,
     "responses_received": 10,
     "attempted_paths": [
@@ -32214,7 +32214,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:15:07.921055Z",
+    "checkpoint_at": "2026-12-05T08:15:21.275815Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
