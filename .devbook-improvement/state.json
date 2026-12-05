@@ -29918,11 +29918,11 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 186.76207299999996,
+    "elapsed_seconds": 214.09420079999995,
     "calls_reserved": 4,
-    "responses_received": 3,
+    "responses_received": 4,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md"
     ],
@@ -30897,7 +30897,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:49:40.772509Z",
+    "checkpoint_at": "2026-12-05T20:50:08.104637Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -76639,6 +76639,100 @@
       "Vault/Home/Software Design/Paradigms/Functional Programming.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T20:49:36.075208Z"
+    "prepared_at": "2026-12-05T20:49:36.075208Z",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The single edit removes a real em dash, which the no-long-dashes rule forbids, and it changes no meaning. The rest of the note is accurate and clear, and its cards are well formed.",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Paradigms/Functional Programming.md",
+          "verdict": "CLEAN",
+          "summary": "The whole note was read. Purity, immutability, deferred execution, exhaustiveness, the tradeoffs and the three cards are accurate and clear. The only defect was one em dash in a code comment, and the edit fixes it with no change in meaning.",
+          "page_type": "Concept: no special-page rules. Frontmatter is typed, and every code fence has a language identifier.",
+          "current_text_evidence": [
+            {
+              "quote": "Functional programming makes data flow explicit.",
+              "line_start": 16,
+              "reason": "The opening states the operating idea and the effects-at-the-edges boundary directly."
+            },
+            {
+              "quote": "Totality is relative to a stated input domain",
+              "line_start": 38,
+              "reason": "Totality is qualified by domain, which is accurate, and the explanation order from purity to totality is sound."
+            },
+            {
+              "quote": "// C# record: value-based equality, non-destructive mutation via `with`",
+              "line_start": 45,
+              "reason": "The em dash is gone, so the no-long-dashes rule is satisfied with the meaning unchanged."
+            },
+            {
+              "quote": "a `with` expression makes a shallow copy",
+              "line_start": 52,
+              "reason": "The shallow-copy caveat is accurate and keeps the immutability claim bounded."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: purity, immutability, composition and pattern matching are one coherent functional-style topic in C#.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note (Tarjan's SCC) and a different kind of change."
+            },
+            {
+              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note (Cyclic Sort)."
+            },
+            {
+              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note (Monotonic Stack and Queue)."
+            },
+            {
+              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note (Prefix Sum)."
+            },
+            {
+              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note (Prefix Sum)."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note (NoSQL)."
+            },
+            {
+              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note (Re-ranking)."
+            },
+            {
+              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+              "equivalent": false,
+              "reason": "The rejected proposal targets a different note (Re-ranking)."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The em dash in the code comment really violated the no-long-dashes rule. The colon replacement keeps the meaning, and the Qard IDs and metadata are untouched."
+        }
+      ]
+    }
   }
 }
