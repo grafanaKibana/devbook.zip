@@ -15055,6 +15055,61 @@
       "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "review_process": "focused-whole-note-v1",
       "violation_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "Vault/Home/Software Design/Paradigms/Paradigms.md": {
+      "content_hash": "decd61ad1a21a6ef7c662ff67eb0acbaa74b630b36376c826d99878cc7c62fed",
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "outcome": "keep",
+      "repair_input_hash": "",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "violation_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "keep_review": {
+        "content_hash": "decd61ad1a21a6ef7c662ff67eb0acbaa74b630b36376c826d99878cc7c62fed",
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "review": {
+          "path": "Vault/Home/Software Design/Paradigms/Paradigms.md",
+          "verdict": "CLEAN",
+          "summary": "I read the whole note independently and found no concrete defect. The opening defines a paradigm and gives a usable selection test. The comparison tables state conditions and costs. The C# examples are correct and illustrate the claim that ownership of state moves while the result stays the same. A rewrite would be cosmetic churn.",
+          "page_type": "FolderNote: the Datacore folder map block is protected. Questions and References are optional, and only a single real MIT OCW reference is present.",
+          "current_text_evidence": [
+            {
+              "quote": "The practical test is visibility: which model makes the state transition and its effects easiest to inspect?",
+              "line_start": 17,
+              "reason": "Gives a clear decision criterion early. It ties the OOP, functional, event-driven and imperative links to a choice and supports engineering judgment."
+            },
+            {
+              "quote": "ordinary C# events invoke handlers on the publishing thread unless the handler starts other work",
+              "line_start": 36,
+              "reason": "Technically accurate and states the key condition that event-driven delivery may still be synchronous. This corrects a common misconception."
+            },
+            {
+              "quote": "An asynchronous HTTP operation provides concurrency because its thread can return to the pool while I/O is pending.",
+              "line_start": 38,
+              "reason": "Accurate mechanism-level distinction between concurrency and parallelism, paired with the CPU-bound Parallel.For counterexample."
+            },
+            {
+              "quote": "The object-oriented version protects the invariant at construction and keeps behavior beside the state.",
+              "line_start": 87,
+              "reason": "The three snippets are valid C#, including the throw expression in the conditional operator and the defensive ToArray copy. The prose states what each example demonstrates and when the OO form is overkill."
+            }
+          ],
+          "target_resolution": "JUSTIFIED UNCHANGED",
+          "split_suggestion": "No split: the paradigm comparison and the three-style example form one coherent folder-level overview. The separate OOP and Functional Programming notes already hold the deeper topics.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "PASS"
+          }
+        },
+        "review_process": "focused-whole-note-v1"
+      }
     }
   },
   "topics": {
@@ -29920,7 +29975,7 @@
     "status": "active",
     "phase": "review_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 457.4838732999998,
+    "elapsed_seconds": 462.0013086999998,
     "calls_reserved": 8,
     "responses_received": 8,
     "attempted_paths": [
@@ -33428,7 +33483,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:54:11.494310Z",
+    "checkpoint_at": "2026-12-05T20:54:16.011746Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -46977,6 +47032,68 @@
       ],
       "source_hashes": {
         "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md": "cb8de3778320151e06dea7a2b9bfb7dacd92089538b23669ea6e33cfc6dfd6f6"
+      },
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    },
+    "36ca61f44e7b3478211931af1e777aa48a1d8c8737c57d395d8057073a5ea327": {
+      "raw_review": {
+        "verdict": "CLEAN",
+        "notes": [
+          {
+            "path": "Vault/Home/Software Design/Paradigms/Paradigms.md",
+            "verdict": "CLEAN",
+            "summary": "I read the whole note independently and found no concrete defect. The opening defines a paradigm and gives a usable selection test. The comparison tables state conditions and costs. The C# examples are correct and illustrate the claim that ownership of state moves while the result stays the same. A rewrite would be cosmetic churn.",
+            "page_type": "FolderNote: the Datacore folder map block is protected. Questions and References are optional, and only a single real MIT OCW reference is present.",
+            "current_text_evidence": [
+              {
+                "quote": "The practical test is visibility: which model makes the state transition and its effects easiest to inspect?",
+                "line_start": 17,
+                "reason": "Gives a clear decision criterion early. It ties the OOP, functional, event-driven and imperative links to a choice and supports engineering judgment."
+              },
+              {
+                "quote": "ordinary C# events invoke handlers on the publishing thread unless the handler starts other work",
+                "line_start": 36,
+                "reason": "Technically accurate and states the key condition that event-driven delivery may still be synchronous. This corrects a common misconception."
+              },
+              {
+                "quote": "An asynchronous HTTP operation provides concurrency because its thread can return to the pool while I/O is pending.",
+                "line_start": 38,
+                "reason": "Accurate mechanism-level distinction between concurrency and parallelism, paired with the CPU-bound Parallel.For counterexample."
+              },
+              {
+                "quote": "The object-oriented version protects the invariant at construction and keeps behavior beside the state.",
+                "line_start": 79,
+                "reason": "The three snippets are valid C#, including the throw expression in the conditional operator and the defensive ToArray copy. The prose states what each example demonstrates and when the OO form is overkill."
+              }
+            ],
+            "target_resolution": "JUSTIFIED UNCHANGED",
+            "split_suggestion": "No split: the paradigm comparison and the three-style example form one coherent folder-level overview. The separate OOP and Functional Programming notes already hold the deeper topics.",
+            "findings": [],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "NOT APPLICABLE",
+              "identity_safety": "NOT APPLICABLE",
+              "rules_compliance": "PASS"
+            }
+          }
+        ],
+        "overall_reason": "No edits are proposed. Independent whole-note review found the prose accurate and clear, with no em dashes, no joining semicolons, and no unlabeled fences. The tables carry conditions and costs, and the keep disposition holds.",
+        "change_checks": []
+      },
+      "bindings": [
+        {
+          "path": "Vault/Home/Software Design/Paradigms/Paradigms.md",
+          "citation_index": 3,
+          "reported_line_start": 79,
+          "resolved_line_start": 87
+        }
+      ],
+      "source_hashes": {
+        "Vault/Home/Software Design/Paradigms/Paradigms.md": "decd61ad1a21a6ef7c662ff67eb0acbaa74b630b36376c826d99878cc7c62fed"
       },
       "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
       "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
@@ -79387,162 +79504,5 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {},
-  "pending_author_proposal": {
-    "workload_id": "2500af39c31f42e49f9ae544329a4543",
-    "topic_id": "software-design-adfe4a67",
-    "batch": {
-      "topic": "Software Design",
-      "topic_id": "software-design-adfe4a67",
-      "notes": [
-        {
-          "path": "Vault/Home/Software Design/Paradigms/Paradigms.md",
-          "content": "---\ntitle: Programming Paradigms\ntopic: [Software Design]\nsubtopic: [Paradigms]\ntags: [FolderNote]\npublish: true\nstatus: New\nlevel: [\"4\"]\npriority: Medium\ncreated: \"2026-07-05T15:34:15.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-15T11:59:35.440Z\"\n---\n\nA programming paradigm is a model for organizing state and control flow. It determines which unit carries behavior, how larger operations compose, and where side effects appear. C# supports several of these models in the same program. An order can be an object with guarded invariants, its lines can pass through pure transformations, and the completed transaction can emit an event.\n\nThe practical test is visibility: which model makes the state transition and its effects easiest to inspect? [[Home/Software Design/Paradigms/OOP]] fits behavior tied to identity and invariants. [[Home/Software Design/Paradigms/Functional Programming]] fits deterministic transformations. Event-driven code fits work triggered by facts or signals, while imperative code remains the clearest choice for a short, explicit sequence.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# Programming Paradigms by State, Control, Effects, and Concurrency\n\n| Style | Control flow | State model | Composition unit | Effects | Concurrency semantics | Representative support |\n| --- | --- | --- | --- | --- | --- | --- |\n| Imperative | Statements execute in an explicit order | Usually mutable variables | Procedure or method | Performed inline | Must be coordinated explicitly | C#, Go, C |\n| Object-oriented | Calls dispatch through objects and interfaces | Encapsulated behind object methods | Object and interface | Owned by collaborating objects | Synchronization follows shared object state | C#, Java, Smalltalk |\n| Functional | Expressions transform values | Prefer immutable values | Function | Isolated at boundaries | Immutable values reduce shared-state coordination | F#, Haskell, C# with LINQ |\n| Logic/declarative | State the result or constraints, not the steps | Engine-managed facts or relations | Rule, query, or expression | Delegated to the runtime | Defined by the query or rule engine | Prolog, SQL |\n| Event-driven | A producer publishes an event. Registered handlers run according to the runtime or broker | Subscriber state and event-derived projections | Event and handler | At publication and handler boundaries | Delivery and ordering depend on the runtime. Handlers may still run synchronously and block | .NET events, message brokers, UI event loops |\n| Reactive streams | Values flow through operators after a subscription establishes demand | Stream state and accumulated projections | Stream operator | At subscription and terminal-observer boundaries | Demand and backpressure are explicit only when the chosen protocol supports them | Reactive Streams, `IAsyncEnumerable<T>`, Rx operators |\n| Concurrent | Several tasks make progress over overlapping time | Shared, isolated, or message-passed | Task, actor, or channel | Coordinated across tasks | Progress can interleave even on one core | C# tasks/channels, Erlang actors, Go goroutines |\n\nEvent-driven code moves control to handlers when an event occurs. Delivery may still be synchronous: ordinary C# events invoke handlers on the publishing thread unless the handler starts other work. Reactive streams describe values flowing through a stream contract. Backpressure is present only when that contract exposes demand or otherwise bounds production against consumption. The two styles often meet in one design, but they solve different problems.\n\nConcurrency allows operations to make progress during overlapping periods. Parallelism executes work simultaneously, usually across cores. An asynchronous HTTP operation provides concurrency because its thread can return to the pool while I/O is pending. A CPU-bound `Parallel.For` becomes parallel when iterations run at the same time. The distinction determines whether a design needs shared-state synchronization, capacity limits, or both.\n\n# Imperative, Functional, and Object-oriented Styles\n\nAll three examples reject negative invoice lines and total the rest. The result is identical. The ownership of state and behavior changes.\n\n```csharp\nstatic decimal TotalImperative(IEnumerable<decimal> amounts)\n{\n    var total = 0m;\n\n    foreach (var amount in amounts)\n    {\n        if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amounts));\n        total += amount;\n    }\n\n    return total;\n}\n```\n\nThe imperative version exposes both the sequence and the accumulator. It is easy to step through. Correctness still depends on every mutation path preserving the rule.\n\n```csharp\nstatic decimal TotalFunctional(IReadOnlyList<decimal> amounts) =>\n    amounts.Any(amount => amount < 0)\n        ? throw new ArgumentOutOfRangeException(nameof(amounts))\n        : amounts.Sum();\n```\n\nThe functional version expresses validation and reduction as transformations. No mutable accumulator escapes the function, and the same values produce the same result.\n\n```csharp\npublic sealed class Invoice\n{\n    private readonly IReadOnlyList<decimal> _amounts;\n\n    public Invoice(IReadOnlyList<decimal> amounts)\n    {\n        if (amounts.Any(amount => amount < 0))\n            throw new ArgumentOutOfRangeException(nameof(amounts));\n\n        _amounts = amounts.ToArray();\n    }\n\n    public decimal Total() => _amounts.Sum();\n}\n```\n\nThe object-oriented version protects the invariant at construction and keeps behavior beside the state. The type earns its keep when an invoice has identity and several legal transitions. For a one-off calculation, it adds machinery without adding much clarity.\n\n| Question | Imperative | Functional | Object-oriented |\n| --- | --- | --- | --- |\n| Where is state? | Local mutable accumulator | Input and derived values | Private object fields |\n| What composes? | Statements and procedures | Functions | Objects and interfaces |\n| Where is the invariant checked? | In the procedure | At the transformation boundary | At construction and methods |\n| Best fit | Short explicit workflows | Data pipelines and calculations | Domains with identity and legal transitions |\n| Main cost | Mutation paths grow hard to track | Effect boundaries need discipline | Types and indirection can outgrow the problem |\n\n# References\n\n- [Structure and Interpretation of Computer Programs](https://ocw.mit.edu/courses/6-001-structure-and-interpretation-of-computer-programs-spring-2005/)\n",
-          "hash": "decd61ad1a21a6ef7c662ff67eb0acbaa74b630b36376c826d99878cc7c62fed",
-          "topic": "Software Design",
-          "violations": [],
-          "needs_fixing_ids": [],
-          "repair_input_hash": "",
-          "selection_reason": "new"
-        }
-      ],
-      "feedback": [],
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-      "review_process": "focused-whole-note-v1",
-      "pr": null
-    },
-    "proposal": {
-      "version": 1,
-      "edits": [],
-      "dispositions": [
-        {
-          "path": "Vault/Home/Software Design/Paradigms/Paradigms.md",
-          "outcome": "keep",
-          "reason": "I read the whole note and found no verified defect. The opening defines a paradigm and gives a visibility test for choosing one. The comparison table keeps the style rows distinct, and its event-driven and reactive-stream cells carry the right conditions: handlers can run synchronously, and backpressure exists only when the protocol exposes demand. The concurrency versus parallelism paragraph is correct, including the async I/O and Parallel.For examples. The three C# examples compile in principle, including the throw expression inside the conditional operator. They also do what the note claims: they give the same result while moving ownership of state and the invariant. The closing comparison table adds decision conditions and costs. I found no em dashes, no semicolons joining clauses, no unlabeled code fences, no Qard cards and no unsupported claims. The single reference is a real MIT OCW course. The prose is already clear, so rewording would be cosmetic churn."
-        }
-      ],
-      "feedback": []
-    },
-    "source_hashes": {
-      "Vault/Home/Software Design/Paradigms/Paradigms.md": "decd61ad1a21a6ef7c662ff67eb0acbaa74b630b36376c826d99878cc7c62fed"
-    },
-    "feedback_keys": [],
-    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "repair_inputs": {
-      "Vault/Home/Software Design/Paradigms/Paradigms.md": ""
-    },
-    "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T20:53:48.140380Z",
-    "review_evidence": {
-      "raw_review": {
-        "verdict": "CLEAN",
-        "notes": [
-          {
-            "path": "Vault/Home/Software Design/Paradigms/Paradigms.md",
-            "verdict": "CLEAN",
-            "summary": "I read the whole note independently and found no concrete defect. The opening defines a paradigm and gives a usable selection test. The comparison tables state conditions and costs. The C# examples are correct and illustrate the claim that ownership of state moves while the result stays the same. A rewrite would be cosmetic churn.",
-            "page_type": "FolderNote: the Datacore folder map block is protected. Questions and References are optional, and only a single real MIT OCW reference is present.",
-            "current_text_evidence": [
-              {
-                "quote": "The practical test is visibility: which model makes the state transition and its effects easiest to inspect?",
-                "line_start": 17,
-                "reason": "Gives a clear decision criterion early. It ties the OOP, functional, event-driven and imperative links to a choice and supports engineering judgment."
-              },
-              {
-                "quote": "ordinary C# events invoke handlers on the publishing thread unless the handler starts other work",
-                "line_start": 36,
-                "reason": "Technically accurate and states the key condition that event-driven delivery may still be synchronous. This corrects a common misconception."
-              },
-              {
-                "quote": "An asynchronous HTTP operation provides concurrency because its thread can return to the pool while I/O is pending.",
-                "line_start": 38,
-                "reason": "Accurate mechanism-level distinction between concurrency and parallelism, paired with the CPU-bound Parallel.For counterexample."
-              },
-              {
-                "quote": "The object-oriented version protects the invariant at construction and keeps behavior beside the state.",
-                "line_start": 79,
-                "reason": "The three snippets are valid C#, including the throw expression in the conditional operator and the defensive ToArray copy. The prose states what each example demonstrates and when the OO form is overkill."
-              }
-            ],
-            "target_resolution": "JUSTIFIED UNCHANGED",
-            "split_suggestion": "No split: the paradigm comparison and the three-style example form one coherent folder-level overview. The separate OOP and Functional Programming notes already hold the deeper topics.",
-            "findings": [],
-            "source_checks": [],
-            "rejection_equivalence": [],
-            "quality": {
-              "accuracy": "PASS",
-              "clarity": "PASS",
-              "question_quality": "NOT APPLICABLE",
-              "identity_safety": "NOT APPLICABLE",
-              "rules_compliance": "PASS"
-            }
-          }
-        ],
-        "overall_reason": "No edits are proposed. Independent whole-note review found the prose accurate and clear, with no em dashes, no joining semicolons, and no unlabeled fences. The tables carry conditions and costs, and the keep disposition holds.",
-        "change_checks": []
-      },
-      "bindings": [
-        {
-          "path": "Vault/Home/Software Design/Paradigms/Paradigms.md",
-          "citation_index": 3,
-          "reported_line_start": 79,
-          "resolved_line_start": 87
-        }
-      ],
-      "source_hashes": {
-        "Vault/Home/Software Design/Paradigms/Paradigms.md": "decd61ad1a21a6ef7c662ff67eb0acbaa74b630b36376c826d99878cc7c62fed"
-      },
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
-    },
-    "completed_review": {
-      "verdict": "CLEAN",
-      "notes": [
-        {
-          "path": "Vault/Home/Software Design/Paradigms/Paradigms.md",
-          "verdict": "CLEAN",
-          "summary": "I read the whole note independently and found no concrete defect. The opening defines a paradigm and gives a usable selection test. The comparison tables state conditions and costs. The C# examples are correct and illustrate the claim that ownership of state moves while the result stays the same. A rewrite would be cosmetic churn.",
-          "page_type": "FolderNote: the Datacore folder map block is protected. Questions and References are optional, and only a single real MIT OCW reference is present.",
-          "current_text_evidence": [
-            {
-              "quote": "The practical test is visibility: which model makes the state transition and its effects easiest to inspect?",
-              "line_start": 17,
-              "reason": "Gives a clear decision criterion early. It ties the OOP, functional, event-driven and imperative links to a choice and supports engineering judgment."
-            },
-            {
-              "quote": "ordinary C# events invoke handlers on the publishing thread unless the handler starts other work",
-              "line_start": 36,
-              "reason": "Technically accurate and states the key condition that event-driven delivery may still be synchronous. This corrects a common misconception."
-            },
-            {
-              "quote": "An asynchronous HTTP operation provides concurrency because its thread can return to the pool while I/O is pending.",
-              "line_start": 38,
-              "reason": "Accurate mechanism-level distinction between concurrency and parallelism, paired with the CPU-bound Parallel.For counterexample."
-            },
-            {
-              "quote": "The object-oriented version protects the invariant at construction and keeps behavior beside the state.",
-              "line_start": 87,
-              "reason": "The three snippets are valid C#, including the throw expression in the conditional operator and the defensive ToArray copy. The prose states what each example demonstrates and when the OO form is overkill."
-            }
-          ],
-          "target_resolution": "JUSTIFIED UNCHANGED",
-          "split_suggestion": "No split: the paradigm comparison and the three-style example form one coherent folder-level overview. The separate OOP and Functional Programming notes already hold the deeper topics.",
-          "findings": [],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "PASS"
-          }
-        }
-      ],
-      "overall_reason": "No edits are proposed. Independent whole-note review found the prose accurate and clear, with no em dashes, no joining semicolons, and no unlabeled fences. The tables carry conditions and costs, and the keep disposition holds.",
-      "change_checks": []
-    }
-  }
+  "parked_author_proposals": {}
 }
