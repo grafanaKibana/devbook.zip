@@ -29918,11 +29918,11 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 314.46720529999993,
+    "elapsed_seconds": 348.29614139999995,
     "calls_reserved": 6,
-    "responses_received": 5,
+    "responses_received": 6,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md",
       "Vault/Home/Software Design/Paradigms/Functional Programming.md"
@@ -31879,7 +31879,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:51:48.477641Z",
+    "checkpoint_at": "2026-12-05T20:52:22.306577Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -77674,6 +77674,115 @@
       "Vault/Home/Software Design/Paradigms/OOP.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T20:51:41.185722Z"
+    "prepared_at": "2026-12-05T20:51:41.185722Z",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The note is technically accurate and well ordered. The four edits remove the only remaining long dashes, which is a real violation of the no-long-dashes rule, and change nothing else.",
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces the em dash in the Anemic domain model label with a period. This fixes a real no-long-dashes violation and keeps the meaning."
+        },
+        {
+          "edit_index": 1,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash in the Interfaces for every class label. The change is the same rule fix and the meaning is intact."
+        },
+        {
+          "edit_index": 2,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash in the Inheritance for reuse alone label. The change is the same rule fix and the meaning is intact."
+        },
+        {
+          "edit_index": 3,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash in the Assignable but not substitutable label. The change is the same rule fix and the meaning is intact."
+        }
+      ],
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Paradigms/OOP.md",
+          "verdict": "CLEAN",
+          "summary": "The note covers invariants, abstraction, composition versus inheritance, substitutability and dispatch with accurate C# examples. The four edits together make the Pitfalls labels follow the no-long-dashes rule, so the whole note now complies, and technical content and ordering are unchanged.",
+          "page_type": "Concept note (Software Design/Paradigms). It has optional Questions omitted and a References section of bare links. No Qard cards are present.",
+          "current_text_evidence": [
+            {
+              "quote": "The private setter only limits access. The methods establish what counts as a legal transition.",
+              "line_start": 40,
+              "reason": "The invariant-ownership mechanism is explained directly after the example, and the explanation order is sound."
+            },
+            {
+              "quote": "At runtime, an interface call is resolved against the concrete type's implementation, while virtual class methods dispatch through the type's virtual method table.",
+              "line_start": 153,
+              "reason": "The dispatch description is accurate and carries its performance caveat, that devirtualization is possible and measurement is still needed."
+            },
+            {
+              "quote": "**Anemic domain model.** A type with public setters",
+              "line_start": 161,
+              "reason": "The label no longer uses a long dash, and no em dash, en dash or clause-joining semicolon remains in the prose."
+            },
+            {
+              "quote": "**Assignable but not substitutable.** A subtype that throws for a base operation",
+              "line_start": 167,
+              "reason": "The pitfall repeats the earlier Liskov point concisely and consistently with the note's terminology."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: the topics (invariants, composition versus inheritance, substitutability and dispatch) form one coherent OOP design argument, and the note is not long enough to need splitting.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "It concerns a different note and a different change."
+            },
+            {
+              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+              "equivalent": false,
+              "reason": "It concerns a different note and a different change."
+            },
+            {
+              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+              "equivalent": false,
+              "reason": "It concerns a different note and a different change."
+            },
+            {
+              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+              "equivalent": false,
+              "reason": "It concerns a different note and a different change."
+            },
+            {
+              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+              "equivalent": false,
+              "reason": "It concerns a different note and a different change."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "It concerns a different note and a different change."
+            },
+            {
+              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+              "equivalent": false,
+              "reason": "It concerns a different note and a different change."
+            },
+            {
+              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+              "equivalent": false,
+              "reason": "It concerns a different note and a different change."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "PASS"
+          }
+        }
+      ]
+    }
   }
 }
