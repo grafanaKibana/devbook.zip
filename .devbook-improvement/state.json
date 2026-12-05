@@ -27954,16 +27954,16 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 153.07764469999995,
+    "elapsed_seconds": 173.19444829999998,
     "calls_reserved": 3,
-    "responses_received": 2,
+    "responses_received": 3,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:07:52.786109Z",
+    "checkpoint_at": "2026-12-05T08:08:12.902919Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -71484,24 +71484,90 @@
           "expected_hash": "a812fe6dae8af8ff52850901532f97116d5fbda40114535530d76619cc6877f2",
           "before": "Moderate — high once the data boundary is inverted.",
           "after": "Moderate, and high once the data boundary is inverted.",
-          "reason": "Removes the em dash from authored prose in the comparison table, as the note-polish no-long-dashes rule requires, without changing the meaning.",
+          "reason": "Removes an em dash from the Layered row.",
           "kind": "note",
           "learning_target": "same",
           "essential_meanings": [
             "Layered testability is moderate by default",
-            "Testability becomes high once the data-access boundary is inverted"
+            "It becomes high once the data boundary is inverted"
           ],
           "sources": [],
           "feedback_keys": [],
-          "problem": "The comparison table's Layered testability cell uses an em dash, which the applicable writing rule forbids in authored prose.",
-          "reader_benefit": "The cell reads cleanly and the note follows the vault's punctuation rule, with the same technical content."
+          "problem": "The comparison table uses em dashes, which the no-long-dashes rule forbids.",
+          "reader_benefit": "Cleaner table cells with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
+          "expected_hash": "a812fe6dae8af8ff52850901532f97116d5fbda40114535530d76619cc6877f2",
+          "before": "Strict inward rule — inner layers define contracts",
+          "after": "Strict inward rule: inner layers define contracts",
+          "reason": "Removes an em dash from the Clean Architecture row.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Inner layers define contracts, outer layers implement them"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The comparison table uses em dashes, which the no-long-dashes rule forbids.",
+          "reader_benefit": "Cleaner table cells with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
+          "expected_hash": "a812fe6dae8af8ff52850901532f97116d5fbda40114535530d76619cc6877f2",
+          "before": "High — Entities and Use Cases run",
+          "after": "High. Entities and Use Cases run",
+          "reason": "Removes the second em dash in the Clean Architecture row.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Entities and Use Cases run in fast unit tests without the web/ORM stack"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The comparison table uses em dashes, which the no-long-dashes rule forbids.",
+          "reader_benefit": "Cleaner table cells with unchanged meaning."
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
+          "expected_hash": "a812fe6dae8af8ff52850901532f97116d5fbda40114535530d76619cc6877f2",
+          "before": "is the default; moving toward",
+          "after": "is the default, and moving toward",
+          "reason": "Replaces a clause-joining semicolon with a conjunction.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Layered is the default",
+            "Clean pays off only when domain policy and longevity justify it"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored prose joins clauses with semicolons, which the no-semicolons rule forbids.",
+          "reader_benefit": "Smoother sentence with identical meaning."
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
+          "expected_hash": "a812fe6dae8af8ff52850901532f97116d5fbda40114535530d76619cc6877f2",
+          "before": "belong in an owned service; the integration platform handles replaceable coordination.",
+          "after": "belong in an owned service, while the integration platform handles replaceable coordination.",
+          "reason": "Replaces a clause-joining semicolon with 'while'.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Business invariants belong in an owned service",
+            "The integration platform handles replaceable coordination"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored prose joins clauses with a semicolon, which the no-semicolons rule forbids.",
+          "reader_benefit": "Smoother sentence with identical meaning."
         }
       ],
       "dispositions": [
         {
           "path": "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
           "outcome": "changed",
-          "reason": "I read the whole note: the opening, the comparison table, the request-path walkthrough, the integration-platform section and the Qard card. The claims about dependency direction, inversion in layered designs, the outbox pattern and the gateway versus integration-platform distinction are consistent with the cited Microsoft and Clean Architecture sources. The only defect was an em dash in the table, which is now removed. The rest of the note and the card stay unchanged."
+          "reason": "Read the whole note: opening, comparison table, request path, integration-platform section and the card. Technical claims match the cited Microsoft and Clean Architecture sources. Remaining defects were em dashes in the table and two clause-joining semicolons, which the writing rules forbid. The edits fix them without changing meaning, and the card is untouched."
         }
       ],
       "feedback": []
@@ -71516,8 +71582,10 @@
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T08:06:23.793849Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-05T08:08:12.902873Z",
+    "review_repair_key": "ef42ce173ab28b3510e7788a2fcb782625284c9d16c8e403696d643f8997f1b8",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The proposed edit is correct, but the note still has the same defect it targets. Two em dashes remain in the Clean Architecture table row, and a semicolon remains in the closing paragraph. The target is therefore unresolved.",
       "notes": [
@@ -71653,115 +71721,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The proposed edit is correct, but the note still has the same defect it targets. Two em dashes remain in the Clean Architecture table row, and a semicolon remains in the closing paragraph. The target is therefore unresolved.",
-      "notes": [
-        {
-          "path": "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The edit removes one em dash from the Layered row, but the same table still has two em dashes in the Clean Architecture row. The semicolon rule is also still violated in the final integration-platform paragraph. The technical content is otherwise sound.",
-          "page_type": "FolderNote. The Datacore folder map is protected, and Questions and References are optional. The note-polish rules no-long-dashes and no-semicolons apply.",
-          "current_text_evidence": [
-            {
-              "quote": "Strict inward rule — inner layers define contracts, outer layers implement them.",
-              "line_start": 31,
-              "reason": "An em dash remains in the Clean Architecture row, so the no-long-dashes target is not fully resolved."
-            },
-            {
-              "quote": "High — Entities and Use Cases run in fast unit tests",
-              "line_start": 31,
-              "reason": "A second em dash remains in the same row."
-            },
-            {
-              "quote": "High-value business invariants belong in an owned service; the integration platform handles replaceable coordination.",
-              "line_start": 64,
-              "reason": "A semicolon joins two clauses, which the no-semicolons rule forbids."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the note is a hub that compares four related styles. The request-path and integration-platform sections are brief supporting material, so no separable topic is large enough to justify a split.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (note-polish no-long-dashes)",
-              "location": "Comparison table, Clean Architecture row (line 31)",
-              "evidence": "The cells contain \"Strict inward rule — inner layers\" and \"High — Entities and Use Cases\". The edit fixed only the Layered row.",
-              "effect": "The stated defect, em dashes in the table, persists. The edit is only a partial fix.",
-              "fix": "Replace both dashes with commas or periods, for example \"Strict inward rule: inner layers define contracts...\" and \"High. Entities and Use Cases run...\"."
-            },
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (note-polish no-semicolons)",
-              "location": "Final paragraph of Trigger-action Integration Platforms (line 64)",
-              "evidence": "\"...belong in an owned service; the integration platform handles replaceable coordination.\"",
-              "effect": "An applicable writing rule is violated in prose this pass could have corrected.",
-              "fix": "Split into two sentences, or join with \"while\"."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [
-            {
-              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
-              "equivalent": false,
-              "reason": "The rejected proposal concerns another note and unrelated code."
-            },
-            {
-              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
-              "equivalent": false,
-              "reason": "The rejected proposal concerns another note."
-            },
-            {
-              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
-              "equivalent": false,
-              "reason": "The rejected proposal concerns another note."
-            },
-            {
-              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
-              "equivalent": false,
-              "reason": "The rejected proposal concerns another note."
-            },
-            {
-              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
-              "equivalent": false,
-              "reason": "The rejected proposal concerns another note."
-            },
-            {
-              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
-              "equivalent": false,
-              "reason": "The rejected proposal concerns another note."
-            },
-            {
-              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
-              "equivalent": false,
-              "reason": "The rejected proposal concerns another note."
-            },
-            {
-              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
-              "equivalent": false,
-              "reason": "The rejected proposal concerns another note."
-            }
-          ],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "PASS",
-            "identity_safety": "PASS",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "change_checks": [
-        {
-          "edit_index": 0,
-          "verdict": "WORTHWHILE",
-          "reason": "The edit correctly removes a real em dash from the Layered row without changing the meaning. It is incomplete, though, because the same table and the closing paragraph still violate the punctuation rules."
-        }
-      ]
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "ef42ce173ab28b3510e7788a2fcb782625284c9d16c8e403696d643f8997f1b8",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
