@@ -6,7 +6,7 @@ priority: High
 status: In Progress
 publish: true
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-05T21:01:40.717Z"
 published: "2026-07-08T13:14:17.467Z"
 ---
 
@@ -20,13 +20,13 @@ SOLID names five principles for managing change, dependencies, and behavioral co
 | Interface Segregation | Does each client depend only on the operations it needs? |
 | Dependency Inversion | Do source dependencies point toward policy or toward details? |
 
-# S — Single Responsibility Principle
+# S: Single Responsibility Principle
 
 **A module should have one reason to change.** A reason is tied to an actor: a group whose requirements change together. SRP is about cohesive change, not about limiting a class to one method.
 
 When one class serves independent actors, their changes collide. The `OrderService` below combines persistence policy, notification formatting, and invoice generation even though those concerns evolve for different reasons.
 
-**Violation — one class, three actors:**
+**Violation: one class, three actors:**
 
 ```csharp
 // ⚠️ Three reasons to change: persistence logic, email templates, PDF formatting
@@ -38,17 +38,17 @@ public class OrderService
 
     public async Task PlaceOrderAsync(Order order)
     {
-        // Actor 1: warehouse — storage rules
+        // Actor 1: warehouse, storage rules
         order.Status = OrderStatus.Placed;
         _db.Orders.Add(order);
         await _db.SaveChangesAsync();
 
-        // Actor 2: marketing — email content and design
+        // Actor 2: marketing, email content and design
         var body = $"<h1>Thank you, {order.Customer.Name}</h1>";
         await _smtp.SendMailAsync(new MailMessage("noreply@shop.com",
             order.Customer.Email, "Order Confirmed", body));
 
-        // Actor 3: finance — invoice format, tax rules
+        // Actor 3: finance, invoice format and tax rules
         var pdf = GenerateInvoicePdf(order);
         await File.WriteAllBytesAsync($"invoices/{order.Id}.pdf", pdf);
     }
@@ -60,7 +60,7 @@ public class OrderService
 
 An email-formatting failure can occur after `SaveChangesAsync` has persisted the order. The method then reports failure despite partial completion, so a retry may repeat already-completed work. The failure crosses responsibility boundaries because persistence and notification share one execution unit.
 
-**Fix — each actor gets its own class:**
+**Fix: each actor gets its own class:**
 
 ```csharp
 // ✅ Each class changes for exactly one actor
@@ -98,13 +98,13 @@ The split isolates change and test setup, but it does not by itself make the wor
 
 **Evidence of an SRP problem:** unrelated actors repeatedly edit the same module, a focused test requires unrelated infrastructure, or one concern cannot change without retesting several independent policies. The word “and” is only a prompt to inspect cohesion, not proof of a violation.
 
-# O — Open/Closed Principle
+# O: Open/Closed Principle
 
 **Software entities should be open for extension and closed for modification.** Closure is always relative to a predicted axis of change. A module can stabilize its dispatch policy while allowing new variants through an established abstraction. It cannot be closed against every future requirement.
 
 The problem appears when every new variant edits the same selection logic. That file becomes both the registry of variants and the policy that executes them, so unrelated additions compete in one change surface.
 
-**Violation — switch statement that grows with every new shipping carrier:**
+**Violation: switch statement that grows with every new shipping carrier:**
 
 ```csharp
 // ⚠️ Adding FedEx means modifying this method and retesting UPS + DHL paths
@@ -120,7 +120,7 @@ public class ShippingCostCalculator
 }
 ```
 
-**Refactor — stable dispatch with carrier strategies:**
+**Refactor: stable dispatch with carrier strategies:**
 
 ```csharp
 // ✅ Adding FedEx = adding one new class. Zero changes to existing code.
@@ -157,13 +157,13 @@ The strategy version keeps calculation policy stable while new carrier implement
 
 **Evidence of an OCP problem:** the same dispatch method changes for every new variant, unrelated additions create merge conflicts, or one branch addition requires retesting all existing branches. A `switch` is not automatically wrong. A small, stable, non-duplicated switch can be clearer than a speculative hierarchy.
 
-# L — Liskov Substitution Principle
+# L: Liskov Substitution Principle
 
 **Subtypes must preserve the contract of the type they replace.** A subtype cannot require more from callers, promise less in return, violate invariants, or introduce failures that the base contract excludes. The rule concerns observable behavior, not shared syntax or inheritance mechanics.
 
 These violations compile because C# checks type compatibility, not the full behavioral contract.
 
-**Violation — a caching repository that silently drops writes:**
+**Violation: a caching repository that silently drops writes:**
 
 ```csharp
 // ⚠️ Base contract: Save persists the product. Subtype silently breaks this.
@@ -190,14 +190,14 @@ public class CachedProductRepository : ProductRepository
     {
         // ⚠️ Only updates cache, skips database entirely
         _cache.Set($"product:{product.Id}", product);
-        // No call to base.SaveAsync — writes are silently lost
+        // No call to base.SaveAsync, so writes are silently lost
     }
 }
 ```
 
 The base contract says that `SaveAsync` persists a product. The override stores only a cached value, so callers observe success without durable state. A later cache miss or process restart exposes the lost write.
 
-**Fix — composition instead of inheritance, explicit contracts:**
+**Fix: composition instead of inheritance, explicit contracts:**
 
 ```csharp
 // ✅ Cache is a decorator that preserves the persistence contract
@@ -252,17 +252,17 @@ public class CachedProductRepository : IProductRepository
 }
 ```
 
-The decorator preserves the persistence postcondition and adds caching as a separate behavior. Cached reads are detached immutable snapshots, and a successful write invalidates them; mutable EF-tracked entities are never shared through the process cache. Composition is not inherently safer than inheritance. It works here because the wrapper explicitly delegates the original contract before adding its own effect.
+The decorator preserves the persistence postcondition and adds caching as a separate behavior. Cached reads are detached immutable snapshots, and a successful write invalidates them, so mutable EF-tracked entities are never shared through the process cache. Composition is not inherently safer than inheritance. It works here because the wrapper explicitly delegates the original contract before adding its own effect.
 
 **Evidence of an LSP problem:** a subtype throws `NotSupportedException` for a promised operation, strengthens input requirements, weakens output guarantees, or makes callers branch on the runtime type. Calling `base.Method()` is neither required nor sufficient. Substitutability is judged from externally visible behavior.
 
-# I — Interface Segregation Principle
+# I: Interface Segregation Principle
 
 **No client should be forced to depend on methods it does not use.** Interfaces are shaped around client roles, not around the complete capability list of one implementation. Smallness is a consequence of that boundary, not the objective by itself.
 
 A broad interface couples clients and implementers to operations outside their role. Changes to those operations then propagate through code that neither calls nor supports them.
 
-**Violation — one interface forces every implementation to handle everything:**
+**Violation: one interface forces every implementation to handle everything:**
 
 ```csharp
 // ⚠️ Notification service must implement SMS even if it only handles email
@@ -293,7 +293,7 @@ public class NotificationHandler : IOrderService
 }
 ```
 
-**Fix — interfaces split by client need:**
+**Fix: interfaces split by client need:**
 
 ```csharp
 // ✅ Each interface represents one capability
@@ -330,13 +330,13 @@ The split lets order management, notification, and invoicing evolve for their ow
 
 **Evidence of an ISP problem:** implementations contain unsupported-operation stubs, clients mock members they never call, or an interface change forces unrelated consumers to rebuild and retest. Many one-method interfaces can be the opposite failure when all clients use the same cohesive operation set.
 
-# D — Dependency Inversion Principle
+# D: Dependency Inversion Principle
 
 **High-level policy should not depend on low-level details. Both should depend on abstractions.** The policy side owns the contract it needs, and infrastructure implements that contract. Runtime calls can still flow from policy to infrastructure while source-code dependencies point back toward policy.
 
 Without DIP, the `OrderProcessor` chooses SQL persistence, a payment provider, and email infrastructure itself. Those construction decisions make volatile details part of the business module.
 
-**Violation — business logic hardcoded to infrastructure:**
+**Violation: business logic hardcoded to infrastructure:**
 
 ```csharp
 // ⚠️ Changing payment provider means rewriting the business class
@@ -355,7 +355,7 @@ public class OrderProcessor
 }
 ```
 
-**Fix — depend on abstractions, inject implementations:**
+**Fix: depend on abstractions, inject implementations:**
 
 ```csharp
 // ✅ Business logic depends on interfaces. Infrastructure plugs in from outside.

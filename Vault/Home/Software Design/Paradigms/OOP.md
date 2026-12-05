@@ -6,7 +6,7 @@ priority: Medium
 status: In Progress
 publish: true
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-05T20:51:41.185Z"
 published: "2026-07-08T13:14:17.464Z"
 ---
 
@@ -158,13 +158,13 @@ Polymorphism pays off when each implementation owns coherent behavior and implem
 
 # Pitfalls
 
-**Anemic domain model** — a type with public setters while every rule lives in services is procedural code wearing class syntax. A public `Order.Status` setter lets any caller skip payment checks. An `Order.Ship()` method can reject an illegal transition where the state changes.
+**Anemic domain model.** A type with public setters while every rule lives in services is procedural code wearing class syntax. A public `Order.Status` setter lets any caller skip payment checks. An `Order.Ship()` method can reject an illegal transition where the state changes.
 
-**Interfaces for every class** — a one-to-one `IThing`/`Thing` pair adds navigation and mocking ceremony without defining a useful boundary. An interface is justified when it names a capability across an architectural boundary, supports meaningful alternatives, or isolates an external dependency that tests must replace.
+**Interfaces for every class.** A one-to-one `IThing`/`Thing` pair adds navigation and mocking ceremony without defining a useful boundary. An interface is justified when it names a capability across an architectural boundary, supports meaningful alternatives, or isolates an external dependency that tests must replace.
 
-**Inheritance for reuse alone** — deriving `EmailNotifier` from `SmtpClient` exposes the wrong public contract and couples notification behavior to transport internals. Inject an SMTP collaborator instead.
+**Inheritance for reuse alone.** Deriving `EmailNotifier` from `SmtpClient` exposes the wrong public contract and couples notification behavior to transport internals. Inject an SMTP collaborator instead.
 
-**Assignable but not substitutable** — a subtype that throws for a base operation or strengthens its preconditions satisfies the method shape while breaking the behavioral contract.
+**Assignable but not substitutable.** A subtype that throws for a base operation or strengthens its preconditions satisfies the method shape while breaking the behavioral contract.
 
 # Tradeoffs
 

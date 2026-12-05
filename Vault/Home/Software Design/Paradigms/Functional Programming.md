@@ -9,7 +9,7 @@ qard-deck: "Software Design"
 qard-topic: "Paradigms/Functional Programming"
 flashcard_uid: "76f68e02"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-05T20:49:36.075Z"
 published: "2026-07-08T13:14:17.463Z"
 ---
 
@@ -42,7 +42,7 @@ Pure functions are easy to test because every dependency is an argument. They ca
 Immutable data is replaced rather than modified. Each state transition produces a new value, so existing references continue to observe the old one.
 
 ```csharp
-// C# record — value-based equality, non-destructive mutation via `with`
+// C# record: value-based equality, non-destructive mutation via `with`
 public sealed record Order(string Id, decimal Total, string Status);
 
 var order = new Order("ord-1", 99.99m, "Pending");
