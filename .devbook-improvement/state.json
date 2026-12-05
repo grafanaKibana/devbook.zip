@@ -27954,11 +27954,11 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 681.1125828999999,
+    "elapsed_seconds": 708.0100317999999,
     "calls_reserved": 12,
-    "responses_received": 11,
+    "responses_received": 12,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
@@ -34502,7 +34502,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:16:40.821047Z",
+    "checkpoint_at": "2026-12-05T08:17:07.718495Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -79433,6 +79433,163 @@
       "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T08:16:35.241371Z"
+    "prepared_at": "2026-12-05T08:16:35.241371Z",
+    "review_evidence": {
+      "raw_review": {
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The keep disposition says no semicolons appear in the prose. That is false. The note and a card answer both join clauses with semicolons, which breaks the stored no-semicolons rule. The proposal made no edits, so the issue stays unresolved.",
+        "change_checks": [],
+        "notes": [
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The technical content is accurate and well ordered. However, the keep claim that no semicolons appear is wrong. Authored note prose and a card answer join clauses with semicolons, which the stored no-semicolons rules forbid.",
+            "page_type": "Concept note (Software Architecture). Typed frontmatter, optional Questions and References, three Qards with protected IDs.",
+            "current_text_evidence": [
+              {
+                "quote": "the contract preserves compatibility for existing consumers; breaking behavior uses a new contract",
+                "line_start": 97,
+                "reason": "A semicolon joins two clauses in note prose. This violates the note-polish general rule no-semicolons, and the keep reason wrongly states that none exist."
+              },
+              {
+                "quote": "The host understands how to apply a filter; each extension supplies the actual transformation.",
+                "line_start": 121,
+                "reason": "A semicolon joins two clauses in a Qard answer. This violates the qard-polish rule no-semicolons."
+              },
+              {
+                "quote": "`IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it.",
+                "line_start": 138,
+                "reason": "The pronoun 'That' is ambiguous, so the reader cannot tell what 'works'. This conflicts with the explicit-subjects rule, and the sentence needs a clearer subject."
+              },
+              {
+                "quote": "An event handler, cached `Type`, active thread, or static reference can pin the entire context.",
+                "line_start": 86,
+                "reason": "This is an accurate, strong passage on collectible unload conditions. It is consistent with the AssemblyLoadContext documentation and should be preserved."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the topic is cohesive (core, contract, loading, isolation, pitfalls, tradeoffs) and the note is of moderate length.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance (no-semicolons)",
+                "location": "Unstable Extension Point Contracts paragraph, line ~97, and the first card's example paragraph, line ~121",
+                "evidence": "\"preserves compatibility for existing consumers; breaking behavior uses a new contract\" and \"how to apply a filter; each extension supplies the actual transformation.\"",
+                "effect": "This breaks the stored no-semicolons rule in both note prose and a card answer. The disposition's claim that no semicolons appear is incorrect, so the audit target stays unresolved.",
+                "fix": "Replace each semicolon with a period or a conjunction such as 'while' or 'so'. Keep the card ID and the meaning unchanged. Optionally name the subject in the 'That works only if...' sentence of the second card."
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [
+              {
+                "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                "equivalent": false,
+                "reason": "The rejected proposal concerns Tarjan's SCC note. No proposal is made for this note."
+              }
+            ],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ]
+      },
+      "bindings": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "citation_index": 0,
+          "reported_line_start": 97,
+          "resolved_line_start": 98
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "citation_index": 1,
+          "reported_line_start": 121,
+          "resolved_line_start": 122
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "citation_index": 2,
+          "reported_line_start": 138,
+          "resolved_line_start": 140
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "citation_index": 3,
+          "reported_line_start": 86,
+          "resolved_line_start": 87
+        }
+      ],
+      "source_hashes": {
+        "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md": "7a2ec2e2dd3480487e4a0c84953adaa16b6c89e45362df56f597bd3953145a7f"
+      },
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    },
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The keep disposition says no semicolons appear in the prose. That is false. The note and a card answer both join clauses with semicolons, which breaks the stored no-semicolons rule. The proposal made no edits, so the issue stays unresolved.",
+      "change_checks": [],
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The technical content is accurate and well ordered. However, the keep claim that no semicolons appear is wrong. Authored note prose and a card answer join clauses with semicolons, which the stored no-semicolons rules forbid.",
+          "page_type": "Concept note (Software Architecture). Typed frontmatter, optional Questions and References, three Qards with protected IDs.",
+          "current_text_evidence": [
+            {
+              "quote": "the contract preserves compatibility for existing consumers; breaking behavior uses a new contract",
+              "line_start": 98,
+              "reason": "A semicolon joins two clauses in note prose. This violates the note-polish general rule no-semicolons, and the keep reason wrongly states that none exist."
+            },
+            {
+              "quote": "The host understands how to apply a filter; each extension supplies the actual transformation.",
+              "line_start": 122,
+              "reason": "A semicolon joins two clauses in a Qard answer. This violates the qard-polish rule no-semicolons."
+            },
+            {
+              "quote": "`IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it.",
+              "line_start": 140,
+              "reason": "The pronoun 'That' is ambiguous, so the reader cannot tell what 'works'. This conflicts with the explicit-subjects rule, and the sentence needs a clearer subject."
+            },
+            {
+              "quote": "An event handler, cached `Type`, active thread, or static reference can pin the entire context.",
+              "line_start": 87,
+              "reason": "This is an accurate, strong passage on collectible unload conditions. It is consistent with the AssemblyLoadContext documentation and should be preserved."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the topic is cohesive (core, contract, loading, isolation, pitfalls, tradeoffs) and the note is of moderate length.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (no-semicolons)",
+              "location": "Unstable Extension Point Contracts paragraph, line ~97, and the first card's example paragraph, line ~121",
+              "evidence": "\"preserves compatibility for existing consumers; breaking behavior uses a new contract\" and \"how to apply a filter; each extension supplies the actual transformation.\"",
+              "effect": "This breaks the stored no-semicolons rule in both note prose and a card answer. The disposition's claim that no semicolons appear is incorrect, so the audit target stays unresolved.",
+              "fix": "Replace each semicolon with a period or a conjunction such as 'while' or 'so'. Keep the card ID and the meaning unchanged. Optionally name the subject in the 'That works only if...' sentence of the second card."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "The rejected proposal concerns Tarjan's SCC note. No proposal is made for this note."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ]
+    }
   }
 }
