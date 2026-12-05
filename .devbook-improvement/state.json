@@ -29920,7 +29920,7 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 385.2085190999998,
+    "elapsed_seconds": 390.4835521999998,
     "calls_reserved": 6,
     "responses_received": 6,
     "attempted_paths": [
@@ -33428,7 +33428,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:52:59.218956Z",
+    "checkpoint_at": "2026-12-05T20:53:04.493988Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
