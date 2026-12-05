@@ -27956,7 +27956,7 @@
     "status": "active",
     "phase": "review_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 708.0100317999999,
+    "elapsed_seconds": 712.9437105999999,
     "calls_reserved": 12,
     "responses_received": 12,
     "attempted_paths": [
@@ -34502,7 +34502,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:17:07.718495Z",
+    "checkpoint_at": "2026-12-05T08:17:12.652174Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -62608,9 +62608,9 @@
         "topic_id": "software-architecture-97b503dd",
         "notes": [
           {
-            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
-            "content": "---\ntopic: [Software Architecture]\nsubtopic: [Application Architecture]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\npublish: true\nqard-deck: \"Software Architecture\"\nqard-topic: \"Application Architecture/Layered Architecture\"\nflashcard_uid: \"90fb828a\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.366Z\"\n---\n\nLayered architecture groups code by responsibility and defines which groups may depend on which. Traditional layering points dependencies downward, usually from presentation through business logic to data access. Onion and Clean variants reverse selected edges so infrastructure depends on inner policy. The useful part is the boundary: business rules stop drifting into controllers and persistence code.\n\n# Layer Responsibilities\n\nA common four-layer split looks like this:\n\n| Layer | Responsibility | Examples |\n|-------|---------------|---------|\n| **Presentation** | Handle input, render output | ASP.NET Core controllers, Razor views, Blazor components |\n| **Application** | Orchestrate use cases, coordinate domain + infrastructure | Service classes, CQRS handlers, DTOs |\n| **Domain** | Business rules, entities, invariants | Entities, value objects, domain events, domain services |\n| **Infrastructure** | Technical details: persistence, messaging, external APIs | EF Core `DbContext`, HTTP clients, email senders |\n\n# Dependency Rule\n\nIn an inward-facing layered design, the Domain knows nothing about databases, frameworks, or UI. Infrastructure implements interfaces owned by inner layers. Traditional N Layer uses a different rule, shown in the next comparison: dependencies move down the stack, often including a business-layer dependency on data access.\n\n```mermaid\ngraph TD\n    subgraph OUTER[Infrastructure and Presentation - outermost]\n        UI[Controllers and Views]\n        DB[EF Core and SQL Server]\n        EXT[HTTP clients and Email and File system]\n    end\n\n    subgraph MIDDLE[Application Layer]\n        UC[Use Cases and Services]\n        IPORT[[IOrderRepository]]\n        OPORT[[IEmailSender]]\n    end\n\n    subgraph CORE[Domain Layer - innermost and zero dependencies]\n        ENT[Entities and Value Objects]\n        RULES[Business Rules]\n        DEVT[Domain Events]\n    end\n\n    UI --> UC\n    UC --> ENT\n    UC --> RULES\n\n    DB -.->|implements| IPORT\n    EXT -.->|implements| OPORT\n    IPORT --> ENT\n    UC --> IPORT\n    UC --> OPORT\n```\n\n# Traditional Vs Onion/Clean\n\n```mermaid\ngraph LR\n    subgraph TRADITIONAL[Traditional Layered - dependencies go down]\n        direction TB\n        T_UI[UI] --> T_BL[Business Logic]\n        T_BL --> T_DA[Data Access]\n        T_DA --> T_DB[(Database)]\n    end\n\n    subgraph ONION[Onion and Clean - dependencies go inward]\n        direction TB\n        O_INFRA[Infrastructure] --> O_APP[Application]\n        O_UI[Presentation] --> O_APP\n        O_APP --> O_DOM[Domain]\n    end\n```\n\nTraditional layering makes the business layer a client of the data-access layer. A change to that lower layer's public contract can therefore ripple upward, even when the database engine itself remains hidden. Onion and Clean designs invert ownership of the boundary: an inner layer defines the persistence capability it needs, and Infrastructure implements it. Database-specific changes can then stay behind the adapter.\n\n# Layered, Hexagonal, Onion, and Clean\n\nThese names overlap, but they are not synonyms. Layered architecture is the broad structure. Hexagonal, Onion, and Clean describe stronger ways to protect policy from outer details.\n\n- **Traditional layered (N Layer)** uses a top-down chain: UI → Business → Data. It is easy to read, but the business layer remains a client of data access.\n- **Hexagonal (Ports and Adapters, Alistair Cockburn)** separates the application from outside actors. The application exposes or consumes **ports**, and adapters connect HTTP, persistence, tests, or other technologies. The `IOrderRepository` and `IEmailSender` interfaces in the diagrams are ports.\n- **Onion (Jeffrey Palermo)** draws dependencies as concentric rings with the domain model at the center. Outer infrastructure depends on inner interfaces.\n- **Clean (Robert C. Martin)** names the rings Entities, Use Cases, Interface Adapters, and Frameworks, then applies the Dependency Rule across every boundary.\n\nThe choice is less about diagram shape than the dependency contract the code actually enforces. [[Home/Software Architecture/Application Architecture/Clean Architecture]] covers the most explicit inward rule. The same module-boundary discipline also matters inside a [[Home/Software Architecture/System Architecture/Modular Monolith]], where compile-time references determine whether modules remain independent.\n\n# .NET Example\n\n```csharp\n// Domain layer — no dependencies on EF Core or ASP.NET\npublic class Order\n{\n    public int Id { get; private set; }\n    public Money Total { get; private set; } = Money.Zero;\n\n    public void AddItem(Product product, int quantity)\n    {\n        // Business rule: enforce invariants here\n        if (quantity <= 0) throw new DomainException(\"Quantity must be positive\");\n        Total = Total.Add(product.Price.Multiply(quantity));\n    }\n}\n\n// Application layer — depends on domain + abstractions\npublic class PlaceOrderHandler(IOrderRepository orders, IEmailSender email)\n{\n    public async Task HandleAsync(PlaceOrderCommand cmd, CancellationToken ct)\n    {\n        var order = new Order();\n        foreach (var item in cmd.Items)\n            order.AddItem(item.Product, item.Quantity);\n\n        await orders.SaveAsync(order, ct);\n        await email.SendConfirmationAsync(cmd.CustomerEmail, order, ct);\n    }\n}\n\n// Infrastructure layer — implements application abstractions\npublic class EfOrderRepository(AppDbContext db) : IOrderRepository\n{\n    public async Task SaveAsync(Order order, CancellationToken ct)\n        => await db.Orders.AddAsync(order, ct);\n}\n```\n\nThis sketch only stages the entity in EF Core. A complete transaction or Unit of Work must call `SaveChangesAsync(ct)` before sending the external confirmation. Otherwise the email can describe an order that was never committed.\n\n# Pitfalls\n\n**Anemic domain model.** Service classes accumulate the rules while Domain objects become data bags. The project references may be correct, yet there is little policy at the center for the architecture to protect.\n\n**Layer bypass.** A controller that calls repositories directly now coordinates application behavior at the HTTP boundary. Routing that operation through an application use case restores the separation; removing the unused layer instead makes the smaller structure explicit. A ceremonial boundary is worse than an honest, smaller structure.\n\n**Over-engineering small apps.** Four projects and an interface for every class add ceremony to a three-endpoint CRUD API. A thin structure is enough until behavior becomes complex enough to need isolation.\n\n# Questions\n\n<!-- qard-id: 6f3ec2a2-8880-4ee1-b5a3-03f00f167401 -->\n> [!qard]- What is the difference between traditional layered and Onion/Clean Architecture?\n> In traditional layering, source dependencies usually follow the call chain downward, so business logic depends on data access. In Onion and Clean Architecture, dependencies point toward the business rules. The business and application code defines the interfaces it needs, and infrastructure implements them.\n>\n> In the table, A → B means that code in A refers to types in B.\n>\n> | Aspect | Traditional layered | Onion/Clean |\n> |---|---|---|\n> | Typical source dependencies | UI → business logic → data access. Business logic compiles against the data layer. | UI → core, and infrastructure → core. The business and application core refers to nothing outside itself. |\n> | How business rules reach storage | Business logic calls classes or interfaces that the data-access layer owns. | The core declares the interface it needs, such as IOrderRepository. Infrastructure implements it, and dependency injection supplies it at runtime. |\n> | Testing business rules | Isolating the rules is harder because they refer to data-access types. | The rules can be tested with simple fakes of core-owned interfaces, without a database. |\n> | Changing infrastructure | Changes to data-access types can ripple into business code. | Changes stay behind the core's interfaces unless the core's needs change. |\n>\n> Layered designs can also use dependency inversion. For example, business logic can own a repository interface that the data layer implements. Onion and Clean make that inward direction a defining rule rather than an optional technique. Onion and Clean share this rule but name their layers differently, and neither requires a particular number of projects.\n>\n> [Common web application architectures (Microsoft Learn)](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures) · [The Clean Architecture (Robert C. Martin)](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)\n\n# References\n\n- [Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures)\n- [Onion Architecture](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/)\n",
-            "hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
+            "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+            "content": "---\ntopic: [Software Architecture]\nsubtopic: [Application Architecture]\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\nqard-deck: \"Software Architecture\"\nqard-topic: \"Application Architecture/Plug-in Architecture (MicroKernel)\"\nflashcard_uid: \"9959d912\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.367Z\"\n---\n\nPlug-in (Microkernel) architecture puts stable product behavior in a small **core** and exposes contracts that **plug-ins** implement. The core can run without knowing any concrete extension. Features are selected at deployment or discovered at runtime, which fits products that vary by customer or accept third-party extensions.\n\nIDEs and browsers are familiar examples. CMS platforms and enterprise products use the same structure for optional or customer-specific modules.\n\n# How the Core Loads Extensions\n\n```text\n┌─────────────────────────────────────┐\n│              Core                   │\n│  - Plugin registry                  │\n│  - Extension point interfaces       │\n│  - Lifecycle management             │\n└──────────┬──────────────────────────┘\n           │ IPlugin contract\n    ┌──────┴──────┐\n    │             │\n┌───▼───┐   ┌────▼────┐\n│Plugin A│   │Plugin B │\n│(PDF)   │   │(CSV)    │\n└────────┘   └─────────┘\n```\n\n# Implementation in .NET\n\nThe core begins with a narrow extension contract:\n\n```csharp\npublic interface IPlugin\n{\n    string Name { get; }\n    void Register(IServiceCollection services);\n}\n```\n\nAt startup, the host can discover assemblies from a configured directory:\n\n```csharp\npublic static void LoadPlugins(IServiceCollection services, string pluginDir)\n{\n    foreach (var dll in Directory.EnumerateFiles(pluginDir, \"*.dll\"))\n    {\n        // Isolates private dependency versions when resolution is configured\n        var context = new PluginLoadContext(dll);\n        var assembly = context.LoadFromAssemblyPath(dll);\n\n        foreach (var type in assembly.GetTypes()\n            .Where(t => typeof(IPlugin).IsAssignableFrom(t) && !t.IsAbstract))\n        {\n            var plugin = (IPlugin)Activator.CreateInstance(type)!;\n            plugin.Register(services);\n        }\n    }\n}\n```\n\nThe example assumes that `PluginLoadContext` derives from `AssemblyLoadContext` and resolves dependencies relative to the plug-in. A separate context per plug-in keeps private dependency versions apart. The host's extension contract remains shared.\n\nThe **Managed Extensibility Framework (MEF)** is another option when attribute-based discovery and composition fit the host:\n\n```csharp\n[Export(typeof(IPlugin))]\npublic sealed class PdfPlugin : IPlugin\n{\n    public string Name => \"PDF Export\";\n    public void Register(IServiceCollection services) =>\n        services.AddScoped<IReportExporter, PdfReportExporter>();\n}\n```\n\n# Unloading and Isolating Plug-ins\n\n- **Unload is cooperative.** A `new AssemblyLoadContext(name, isCollectible: true)` can unload only after every outside reference to its assemblies, types, and instances disappears. An event handler, cached `Type`, active thread, or static reference can pin the entire context. The [[Home/Programming/NET/Runtime/Common Language Runtime|AssemblyLoadContext]] runtime boundary also determines which dependency versions and type identities an extension sees.\n- **An assembly-loading boundary is not a security boundary.** In-process plug-ins can access the host's memory, secrets, and filesystem permissions. .NET does not provide an in-process sandbox for untrusted managed code. Untrusted extensions need an OS process, container, or another sandbox with least privilege, with IPC carrying the cost of the real isolation.\n\n# Pitfalls\n\n## Plug-in Version Conflicts\n\nTwo plug-ins may require incompatible versions of the same library. Loading every dependency into the default context can produce type-identity conflicts or failures such as `MissingMethodException`. Each plug-in's custom `AssemblyLoadContext` resolves its private dependencies. The shared extension-contract assembly must still come from the host context so both sides agree on the identity of `IPlugin`.\n\n## Unstable Extension Point Contracts\n\nChanging `IPlugin` can break every extension at once. As a public library API, the contract preserves compatibility for existing consumers; breaking behavior uses a new contract, and an older version is adapted only during its migration window. Supporting two versions has a real maintenance cost, so deprecation needs an end date.\n\n# Tradeoffs\n\n| Approach | Strengths | Weaknesses | When to use |\n|---|---|---|---|\n| Plug-in architecture | Extensible without modifying core, supports third-party extensions | Complex loading, versioning challenges, security surface | Products with customer-specific modules, marketplaces, IDEs |\n| Monolith with feature flags | Simpler, no loading complexity | All features in one codebase, harder to isolate | Internal applications, small teams |\n| Microservices | Process and deployment isolation with explicit network boundaries | Network overhead, distributed system complexity | High-scale, independent team ownership |\n\nPlug-in architecture fits when extensions must ship independently of the core or when customers need different modules from one product. If one team owns every known feature and deploys them together, ordinary modules with feature flags are simpler.\n\n# Questions\n\n<!-- qard-id: 1027d3cf-cce1-4c6c-b591-a16aada18738 -->\n> [!qard]- What is plug-in architecture?\n> Plug-in architecture lets a host application gain behavior from separately built extensions through a shared contract.\n>\n> It has three parts:\n>\n> - **Host:** the main application. It decides where extensions can fit, then finds, loads, creates and calls them.\n> - **Shared contract:** an interface or abstract type that both sides reference, such as `ICommand` with a `Name` and an `Execute` method.\n> - **Extensions (plug-ins):** separately built implementations of the contract.\n>\n> For example, an image editor can expose a filter contract and load sharpening or blur filters as extensions. The host understands how to apply a filter; each extension supplies the actual transformation.\n>\n> This makes supported behavior extensible, but introduces contract-compatibility and loading costs. Extensions remain limited by the host's extension points, and loading them in-process does not provide a security sandbox.\n>\n> [Microsoft: Create a .NET application with plugins](https://learn.microsoft.com/en-us/dotnet/core/tutorials/creating-app-with-plugin-support)\n\n<!-- qard-id: eb5e11a7-7fb2-461d-9885-68641296b08d -->\n> [!qard]- How does a plug-in add behavior through an existing host extension point?\n> A plug-in adds behavior by implementing a contract that the host already defines. The host finds that implementation, creates it and calls it through the contract, without knowing the plug-in's concrete type.\n>\n> Example: the host's shared contract is `IExporter { string Format { get; } void Export(Document doc, Stream output); }`.\n>\n> 1. **Implement the contract:** `PdfExporter : IExporter` reports `pdf` as its format and writes PDF bytes.\n> 2. **Build and provide it:** the extension's author compiles it separately and places it where the host looks, such as a plugins folder.\n> 3. **Discover:** the host loads the plug-in and finds types that implement `IExporter`.\n> 4. **Create:** the host instantiates `PdfExporter`, either directly or through DI.\n> 5. **Invoke:** when the user chooses PDF, the host calls `Export(doc, stream)` the same way it calls any other exporter.\n>\n> **Limit:** a plug-in can only do what its extension point expresses. `IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it. Otherwise, a suitable extension point must be added or changed first.\n>\n> [Microsoft: Create a .NET application with plugins](https://learn.microsoft.com/en-us/dotnet/core/tutorials/creating-app-with-plugin-support)\n\n<!-- qard-id: 9cbbcde2-1003-4c4e-ace9-c6304bbb1fa0 -->\n> [!qard]- When is plug-in architecture the wrong choice?\n> It is usually a poor fit when one team owns the features and ships them with the host: dynamic discovery, loading, and extension-contract compatibility add work without enabling independent delivery. [Microsoft: common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures)\n\n# References\n\n- [AssemblyLoadContext](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.loader.assemblyloadcontext)\n- [Microkernel architecture pattern](https://www.oreilly.com/library/view/software-architecture-patterns/9781491971437/ch03.html)\n",
+            "hash": "7a2ec2e2dd3480487e4a0c84953adaa16b6c89e45362df56f597bd3953145a7f",
             "topic": "Software Architecture",
             "violations": [],
             "needs_fixing_ids": [],
@@ -62626,116 +62626,164 @@
       },
       "proposal": {
         "version": 1,
-        "edits": [
-          {
-            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
-            "expected_hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
-            "before": "// Domain layer — no dependencies on EF Core or ASP.NET",
-            "after": "// Domain layer: no dependencies on EF Core or ASP.NET",
-            "reason": "Removes a long dash from the authored code comment to follow the no-long-dashes rule.",
-            "kind": "note",
-            "learning_target": "same",
-            "essential_meanings": [
-              "Domain layer has no dependency on EF Core or ASP.NET"
-            ],
-            "sources": [],
-            "feedback_keys": [],
-            "problem": "The .NET example comments use em dash characters, which the note style rule forbids in authored text.",
-            "reader_benefit": "Consistent punctuation in the example with no change in meaning."
-          },
-          {
-            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
-            "expected_hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
-            "before": "// Application layer — depends on domain + abstractions",
-            "after": "// Application layer: depends on domain + abstractions",
-            "reason": "Same punctuation fix for the application-layer comment.",
-            "kind": "note",
-            "learning_target": "same",
-            "essential_meanings": [
-              "Application layer depends on domain and abstractions"
-            ],
-            "sources": [],
-            "feedback_keys": [],
-            "problem": "The .NET example comments use em dash characters, which the note style rule forbids in authored text.",
-            "reader_benefit": "Consistent punctuation in the example with no change in meaning."
-          },
-          {
-            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
-            "expected_hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
-            "before": "// Infrastructure layer — implements application abstractions",
-            "after": "// Infrastructure layer: implements application abstractions",
-            "reason": "Same punctuation fix for the infrastructure-layer comment.",
-            "kind": "note",
-            "learning_target": "same",
-            "essential_meanings": [
-              "Infrastructure implements application abstractions"
-            ],
-            "sources": [],
-            "feedback_keys": [],
-            "problem": "The .NET example comments use em dash characters, which the note style rule forbids in authored text.",
-            "reader_benefit": "Consistent punctuation in the example with no change in meaning."
-          }
-        ],
+        "edits": [],
         "dispositions": [
           {
-            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
-            "outcome": "changed",
-            "reason": "Audited the whole note: layer table, dependency-rule diagram, traditional versus Onion/Clean comparison, hexagonal/onion/clean attributions, the EF Core sketch caveat about SaveChangesAsync, pitfalls and the single card all read as accurate and consistent. The only defect found was em dashes in the three code comments, now replaced with colons. Everything else is preserved."
+            "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+            "outcome": "keep",
+            "reason": "I read the whole note and found no verified defect that justifies an edit. The opening defines the core and the plug-in contract. The diagram, the IPlugin and AssemblyLoadContext loader sketch, and the MEF alternative follow in a sensible order. The unload and isolation section states the points the loader depends on. Collectible contexts unload only when no outside references remain. An assembly-loading boundary is not a security sandbox. The shared contract assembly must come from the host context so type identity matches. These match the Microsoft AssemblyLoadContext and plugin-tutorial documentation. The pitfalls, the tradeoff table and the 'when to use' paragraph support the decision about when this architecture fits. The three cards each test one task: the definition, the mechanism with its limit, and when the architecture is the wrong choice. Their answers are consistent with the prose and carry primary sources. No semicolons or long dashes appear in the prose, and every code fence has a language. There are no known native violations. The wording in the contract-stability pitfall is slightly terse, but it is accurate and not worth cosmetic churn."
           }
         ],
         "feedback": []
       },
       "source_hashes": {
-        "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a"
+        "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md": "7a2ec2e2dd3480487e4a0c84953adaa16b6c89e45362df56f597bd3953145a7f"
       },
       "feedback_keys": [],
       "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
       "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "repair_inputs": {
-        "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md": ""
+        "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md": ""
       },
       "prepared_source_version": 1,
-      "prepared_at": "2026-12-05T08:12:33.572839Z",
+      "prepared_at": "2026-12-05T08:16:35.241371Z",
+      "review_evidence": {
+        "raw_review": {
+          "verdict": "CHANGES REQUIRED",
+          "overall_reason": "The keep disposition says no semicolons appear in the prose. That is false. The note and a card answer both join clauses with semicolons, which breaks the stored no-semicolons rule. The proposal made no edits, so the issue stays unresolved.",
+          "change_checks": [],
+          "notes": [
+            {
+              "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+              "verdict": "CHANGES REQUIRED",
+              "summary": "The technical content is accurate and well ordered. However, the keep claim that no semicolons appear is wrong. Authored note prose and a card answer join clauses with semicolons, which the stored no-semicolons rules forbid.",
+              "page_type": "Concept note (Software Architecture). Typed frontmatter, optional Questions and References, three Qards with protected IDs.",
+              "current_text_evidence": [
+                {
+                  "quote": "the contract preserves compatibility for existing consumers; breaking behavior uses a new contract",
+                  "line_start": 97,
+                  "reason": "A semicolon joins two clauses in note prose. This violates the note-polish general rule no-semicolons, and the keep reason wrongly states that none exist."
+                },
+                {
+                  "quote": "The host understands how to apply a filter; each extension supplies the actual transformation.",
+                  "line_start": 121,
+                  "reason": "A semicolon joins two clauses in a Qard answer. This violates the qard-polish rule no-semicolons."
+                },
+                {
+                  "quote": "`IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it.",
+                  "line_start": 138,
+                  "reason": "The pronoun 'That' is ambiguous, so the reader cannot tell what 'works'. This conflicts with the explicit-subjects rule, and the sentence needs a clearer subject."
+                },
+                {
+                  "quote": "An event handler, cached `Type`, active thread, or static reference can pin the entire context.",
+                  "line_start": 86,
+                  "reason": "This is an accurate, strong passage on collectible unload conditions. It is consistent with the AssemblyLoadContext documentation and should be preserved."
+                }
+              ],
+              "target_resolution": "UNRESOLVED",
+              "split_suggestion": "No split: the topic is cohesive (core, contract, loading, isolation, pitfalls, tradeoffs) and the note is of moderate length.",
+              "findings": [
+                {
+                  "severity": "Medium",
+                  "dimension": "Rules compliance (no-semicolons)",
+                  "location": "Unstable Extension Point Contracts paragraph, line ~97, and the first card's example paragraph, line ~121",
+                  "evidence": "\"preserves compatibility for existing consumers; breaking behavior uses a new contract\" and \"how to apply a filter; each extension supplies the actual transformation.\"",
+                  "effect": "This breaks the stored no-semicolons rule in both note prose and a card answer. The disposition's claim that no semicolons appear is incorrect, so the audit target stays unresolved.",
+                  "fix": "Replace each semicolon with a period or a conjunction such as 'while' or 'so'. Keep the card ID and the meaning unchanged. Optionally name the subject in the 'That works only if...' sentence of the second card."
+                }
+              ],
+              "source_checks": [],
+              "rejection_equivalence": [
+                {
+                  "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                  "equivalent": false,
+                  "reason": "The rejected proposal concerns Tarjan's SCC note. No proposal is made for this note."
+                }
+              ],
+              "quality": {
+                "accuracy": "PASS",
+                "clarity": "PASS",
+                "question_quality": "PASS",
+                "identity_safety": "PASS",
+                "rules_compliance": "FAIL"
+              }
+            }
+          ]
+        },
+        "bindings": [
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+            "citation_index": 0,
+            "reported_line_start": 97,
+            "resolved_line_start": 98
+          },
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+            "citation_index": 1,
+            "reported_line_start": 121,
+            "resolved_line_start": 122
+          },
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+            "citation_index": 2,
+            "reported_line_start": 138,
+            "resolved_line_start": 140
+          },
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+            "citation_index": 3,
+            "reported_line_start": 86,
+            "resolved_line_start": 87
+          }
+        ],
+        "source_hashes": {
+          "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md": "7a2ec2e2dd3480487e4a0c84953adaa16b6c89e45362df56f597bd3953145a7f"
+        },
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+      },
       "completed_review": {
         "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The keep disposition says no semicolons appear in the prose. That is false. The note and a card answer both join clauses with semicolons, which breaks the stored no-semicolons rule. The proposal made no edits, so the issue stays unresolved.",
+        "change_checks": [],
         "notes": [
           {
-            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+            "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
             "verdict": "CHANGES REQUIRED",
-            "summary": "The three em-dash comment fixes are correct, but the whole-note audit missed a semicolon in the Pitfalls prose. That breaks the stored no-semicolons note rule, which is the same class of punctuation defect the edits target. The disposition claims the em dashes were the only defect.",
-            "page_type": "Concept note (Software Architecture). Typed frontmatter, Qard card with protected ID, References present and bare links. No special-page rules apply.",
+            "summary": "The technical content is accurate and well ordered. However, the keep claim that no semicolons appear is wrong. Authored note prose and a card answer join clauses with semicolons, which the stored no-semicolons rules forbid.",
+            "page_type": "Concept note (Software Architecture). Typed frontmatter, optional Questions and References, three Qards with protected IDs.",
             "current_text_evidence": [
               {
-                "quote": "Routing that operation through an application use case restores the separation; removing the unused layer instead makes the smaller structure explicit.",
-                "line_start": 141,
-                "reason": "A semicolon joins two clauses. This violates the stored no-semicolons note rule. The proposal's audit did not find or fix it."
+                "quote": "the contract preserves compatibility for existing consumers; breaking behavior uses a new contract",
+                "line_start": 98,
+                "reason": "A semicolon joins two clauses in note prose. This violates the note-polish general rule no-semicolons, and the keep reason wrongly states that none exist."
               },
               {
-                "quote": "// Domain layer: no dependencies on EF Core or ASP.NET",
-                "line_start": 99,
-                "reason": "The em-dash fix is correct and preserves the meaning of the comment."
+                "quote": "The host understands how to apply a filter; each extension supplies the actual transformation.",
+                "line_start": 122,
+                "reason": "A semicolon joins two clauses in a Qard answer. This violates the qard-polish rule no-semicolons."
               },
               {
-                "quote": "This sketch only stages the entity in EF Core.",
-                "line_start": 135,
-                "reason": "The SaveChangesAsync caveat is accurate and worth keeping."
+                "quote": "`IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it.",
+                "line_start": 140,
+                "reason": "The pronoun 'That' is ambiguous, so the reader cannot tell what 'works'. This conflicts with the explicit-subjects rule, and the sentence needs a clearer subject."
               },
               {
-                "quote": "Onion and Clean designs invert ownership of the boundary",
-                "line_start": 83,
-                "reason": "The Traditional versus Onion/Clean explanation is accurate and clear, and it needs no change."
+                "quote": "An event handler, cached `Type`, active thread, or static reference can pin the entire context.",
+                "line_start": 87,
+                "reason": "This is an accurate, strong passage on collectible unload conditions. It is consistent with the AssemblyLoadContext documentation and should be preserved."
               }
             ],
             "target_resolution": "UNRESOLVED",
-            "split_suggestion": "No split: layered, hexagonal, onion and clean are one coherent comparison family, and the note is compact.",
+            "split_suggestion": "No split: the topic is cohesive (core, contract, loading, isolation, pitfalls, tradeoffs) and the note is of moderate length.",
             "findings": [
               {
                 "severity": "Medium",
                 "dimension": "Rules compliance (no-semicolons)",
-                "location": "# Pitfalls, Layer bypass paragraph, line 141",
-                "evidence": "\"restores the separation; removing the unused layer instead makes the smaller structure explicit.\"",
-                "effect": "The note departs from the stored general rule no-semicolons. The proposal's claim that the only defect was em dashes shows the whole-note punctuation audit was incomplete, so the target stays unresolved.",
-                "fix": "Split into two sentences or join with a conjunction, for example: \"Routing that operation through an application use case restores the separation. Removing the unused layer instead makes the smaller structure explicit.\""
+                "location": "Unstable Extension Point Contracts paragraph, line ~97, and the first card's example paragraph, line ~121",
+                "evidence": "\"preserves compatibility for existing consumers; breaking behavior uses a new contract\" and \"how to apply a filter; each extension supplies the actual transformation.\"",
+                "effect": "This breaks the stored no-semicolons rule in both note prose and a card answer. The disposition's claim that no semicolons appear is incorrect, so the audit target stays unresolved.",
+                "fix": "Replace each semicolon with a period or a conjunction such as 'while' or 'so'. Keep the card ID and the meaning unchanged. Optionally name the subject in the 'That works only if...' sentence of the second card."
               }
             ],
             "source_checks": [],
@@ -62743,42 +62791,7 @@
               {
                 "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
                 "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
+                "reason": "The rejected proposal concerns Tarjan's SCC note. No proposal is made for this note."
               }
             ],
             "quality": {
@@ -62788,67 +62801,51 @@
               "identity_safety": "PASS",
               "rules_compliance": "FAIL"
             }
-          }
-        ],
-        "overall_reason": "The three edits are valid, but a semicolon remains in the Layer bypass paragraph. It violates the stored no-semicolons rule, and the proposal's audit missed it, so the whole-note target is unresolved.",
-        "change_checks": [
-          {
-            "edit_index": 0,
-            "verdict": "WORTHWHILE",
-            "reason": "Replaces the em dash in the domain-layer comment with a colon. This follows the no-long-dashes rule and keeps the meaning."
-          },
-          {
-            "edit_index": 1,
-            "verdict": "WORTHWHILE",
-            "reason": "Replaces the em dash in the application-layer comment with a colon, with the same rule and meaning preserved."
-          },
-          {
-            "edit_index": 2,
-            "verdict": "WORTHWHILE",
-            "reason": "Replaces the em dash in the infrastructure-layer comment with a colon, with the same rule and meaning preserved."
           }
         ]
       },
       "blocked_review": {
         "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The keep disposition says no semicolons appear in the prose. That is false. The note and a card answer both join clauses with semicolons, which breaks the stored no-semicolons rule. The proposal made no edits, so the issue stays unresolved.",
+        "change_checks": [],
         "notes": [
           {
-            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+            "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
             "verdict": "CHANGES REQUIRED",
-            "summary": "The three em-dash comment fixes are correct, but the whole-note audit missed a semicolon in the Pitfalls prose. That breaks the stored no-semicolons note rule, which is the same class of punctuation defect the edits target. The disposition claims the em dashes were the only defect.",
-            "page_type": "Concept note (Software Architecture). Typed frontmatter, Qard card with protected ID, References present and bare links. No special-page rules apply.",
+            "summary": "The technical content is accurate and well ordered. However, the keep claim that no semicolons appear is wrong. Authored note prose and a card answer join clauses with semicolons, which the stored no-semicolons rules forbid.",
+            "page_type": "Concept note (Software Architecture). Typed frontmatter, optional Questions and References, three Qards with protected IDs.",
             "current_text_evidence": [
               {
-                "quote": "Routing that operation through an application use case restores the separation; removing the unused layer instead makes the smaller structure explicit.",
-                "line_start": 141,
-                "reason": "A semicolon joins two clauses. This violates the stored no-semicolons note rule. The proposal's audit did not find or fix it."
+                "quote": "the contract preserves compatibility for existing consumers; breaking behavior uses a new contract",
+                "line_start": 98,
+                "reason": "A semicolon joins two clauses in note prose. This violates the note-polish general rule no-semicolons, and the keep reason wrongly states that none exist."
               },
               {
-                "quote": "// Domain layer: no dependencies on EF Core or ASP.NET",
-                "line_start": 99,
-                "reason": "The em-dash fix is correct and preserves the meaning of the comment."
+                "quote": "The host understands how to apply a filter; each extension supplies the actual transformation.",
+                "line_start": 122,
+                "reason": "A semicolon joins two clauses in a Qard answer. This violates the qard-polish rule no-semicolons."
               },
               {
-                "quote": "This sketch only stages the entity in EF Core.",
-                "line_start": 135,
-                "reason": "The SaveChangesAsync caveat is accurate and worth keeping."
+                "quote": "`IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it.",
+                "line_start": 140,
+                "reason": "The pronoun 'That' is ambiguous, so the reader cannot tell what 'works'. This conflicts with the explicit-subjects rule, and the sentence needs a clearer subject."
               },
               {
-                "quote": "Onion and Clean designs invert ownership of the boundary",
-                "line_start": 83,
-                "reason": "The Traditional versus Onion/Clean explanation is accurate and clear, and it needs no change."
+                "quote": "An event handler, cached `Type`, active thread, or static reference can pin the entire context.",
+                "line_start": 87,
+                "reason": "This is an accurate, strong passage on collectible unload conditions. It is consistent with the AssemblyLoadContext documentation and should be preserved."
               }
             ],
             "target_resolution": "UNRESOLVED",
-            "split_suggestion": "No split: layered, hexagonal, onion and clean are one coherent comparison family, and the note is compact.",
+            "split_suggestion": "No split: the topic is cohesive (core, contract, loading, isolation, pitfalls, tradeoffs) and the note is of moderate length.",
             "findings": [
               {
                 "severity": "Medium",
                 "dimension": "Rules compliance (no-semicolons)",
-                "location": "# Pitfalls, Layer bypass paragraph, line 141",
-                "evidence": "\"restores the separation; removing the unused layer instead makes the smaller structure explicit.\"",
-                "effect": "The note departs from the stored general rule no-semicolons. The proposal's claim that the only defect was em dashes shows the whole-note punctuation audit was incomplete, so the target stays unresolved.",
-                "fix": "Split into two sentences or join with a conjunction, for example: \"Routing that operation through an application use case restores the separation. Removing the unused layer instead makes the smaller structure explicit.\""
+                "location": "Unstable Extension Point Contracts paragraph, line ~97, and the first card's example paragraph, line ~121",
+                "evidence": "\"preserves compatibility for existing consumers; breaking behavior uses a new contract\" and \"how to apply a filter; each extension supplies the actual transformation.\"",
+                "effect": "This breaks the stored no-semicolons rule in both note prose and a card answer. The disposition's claim that no semicolons appear is incorrect, so the audit target stays unresolved.",
+                "fix": "Replace each semicolon with a period or a conjunction such as 'while' or 'so'. Keep the card ID and the meaning unchanged. Optionally name the subject in the 'That works only if...' sentence of the second card."
               }
             ],
             "source_checks": [],
@@ -62856,42 +62853,7 @@
               {
                 "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
                 "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
-              },
-              {
-                "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
-                "equivalent": false,
-                "reason": "Different note and unrelated change."
+                "reason": "The rejected proposal concerns Tarjan's SCC note. No proposal is made for this note."
               }
             ],
             "quality": {
@@ -62901,24 +62863,6 @@
               "identity_safety": "PASS",
               "rules_compliance": "FAIL"
             }
-          }
-        ],
-        "overall_reason": "The three edits are valid, but a semicolon remains in the Layer bypass paragraph. It violates the stored no-semicolons rule, and the proposal's audit missed it, so the whole-note target is unresolved.",
-        "change_checks": [
-          {
-            "edit_index": 0,
-            "verdict": "WORTHWHILE",
-            "reason": "Replaces the em dash in the domain-layer comment with a colon. This follows the no-long-dashes rule and keeps the meaning."
-          },
-          {
-            "edit_index": 1,
-            "verdict": "WORTHWHILE",
-            "reason": "Replaces the em dash in the application-layer comment with a colon, with the same rule and meaning preserved."
-          },
-          {
-            "edit_index": 2,
-            "verdict": "WORTHWHILE",
-            "reason": "Replaces the em dash in the infrastructure-layer comment with a colon, with the same rule and meaning preserved."
           }
         ]
       },
@@ -76749,6 +76693,330 @@
         ]
       },
       "feedback_snapshot": []
+    },
+    "5517433b4367fa310194949ca3862967fd32093718235f51c2f5fcefc8ce972d": {
+      "workload_id": "cbfea7eea16a462b81b5ad62c1854b85",
+      "topic_id": "software-architecture-97b503dd",
+      "batch": {
+        "topic": "Software Architecture",
+        "topic_id": "software-architecture-97b503dd",
+        "notes": [
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+            "content": "---\ntopic: [Software Architecture]\nsubtopic: [Application Architecture]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\npublish: true\nqard-deck: \"Software Architecture\"\nqard-topic: \"Application Architecture/Layered Architecture\"\nflashcard_uid: \"90fb828a\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.366Z\"\n---\n\nLayered architecture groups code by responsibility and defines which groups may depend on which. Traditional layering points dependencies downward, usually from presentation through business logic to data access. Onion and Clean variants reverse selected edges so infrastructure depends on inner policy. The useful part is the boundary: business rules stop drifting into controllers and persistence code.\n\n# Layer Responsibilities\n\nA common four-layer split looks like this:\n\n| Layer | Responsibility | Examples |\n|-------|---------------|---------|\n| **Presentation** | Handle input, render output | ASP.NET Core controllers, Razor views, Blazor components |\n| **Application** | Orchestrate use cases, coordinate domain + infrastructure | Service classes, CQRS handlers, DTOs |\n| **Domain** | Business rules, entities, invariants | Entities, value objects, domain events, domain services |\n| **Infrastructure** | Technical details: persistence, messaging, external APIs | EF Core `DbContext`, HTTP clients, email senders |\n\n# Dependency Rule\n\nIn an inward-facing layered design, the Domain knows nothing about databases, frameworks, or UI. Infrastructure implements interfaces owned by inner layers. Traditional N Layer uses a different rule, shown in the next comparison: dependencies move down the stack, often including a business-layer dependency on data access.\n\n```mermaid\ngraph TD\n    subgraph OUTER[Infrastructure and Presentation - outermost]\n        UI[Controllers and Views]\n        DB[EF Core and SQL Server]\n        EXT[HTTP clients and Email and File system]\n    end\n\n    subgraph MIDDLE[Application Layer]\n        UC[Use Cases and Services]\n        IPORT[[IOrderRepository]]\n        OPORT[[IEmailSender]]\n    end\n\n    subgraph CORE[Domain Layer - innermost and zero dependencies]\n        ENT[Entities and Value Objects]\n        RULES[Business Rules]\n        DEVT[Domain Events]\n    end\n\n    UI --> UC\n    UC --> ENT\n    UC --> RULES\n\n    DB -.->|implements| IPORT\n    EXT -.->|implements| OPORT\n    IPORT --> ENT\n    UC --> IPORT\n    UC --> OPORT\n```\n\n# Traditional Vs Onion/Clean\n\n```mermaid\ngraph LR\n    subgraph TRADITIONAL[Traditional Layered - dependencies go down]\n        direction TB\n        T_UI[UI] --> T_BL[Business Logic]\n        T_BL --> T_DA[Data Access]\n        T_DA --> T_DB[(Database)]\n    end\n\n    subgraph ONION[Onion and Clean - dependencies go inward]\n        direction TB\n        O_INFRA[Infrastructure] --> O_APP[Application]\n        O_UI[Presentation] --> O_APP\n        O_APP --> O_DOM[Domain]\n    end\n```\n\nTraditional layering makes the business layer a client of the data-access layer. A change to that lower layer's public contract can therefore ripple upward, even when the database engine itself remains hidden. Onion and Clean designs invert ownership of the boundary: an inner layer defines the persistence capability it needs, and Infrastructure implements it. Database-specific changes can then stay behind the adapter.\n\n# Layered, Hexagonal, Onion, and Clean\n\nThese names overlap, but they are not synonyms. Layered architecture is the broad structure. Hexagonal, Onion, and Clean describe stronger ways to protect policy from outer details.\n\n- **Traditional layered (N Layer)** uses a top-down chain: UI → Business → Data. It is easy to read, but the business layer remains a client of data access.\n- **Hexagonal (Ports and Adapters, Alistair Cockburn)** separates the application from outside actors. The application exposes or consumes **ports**, and adapters connect HTTP, persistence, tests, or other technologies. The `IOrderRepository` and `IEmailSender` interfaces in the diagrams are ports.\n- **Onion (Jeffrey Palermo)** draws dependencies as concentric rings with the domain model at the center. Outer infrastructure depends on inner interfaces.\n- **Clean (Robert C. Martin)** names the rings Entities, Use Cases, Interface Adapters, and Frameworks, then applies the Dependency Rule across every boundary.\n\nThe choice is less about diagram shape than the dependency contract the code actually enforces. [[Home/Software Architecture/Application Architecture/Clean Architecture]] covers the most explicit inward rule. The same module-boundary discipline also matters inside a [[Home/Software Architecture/System Architecture/Modular Monolith]], where compile-time references determine whether modules remain independent.\n\n# .NET Example\n\n```csharp\n// Domain layer — no dependencies on EF Core or ASP.NET\npublic class Order\n{\n    public int Id { get; private set; }\n    public Money Total { get; private set; } = Money.Zero;\n\n    public void AddItem(Product product, int quantity)\n    {\n        // Business rule: enforce invariants here\n        if (quantity <= 0) throw new DomainException(\"Quantity must be positive\");\n        Total = Total.Add(product.Price.Multiply(quantity));\n    }\n}\n\n// Application layer — depends on domain + abstractions\npublic class PlaceOrderHandler(IOrderRepository orders, IEmailSender email)\n{\n    public async Task HandleAsync(PlaceOrderCommand cmd, CancellationToken ct)\n    {\n        var order = new Order();\n        foreach (var item in cmd.Items)\n            order.AddItem(item.Product, item.Quantity);\n\n        await orders.SaveAsync(order, ct);\n        await email.SendConfirmationAsync(cmd.CustomerEmail, order, ct);\n    }\n}\n\n// Infrastructure layer — implements application abstractions\npublic class EfOrderRepository(AppDbContext db) : IOrderRepository\n{\n    public async Task SaveAsync(Order order, CancellationToken ct)\n        => await db.Orders.AddAsync(order, ct);\n}\n```\n\nThis sketch only stages the entity in EF Core. A complete transaction or Unit of Work must call `SaveChangesAsync(ct)` before sending the external confirmation. Otherwise the email can describe an order that was never committed.\n\n# Pitfalls\n\n**Anemic domain model.** Service classes accumulate the rules while Domain objects become data bags. The project references may be correct, yet there is little policy at the center for the architecture to protect.\n\n**Layer bypass.** A controller that calls repositories directly now coordinates application behavior at the HTTP boundary. Routing that operation through an application use case restores the separation; removing the unused layer instead makes the smaller structure explicit. A ceremonial boundary is worse than an honest, smaller structure.\n\n**Over-engineering small apps.** Four projects and an interface for every class add ceremony to a three-endpoint CRUD API. A thin structure is enough until behavior becomes complex enough to need isolation.\n\n# Questions\n\n<!-- qard-id: 6f3ec2a2-8880-4ee1-b5a3-03f00f167401 -->\n> [!qard]- What is the difference between traditional layered and Onion/Clean Architecture?\n> In traditional layering, source dependencies usually follow the call chain downward, so business logic depends on data access. In Onion and Clean Architecture, dependencies point toward the business rules. The business and application code defines the interfaces it needs, and infrastructure implements them.\n>\n> In the table, A → B means that code in A refers to types in B.\n>\n> | Aspect | Traditional layered | Onion/Clean |\n> |---|---|---|\n> | Typical source dependencies | UI → business logic → data access. Business logic compiles against the data layer. | UI → core, and infrastructure → core. The business and application core refers to nothing outside itself. |\n> | How business rules reach storage | Business logic calls classes or interfaces that the data-access layer owns. | The core declares the interface it needs, such as IOrderRepository. Infrastructure implements it, and dependency injection supplies it at runtime. |\n> | Testing business rules | Isolating the rules is harder because they refer to data-access types. | The rules can be tested with simple fakes of core-owned interfaces, without a database. |\n> | Changing infrastructure | Changes to data-access types can ripple into business code. | Changes stay behind the core's interfaces unless the core's needs change. |\n>\n> Layered designs can also use dependency inversion. For example, business logic can own a repository interface that the data layer implements. Onion and Clean make that inward direction a defining rule rather than an optional technique. Onion and Clean share this rule but name their layers differently, and neither requires a particular number of projects.\n>\n> [Common web application architectures (Microsoft Learn)](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures) · [The Clean Architecture (Robert C. Martin)](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)\n\n# References\n\n- [Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures)\n- [Onion Architecture](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/)\n",
+            "hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
+            "topic": "Software Architecture",
+            "violations": [],
+            "needs_fixing_ids": [],
+            "repair_input_hash": "",
+            "selection_reason": "new"
+          }
+        ],
+        "feedback": [],
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "review_process": "focused-whole-note-v1",
+        "pr": null
+      },
+      "proposal": {
+        "version": 1,
+        "edits": [
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+            "expected_hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
+            "before": "// Domain layer — no dependencies on EF Core or ASP.NET",
+            "after": "// Domain layer: no dependencies on EF Core or ASP.NET",
+            "reason": "Removes a long dash from the authored code comment to follow the no-long-dashes rule.",
+            "kind": "note",
+            "learning_target": "same",
+            "essential_meanings": [
+              "Domain layer has no dependency on EF Core or ASP.NET"
+            ],
+            "sources": [],
+            "feedback_keys": [],
+            "problem": "The .NET example comments use em dash characters, which the note style rule forbids in authored text.",
+            "reader_benefit": "Consistent punctuation in the example with no change in meaning."
+          },
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+            "expected_hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
+            "before": "// Application layer — depends on domain + abstractions",
+            "after": "// Application layer: depends on domain + abstractions",
+            "reason": "Same punctuation fix for the application-layer comment.",
+            "kind": "note",
+            "learning_target": "same",
+            "essential_meanings": [
+              "Application layer depends on domain and abstractions"
+            ],
+            "sources": [],
+            "feedback_keys": [],
+            "problem": "The .NET example comments use em dash characters, which the note style rule forbids in authored text.",
+            "reader_benefit": "Consistent punctuation in the example with no change in meaning."
+          },
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+            "expected_hash": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a",
+            "before": "// Infrastructure layer — implements application abstractions",
+            "after": "// Infrastructure layer: implements application abstractions",
+            "reason": "Same punctuation fix for the infrastructure-layer comment.",
+            "kind": "note",
+            "learning_target": "same",
+            "essential_meanings": [
+              "Infrastructure implements application abstractions"
+            ],
+            "sources": [],
+            "feedback_keys": [],
+            "problem": "The .NET example comments use em dash characters, which the note style rule forbids in authored text.",
+            "reader_benefit": "Consistent punctuation in the example with no change in meaning."
+          }
+        ],
+        "dispositions": [
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+            "outcome": "changed",
+            "reason": "Audited the whole note: layer table, dependency-rule diagram, traditional versus Onion/Clean comparison, hexagonal/onion/clean attributions, the EF Core sketch caveat about SaveChangesAsync, pitfalls and the single card all read as accurate and consistent. The only defect found was em dashes in the three code comments, now replaced with colons. Everything else is preserved."
+          }
+        ],
+        "feedback": []
+      },
+      "source_hashes": {
+        "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md": "57e9295b91f8de8f6adbdbbec88b6ee0429ce33d44031c08ce5cec89dae34a0a"
+      },
+      "feedback_keys": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "repair_inputs": {
+        "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md": ""
+      },
+      "prepared_source_version": 1,
+      "prepared_at": "2026-12-05T08:12:33.572839Z",
+      "completed_review": {
+        "verdict": "CHANGES REQUIRED",
+        "notes": [
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The three em-dash comment fixes are correct, but the whole-note audit missed a semicolon in the Pitfalls prose. That breaks the stored no-semicolons note rule, which is the same class of punctuation defect the edits target. The disposition claims the em dashes were the only defect.",
+            "page_type": "Concept note (Software Architecture). Typed frontmatter, Qard card with protected ID, References present and bare links. No special-page rules apply.",
+            "current_text_evidence": [
+              {
+                "quote": "Routing that operation through an application use case restores the separation; removing the unused layer instead makes the smaller structure explicit.",
+                "line_start": 141,
+                "reason": "A semicolon joins two clauses. This violates the stored no-semicolons note rule. The proposal's audit did not find or fix it."
+              },
+              {
+                "quote": "// Domain layer: no dependencies on EF Core or ASP.NET",
+                "line_start": 99,
+                "reason": "The em-dash fix is correct and preserves the meaning of the comment."
+              },
+              {
+                "quote": "This sketch only stages the entity in EF Core.",
+                "line_start": 135,
+                "reason": "The SaveChangesAsync caveat is accurate and worth keeping."
+              },
+              {
+                "quote": "Onion and Clean designs invert ownership of the boundary",
+                "line_start": 83,
+                "reason": "The Traditional versus Onion/Clean explanation is accurate and clear, and it needs no change."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: layered, hexagonal, onion and clean are one coherent comparison family, and the note is compact.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance (no-semicolons)",
+                "location": "# Pitfalls, Layer bypass paragraph, line 141",
+                "evidence": "\"restores the separation; removing the unused layer instead makes the smaller structure explicit.\"",
+                "effect": "The note departs from the stored general rule no-semicolons. The proposal's claim that the only defect was em dashes shows the whole-note punctuation audit was incomplete, so the target stays unresolved.",
+                "fix": "Split into two sentences or join with a conjunction, for example: \"Routing that operation through an application use case restores the separation. Removing the unused layer instead makes the smaller structure explicit.\""
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [
+              {
+                "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              }
+            ],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "overall_reason": "The three edits are valid, but a semicolon remains in the Layer bypass paragraph. It violates the stored no-semicolons rule, and the proposal's audit missed it, so the whole-note target is unresolved.",
+        "change_checks": [
+          {
+            "edit_index": 0,
+            "verdict": "WORTHWHILE",
+            "reason": "Replaces the em dash in the domain-layer comment with a colon. This follows the no-long-dashes rule and keeps the meaning."
+          },
+          {
+            "edit_index": 1,
+            "verdict": "WORTHWHILE",
+            "reason": "Replaces the em dash in the application-layer comment with a colon, with the same rule and meaning preserved."
+          },
+          {
+            "edit_index": 2,
+            "verdict": "WORTHWHILE",
+            "reason": "Replaces the em dash in the infrastructure-layer comment with a colon, with the same rule and meaning preserved."
+          }
+        ]
+      },
+      "blocked_review": {
+        "verdict": "CHANGES REQUIRED",
+        "notes": [
+          {
+            "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The three em-dash comment fixes are correct, but the whole-note audit missed a semicolon in the Pitfalls prose. That breaks the stored no-semicolons note rule, which is the same class of punctuation defect the edits target. The disposition claims the em dashes were the only defect.",
+            "page_type": "Concept note (Software Architecture). Typed frontmatter, Qard card with protected ID, References present and bare links. No special-page rules apply.",
+            "current_text_evidence": [
+              {
+                "quote": "Routing that operation through an application use case restores the separation; removing the unused layer instead makes the smaller structure explicit.",
+                "line_start": 141,
+                "reason": "A semicolon joins two clauses. This violates the stored no-semicolons note rule. The proposal's audit did not find or fix it."
+              },
+              {
+                "quote": "// Domain layer: no dependencies on EF Core or ASP.NET",
+                "line_start": 99,
+                "reason": "The em-dash fix is correct and preserves the meaning of the comment."
+              },
+              {
+                "quote": "This sketch only stages the entity in EF Core.",
+                "line_start": 135,
+                "reason": "The SaveChangesAsync caveat is accurate and worth keeping."
+              },
+              {
+                "quote": "Onion and Clean designs invert ownership of the boundary",
+                "line_start": 83,
+                "reason": "The Traditional versus Onion/Clean explanation is accurate and clear, and it needs no change."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: layered, hexagonal, onion and clean are one coherent comparison family, and the note is compact.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance (no-semicolons)",
+                "location": "# Pitfalls, Layer bypass paragraph, line 141",
+                "evidence": "\"restores the separation; removing the unused layer instead makes the smaller structure explicit.\"",
+                "effect": "The note departs from the stored general rule no-semicolons. The proposal's claim that the only defect was em dashes shows the whole-note punctuation audit was incomplete, so the target stays unresolved.",
+                "fix": "Split into two sentences or join with a conjunction, for example: \"Routing that operation through an application use case restores the separation. Removing the unused layer instead makes the smaller structure explicit.\""
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [
+              {
+                "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              },
+              {
+                "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                "equivalent": false,
+                "reason": "Different note and unrelated change."
+              }
+            ],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "overall_reason": "The three edits are valid, but a semicolon remains in the Layer bypass paragraph. It violates the stored no-semicolons rule, and the proposal's audit missed it, so the whole-note target is unresolved.",
+        "change_checks": [
+          {
+            "edit_index": 0,
+            "verdict": "WORTHWHILE",
+            "reason": "Replaces the em dash in the domain-layer comment with a colon. This follows the no-long-dashes rule and keeps the meaning."
+          },
+          {
+            "edit_index": 1,
+            "verdict": "WORTHWHILE",
+            "reason": "Replaces the em dash in the application-layer comment with a colon, with the same rule and meaning preserved."
+          },
+          {
+            "edit_index": 2,
+            "verdict": "WORTHWHILE",
+            "reason": "Replaces the em dash in the infrastructure-layer comment with a colon, with the same rule and meaning preserved."
+          }
+        ]
+      },
+      "feedback_snapshot": []
     }
   },
   "completed_review_holds": {
@@ -79434,102 +79702,7 @@
     },
     "prepared_source_version": 1,
     "prepared_at": "2026-12-05T08:16:35.241371Z",
-    "review_evidence": {
-      "raw_review": {
-        "verdict": "CHANGES REQUIRED",
-        "overall_reason": "The keep disposition says no semicolons appear in the prose. That is false. The note and a card answer both join clauses with semicolons, which breaks the stored no-semicolons rule. The proposal made no edits, so the issue stays unresolved.",
-        "change_checks": [],
-        "notes": [
-          {
-            "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
-            "verdict": "CHANGES REQUIRED",
-            "summary": "The technical content is accurate and well ordered. However, the keep claim that no semicolons appear is wrong. Authored note prose and a card answer join clauses with semicolons, which the stored no-semicolons rules forbid.",
-            "page_type": "Concept note (Software Architecture). Typed frontmatter, optional Questions and References, three Qards with protected IDs.",
-            "current_text_evidence": [
-              {
-                "quote": "the contract preserves compatibility for existing consumers; breaking behavior uses a new contract",
-                "line_start": 97,
-                "reason": "A semicolon joins two clauses in note prose. This violates the note-polish general rule no-semicolons, and the keep reason wrongly states that none exist."
-              },
-              {
-                "quote": "The host understands how to apply a filter; each extension supplies the actual transformation.",
-                "line_start": 121,
-                "reason": "A semicolon joins two clauses in a Qard answer. This violates the qard-polish rule no-semicolons."
-              },
-              {
-                "quote": "`IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it.",
-                "line_start": 138,
-                "reason": "The pronoun 'That' is ambiguous, so the reader cannot tell what 'works'. This conflicts with the explicit-subjects rule, and the sentence needs a clearer subject."
-              },
-              {
-                "quote": "An event handler, cached `Type`, active thread, or static reference can pin the entire context.",
-                "line_start": 86,
-                "reason": "This is an accurate, strong passage on collectible unload conditions. It is consistent with the AssemblyLoadContext documentation and should be preserved."
-              }
-            ],
-            "target_resolution": "UNRESOLVED",
-            "split_suggestion": "No split: the topic is cohesive (core, contract, loading, isolation, pitfalls, tradeoffs) and the note is of moderate length.",
-            "findings": [
-              {
-                "severity": "Medium",
-                "dimension": "Rules compliance (no-semicolons)",
-                "location": "Unstable Extension Point Contracts paragraph, line ~97, and the first card's example paragraph, line ~121",
-                "evidence": "\"preserves compatibility for existing consumers; breaking behavior uses a new contract\" and \"how to apply a filter; each extension supplies the actual transformation.\"",
-                "effect": "This breaks the stored no-semicolons rule in both note prose and a card answer. The disposition's claim that no semicolons appear is incorrect, so the audit target stays unresolved.",
-                "fix": "Replace each semicolon with a period or a conjunction such as 'while' or 'so'. Keep the card ID and the meaning unchanged. Optionally name the subject in the 'That works only if...' sentence of the second card."
-              }
-            ],
-            "source_checks": [],
-            "rejection_equivalence": [
-              {
-                "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
-                "equivalent": false,
-                "reason": "The rejected proposal concerns Tarjan's SCC note. No proposal is made for this note."
-              }
-            ],
-            "quality": {
-              "accuracy": "PASS",
-              "clarity": "PASS",
-              "question_quality": "PASS",
-              "identity_safety": "PASS",
-              "rules_compliance": "FAIL"
-            }
-          }
-        ]
-      },
-      "bindings": [
-        {
-          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
-          "citation_index": 0,
-          "reported_line_start": 97,
-          "resolved_line_start": 98
-        },
-        {
-          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
-          "citation_index": 1,
-          "reported_line_start": 121,
-          "resolved_line_start": 122
-        },
-        {
-          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
-          "citation_index": 2,
-          "reported_line_start": 138,
-          "resolved_line_start": 140
-        },
-        {
-          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
-          "citation_index": 3,
-          "reported_line_start": 86,
-          "resolved_line_start": 87
-        }
-      ],
-      "source_hashes": {
-        "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md": "7a2ec2e2dd3480487e4a0c84953adaa16b6c89e45362df56f597bd3953145a7f"
-      },
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
-    },
-    "completed_review": {
+    "blocked_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The keep disposition says no semicolons appear in the prose. That is false. The note and a card answer both join clauses with semicolons, which breaks the stored no-semicolons rule. The proposal made no edits, so the issue stays unresolved.",
       "change_checks": [],
@@ -79590,6 +79763,83 @@
           }
         }
       ]
-    }
+    },
+    "repair_previous_proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "outcome": "keep",
+          "reason": "I read the whole note and found no verified defect that justifies an edit. The opening defines the core and the plug-in contract. The diagram, the IPlugin and AssemblyLoadContext loader sketch, and the MEF alternative follow in a sensible order. The unload and isolation section states the points the loader depends on. Collectible contexts unload only when no outside references remain. An assembly-loading boundary is not a security sandbox. The shared contract assembly must come from the host context so type identity matches. These match the Microsoft AssemblyLoadContext and plugin-tutorial documentation. The pitfalls, the tradeoff table and the 'when to use' paragraph support the decision about when this architecture fits. The three cards each test one task: the definition, the mechanism with its limit, and when the architecture is the wrong choice. Their answers are consistent with the prose and carry primary sources. No semicolons or long dashes appear in the prose, and every code fence has a language. There are no known native violations. The wording in the contract-stability pitfall is slightly terse, but it is accurate and not worth cosmetic churn."
+        }
+      ],
+      "feedback": []
+    },
+    "repair_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The keep disposition says no semicolons appear in the prose. That is false. The note and a card answer both join clauses with semicolons, which breaks the stored no-semicolons rule. The proposal made no edits, so the issue stays unresolved.",
+      "change_checks": [],
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The technical content is accurate and well ordered. However, the keep claim that no semicolons appear is wrong. Authored note prose and a card answer join clauses with semicolons, which the stored no-semicolons rules forbid.",
+          "page_type": "Concept note (Software Architecture). Typed frontmatter, optional Questions and References, three Qards with protected IDs.",
+          "current_text_evidence": [
+            {
+              "quote": "the contract preserves compatibility for existing consumers; breaking behavior uses a new contract",
+              "line_start": 98,
+              "reason": "A semicolon joins two clauses in note prose. This violates the note-polish general rule no-semicolons, and the keep reason wrongly states that none exist."
+            },
+            {
+              "quote": "The host understands how to apply a filter; each extension supplies the actual transformation.",
+              "line_start": 122,
+              "reason": "A semicolon joins two clauses in a Qard answer. This violates the qard-polish rule no-semicolons."
+            },
+            {
+              "quote": "`IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it.",
+              "line_start": 140,
+              "reason": "The pronoun 'That' is ambiguous, so the reader cannot tell what 'works'. This conflicts with the explicit-subjects rule, and the sentence needs a clearer subject."
+            },
+            {
+              "quote": "An event handler, cached `Type`, active thread, or static reference can pin the entire context.",
+              "line_start": 87,
+              "reason": "This is an accurate, strong passage on collectible unload conditions. It is consistent with the AssemblyLoadContext documentation and should be preserved."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the topic is cohesive (core, contract, loading, isolation, pitfalls, tradeoffs) and the note is of moderate length.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (no-semicolons)",
+              "location": "Unstable Extension Point Contracts paragraph, line ~97, and the first card's example paragraph, line ~121",
+              "evidence": "\"preserves compatibility for existing consumers; breaking behavior uses a new contract\" and \"how to apply a filter; each extension supplies the actual transformation.\"",
+              "effect": "This breaks the stored no-semicolons rule in both note prose and a card answer. The disposition's claim that no semicolons appear is incorrect, so the audit target stays unresolved.",
+              "fix": "Replace each semicolon with a period or a conjunction such as 'while' or 'so'. Keep the card ID and the meaning unchanged. Optionally name the subject in the 'That works only if...' sentence of the second card."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "The rejected proposal concerns Tarjan's SCC note. No proposal is made for this note."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ]
+    },
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "review_repair_key": "b185e9b2d265f4988c8b84d65015bfcc2db7edf349c92da6fd79c52178d43be1",
+    "author_repair_pending": true
   }
 }
