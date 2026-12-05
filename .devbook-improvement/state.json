@@ -27954,10 +27954,10 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "evaluating",
+    "phase": "author_reserved",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 277.98006999999996,
-    "calls_reserved": 4,
+    "elapsed_seconds": 283.57752229999994,
+    "calls_reserved": 5,
     "responses_received": 4,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md"
@@ -30533,7 +30533,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:09:57.688532Z",
+    "checkpoint_at": "2026-12-05T08:10:03.285984Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -30558,7 +30558,7 @@
       "pr": null
     },
     "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
-    "reservation_deadline": "2026-12-05T08:35:19.708457Z",
+    "reservation_deadline": "2026-12-05T08:25:02.972848Z",
     "last_request": {
       "topic": "software-architecture-97b503dd",
       "generation": 1,
