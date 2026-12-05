@@ -60414,7 +60414,7 @@
       "prepared_source_version": 1,
       "prepared_at": "2026-12-05T08:21:12.524335Z",
       "phase": "pr_updated",
-      "updated_at": "2026-12-05T08:25:33Z",
+      "updated_at": "2026-12-05T08:33:05Z",
       "evidence": {
         "commit_sha": "ca141332c41dd54407177573fd61312721b20302",
         "branch_sha": "ca141332c41dd54407177573fd61312721b20302",
@@ -60433,7 +60433,19 @@
         },
         "export_attempts": 1,
         "export_last_dispatch_at": "2026-12-05T08:25:32Z",
-        "reason": "Same-workflow native artifact render queued"
+        "reason": "Same-workflow native artifact render queued",
+        "export_artifact_hash": "e007a87cdb7f369ee55c4ee4ee39199ca8090fe8bb1d045197a9b81990723238",
+        "export_source_sha": "ca141332c41dd54407177573fd61312721b20302",
+        "export_inputs_hash": "c4863c8a02717fcb3e32cada6c53a0be1c6982b5fecb1634ef5a994a3ae66a84",
+        "export_transport": {
+          "artifact_id": "15924555336",
+          "digest": "sha256:9b848138dea4248f22efe7ce2226217d2d382cc6fe0b1b728393d0277385c2b1",
+          "run_id": "47499021063",
+          "run_attempt": "1",
+          "bundle_sha256": "8512273dbf77a425caba91e0f5d62ca773cbbad0d9364ada03ac37172f4820dd"
+        },
+        "export_phase": "artifact_registered",
+        "export_refresh_registered": false
       }
     }
   },
