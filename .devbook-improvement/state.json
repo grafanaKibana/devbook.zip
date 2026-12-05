@@ -30164,11 +30164,11 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 911.817746,
+    "elapsed_seconds": 933.7816044,
     "calls_reserved": 18,
-    "responses_received": 17,
+    "responses_received": 18,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md",
       "Vault/Home/Software Design/Paradigms/Functional Programming.md",
@@ -33976,7 +33976,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T21:01:45.828188Z",
+    "checkpoint_at": "2026-12-05T21:02:07.792046Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -80624,6 +80624,154 @@
       "feedback": [],
       "decisions": []
     },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The previous findings are resolved. The current note has no em or en dashes in headings, labels or code comments, and no clause-joining semicolon in prose. The technical content is accurate and unchanged.",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Principles/SOLID.md",
+          "verdict": "CLEAN",
+          "summary": "The 20 small edits together remove every long dash from headings, example labels and code comments, and replace one clause-joining semicolon. This brings the note into line with the stored no-long-dashes and no-semicolons rules, and the technical meaning is unchanged. The rest of the note is accurate, ordered well and worth keeping: intro table, paired violation and fix examples, the tradeoffs table, and the pitfalls.",
+          "page_type": "Concept note (Software Design/Principles). Note-polish rules apply. It has no Qard cards and has a References section.",
+          "current_text_evidence": [
+            {
+              "quote": "# S: Single Responsibility Principle",
+              "line_start": 23,
+              "reason": "The heading now uses a colon instead of an em dash. The O, L, I and D headings follow the same pattern."
+            },
+            {
+              "quote": "// Actor 1: warehouse, storage rules",
+              "line_start": 41,
+              "reason": "The code comment no longer contains an em dash. Both the other actor comments and the base.SaveAsync comment were fixed the same way."
+            },
+            {
+              "quote": "a successful write invalidates them, so mutable EF-tracked entities are never shared through the process cache",
+              "line_start": 255,
+              "reason": "The semicolon is replaced by a conjunction, so no clause-joining semicolon remains in the prose."
+            },
+            {
+              "quote": "Each principle identifies a different failure mode:",
+              "line_start": 13,
+              "reason": "The intro and its summary table are accurate and give a quick overview of the five principles. They are correctly left untouched."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: the five principles form one cohesive topic. Each section is self-contained, and the note's length is justified by its paired violation and fix examples.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "identity_safety": "NOT APPLICABLE",
+            "question_quality": "NOT APPLICABLE",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces the em dash in the S heading with a colon, which complies with no-long-dashes and keeps the meaning."
+        },
+        {
+          "edit_index": 1,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces the em dash in the O heading with a colon, which complies with no-long-dashes and keeps the meaning."
+        },
+        {
+          "edit_index": 2,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces the em dash in the L heading with a colon, which complies with no-long-dashes and keeps the meaning."
+        },
+        {
+          "edit_index": 3,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces the em dash in the I heading with a colon, which complies with no-long-dashes and keeps the meaning."
+        },
+        {
+          "edit_index": 4,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces the em dash in the D heading with a colon, which complies with no-long-dashes and keeps the meaning."
+        },
+        {
+          "edit_index": 5,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the SRP violation label without changing its meaning."
+        },
+        {
+          "edit_index": 6,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the SRP fix label without changing its meaning."
+        },
+        {
+          "edit_index": 7,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the OCP violation label without changing its meaning."
+        },
+        {
+          "edit_index": 8,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the OCP refactor label without changing its meaning."
+        },
+        {
+          "edit_index": 9,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the LSP violation label without changing its meaning."
+        },
+        {
+          "edit_index": 10,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the LSP fix label without changing its meaning."
+        },
+        {
+          "edit_index": 11,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the ISP violation label without changing its meaning."
+        },
+        {
+          "edit_index": 12,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the ISP fix label without changing its meaning."
+        },
+        {
+          "edit_index": 13,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the DIP violation label without changing its meaning."
+        },
+        {
+          "edit_index": 14,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the DIP fix label without changing its meaning."
+        },
+        {
+          "edit_index": 15,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the Actor 1 code comment and keeps the comment's meaning."
+        },
+        {
+          "edit_index": 16,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the Actor 2 code comment and keeps the comment's meaning."
+        },
+        {
+          "edit_index": 17,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the Actor 3 code comment and keeps the comment's meaning."
+        },
+        {
+          "edit_index": 18,
+          "verdict": "WORTHWHILE",
+          "reason": "Removes the em dash from the base.SaveAsync comment. The new wording 'so writes are silently lost' states the cause and effect more clearly."
+        },
+        {
+          "edit_index": 19,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces the clause-joining semicolon with 'so', which complies with no-semicolons. The reading is natural: invalidating snapshots on write is why tracked entities are never shared."
+        }
+      ]
+    }
   }
 }
