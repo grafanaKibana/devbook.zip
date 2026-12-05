@@ -9,7 +9,7 @@ qard-deck: "Software Architecture"
 qard-topic: "Application Architecture/Layered Architecture"
 flashcard_uid: "90fb828a"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-05T08:14:25.887Z"
 published: "2026-07-08T13:14:17.366Z"
 ---
 
@@ -96,7 +96,7 @@ The choice is less about diagram shape than the dependency contract the code act
 # .NET Example
 
 ```csharp
-// Domain layer — no dependencies on EF Core or ASP.NET
+// Domain layer: no dependencies on EF Core or ASP.NET
 public class Order
 {
     public int Id { get; private set; }
@@ -110,7 +110,7 @@ public class Order
     }
 }
 
-// Application layer — depends on domain + abstractions
+// Application layer: depends on domain + abstractions
 public class PlaceOrderHandler(IOrderRepository orders, IEmailSender email)
 {
     public async Task HandleAsync(PlaceOrderCommand cmd, CancellationToken ct)
@@ -124,7 +124,7 @@ public class PlaceOrderHandler(IOrderRepository orders, IEmailSender email)
     }
 }
 
-// Infrastructure layer — implements application abstractions
+// Infrastructure layer: implements application abstractions
 public class EfOrderRepository(AppDbContext db) : IOrderRepository
 {
     public async Task SaveAsync(Order order, CancellationToken ct)
@@ -138,7 +138,7 @@ This sketch only stages the entity in EF Core. A complete transaction or Unit of
 
 **Anemic domain model.** Service classes accumulate the rules while Domain objects become data bags. The project references may be correct, yet there is little policy at the center for the architecture to protect.
 
-**Layer bypass.** A controller that calls repositories directly now coordinates application behavior at the HTTP boundary. Routing that operation through an application use case restores the separation; removing the unused layer instead makes the smaller structure explicit. A ceremonial boundary is worse than an honest, smaller structure.
+**Layer bypass.** A controller that calls repositories directly now coordinates application behavior at the HTTP boundary. Routing that operation through an application use case restores the separation. Removing the unused layer instead makes the smaller structure explicit. A ceremonial boundary is worse than an honest, smaller structure.
 
 **Over-engineering small apps.** Four projects and an interface for every class add ceremony to a three-endpoint CRUD API. A thin structure is enough until behavior becomes complex enough to need isolation.
 
