@@ -27954,11 +27954,11 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 438.855773,
+    "elapsed_seconds": 474.7481052,
     "calls_reserved": 8,
-    "responses_received": 7,
+    "responses_received": 8,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md"
@@ -32214,7 +32214,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:12:38.564235Z",
+    "checkpoint_at": "2026-12-05T08:13:14.456567Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -76577,6 +76577,119 @@
       "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T08:12:33.572839Z"
+    "prepared_at": "2026-12-05T08:12:33.572839Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The three em-dash comment fixes are correct, but the whole-note audit missed a semicolon in the Pitfalls prose. That breaks the stored no-semicolons note rule, which is the same class of punctuation defect the edits target. The disposition claims the em dashes were the only defect.",
+          "page_type": "Concept note (Software Architecture). Typed frontmatter, Qard card with protected ID, References present and bare links. No special-page rules apply.",
+          "current_text_evidence": [
+            {
+              "quote": "Routing that operation through an application use case restores the separation; removing the unused layer instead makes the smaller structure explicit.",
+              "line_start": 141,
+              "reason": "A semicolon joins two clauses. This violates the stored no-semicolons note rule. The proposal's audit did not find or fix it."
+            },
+            {
+              "quote": "// Domain layer: no dependencies on EF Core or ASP.NET",
+              "line_start": 99,
+              "reason": "The em-dash fix is correct and preserves the meaning of the comment."
+            },
+            {
+              "quote": "This sketch only stages the entity in EF Core.",
+              "line_start": 135,
+              "reason": "The SaveChangesAsync caveat is accurate and worth keeping."
+            },
+            {
+              "quote": "Onion and Clean designs invert ownership of the boundary",
+              "line_start": 83,
+              "reason": "The Traditional versus Onion/Clean explanation is accurate and clear, and it needs no change."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: layered, hexagonal, onion and clean are one coherent comparison family, and the note is compact.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (no-semicolons)",
+              "location": "# Pitfalls, Layer bypass paragraph, line 141",
+              "evidence": "\"restores the separation; removing the unused layer instead makes the smaller structure explicit.\"",
+              "effect": "The note departs from the stored general rule no-semicolons. The proposal's claim that the only defect was em dashes shows the whole-note punctuation audit was incomplete, so the target stays unresolved.",
+              "fix": "Split into two sentences or join with a conjunction, for example: \"Routing that operation through an application use case restores the separation. Removing the unused layer instead makes the smaller structure explicit.\""
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "Different note and unrelated change."
+            },
+            {
+              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+              "equivalent": false,
+              "reason": "Different note and unrelated change."
+            },
+            {
+              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+              "equivalent": false,
+              "reason": "Different note and unrelated change."
+            },
+            {
+              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+              "equivalent": false,
+              "reason": "Different note and unrelated change."
+            },
+            {
+              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+              "equivalent": false,
+              "reason": "Different note and unrelated change."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "Different note and unrelated change."
+            },
+            {
+              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+              "equivalent": false,
+              "reason": "Different note and unrelated change."
+            },
+            {
+              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+              "equivalent": false,
+              "reason": "Different note and unrelated change."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "overall_reason": "The three edits are valid, but a semicolon remains in the Layer bypass paragraph. It violates the stored no-semicolons rule, and the proposal's audit missed it, so the whole-note target is unresolved.",
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces the em dash in the domain-layer comment with a colon. This follows the no-long-dashes rule and keeps the meaning."
+        },
+        {
+          "edit_index": 1,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces the em dash in the application-layer comment with a colon, with the same rule and meaning preserved."
+        },
+        {
+          "edit_index": 2,
+          "verdict": "WORTHWHILE",
+          "reason": "Replaces the em dash in the infrastructure-layer comment with a colon, with the same rule and meaning preserved."
+        }
+      ]
+    }
   }
 }
