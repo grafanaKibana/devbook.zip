@@ -27954,15 +27954,16 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "author_completed",
+    "phase": "selecting",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 786.3018712000002,
+    "elapsed_seconds": 793.2259675000001,
     "calls_reserved": 13,
     "responses_received": 13,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
-      "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md"
+      "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
+      "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md"
     ],
     "accepted_records": [
       {
@@ -34499,10 +34500,21 @@
             "prepared_at": "2026-12-05T08:14:25.887933Z"
           }
         }
+      },
+      {
+        "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+        "outcome": "proposal_blocked",
+        "reason": "note edits cannot overlap Qard cards or adjacent metadata",
+        "result": {
+          "status": "proposal_blocked",
+          "stage": "deterministic_application",
+          "reason": "note edits cannot overlap Qard cards or adjacent metadata",
+          "model_calls": 13
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:18:26.010335Z",
+    "checkpoint_at": "2026-12-05T08:18:32.934432Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
