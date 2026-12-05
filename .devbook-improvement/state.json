@@ -30164,9 +30164,9 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "selecting",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 718.8036812999999,
+    "elapsed_seconds": 723.4949876999999,
     "calls_reserved": 14,
     "responses_received": 14,
     "attempted_paths": [
@@ -30175,7 +30175,8 @@
       "Vault/Home/Software Design/Paradigms/OOP.md",
       "Vault/Home/Software Design/Paradigms/Paradigms.md",
       "Vault/Home/Software Design/Principles/DRY, IoC, and YAGNI.md",
-      "Vault/Home/Software Design/Principles/KISS.md"
+      "Vault/Home/Software Design/Principles/KISS.md",
+      "Vault/Home/Software Design/Principles/Principles.md"
     ],
     "accepted_records": [
       {
@@ -33888,10 +33889,94 @@
           },
           "model_calls": 12
         }
+      },
+      {
+        "path": "Vault/Home/Software Design/Principles/Principles.md",
+        "outcome": "no_worthwhile_changes",
+        "reason": "",
+        "result": {
+          "status": "no_worthwhile_changes",
+          "proposal": {
+            "version": 1,
+            "edits": [],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Software Design/Principles/Principles.md",
+                "outcome": "keep",
+                "reason": "I read the whole note and found no verified defect that an edit would repair. The opening frames SOLID, DRY, KISS and YAGNI as decision checks, each tied to a named risk. The SRP and DRY boundary examples are accurate and they state when a principle stops paying off. The design-effects table and the payment-endpoint practices table are internally consistent. Each practice maps to a concrete move and a failure it prevents. The practices-reinforce-each-other paragraph and the two overcorrections (an interface per class, pattern collection) are correct engineering judgment and match the Microsoft design guidelines and OWASP ASVS references. The prose has no em or en dashes and no semicolons, and it uses familiar examples as the stored preferences require. The Datacore folder-map block is protected and intact. The note has no Qard cards, so there is no card-granularity issue, and known_violations is empty. The two References are real, topic-specific bare links. The claims here are general design practice, not version-specific facts that need fresh sources. Rewording would be cosmetic churn."
+              }
+            ],
+            "feedback": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "notes": [
+              {
+                "path": "Vault/Home/Software Design/Principles/Principles.md",
+                "verdict": "CLEAN",
+                "summary": "I read the whole note and found no concrete defect. The opening, both tables, the reinforcement paragraph and the two overcorrection bullets are accurate, ordered sensibly and free of repetition. Leaving it unchanged avoids cosmetic churn.",
+                "page_type": "FolderNote: hub note with a protected Datacore folder-map block, no Qard cards, optional References present with two bare topic-specific links.",
+                "current_text_evidence": [
+                  {
+                    "quote": "Principles like SOLID, DRY, KISS, and YAGNI are decision checks, not a scoring system.",
+                    "line_start": 14,
+                    "reason": "The opening frames the topic quickly and ties each principle to a named risk."
+                  },
+                  {
+                    "quote": "DRY does not require a shared abstraction for two lines that merely look alike.",
+                    "line_start": 16,
+                    "reason": "States the boundary where a principle stops paying off, which is the engineering judgment readers need."
+                  },
+                  {
+                    "quote": "Consider an endpoint that charges a card and records an order.",
+                    "line_start": 36,
+                    "reason": "Uses a familiar online-order example that the practices table follows consistently, and the moves map correctly to the failures they prevent."
+                  },
+                  {
+                    "quote": "These practices reinforce one another. Tests make a refactor safe.",
+                    "line_start": 46,
+                    "reason": "Explains how the practices depend on each other in plain, ordered steps, without repeating the table."
+                  },
+                  {
+                    "quote": "An abstraction with one implementation and no substitution pressure often adds navigation without reducing coupling.",
+                    "line_start": 50,
+                    "reason": "Gives the overcorrection with its condition for extracting an interface, so the guidance is decided rather than vague."
+                  }
+                ],
+                "target_resolution": "JUSTIFIED UNCHANGED",
+                "split_suggestion": "No split: the principles, their design effects and the code-quality practices form one coherent hub and are not independently separable topics.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [
+                  {
+                    "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                    "equivalent": false,
+                    "reason": "Rejected proposal concerns a different note, so no edit here is equivalent."
+                  },
+                  {
+                    "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                    "equivalent": false,
+                    "reason": "Rejected proposal concerns a different note, so no edit here is equivalent."
+                  }
+                ],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "question_quality": "NOT APPLICABLE",
+                  "identity_safety": "NOT APPLICABLE",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "overall_reason": "The note has no concrete accuracy, clarity, rule or structure defect. The keep disposition is justified by current-text evidence, and no edits were proposed.",
+            "change_checks": []
+          },
+          "model_calls": 14
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:58:32.814121Z",
+    "checkpoint_at": "2026-12-05T20:58:37.505428Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
