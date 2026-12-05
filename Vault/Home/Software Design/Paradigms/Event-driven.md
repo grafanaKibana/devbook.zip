@@ -6,7 +6,7 @@ priority: Medium
 status: In Progress
 publish: true
 created: "2026-02-15T15:01:57.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-05T20:47:35.808Z"
 published: "2026-07-08T13:28:37.400Z"
 ---
 
@@ -48,7 +48,7 @@ public sealed class OrderService(IEventBus bus, IOrderRepository repo)
     public async Task PlaceAsync(string orderId, decimal total, CancellationToken ct)
     {
         await repo.SaveAsync(new Order(orderId, total), ct);
-        // Publish AFTER save — event reflects committed state
+        // Publish after the save call returns, but not atomically with it
         await bus.PublishAsync(new OrderPlaced(orderId, total, DateTimeOffset.UtcNow), ct);
     }
 }
