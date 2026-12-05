@@ -27954,16 +27954,16 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 48.3084729,
+    "elapsed_seconds": 64.0854187,
     "calls_reserved": 1,
-    "responses_received": 0,
+    "responses_received": 1,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:06:08.016937Z",
+    "checkpoint_at": "2026-12-05T08:06:23.793878Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -71171,5 +71171,71 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {}
+  "parked_author_proposals": {},
+  "pending_author_proposal": {
+    "workload_id": "cbfea7eea16a462b81b5ad62c1854b85",
+    "topic_id": "software-architecture-97b503dd",
+    "batch": {
+      "topic": "Software Architecture",
+      "topic_id": "software-architecture-97b503dd",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
+          "content": "---\ntopic: [Software Architecture]\nsubtopic: [Application Architecture]\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: New\nqard-deck: \"Software Architecture\"\nqard-topic: \"Application Architecture/Application Architecture\"\nflashcard_uid: \"3f90569b\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-15T11:47:54.747Z\"\n---\n\nApplication architecture divides code into presentation, application, domain, and infrastructure modules, then controls which modules may call or implement which interfaces. Onion and Clean Architecture invert dependencies so the domain remains independent of the database and web framework.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# Choosing an Application Architecture\n\nThese four notes answer different questions. Traditional [[Home/Software Architecture/Application Architecture/Layered Architecture]] points dependencies down through the stack and can leave business logic coupled to data access. Onion-style layering inverts that boundary. [[Home/Software Architecture/Application Architecture/Clean Architecture]] makes the inward Dependency Rule explicit for every inner policy boundary. [[Home/Software Architecture/Application Architecture/Presentation Architecture Variants]] operates one level down, inside the presentation layer, deciding how the view, state, interaction logic, and navigation communicate. [[Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel)]] is orthogonal: it answers \"how do others extend this product?\" rather than \"how do I layer my domain?\"\n\n| Style | Core idea | Dependency direction / coupling | Testability | Best fit | Cost |\n| --- | --- | --- | --- | --- | --- |\n| [[Home/Software Architecture/Application Architecture/Layered Architecture]] | Stack responsibilities into layers (Presentation → Application → Domain → Infrastructure) | Traditional layering points dependencies downward. An Onion variant inverts the data-access boundary so Infrastructure implements inner interfaces | Moderate — high once the data boundary is inverted. Erodes if logic leaks into anemic services | Small-to-medium apps with real but bounded domain complexity | Low to start. Over-engineering a 3-endpoint CRUD adds ceremony |\n| [[Home/Software Architecture/Application Architecture/Clean Architecture]] | The most prescriptive layered variant: the explicit Dependency Rule with policy at the center (Entities → Use Cases → Interface Adapters → Frameworks) | Strict inward rule — inner layers define contracts, outer layers implement them. Enforced with architecture tests | High — Entities and Use Cases run in fast unit tests without booting the web/ORM stack | Long-lived systems with complex, valuable business policy and expected infrastructure churn | Higher upfront: ports, adapters, composition root, wiring overhead |\n| [[Home/Software Architecture/Application Architecture/Presentation Architecture Variants]] | Presentation-pattern family separating data, rendering, interaction logic, and navigation within the UI layer | Scoped to the UI: the view and presentation logic are decoupled from the model. Not a whole-app dependency contract | High for controllers, view-models, presenters, update functions, and coordinators, but only for presentation concerns | MVC for server-rendered web, MVVM for bound stateful UI, and smaller variants when their seams match the interaction model | MVC is compact. Binding, messages, coordinators, and routers add progressively different forms of ceremony |\n| [[Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel)]] | A small stable core defines extension points. Plug-ins add features through those contracts without modifying the core | Plug-ins depend on the core's extension-point contract (`IPlugin`). The core knows nothing about concrete plug-ins | Core and plug-ins test independently. Isolation (`AssemblyLoadContext`) keeps their dependencies separate | Products needing runtime or third-party extensibility: IDEs, CMSs, per-customer modules | Complex loading and versioning, plus an in-process security surface for untrusted code |\n\n[[Home/Software Architecture/Application Architecture/Layered Architecture]] is the default; moving toward [[Home/Software Architecture/Application Architecture/Clean Architecture]] pays off only when domain policy and longevity justify the extra indirection. For a simple CRUD service, the stricter rules cost real time without protecting much. [[Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel)]] belongs on a different axis: it fits when others must extend the product without touching the core. [[Home/Software Architecture/Application Architecture/Presentation Architecture Variants]] is not an alternative to these but a decision inside the selected structure, governing how the presentation layer is organized.\n\n# Production Web Application Request Path\n\n`POST /orders` crosses the following request and messaging boundaries:\n\n1. DNS resolves the public name. An edge or load balancer terminates TLS and routes a healthy instance.\n2. The web adapter authenticates, validates transport input, and invokes one application use case.\n3. The use case enforces the order invariant and commits the order plus an outbox record in one database transaction.\n4. The HTTP path returns `201 Created` after the authoritative commit. Email, analytics, and search indexing do not extend this latency budget.\n5. An outbox publisher sends `OrderPlaced`. Independent workers update the search projection and send notifications idempotently.\n6. Trace context joins the edge, application, database, outbox, broker, and workers. Metrics derive request latency, errors, queue age, and projection lag. Alerts evaluate those service indicators.\n\nSearch is a read projection, not the source of truth. Logging and monitoring observe every boundary but do not sit inline as a synchronous dependency. CI/CD delivers artifacts and configuration. It is not part of a user request. This separation prevents a production architecture picture from implying that alerts, developers, or deployment tools participate in request processing.\n\n# Trigger-action Integration Platforms\n\n![[Software Architecture/Software Architecture-Application Architecture-18120000.png|theme-aware]]\n\nThe branded example is dated, but the mechanism is stable: a connector observes a trigger, normalizes it, evaluates filters, and invokes one or more actions with stored credentials.\n\nFor `new CRM deal -> create invoice -> notify account channel`:\n\n1. A webhook or poller receives a provider event with a cursor or event ID.\n2. The integration platform stores the run and deduplicates retries.\n3. A filter checks deal stage and tenant policy.\n4. The invoice connector calls the provider with an idempotency key.\n5. The notification action runs only after the invoice result is recorded. Failures expose retry and replay state.\n\nThis is not an API gateway. A gateway governs inbound traffic to APIs the organization owns. An integration platform coordinates workflows across external applications. Connector breadth accelerates delivery but inherits each vendor's schema churn, quotas, retry semantics, OAuth token lifecycle, and credential blast radius. High-value business invariants belong in an owned service; the integration platform handles replaceable coordination.\n\n# Questions\n\n<!-- qard-id: 1adaf9e4-e593-4d9c-b141-37486173bcce -->\n> [!qard]- When is simple layering enough for a small CRUD service, and when is Clean Architecture worth it?\n> Simple layering is usually enough when the service mainly validates input and reads or writes records, because there are few business rules to protect. Clean Architecture is worth its extra cost when substantial business rules must stay independent of the database and other infrastructure, and must be testable without them.\n>\n> The decision is about responsibilities and dependency direction:\n>\n> - **Simple layering:** the API calls business logic, and business logic calls data access directly. Business code refers to persistence code, so it is coupled to that code. When the logic is thin, this coupling costs little and the design stays direct.\n> - **Clean Architecture:** business rules and use cases declare the interfaces they need, such as an order repository. Infrastructure implements those interfaces, and dependency injection connects them at runtime. Business code never refers to database code, but each boundary adds abstractions and configuration.\n>\n> A layered design can also invert selected dependencies where a rule needs isolation. Expected future growth does not justify either choice by itself. The question is whether real business rules make isolation and independent testing worth the extra abstraction.\n>\n> [Common web application architectures (Microsoft Learn)](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures) · [The Clean Architecture (Robert C. Martin)](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)\n\n# References\n\n- [Common web application architectures](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures)\n",
+          "hash": "a812fe6dae8af8ff52850901532f97116d5fbda40114535530d76619cc6877f2",
+          "topic": "Software Architecture",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "new"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
+          "expected_hash": "a812fe6dae8af8ff52850901532f97116d5fbda40114535530d76619cc6877f2",
+          "before": "Moderate — high once the data boundary is inverted.",
+          "after": "Moderate, and high once the data boundary is inverted.",
+          "reason": "Removes the em dash from authored prose in the comparison table, as the note-polish no-long-dashes rule requires, without changing the meaning.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Layered testability is moderate by default",
+            "Testability becomes high once the data-access boundary is inverted"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The comparison table's Layered testability cell uses an em dash, which the applicable writing rule forbids in authored prose.",
+          "reader_benefit": "The cell reads cleanly and the note follows the vault's punctuation rule, with the same technical content."
+        }
+      ],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
+          "outcome": "changed",
+          "reason": "I read the whole note: the opening, the comparison table, the request-path walkthrough, the integration-platform section and the Qard card. The claims about dependency direction, inversion in layered designs, the outbox pattern and the gateway versus integration-platform distinction are consistent with the cited Microsoft and Clean Architecture sources. The only defect was an em dash in the table, which is now removed. The rest of the note and the card stay unchanged."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md": "a812fe6dae8af8ff52850901532f97116d5fbda40114535530d76619cc6877f2"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-05T08:06:23.793849Z"
+  }
 }
