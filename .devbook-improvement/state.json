@@ -28014,9 +28014,9 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "selecting",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 1108.3054085,
+    "elapsed_seconds": 1113.7172520000001,
     "calls_reserved": 19,
     "responses_received": 19,
     "attempted_paths": [
@@ -28024,7 +28024,8 @@
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Layered Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
-      "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md"
+      "Vault/Home/Software Architecture/Application Architecture/Presentation Architecture Variants.md",
+      "Vault/Home/Software Architecture/Distributed Systems/API Gateway.md"
     ],
     "accepted_records": [
       {
@@ -35501,10 +35502,83 @@
             "prepared_at": "2026-12-05T08:21:12.524335Z"
           }
         }
+      },
+      {
+        "path": "Vault/Home/Software Architecture/Distributed Systems/API Gateway.md",
+        "outcome": "no_worthwhile_changes",
+        "reason": "",
+        "result": {
+          "status": "no_worthwhile_changes",
+          "proposal": {
+            "version": 1,
+            "edits": [],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Software Architecture/Distributed Systems/API Gateway.md",
+                "outcome": "keep",
+                "reason": "Audited the whole note against its text. The opening request walk-through, the routing/edge-policy list, the numbered fan-out path, the capability-overlap table and the deployment blast-radius point are consistent. The aggregation, BFF and federation sections keep domain decisions in the owning services. The YARP snippet is accurate: AddReverseProxy, LoadFromConfig, MapReverseProxy, and a PathRemovePrefix transform are valid. The note correctly says YARP adds no authentication or authorization by default. The gateway versus mesh section gives a correct retry multiplication example (2 x 3 = 6). The availability remark about three 99.9% dependencies is sound. References are topic-specific bare links. The note has no Qard cards and no known violations. It uses no semicolon-joined clauses in prose and no long dashes. I found no factual error or teaching gap worth an edit, and further changes would be cosmetic churn."
+              }
+            ],
+            "feedback": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "notes": [
+              {
+                "path": "Vault/Home/Software Architecture/Distributed Systems/API Gateway.md",
+                "verdict": "CLEAN",
+                "summary": "Independent whole-note read found accurate, well-ordered content that goes from a request walk-through through gateway capabilities and fan-out to YARP, mesh, tradeoffs and failure modes. No concrete factual, structural or prose defect justifies an edit, so the keep is warranted.",
+                "page_type": "Concept: Software Architecture/Distributed Systems. Typed frontmatter present, no Qard cards, bare-link References, fenced blocks all have language identifiers.",
+                "current_text_evidence": [
+                  {
+                    "quote": "A client sends `GET /orders/42` to one public endpoint.",
+                    "line_start": 13,
+                    "reason": "The opening request walk-through introduces the topic quickly and concretely, and it names the cost in the next paragraph."
+                  },
+                  {
+                    "quote": "If a response needs three independent dependencies that are each 99.9% available, the combined path is less available than any one of them unless partial results are valid.",
+                    "line_start": 47,
+                    "reason": "The availability claim is correct, because the product of three 99.9% terms is below each term. It states the condition under which composition is acceptable."
+                  },
+                  {
+                    "quote": "The image describes roles rather than exclusive product categories.",
+                    "line_start": 53,
+                    "reason": "The note states the overlap boundary before the table, so the reader does not take the table as a strict taxonomy."
+                  },
+                  {
+                    "quote": "YARP does not add authentication or authorization by default.",
+                    "line_start": 136,
+                    "reason": "This is accurate for YARP. The paragraph also keeps the idempotency condition for retrying a POST."
+                  },
+                  {
+                    "quote": "two gateway attempts multiplied by three mesh attempts can send six calls to the same dependency.",
+                    "line_start": 147,
+                    "reason": "The retry amplification arithmetic is correct and illustrates the single-retry-layer rule."
+                  }
+                ],
+                "target_resolution": "JUSTIFIED UNCHANGED",
+                "split_suggestion": "No split: the topics (gateway capabilities, fan-out and BFF, YARP, mesh coexistence, bottlenecks) all depend on the same edge-ingress concept. Splitting would break the shared request-path narrative.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "question_quality": "NOT APPLICABLE",
+                  "identity_safety": "NOT APPLICABLE",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "overall_reason": "The note was audited in full and found accurate and clear, with no known violations. The proposal makes no edits and the keep is supported by the current text. There are no source claims to check, and no rejected proposal applies to this note.",
+            "change_checks": []
+          },
+          "model_calls": 19
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:23:48.013875Z",
+    "checkpoint_at": "2026-12-05T08:23:53.425720Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
