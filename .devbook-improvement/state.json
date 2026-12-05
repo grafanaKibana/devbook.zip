@@ -27954,11 +27954,11 @@
     "version": 1,
     "id": "cbfea7eea16a462b81b5ad62c1854b85",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 762.175289,
+    "elapsed_seconds": 781.3789931000001,
     "calls_reserved": 13,
-    "responses_received": 12,
+    "responses_received": 13,
     "attempted_paths": [
       "Vault/Home/Software Architecture/Application Architecture/Application Architecture.md",
       "Vault/Home/Software Architecture/Application Architecture/Clean Architecture.md",
@@ -34502,7 +34502,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:18:01.883753Z",
+    "checkpoint_at": "2026-12-05T08:18:21.087457Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
@@ -79682,12 +79682,64 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "expected_hash": "7a2ec2e2dd3480487e4a0c84953adaa16b6c89e45362df56f597bd3953145a7f",
+          "before": "the contract preserves compatibility for existing consumers; breaking behavior uses a new contract, and an older version",
+          "after": "the contract preserves compatibility for existing consumers. Breaking behavior uses a new contract, and an older version",
+          "reason": "Removes a semicolon joining two clauses, per the no-semicolons rule, without changing the meaning.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Public contract keeps compatibility for existing consumers",
+            "Breaking behavior goes in a new contract with a time-limited adapter"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The contract-stability pitfall joins two clauses with a semicolon, which breaks the stored no-semicolons rule.",
+          "reader_benefit": "The pitfall reads as two clear sentences and follows the note prose rules."
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "expected_hash": "7a2ec2e2dd3480487e4a0c84953adaa16b6c89e45362df56f597bd3953145a7f",
+          "before": "The host understands how to apply a filter; each extension supplies the actual transformation.",
+          "after": "The host understands how to apply a filter, while each extension supplies the actual transformation.",
+          "reason": "Replaces a clause-joining semicolon with a conjunction.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Host applies filters generally",
+            "Each extension supplies the transformation"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The first card's example paragraph uses a semicolon, which breaks the qard no-semicolons rule.",
+          "reader_benefit": "The example flows as one sentence and follows the card writing rules."
+        },
+        {
+          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
+          "expected_hash": "7a2ec2e2dd3480487e4a0c84953adaa16b6c89e45362df56f597bd3953145a7f",
+          "before": "`IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it. Otherwise, a suitable extension point must be added or changed first.",
+          "after": "`IExporter` cannot add collaborative editing. Collaborative editing becomes possible as a plug-in only if the host already offers a suitable extension point for it. Otherwise, a suitable extension point must be added or changed first.",
+          "reason": "Names the subject instead of the ambiguous pronoun 'That'.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "A plug-in is limited to what the extension point expresses",
+            "A new or changed extension point is needed for other behavior"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The pronoun 'That' in the limit paragraph of the second card has an unclear referent.",
+          "reader_benefit": "The limit of extension points is stated without ambiguity."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
-          "outcome": "keep",
-          "reason": "I read the whole note and found no verified defect that justifies an edit. The opening defines the core and the plug-in contract. The diagram, the IPlugin and AssemblyLoadContext loader sketch, and the MEF alternative follow in a sensible order. The unload and isolation section states the points the loader depends on. Collectible contexts unload only when no outside references remain. An assembly-loading boundary is not a security sandbox. The shared contract assembly must come from the host context so type identity matches. These match the Microsoft AssemblyLoadContext and plugin-tutorial documentation. The pitfalls, the tradeoff table and the 'when to use' paragraph support the decision about when this architecture fits. The three cards each test one task: the definition, the mechanism with its limit, and when the architecture is the wrong choice. Their answers are consistent with the prose and carry primary sources. No semicolons or long dashes appear in the prose, and every code fence has a language. There are no known native violations. The wording in the contract-stability pitfall is slightly terse, but it is accurate and not worth cosmetic churn."
+          "outcome": "changed",
+          "reason": "Whole-note audit confirmed the technical content (collectible AssemblyLoadContext unload conditions, no in-process sandbox, shared contract assembly from host context) matches Microsoft documentation and should be preserved. Three small edits remove two semicolons (one in note prose, one in a card answer) and replace an ambiguous 'That' with a named subject, bringing the note into line with the stored prose rules without altering meaning or card IDs."
         }
       ],
       "feedback": []
@@ -79702,8 +79754,10 @@
       "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T08:16:35.241371Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-05T08:18:21.087435Z",
+    "review_repair_key": "b185e9b2d265f4988c8b84d65015bfcc2db7edf349c92da6fd79c52178d43be1",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The keep disposition says no semicolons appear in the prose. That is false. The note and a card answer both join clauses with semicolons, which breaks the stored no-semicolons rule. The proposal made no edits, so the issue stays unresolved.",
       "change_checks": [],
@@ -79777,71 +79831,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The keep disposition says no semicolons appear in the prose. That is false. The note and a card answer both join clauses with semicolons, which breaks the stored no-semicolons rule. The proposal made no edits, so the issue stays unresolved.",
-      "change_checks": [],
-      "notes": [
-        {
-          "path": "Vault/Home/Software Architecture/Application Architecture/Plug-in Architecture (MicroKernel).md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The technical content is accurate and well ordered. However, the keep claim that no semicolons appear is wrong. Authored note prose and a card answer join clauses with semicolons, which the stored no-semicolons rules forbid.",
-          "page_type": "Concept note (Software Architecture). Typed frontmatter, optional Questions and References, three Qards with protected IDs.",
-          "current_text_evidence": [
-            {
-              "quote": "the contract preserves compatibility for existing consumers; breaking behavior uses a new contract",
-              "line_start": 98,
-              "reason": "A semicolon joins two clauses in note prose. This violates the note-polish general rule no-semicolons, and the keep reason wrongly states that none exist."
-            },
-            {
-              "quote": "The host understands how to apply a filter; each extension supplies the actual transformation.",
-              "line_start": 122,
-              "reason": "A semicolon joins two clauses in a Qard answer. This violates the qard-polish rule no-semicolons."
-            },
-            {
-              "quote": "`IExporter` cannot add collaborative editing. That works only if the host already offers a suitable extension point for it.",
-              "line_start": 140,
-              "reason": "The pronoun 'That' is ambiguous, so the reader cannot tell what 'works'. This conflicts with the explicit-subjects rule, and the sentence needs a clearer subject."
-            },
-            {
-              "quote": "An event handler, cached `Type`, active thread, or static reference can pin the entire context.",
-              "line_start": 87,
-              "reason": "This is an accurate, strong passage on collectible unload conditions. It is consistent with the AssemblyLoadContext documentation and should be preserved."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the topic is cohesive (core, contract, loading, isolation, pitfalls, tradeoffs) and the note is of moderate length.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (no-semicolons)",
-              "location": "Unstable Extension Point Contracts paragraph, line ~97, and the first card's example paragraph, line ~121",
-              "evidence": "\"preserves compatibility for existing consumers; breaking behavior uses a new contract\" and \"how to apply a filter; each extension supplies the actual transformation.\"",
-              "effect": "This breaks the stored no-semicolons rule in both note prose and a card answer. The disposition's claim that no semicolons appear is incorrect, so the audit target stays unresolved.",
-              "fix": "Replace each semicolon with a period or a conjunction such as 'while' or 'so'. Keep the card ID and the meaning unchanged. Optionally name the subject in the 'That works only if...' sentence of the second card."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [
-            {
-              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
-              "equivalent": false,
-              "reason": "The rejected proposal concerns Tarjan's SCC note. No proposal is made for this note."
-            }
-          ],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "PASS",
-            "identity_safety": "PASS",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ]
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "b185e9b2d265f4988c8b84d65015bfcc2db7edf349c92da6fd79c52178d43be1",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
