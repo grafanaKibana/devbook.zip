@@ -30163,10 +30163,10 @@
   "focused_workload": {
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
-    "status": "active",
-    "phase": "review_completed",
+    "status": "sealed",
+    "phase": "sealed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 1062.6999806000001,
+    "elapsed_seconds": 1067.4809284000003,
     "calls_reserved": 20,
     "responses_received": 20,
     "attempted_paths": [
@@ -38344,7 +38344,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T21:04:16.710423Z",
+    "checkpoint_at": "2026-12-05T21:04:21.491370Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -40498,7 +40498,9 @@
         "check": "dotnet run --no-cache --file DevBook.Tooling/Scripts/ValidateVault.cs -- --all --repo-root ..",
         "result": "passed"
       }
-    ]
+    ],
+    "stop_reason": "repair_pending",
+    "sealed_at": "2026-12-05T21:04:21.491371Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
