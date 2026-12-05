@@ -15110,6 +15110,61 @@
         },
         "review_process": "focused-whole-note-v1"
       }
+    },
+    "Vault/Home/Software Design/Principles/DRY, IoC, and YAGNI.md": {
+      "content_hash": "b3542792d99e9b0566aaf00e953e3f9142355f29f3eeef3ee774a9c622a19fd1",
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "outcome": "keep",
+      "repair_input_hash": "",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "violation_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "keep_review": {
+        "content_hash": "b3542792d99e9b0566aaf00e953e3f9142355f29f3eeef3ee774a9c622a19fd1",
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "review": {
+          "path": "Vault/Home/Software Design/Principles/DRY, IoC, and YAGNI.md",
+          "verdict": "CLEAN",
+          "summary": "Independent full read found accurate, well-ordered content. DRY, IoC and YAGNI each carry a mechanism, a boundary and a decision condition. The keep avoids cosmetic churn.",
+          "page_type": "Concept note (Software Design/Principles). No Qard cards. References are optional and present. Prose rules apply.",
+          "current_text_evidence": [
+            {
+              "quote": "Two validators can contain identical code and still represent different knowledge.",
+              "line_start": 22,
+              "reason": "This is the key DRY boundary, with a concrete contrast to the tax-calculation case. It shows the target is shared knowledge, not similar code."
+            },
+            {
+              "quote": "IoC is the principle.",
+              "line_start": 49,
+              "reason": "This separates IoC, Dependency Injection and the Dependency Inversion Principle accurately. It is a common interview confusion, and the paragraph also states when a container still yields poor design."
+            },
+            {
+              "quote": "YAGNI applies to speculative features, not engineering practices that protect current behavior.",
+              "line_start": 67,
+              "reason": "This gives the exception that stops YAGNI from being misread. It names expensive-to-change contracts that justify earlier design."
+            },
+            {
+              "quote": "| DRY suggests extraction. YAGNI suggests waiting |",
+              "line_start": 73,
+              "reason": "The interaction table gives a condition-based decision for each tension, so the three principles are synthesized rather than listed."
+            }
+          ],
+          "target_resolution": "JUSTIFIED UNCHANGED",
+          "split_suggestion": "No split: the three principles are compared throughout and the interaction section depends on all of them. Each section is compact.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "PASS"
+          }
+        },
+        "review_process": "focused-whole-note-v1"
+      }
     }
   },
   "topics": {
@@ -29975,7 +30030,7 @@
     "status": "active",
     "phase": "review_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 540.5797757999999,
+    "elapsed_seconds": 545.8024345999999,
     "calls_reserved": 10,
     "responses_received": 10,
     "attempted_paths": [
@@ -33552,7 +33607,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:55:34.590214Z",
+    "checkpoint_at": "2026-12-05T20:55:39.812873Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -79573,100 +79628,5 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {},
-  "pending_author_proposal": {
-    "workload_id": "2500af39c31f42e49f9ae544329a4543",
-    "topic_id": "software-design-adfe4a67",
-    "batch": {
-      "topic": "Software Design",
-      "topic_id": "software-design-adfe4a67",
-      "notes": [
-        {
-          "path": "Vault/Home/Software Design/Principles/DRY, IoC, and YAGNI.md",
-          "content": "---\ntopic: [Software Design]\nsubtopic: [Principles]\naliases: [DRY, YAGNI, IoC (Holywood Principle), IoC (Hollywood Principle)]\nlevel: [\"4\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-08-10T10:51:19.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-08-10T08:06:35.019Z\"\n---\n\nDRY, Inversion of Control, and YAGNI control different design costs. **DRY** keeps one authoritative representation of knowledge that must change together. **Inversion of Control (IoC)** lets a framework or composition root decide when application code is created and called. **YAGNI** defers features and flexibility that have no current requirement.\n\nThey are checks, not absolute laws. DRY does not require extracting every repeated line, IoC does not require an interface for every class, and YAGNI does not forbid tests or deliberate design at expensive-to-change boundaries.\n\n# DRY\n\nDRY means *Don't Repeat Yourself*: each piece of knowledge should have one authoritative representation. The target is duplicated business rules or decisions, not visual similarity.\n\nTwo validators can contain identical code and still represent different knowledge. User names and product names may both reject blanks today but evolve under different policies tomorrow. Merging them creates accidental coupling. The same tax calculation copied into checkout and invoicing is different: it creates two authorities for one rule and makes partial updates likely.\n\n```csharp\n// Same knowledge in two workflows belongs behind one rule.\npublic static class EmailRules\n{\n    public static bool IsValid(string value) =>\n        !string.IsNullOrWhiteSpace(value) && value.Contains('@');\n}\n```\n\nThe boundary is intent. A shared helper is justified when its callers must change together for the same reason. Local duplication is safer when meanings may diverge. Premature extraction often produces flag-heavy helpers, low-cohesion `Utils` classes, or shared domain models that couple independent bounded contexts.\n\n# Inversion of Control (IoC)\n\nIoC moves control over construction or invocation out of application classes. Instead of `OrderService` constructing a repository and email sender, a composition root registers implementations and the framework supplies them when it creates the service. The “Hollywood Principle” summarizes the callback direction: *don't call us, we'll call you*.\n\n```csharp\npublic sealed class OrderService(IOrderRepository repository, IEmailSender emailSender)\n{\n    // Required collaborators are explicit in the constructor.\n}\n\nbuilder.Services.AddScoped<IOrderRepository, SqlOrderRepository>();\nbuilder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();\n```\n\nIoC is the principle. [[Home/Software Architecture/Patterns/Dependency Injection|Dependency Injection]] is its common implementation technique. The [[Home/Software Design/Principles/SOLID|Dependency Inversion Principle]] is different: it says high-level policy should depend on abstractions. Manual composition can follow DIP without a container, while a container can still produce a poor design if dependencies are hidden or lifetimes are wrong.\n\nConstructor injection keeps required dependencies visible. Service Locator hides them behind global resolution and leaves runtime configuration as the only way to discover what a class needs. Large constructors and circular dependency graphs are not reasons to hide dependencies. They expose responsibilities or boundaries that need repair.\n\n# YAGNI\n\nYAGNI means *You Aren't Gonna Need It*: a hypothetical future requirement does not justify a feature, abstraction, configuration system, or extension point today. Unused flexibility still has to be understood, tested, migrated, secured, and maintained.\n\n```csharp\n// One required report format needs one direct implementation.\npublic sealed class ReportService\n{\n    public Report Generate(ReportRequest request) => GeneratePdf(request);\n}\n```\n\nAn interface, factory, registry, and plugin configuration become justified when a real second format arrives and its differences are known. Designing that abstraction earlier guesses at variation and often bakes the first implementation's assumptions into a supposedly generic contract.\n\nYAGNI applies to speculative features, not engineering practices that protect current behavior. Tests, refactoring, validation, and security controls serve present requirements. Expensive-to-change contracts also deserve earlier thought: public APIs, database schemas, wire protocols, and security boundaries can make later correction materially harder than a local refactor.\n\n# How the principles interact\n\n| Tension | Decision |\n| --- | --- |\n| DRY suggests extraction. YAGNI suggests waiting | Extract when repeated code represents the same knowledge and must change together. Wait when only the syntax matches or future variation is speculative. |\n| IoC suggests a seam. YAGNI resists extra abstractions | Keep framework-owned construction at real boundaries. Do not add an interface or factory solely because a container can register it. |\n| DRY increases reuse. Independence limits coupling | Share stable rules within one ownership boundary. Duplicate small adapters when separate contexts must evolve independently. |\n| YAGNI defers flexibility. Irreversible choices need foresight | Defer cheap internal extension points. Design public, persistent, wire, and security contracts against known change costs. |\n\nA practical sequence starts with the current requirement. Identify the knowledge that must remain consistent, then decide who owns construction and control flow. YAGNI removes hypothetical work, DRY removes competing authorities, and IoC places the remaining runtime coordination at an explicit boundary.\n\n# References\n\n- [The Pragmatic Programmer](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/)\n- [Inversion of Control Containers and the Dependency Injection Pattern](https://martinfowler.com/articles/injection.html)\n- [Extreme Programming Explained](https://www.pearson.com/en-us/subject-catalog/p/extreme-programming-explained-embrace-change/P200000000118/9780321278654)\n",
-          "hash": "b3542792d99e9b0566aaf00e953e3f9142355f29f3eeef3ee774a9c622a19fd1",
-          "topic": "Software Design",
-          "violations": [],
-          "needs_fixing_ids": [],
-          "repair_input_hash": "",
-          "selection_reason": "new"
-        }
-      ],
-      "feedback": [],
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-      "review_process": "focused-whole-note-v1",
-      "pr": null
-    },
-    "proposal": {
-      "version": 1,
-      "edits": [],
-      "dispositions": [
-        {
-          "path": "Vault/Home/Software Design/Principles/DRY, IoC, and YAGNI.md",
-          "outcome": "keep",
-          "reason": "I read the whole note against its stated purpose and found no factual or editorial defect that justifies an edit. DRY is framed as one authority for knowledge that changes together, and the validator and tax-rule examples show why identical code can still be different knowledge. IoC is separated from Dependency Injection and from the Dependency Inversion Principle. The Hollywood Principle is placed correctly, and constructor injection, Service Locator and lifetime risks are explained. YAGNI states its cost and exempts tests, validation, security and expensive-to-change contracts. The interaction table gives a decision condition for each tension. The prose has no semicolons or long dashes. The C# fences have language identifiers. The References list real canonical sources (Pragmatic Programmer, Fowler's IoC article, XP Explained) as bare links. The note has no Qard cards and no known violations. Rewriting would only add cosmetic churn."
-        }
-      ],
-      "feedback": []
-    },
-    "source_hashes": {
-      "Vault/Home/Software Design/Principles/DRY, IoC, and YAGNI.md": "b3542792d99e9b0566aaf00e953e3f9142355f29f3eeef3ee774a9c622a19fd1"
-    },
-    "feedback_keys": [],
-    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "repair_inputs": {
-      "Vault/Home/Software Design/Principles/DRY, IoC, and YAGNI.md": ""
-    },
-    "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T20:55:12.569105Z",
-    "completed_review": {
-      "verdict": "CLEAN",
-      "notes": [
-        {
-          "path": "Vault/Home/Software Design/Principles/DRY, IoC, and YAGNI.md",
-          "verdict": "CLEAN",
-          "summary": "Independent full read found accurate, well-ordered content. DRY, IoC and YAGNI each carry a mechanism, a boundary and a decision condition. The keep avoids cosmetic churn.",
-          "page_type": "Concept note (Software Design/Principles). No Qard cards. References are optional and present. Prose rules apply.",
-          "current_text_evidence": [
-            {
-              "quote": "Two validators can contain identical code and still represent different knowledge.",
-              "line_start": 22,
-              "reason": "This is the key DRY boundary, with a concrete contrast to the tax-calculation case. It shows the target is shared knowledge, not similar code."
-            },
-            {
-              "quote": "IoC is the principle.",
-              "line_start": 49,
-              "reason": "This separates IoC, Dependency Injection and the Dependency Inversion Principle accurately. It is a common interview confusion, and the paragraph also states when a container still yields poor design."
-            },
-            {
-              "quote": "YAGNI applies to speculative features, not engineering practices that protect current behavior.",
-              "line_start": 67,
-              "reason": "This gives the exception that stops YAGNI from being misread. It names expensive-to-change contracts that justify earlier design."
-            },
-            {
-              "quote": "| DRY suggests extraction. YAGNI suggests waiting |",
-              "line_start": 73,
-              "reason": "The interaction table gives a condition-based decision for each tension, so the three principles are synthesized rather than listed."
-            }
-          ],
-          "target_resolution": "JUSTIFIED UNCHANGED",
-          "split_suggestion": "No split: the three principles are compared throughout and the interaction section depends on all of them. Each section is compact.",
-          "findings": [],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "PASS"
-          }
-        }
-      ],
-      "overall_reason": "The note was read in full. It is factually correct, clearly ordered, free of semicolons, long dashes and repetition, and its C# fences have language identifiers. Its References are real canonical sources written as bare links. No defect was found, so the keep is justified and no edit is needed.",
-      "change_checks": []
-    }
-  }
+  "parked_author_proposals": {}
 }
