@@ -30164,11 +30164,11 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 1040.8110538,
+    "elapsed_seconds": 1056.6692003,
     "calls_reserved": 20,
-    "responses_received": 19,
+    "responses_received": 20,
     "attempted_paths": [
       "Vault/Home/Software Design/Paradigms/Event-driven.md",
       "Vault/Home/Software Design/Paradigms/Functional Programming.md",
@@ -38344,7 +38344,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T21:03:54.821497Z",
+    "checkpoint_at": "2026-12-05T21:04:10.679643Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -85981,6 +85981,57 @@
       "Vault/Home/Software Design/Software Design.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T21:03:49.952820Z"
+    "prepared_at": "2026-12-05T21:03:49.952820Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "notes": [
+        {
+          "path": "Vault/Home/Software Design/Software Design.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The note is accurate and well ordered, but it mixes British and American spelling of the same word. The keep disposition did not catch this proofreading inconsistency.",
+          "page_type": "FolderNote: hub note with the protected Datacore folder map block; Questions and References are optional and absent; no cards.",
+          "current_text_evidence": [
+            {
+              "quote": "Software design determines how far a code change travels.",
+              "line_start": 18,
+              "reason": "The opening states the operating idea immediately and ties it to a familiar example (adding a payment method)."
+            },
+            {
+              "quote": "**Testing** exposes coupling and verifies behaviour, but testability is evidence rather than proof of good design.",
+              "line_start": 20,
+              "reason": "Uses the British spelling 'behaviour', while the same note uses 'behavior' elsewhere."
+            },
+            {
+              "quote": "A fragmented model with behavior in the wrong class can be small and testable while still forcing one change through many files.",
+              "line_start": 22,
+              "reason": "Uses 'behavior', which confirms the inconsistent spelling within one note."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the note is a short hub whose four views (principles, paradigms, testing, UML) are navigated by the folder map.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Proofreading / terminology",
+              "location": "Second paragraph, line 20 vs first paragraph line 18 and third paragraph line 22",
+              "evidence": "'verifies behaviour' versus 'put behavior or dependencies' and 'behavior in the wrong class'.",
+              "effect": "Inconsistent spelling of the same term within a short note reads as a proofreading slip. The audit and keep reason did not detect it.",
+              "fix": "Change 'behaviour' to 'behavior' in the Testing sentence."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "overall_reason": "The keep is not fully justified. The note mixes 'behaviour' and 'behavior', which is a concrete proofreading defect left unfixed in a whole-note audit. Otherwise the content is sound.",
+      "change_checks": []
+    }
   }
 }
