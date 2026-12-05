@@ -27956,7 +27956,7 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-05T08:05:19.708917Z",
-    "elapsed_seconds": 793.2259675000001,
+    "elapsed_seconds": 798.7247987000002,
     "calls_reserved": 13,
     "responses_received": 13,
     "attempted_paths": [
@@ -34514,7 +34514,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T08:18:32.934432Z",
+    "checkpoint_at": "2026-12-05T08:18:38.433263Z",
     "topic": "Software Architecture",
     "topic_id": "software-architecture-97b503dd",
     "current_batch": {
