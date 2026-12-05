@@ -29918,16 +29918,16 @@
     "version": 1,
     "id": "2500af39c31f42e49f9ae544329a4543",
     "status": "active",
-    "phase": "evaluating",
+    "phase": "author_reserved",
     "started_at": "2026-12-05T20:46:34.010970Z",
-    "elapsed_seconds": 43.4767496,
-    "calls_reserved": 0,
+    "elapsed_seconds": 47.828195,
+    "calls_reserved": 1,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-05T20:47:17.487186Z",
+    "checkpoint_at": "2026-12-05T20:47:21.838631Z",
     "topic": "Software Design",
     "topic_id": "software-design-adfe4a67",
     "current_batch": {
@@ -29951,7 +29951,8 @@
       "review_process": "focused-whole-note-v1",
       "pr": null
     },
-    "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316"
+    "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
+    "reservation_deadline": "2026-12-05T21:02:21.581672Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
