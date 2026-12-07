@@ -1,0 +1,67 @@
+{
+  "lockfileVersion": 1,
+  "sources": {
+    "kepano/obsidian-skills": {
+      "requestedRef": "main",
+      "resolvedRef": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
+      "resolvedAt": "2026-12-07T15:33:12.414Z",
+      "skills": {
+        "defuddle": {
+          "integrity": "sha256-ef39df19649477ca1f5a8c1439689f1d0a082ed78b049dee8a8d6772bb525d2d"
+        },
+        "json-canvas": {
+          "integrity": "sha256-f747d511017c734bf4f836a9851c9537f23302f14b440add10d55b9547ebc789"
+        },
+        "knap": {
+          "integrity": "sha256-3e44f9663f956771700a343d74ddb59cf2230ec59229e3cab3765c2a8076eeb6"
+        },
+        "obsidian-bases": {
+          "integrity": "sha256-fc5f1c5de4674f4211cd8511cc6e692ae58f4caf3c77fee422427311c8f31fc5"
+        },
+        "obsidian-cli": {
+          "integrity": "sha256-0d3d0c60bf01c46e5c84abb9e91900eb46b5f7d8cbe169bbed1121da1416a5e5"
+        },
+        "obsidian-markdown": {
+          "integrity": "sha256-05c0c9a8a9b17f448a771a6eb232385469ecc55ad13d31af26dc2887582ae68e"
+        }
+      },
+      "skillSelection": [
+        "defuddle",
+        "json-canvas",
+        "knap",
+        "obsidian-bases",
+        "obsidian-cli",
+        "obsidian-markdown"
+      ],
+      "skillsPath": "plugins/obsidian/skills"
+    },
+    "bradautomates/claude-video": {
+      "requestedRef": "main",
+      "resolvedRef": "03ceb42f7fa2c4439aca01752118044baabffb8f",
+      "resolvedAt": "2026-12-07T15:33:12.468Z",
+      "skills": {
+        "watch": {
+          "integrity": "sha256-2d181f6cde9b48103690294483760d24182f549a71c4455d298c7252a237c26c"
+        }
+      },
+      "skillSelection": [
+        "watch"
+      ],
+      "skillsPath": "skills"
+    },
+    "manavmishra/zeroslop": {
+      "requestedRef": "main",
+      "resolvedRef": "d53bfa56278d40685eeaa0ac0c3b4b633362caa4",
+      "resolvedAt": "2026-12-07T15:33:12.544Z",
+      "skills": {
+        "zero-slop": {
+          "integrity": "sha256-875529ae6b752a2c355c510718296d9602f0fdcf122d82a2b6d95d506b816f32"
+        }
+      },
+      "skillSelection": [
+        "zero-slop"
+      ],
+      "skillsPath": "skills"
+    }
+  }
+}

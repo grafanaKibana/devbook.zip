@@ -2,7 +2,7 @@
   "attachmentFolderPath": "Assets/Images/Shared",
   "alwaysUpdateLinks": true,
   "showInlineTitle": true,
-  "livePreview": false,
+  "livePreview": true,
   "defaultViewMode": "preview",
   "readableLineLength": false,
   "strictLineBreaks": false,
