@@ -35,6 +35,20 @@
           "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/suggest-review.mjs\"",
           "statusMessage": "Tracking note review requirements...",
           "matcher": "apply_patch|Edit|Write|MultiEdit"
+        },
+        {
+          "type": "command",
+          "command": "python3 \"$(git rev-parse --show-toplevel)/.claude/hooks/zero-slop.py\"",
+          "statusMessage": "Scoring prose with Zero Slop...",
+          "matcher": "apply_patch|Edit|Write|MultiEdit"
+        }
+      ],
+      "preToolUse": [
+        {
+          "type": "command",
+          "command": "python3 \"$(git rev-parse --show-toplevel)/.claude/hooks/zero-slop.py\"",
+          "statusMessage": "Scoring issue or PR text with Zero Slop...",
+          "matcher": "Bash"
         }
       ],
       "stop": [
