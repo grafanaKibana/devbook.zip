@@ -20,6 +20,11 @@
       "path": "plugins/obsidian/skills"
     },
     {
+      "source": "bradautomates/claude-video",
+      "skills": ["watch"],
+      "path": "skills"
+    },
+    {
       "source": "manavmishra/ZeroSlop",
       "skills": ["zero-slop"],
       "path": "skills"
