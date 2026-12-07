@@ -9,6 +9,23 @@
             "statusMessage": "Checking if a note review is warranted...",
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/suggest-review.mjs\""
+          },
+          {
+            "statusMessage": "Scoring prose with Zero Slop...",
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/zero-slop.py\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "statusMessage": "Scoring issue or PR text with Zero Slop...",
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/zero-slop.py\""
           }
         ]
       }

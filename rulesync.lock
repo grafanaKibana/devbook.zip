@@ -34,6 +34,20 @@
         "obsidian-markdown"
       ],
       "skillsPath": "plugins/obsidian/skills"
+    },
+    "manavmishra/zeroslop": {
+      "requestedRef": "main",
+      "resolvedRef": "d53bfa56278d40685eeaa0ac0c3b4b633362caa4",
+      "resolvedAt": "2026-12-07T15:33:12.544Z",
+      "skills": {
+        "zero-slop": {
+          "integrity": "sha256-875529ae6b752a2c355c510718296d9602f0fdcf122d82a2b6d95d506b816f32"
+        }
+      },
+      "skillSelection": [
+        "zero-slop"
+      ],
+      "skillsPath": "skills"
     }
   }
 }

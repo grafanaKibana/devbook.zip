@@ -18,6 +18,11 @@
         "knap"
       ],
       "path": "plugins/obsidian/skills"
+    },
+    {
+      "source": "manavmishra/ZeroSlop",
+      "skills": ["zero-slop"],
+      "path": "skills"
     }
   ]
 }
