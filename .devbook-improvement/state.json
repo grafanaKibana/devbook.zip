@@ -32145,7 +32145,7 @@
     "status": "active",
     "phase": "evaluating",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 780.5937751000001,
+    "elapsed_seconds": 785.3931269000001,
     "calls_reserved": 14,
     "responses_received": 14,
     "attempted_paths": [
@@ -35629,7 +35629,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:33:50.818791Z",
+    "checkpoint_at": "2026-12-08T02:33:55.618143Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -64285,7 +64285,8 @@
     "41a6633c440778c6ff3f67ab0592b51544fe97902b6dd4c5b75e7b08a1634dae": 1,
     "bc2780e5cf48468ffd8b6f67d26bd980897ba53a6df64afe4a8d25dd04c1f3da": 1,
     "4aa4094c3c604eeb054161514a4f9e7f8255d4b82bff003394f0b6a5322b5cbb": 1,
-    "c72d29754cb3286985c07eb85c9f720cb48e4e62833272194324d82b3b96e62f": 1
+    "c72d29754cb3286985c07eb85c9f720cb48e4e62833272194324d82b3b96e62f": 1,
+    "0973ecca58bcbc9281444e0bd8cdf3da69839392f222826e49fe80aaed229c65": 1
   },
   "invalid_proposals": {
     "9fee84ff84d9689d5dfad3c6fe703f665c86a6d2a18f6f2293d1638835cd347c": {
@@ -82954,6 +82955,7 @@
     },
     "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
     "review_repair_key": "0973ecca58bcbc9281444e0bd8cdf3da69839392f222826e49fe80aaed229c65",
-    "author_repair_pending": true
+    "author_repair_pending": true,
+    "repair_reserved": true
   }
 }
