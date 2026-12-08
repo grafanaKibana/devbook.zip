@@ -32143,10 +32143,10 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "evaluating",
+    "phase": "author_reserved",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 785.3931269000001,
-    "calls_reserved": 14,
+    "elapsed_seconds": 791.3386123,
+    "calls_reserved": 15,
     "responses_received": 14,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md",
@@ -35629,7 +35629,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:33:55.618143Z",
+    "checkpoint_at": "2026-12-08T02:34:01.563629Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -35654,7 +35654,7 @@
       "pr": null
     },
     "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
-    "reservation_deadline": "2026-12-08T02:47:42.993661Z",
+    "reservation_deadline": "2026-12-08T02:49:01.258998Z",
     "last_request": {
       "topic": "cloud-b977b950",
       "generation": 1,
