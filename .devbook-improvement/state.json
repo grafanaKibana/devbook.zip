@@ -53222,8 +53222,11 @@
     "automatic_export": true,
     "prepared_source_version": 1,
     "prepared_at": "2026-12-08T02:34:13.576748Z",
-    "phase": "prepared",
-    "updated_at": "2026-12-08T02:39:26Z"
+    "phase": "commit_created",
+    "updated_at": "2026-12-08T02:39:34Z",
+    "evidence": {
+      "commit_sha": "d7265aec8c2de1de817133b55864cc071abba2a8"
+    }
   },
   "export_operations": {
     "8ee974ce274c4cbc": {
