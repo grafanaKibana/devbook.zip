@@ -32142,10 +32142,10 @@
   "focused_workload": {
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
-    "status": "active",
-    "phase": "selecting",
+    "status": "sealed",
+    "phase": "sealed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 1089.3912917999999,
+    "elapsed_seconds": 1094.3613679999999,
     "calls_reserved": 19,
     "responses_received": 19,
     "attempted_paths": [
@@ -36408,7 +36408,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:38:59.616312Z",
+    "checkpoint_at": "2026-12-08T02:39:04.586388Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -36804,7 +36804,9 @@
         "check": "dotnet run --no-cache --file DevBook.Tooling/Scripts/ValidateVault.cs -- --all --repo-root ..",
         "result": "passed"
       }
-    ]
+    ],
+    "stop_reason": "topic_exhausted",
+    "sealed_at": "2026-12-08T02:39:04.586394Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
