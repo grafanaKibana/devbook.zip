@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 363.33767919999997,
+    "elapsed_seconds": 377.484632,
     "calls_reserved": 7,
-    "responses_received": 6,
+    "responses_received": 7,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md"
     ],
@@ -33581,7 +33581,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:26:53.562690Z",
+    "checkpoint_at": "2026-12-08T02:27:07.709643Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -80648,12 +80648,47 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Cloud/Cloud.md",
+          "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+          "before": "It moves an application's operating boundary; it does not remove it.",
+          "after": "It moves an application's operating boundary but does not remove it.",
+          "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Cloud moves the operating boundary",
+            "Cloud does not remove the boundary"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+          "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
+        },
+        {
+          "path": "Vault/Home/Cloud/Cloud.md",
+          "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+          "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+          "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+          "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Cloud Cost Management covers cost",
+            "Disaster Recovery links RPO and RTO to application design"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+          "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Cloud/Cloud.md",
-          "outcome": "keep",
-          "reason": "Audited the whole folder note. The opening correctly says cloud moves the operating boundary rather than removing it, with a concrete managed-database example. The ownership list covers application behavior, data, configuration, resilience and economics, and these match the shared-responsibility framing in NIST SP 800-145. The workload questions are direct and decision-oriented. The code-behavior section accurately describes throttling, redelivery, retries, idempotency and cost or recovery effects on design. Wikilinks point to existing sibling notes or topics, with no semicolons, long dashes or unfenced code. The Datacore block is protected and untouched. The References section holds a single real primary NIST source. There are no cards, and known_violations is empty. No factual or readability defect justifies an edit."
+          "outcome": "changed",
+          "reason": "Whole-note audit found the content accurate (ownership list, workload questions, retry, idempotency and cost behavior, NIST reference). The only defects were two semicolons joining clauses, in the opening and the last paragraph. Both are fixed with minimal edits, so the prose follows the no-semicolons rule and keeps its meaning."
         }
       ],
       "feedback": [],
@@ -80669,8 +80704,10 @@
       "Vault/Home/Cloud/Cloud.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:25:29.771111Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-08T02:27:07.709626Z",
+    "review_repair_key": "4aa4094c3c604eeb054161514a4f9e7f8255d4b82bff003394f0b6a5322b5cbb",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "notes": [
         {
@@ -80734,60 +80771,6 @@
       "feedback": [],
       "decisions": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/Cloud.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The note is accurate and well organized, but the opening paragraph still joins two clauses with a semicolon, which the stored no-semicolons rule forbids. The proposed keep misses it, and a one-line fix is available.",
-          "page_type": "FolderNote: the Datacore folder map block is protected. Questions and References are optional. The single NIST reference is a bare link bullet.",
-          "current_text_evidence": [
-            {
-              "quote": "It moves an application's operating boundary; it does not remove it.",
-              "line_start": 18,
-              "reason": "The semicolon joins two clauses. This violates the no-semicolons rule in the note-polish store, which governs authored prose. The keep disposition claims there are no semicolons, which is wrong."
-            },
-            {
-              "quote": "A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.",
-              "line_start": 18,
-              "reason": "This is a concrete, accurate example of the boundary claim, and it should be preserved."
-            },
-            {
-              "quote": "Cloud failures are ordinary distributed-system failures.",
-              "line_start": 51,
-              "reason": "The code-behavior section is accurate and gives mechanism and consequence: bounded retries, idempotency and timeouts. The cost and recovery paragraph and its links are sound."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the ownership, workload-questions and code-behavior sections are one coherent orientation hub for the Cloud folder, and none is independently separable.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (note-polish no-semicolons)",
-              "location": "Opening paragraph, line 18",
-              "evidence": "\"It moves an application's operating boundary; it does not remove it.\"",
-              "effect": "The semicolon joins two clauses in untouched prose, violating a stored writing rule. The proposal's keep reason wrongly states the note has no semicolons.",
-              "fix": "Rewrite as two sentences or use a conjunction, for example: \"It moves an application's operating boundary but does not remove it.\""
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "overall_reason": "The note has no edits, and the keep review found one concrete native rule violation. The opening paragraph uses a semicolon to join clauses, which the no-semicolons rule forbids. The proposed keep claims there are no semicolons, so the target is unresolved. The rest of the note is accurate and clear.",
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "4aa4094c3c604eeb054161514a4f9e7f8255d4b82bff003394f0b6a5322b5cbb",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
