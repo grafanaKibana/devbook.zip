@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 382.64298629999996,
+    "elapsed_seconds": 403.2655721,
     "calls_reserved": 8,
-    "responses_received": 7,
+    "responses_received": 8,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md"
     ],
@@ -33581,7 +33581,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:27:12.867998Z",
+    "checkpoint_at": "2026-12-08T02:27:33.490584Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -80771,6 +80771,80 @@
       "feedback": [],
       "decisions": []
     },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "Both edits remove the only concrete native violations, the two clause-joining semicolons, which breach the no-semicolons rule. The rest of the note is accurate and clear. No semicolons remain in the prose and the prior finding is resolved.",
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The semicolon in the opening paragraph is a real violation of the no-semicolons rule. The conjunction 'but' keeps the meaning that the boundary moves and is not removed."
+        },
+        {
+          "edit_index": 1,
+          "verdict": "WORTHWHILE",
+          "reason": "The second semicolon, between the two link sentences, is also a real rule violation. Splitting it into two sentences keeps both links and their meanings."
+        }
+      ],
+      "notes": [
+        {
+          "path": "Vault/Home/Cloud/Cloud.md",
+          "verdict": "CLEAN",
+          "summary": "Together the two edits remove the only two semicolon-joined sentences, which the stored note-polish rule forbids. The accurate ownership list, workload questions and code-behavior mechanisms are untouched. A reader now gets the same content in prose that follows the vault rules.",
+          "page_type": "FolderNote: the Datacore folder map block is protected. Questions are absent, which is allowed. The single NIST reference is a bare descriptive link bullet.",
+          "current_text_evidence": [
+            {
+              "quote": "It moves an application's operating boundary but does not remove it.",
+              "line_start": 18,
+              "reason": "The former semicolon is replaced by a conjunction, which resolves the prior finding and keeps the meaning. The managed-database example that follows is concrete and accurate."
+            },
+            {
+              "quote": "Cloud failures are ordinary distributed-system failures.",
+              "line_start": 51,
+              "reason": "This section gives the mechanism and its consequences: throttling, redelivery, retries, bounded retries, idempotency and timeouts. It is accurate and ordered well."
+            },
+            {
+              "quote": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+              "line_start": 53,
+              "reason": "The semicolon is now two sentences, and both links to related notes are kept."
+            },
+            {
+              "quote": "Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?",
+              "line_start": 43,
+              "reason": "The workload questions are decision-oriented and stay concrete. No remaining semicolons or em/en dashes appear in the prose."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: the ownership, workload-question and code-behavior sections form one coherent orientation hub for the Cloud folder, and none is independently useful.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "That rejected proposal renames variables in a Tarjan SCC code block. It is unrelated to the semicolon fixes here."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "That rejected proposal rewrites a NoSQL Qard answer and does not resemble these edits."
+            },
+            {
+              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+              "equivalent": false,
+              "reason": "That rejected proposal rewrites a Re-ranking sentence in another note and is not equivalent."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "identity_safety": "NOT APPLICABLE",
+            "question_quality": "NOT APPLICABLE",
+            "rules_compliance": "PASS"
+          }
+        }
+      ]
+    }
   }
 }
