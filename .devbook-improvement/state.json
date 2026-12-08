@@ -32143,9 +32143,9 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "evaluating",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 775.3700139000001,
+    "elapsed_seconds": 780.5937751000001,
     "calls_reserved": 14,
     "responses_received": 14,
     "attempted_paths": [
@@ -35629,7 +35629,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:33:45.595030Z",
+    "checkpoint_at": "2026-12-08T02:33:50.818791Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
