@@ -32145,7 +32145,7 @@
     "status": "active",
     "phase": "validation_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 635.7771403,
+    "elapsed_seconds": 640.7779114,
     "calls_reserved": 12,
     "responses_received": 12,
     "attempted_paths": [
@@ -32638,6 +32638,198 @@
         "calls_reserved": 8,
         "elapsed_seconds": 425.5410828,
         "accepted_at": "2026-12-08T02:27:55.766187Z",
+        "phase": "accepted"
+      },
+      {
+        "record_id": "8f8893c252fd28a01202d1571f483461834bfb5722f9143744d42839ad1db31f",
+        "workload_id": "de871ab206bb43c4879ed376e355c758",
+        "batch": {
+          "topic": "Cloud",
+          "topic_id": "cloud-b977b950",
+          "notes": [
+            {
+              "path": "Vault/Home/Cloud/Disaster Recovery.md",
+              "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt; orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n",
+              "hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+              "topic": "Cloud",
+              "violations": [],
+              "needs_fixing_ids": [],
+              "repair_input_hash": "",
+              "selection_reason": "changed"
+            }
+          ],
+          "feedback": [],
+          "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+          "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+          "review_process": "focused-whole-note-v1",
+          "pr": null
+        },
+        "proposal": {
+          "version": 1,
+          "edits": [
+            {
+              "path": "Vault/Home/Cloud/Disaster Recovery.md",
+              "expected_hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+              "before": "Caches can be rebuilt; orders and identity records cannot.",
+              "after": "Caches can be rebuilt, but orders and identity records cannot.",
+              "reason": "Replaces a semicolon that joins two clauses with a conjunction, as the note-polish no-semicolons rule requires.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "Caches can be rebuilt",
+                "Orders and identity records cannot be rebuilt"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Line in Application Design for Recovery joins two clauses with a semicolon, which departs from the stored no-semicolons rule.",
+              "reader_benefit": "The sentence reads smoothly and the contrast between rebuildable and unrecoverable state is explicit."
+            }
+          ],
+          "dispositions": [
+            {
+              "path": "Vault/Home/Cloud/Disaster Recovery.md",
+              "outcome": "changed",
+              "reason": "The whole note was audited. The RPO/RTO definitions, mechanism table, strategy tiers, design guidance and proving section are accurate and consistent with NIST SP 800-34 and AWS DR strategies. The only defect was a semicolon joining two clauses in the recovery design list, now fixed with a conjunction. This brings the prose into line with the stored style rule and keeps the cache versus orders contrast clear."
+            }
+          ],
+          "feedback": [],
+          "decisions": []
+        },
+        "result": {
+          "sources": {
+            "Vault/Home/Cloud/Disaster Recovery.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-12-08T02:30:36.764Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt, but orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n"
+          },
+          "edits": [
+            {
+              "path": "Vault/Home/Cloud/Disaster Recovery.md",
+              "expected_hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+              "before": "Caches can be rebuilt; orders and identity records cannot.",
+              "after": "Caches can be rebuilt, but orders and identity records cannot.",
+              "reason": "Replaces a semicolon that joins two clauses with a conjunction, as the note-polish no-semicolons rule requires.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "Caches can be rebuilt",
+                "Orders and identity records cannot be rebuilt"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Line in Application Design for Recovery joins two clauses with a semicolon, which departs from the stored no-semicolons rule.",
+              "reader_benefit": "The sentence reads smoothly and the contrast between rebuildable and unrecoverable state is explicit."
+            }
+          ],
+          "retired_ids": [],
+          "lineage": [],
+          "fingerprints": [
+            "bd89abde8583d27831bfe1822b0a915c9855133557babcd3b719adf5d2a51c58"
+          ]
+        },
+        "review": {
+          "verdict": "CLEAN",
+          "overall_reason": "The single edit removes the only semicolon in the note, which resolves the prior no-semicolons finding. The change keeps the meaning, and the rest of the note is accurate and clear.",
+          "notes": [
+            {
+              "path": "Vault/Home/Cloud/Disaster Recovery.md",
+              "verdict": "CLEAN",
+              "summary": "The semicolon at the recovery-design bullet is now a conjunction, which clears the stored no-semicolons rule. The rest of the note was read in full and is accurate: RPO/RTO definitions, mechanism table, strategy tiers matching the standard AWS DR strategies, design guidance and the proving section.",
+              "page_type": "Concept note (Cloud): typed frontmatter, no Qards, References are bare links. Notes rules apply (no-semicolons, no-long-dashes, plain explanations).",
+              "current_text_evidence": [
+                {
+                  "quote": "Caches can be rebuilt, but orders and identity records cannot.",
+                  "line_start": 48,
+                  "reason": "The semicolon is replaced by a conjunction, so the no-semicolons rule is satisfied. The rebuildable versus irrecoverable contrast stays explicit."
+                },
+                {
+                  "quote": "its recovery point objective is 10 minutes and its recovery time objective is 45 minutes",
+                  "line_start": 13,
+                  "reason": "The opening ties RPO and RTO to a concrete checkout example, so the idea is recoverable quickly."
+                },
+                {
+                  "quote": "Protection from corruption or deletion replicated from the primary",
+                  "line_start": 27,
+                  "reason": "The table states the key boundary between replicas and backups."
+                },
+                {
+                  "quote": "a destructive deployment, invalid migration, or corrupted write can reach every region",
+                  "line_start": 42,
+                  "reason": "This is the condition that limits multi-region as a safety choice, so the tradeoff stays decision-ready."
+                }
+              ],
+              "target_resolution": "RESOLVED",
+              "split_suggestion": "No split: RPO/RTO, mechanisms, strategy tiers and recovery design form one coherent DR topic and are not independently useful as separate notes.",
+              "findings": [],
+              "source_checks": [],
+              "rejection_equivalence": [
+                {
+                  "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                  "equivalent": false,
+                  "reason": "A different note and unrelated code rename."
+                },
+                {
+                  "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                  "equivalent": false,
+                  "reason": "A different note and a code-fence change."
+                },
+                {
+                  "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                  "equivalent": false,
+                  "reason": "A different note and a code change."
+                },
+                {
+                  "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                  "equivalent": false,
+                  "reason": "A different note and a code-fence change."
+                },
+                {
+                  "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                  "equivalent": false,
+                  "reason": "A different note and different content."
+                },
+                {
+                  "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                  "equivalent": false,
+                  "reason": "A different note and a Qard rewrite."
+                },
+                {
+                  "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                  "equivalent": false,
+                  "reason": "A different note and different content."
+                },
+                {
+                  "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                  "equivalent": false,
+                  "reason": "A different note and different content."
+                }
+              ],
+              "quality": {
+                "accuracy": "PASS",
+                "clarity": "PASS",
+                "identity_safety": "NOT APPLICABLE",
+                "question_quality": "NOT APPLICABLE",
+                "rules_compliance": "PASS"
+              }
+            }
+          ],
+          "change_checks": [
+            {
+              "edit_index": 0,
+              "verdict": "WORTHWHILE",
+              "reason": "The semicolon is a real violation of the note-polish no-semicolons rule. The replacement conjunction keeps the meaning, adds no content and does not touch metadata."
+            }
+          ]
+        },
+        "decisions": [],
+        "review_evidence": null,
+        "source_hashes": {
+          "Vault/Home/Cloud/Disaster Recovery.md": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e"
+        },
+        "prepared_source_version": 1,
+        "prepared_at": "2026-12-08T02:30:36.764532Z",
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "calls_reserved": 12,
+        "elapsed_seconds": 640.7772665,
+        "accepted_at": "2026-12-08T02:31:31.002360Z",
         "phase": "accepted"
       }
     ],
@@ -34642,7 +34834,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:31:26.002155Z",
+    "checkpoint_at": "2026-12-08T02:31:31.002925Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -34673,19 +34865,19 @@
       "generation": 1,
       "branch": "notes/automated-cloud-b977b950-g1",
       "base_sources": {
-        "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary; it does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+        "Vault/Home/Cloud/Disaster Recovery.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt; orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n"
       },
       "pr_sources": {
-        "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-08T02:27:07.709Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+        "Vault/Home/Cloud/Disaster Recovery.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-12-08T02:30:36.764Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt, but orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n"
       },
       "expected_sources": {
-        "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary; it does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+        "Vault/Home/Cloud/Disaster Recovery.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt; orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n"
       },
       "candidate": {
-        "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-08T02:27:07.709Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+        "Vault/Home/Cloud/Disaster Recovery.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-12-08T02:30:36.764Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt, but orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n"
       },
       "title": "notes: improve Cloud",
-      "body": "<!-- devbook-improvement:start topic=cloud-b977b950 -->\n## 1. Note improvements\n\n- [`Cloud/Cloud.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-cloud-b977b950-g1/Vault/Home/Cloud/Cloud.md) — The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids. Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires. The opening reads smoothly and follows the vault's prose rules with the meaning unchanged.\n- [`Cloud/Cloud.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-cloud-b977b950-g1/Vault/Home/Cloud/Cloud.md) — The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids. Splits a semicolon-joined sentence into two sentences, keeping both links. Each link gets its own clear sentence, and the paragraph follows the prose rules.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n<!-- devbook-improvement:end -->\n",
+      "body": "<!-- devbook-improvement:start topic=cloud-b977b950 -->\n## 1. Note improvements\n\n- [`Cloud/Disaster Recovery.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-cloud-b977b950-g1/Vault/Home/Cloud/Disaster%20Recovery.md) — Line in Application Design for Recovery joins two clauses with a semicolon, which departs from the stored no-semicolons rule. Replaces a semicolon that joins two clauses with a conjunction, as the note-polish no-semicolons rule requires. The sentence reads smoothly and the contrast between rebuildable and unrecoverable state is explicit.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n<!-- devbook-improvement:end -->\n",
       "feedback_revision": {
         "allowlist": [
           "45916288:grafanaKibana"
@@ -34699,38 +34891,21 @@
       "pending_feedback": [],
       "edits": [
         {
-          "path": "Vault/Home/Cloud/Cloud.md",
-          "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
-          "before": "It moves an application's operating boundary; it does not remove it.",
-          "after": "It moves an application's operating boundary but does not remove it.",
-          "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+          "path": "Vault/Home/Cloud/Disaster Recovery.md",
+          "expected_hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+          "before": "Caches can be rebuilt; orders and identity records cannot.",
+          "after": "Caches can be rebuilt, but orders and identity records cannot.",
+          "reason": "Replaces a semicolon that joins two clauses with a conjunction, as the note-polish no-semicolons rule requires.",
           "kind": "note",
           "learning_target": "same",
           "essential_meanings": [
-            "Cloud moves the operating boundary",
-            "Cloud does not remove the boundary"
+            "Caches can be rebuilt",
+            "Orders and identity records cannot be rebuilt"
           ],
           "sources": [],
           "feedback_keys": [],
-          "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
-          "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
-        },
-        {
-          "path": "Vault/Home/Cloud/Cloud.md",
-          "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
-          "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-          "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-          "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
-          "kind": "note",
-          "learning_target": "same",
-          "essential_meanings": [
-            "Cloud Cost Management covers cost",
-            "Disaster Recovery links RPO and RTO to application design"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
-          "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+          "problem": "Line in Application Design for Recovery joins two clauses with a semicolon, which departs from the stored no-semicolons rule.",
+          "reader_benefit": "The sentence reads smoothly and the contrast between rebuildable and unrecoverable state is explicit."
         }
       ],
       "operation_receipts": {
@@ -34738,16 +34913,16 @@
         "workload_id": "de871ab206bb43c4879ed376e355c758",
         "records": [
           {
-            "record_id": "8144c69d3c0803388bbf7c79974424b409ccaec128545f49c6b5d18476d7cf17",
+            "record_id": "8f8893c252fd28a01202d1571f483461834bfb5722f9143744d42839ad1db31f",
             "workload_id": "de871ab206bb43c4879ed376e355c758",
             "batch": {
               "topic": "Cloud",
               "topic_id": "cloud-b977b950",
               "notes": [
                 {
-                  "path": "Vault/Home/Cloud/Cloud.md",
-                  "content": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary; it does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n",
-                  "hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                  "path": "Vault/Home/Cloud/Disaster Recovery.md",
+                  "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt; orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n",
+                  "hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
                   "topic": "Cloud",
                   "violations": [],
                   "needs_fixing_ids": [],
@@ -34765,45 +34940,28 @@
               "version": 1,
               "edits": [
                 {
-                  "path": "Vault/Home/Cloud/Cloud.md",
-                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
-                  "before": "It moves an application's operating boundary; it does not remove it.",
-                  "after": "It moves an application's operating boundary but does not remove it.",
-                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                  "path": "Vault/Home/Cloud/Disaster Recovery.md",
+                  "expected_hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+                  "before": "Caches can be rebuilt; orders and identity records cannot.",
+                  "after": "Caches can be rebuilt, but orders and identity records cannot.",
+                  "reason": "Replaces a semicolon that joins two clauses with a conjunction, as the note-polish no-semicolons rule requires.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "Cloud moves the operating boundary",
-                    "Cloud does not remove the boundary"
+                    "Caches can be rebuilt",
+                    "Orders and identity records cannot be rebuilt"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
-                  "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
-                },
-                {
-                  "path": "Vault/Home/Cloud/Cloud.md",
-                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
-                  "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-                  "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-                  "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
-                  "kind": "note",
-                  "learning_target": "same",
-                  "essential_meanings": [
-                    "Cloud Cost Management covers cost",
-                    "Disaster Recovery links RPO and RTO to application design"
-                  ],
-                  "sources": [],
-                  "feedback_keys": [],
-                  "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
-                  "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+                  "problem": "Line in Application Design for Recovery joins two clauses with a semicolon, which departs from the stored no-semicolons rule.",
+                  "reader_benefit": "The sentence reads smoothly and the contrast between rebuildable and unrecoverable state is explicit."
                 }
               ],
               "dispositions": [
                 {
-                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "path": "Vault/Home/Cloud/Disaster Recovery.md",
                   "outcome": "changed",
-                  "reason": "Whole-note audit found the content accurate (ownership list, workload questions, retry, idempotency and cost behavior, NIST reference). The only defects were two semicolons joining clauses, in the opening and the last paragraph. Both are fixed with minimal edits, so the prose follows the no-semicolons rule and keeps its meaning."
+                  "reason": "The whole note was audited. The RPO/RTO definitions, mechanism table, strategy tiers, design guidance and proving section are accurate and consistent with NIST SP 800-34 and AWS DR strategies. The only defect was a semicolon joining two clauses in the recovery design list, now fixed with a conjunction. This brings the prose into line with the stored style rule and keeps the cache versus orders contrast clear."
                 }
               ],
               "feedback": [],
@@ -34811,113 +34969,108 @@
             },
             "result": {
               "sources": {
-                "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-08T02:27:07.709Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+                "Vault/Home/Cloud/Disaster Recovery.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-12-08T02:30:36.764Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt, but orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n"
               },
               "edits": [
                 {
-                  "path": "Vault/Home/Cloud/Cloud.md",
-                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
-                  "before": "It moves an application's operating boundary; it does not remove it.",
-                  "after": "It moves an application's operating boundary but does not remove it.",
-                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                  "path": "Vault/Home/Cloud/Disaster Recovery.md",
+                  "expected_hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+                  "before": "Caches can be rebuilt; orders and identity records cannot.",
+                  "after": "Caches can be rebuilt, but orders and identity records cannot.",
+                  "reason": "Replaces a semicolon that joins two clauses with a conjunction, as the note-polish no-semicolons rule requires.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "Cloud moves the operating boundary",
-                    "Cloud does not remove the boundary"
+                    "Caches can be rebuilt",
+                    "Orders and identity records cannot be rebuilt"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
-                  "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
-                },
-                {
-                  "path": "Vault/Home/Cloud/Cloud.md",
-                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
-                  "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-                  "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-                  "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
-                  "kind": "note",
-                  "learning_target": "same",
-                  "essential_meanings": [
-                    "Cloud Cost Management covers cost",
-                    "Disaster Recovery links RPO and RTO to application design"
-                  ],
-                  "sources": [],
-                  "feedback_keys": [],
-                  "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
-                  "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+                  "problem": "Line in Application Design for Recovery joins two clauses with a semicolon, which departs from the stored no-semicolons rule.",
+                  "reader_benefit": "The sentence reads smoothly and the contrast between rebuildable and unrecoverable state is explicit."
                 }
               ],
               "retired_ids": [],
               "lineage": [],
               "fingerprints": [
-                "9265e7fbc46a947c95ea61bf5c270719d8ac96dd1b8cd29a3954fa5c23316059",
-                "c01bd954def1127aa544ba3b822518e4bee3864cdefd2f6eac7d03d55259467e"
+                "bd89abde8583d27831bfe1822b0a915c9855133557babcd3b719adf5d2a51c58"
               ]
             },
             "review": {
               "verdict": "CLEAN",
-              "overall_reason": "Both edits remove the only concrete native violations, the two clause-joining semicolons, which breach the no-semicolons rule. The rest of the note is accurate and clear. No semicolons remain in the prose and the prior finding is resolved.",
-              "change_checks": [
-                {
-                  "edit_index": 0,
-                  "verdict": "WORTHWHILE",
-                  "reason": "The semicolon in the opening paragraph is a real violation of the no-semicolons rule. The conjunction 'but' keeps the meaning that the boundary moves and is not removed."
-                },
-                {
-                  "edit_index": 1,
-                  "verdict": "WORTHWHILE",
-                  "reason": "The second semicolon, between the two link sentences, is also a real rule violation. Splitting it into two sentences keeps both links and their meanings."
-                }
-              ],
+              "overall_reason": "The single edit removes the only semicolon in the note, which resolves the prior no-semicolons finding. The change keeps the meaning, and the rest of the note is accurate and clear.",
               "notes": [
                 {
-                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "path": "Vault/Home/Cloud/Disaster Recovery.md",
                   "verdict": "CLEAN",
-                  "summary": "Together the two edits remove the only two semicolon-joined sentences, which the stored note-polish rule forbids. The accurate ownership list, workload questions and code-behavior mechanisms are untouched. A reader now gets the same content in prose that follows the vault rules.",
-                  "page_type": "FolderNote: the Datacore folder map block is protected. Questions are absent, which is allowed. The single NIST reference is a bare descriptive link bullet.",
+                  "summary": "The semicolon at the recovery-design bullet is now a conjunction, which clears the stored no-semicolons rule. The rest of the note was read in full and is accurate: RPO/RTO definitions, mechanism table, strategy tiers matching the standard AWS DR strategies, design guidance and the proving section.",
+                  "page_type": "Concept note (Cloud): typed frontmatter, no Qards, References are bare links. Notes rules apply (no-semicolons, no-long-dashes, plain explanations).",
                   "current_text_evidence": [
                     {
-                      "quote": "It moves an application's operating boundary but does not remove it.",
-                      "line_start": 18,
-                      "reason": "The former semicolon is replaced by a conjunction, which resolves the prior finding and keeps the meaning. The managed-database example that follows is concrete and accurate."
+                      "quote": "Caches can be rebuilt, but orders and identity records cannot.",
+                      "line_start": 48,
+                      "reason": "The semicolon is replaced by a conjunction, so the no-semicolons rule is satisfied. The rebuildable versus irrecoverable contrast stays explicit."
                     },
                     {
-                      "quote": "Cloud failures are ordinary distributed-system failures.",
-                      "line_start": 51,
-                      "reason": "This section gives the mechanism and its consequences: throttling, redelivery, retries, bounded retries, idempotency and timeouts. It is accurate and ordered well."
+                      "quote": "its recovery point objective is 10 minutes and its recovery time objective is 45 minutes",
+                      "line_start": 13,
+                      "reason": "The opening ties RPO and RTO to a concrete checkout example, so the idea is recoverable quickly."
                     },
                     {
-                      "quote": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-                      "line_start": 53,
-                      "reason": "The semicolon is now two sentences, and both links to related notes are kept."
+                      "quote": "Protection from corruption or deletion replicated from the primary",
+                      "line_start": 27,
+                      "reason": "The table states the key boundary between replicas and backups."
                     },
                     {
-                      "quote": "Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?",
-                      "line_start": 43,
-                      "reason": "The workload questions are decision-oriented and stay concrete. No remaining semicolons or em/en dashes appear in the prose."
+                      "quote": "a destructive deployment, invalid migration, or corrupted write can reach every region",
+                      "line_start": 42,
+                      "reason": "This is the condition that limits multi-region as a safety choice, so the tradeoff stays decision-ready."
                     }
                   ],
                   "target_resolution": "RESOLVED",
-                  "split_suggestion": "No split: the ownership, workload-question and code-behavior sections form one coherent orientation hub for the Cloud folder, and none is independently useful.",
+                  "split_suggestion": "No split: RPO/RTO, mechanisms, strategy tiers and recovery design form one coherent DR topic and are not independently useful as separate notes.",
                   "findings": [],
                   "source_checks": [],
                   "rejection_equivalence": [
                     {
                       "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
                       "equivalent": false,
-                      "reason": "That rejected proposal renames variables in a Tarjan SCC code block. It is unrelated to the semicolon fixes here."
+                      "reason": "A different note and unrelated code rename."
+                    },
+                    {
+                      "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                      "equivalent": false,
+                      "reason": "A different note and a code-fence change."
+                    },
+                    {
+                      "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                      "equivalent": false,
+                      "reason": "A different note and a code change."
+                    },
+                    {
+                      "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                      "equivalent": false,
+                      "reason": "A different note and a code-fence change."
+                    },
+                    {
+                      "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                      "equivalent": false,
+                      "reason": "A different note and different content."
                     },
                     {
                       "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
                       "equivalent": false,
-                      "reason": "That rejected proposal rewrites a NoSQL Qard answer and does not resemble these edits."
+                      "reason": "A different note and a Qard rewrite."
+                    },
+                    {
+                      "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                      "equivalent": false,
+                      "reason": "A different note and different content."
                     },
                     {
                       "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
                       "equivalent": false,
-                      "reason": "That rejected proposal rewrites a Re-ranking sentence in another note and is not equivalent."
+                      "reason": "A different note and different content."
                     }
                   ],
                   "quality": {
@@ -34928,35 +35081,42 @@
                     "rules_compliance": "PASS"
                   }
                 }
+              ],
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "The semicolon is a real violation of the note-polish no-semicolons rule. The replacement conjunction keeps the meaning, adds no content and does not touch metadata."
+                }
               ]
             },
             "decisions": [],
             "review_evidence": null,
             "source_hashes": {
-              "Vault/Home/Cloud/Cloud.md": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a"
+              "Vault/Home/Cloud/Disaster Recovery.md": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e"
             },
             "prepared_source_version": 1,
-            "prepared_at": "2026-12-08T02:27:07.709626Z",
+            "prepared_at": "2026-12-08T02:30:36.764532Z",
             "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
             "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-            "calls_reserved": 8,
-            "elapsed_seconds": 425.5410828,
-            "accepted_at": "2026-12-08T02:27:55.766187Z",
+            "calls_reserved": 12,
+            "elapsed_seconds": 640.7772665,
+            "accepted_at": "2026-12-08T02:31:31.002360Z",
             "phase": "accepted"
           }
         ],
         "proposal_history": [
           {
-            "record_id": "8144c69d3c0803388bbf7c79974424b409ccaec128545f49c6b5d18476d7cf17",
+            "record_id": "8f8893c252fd28a01202d1571f483461834bfb5722f9143744d42839ad1db31f",
             "workload_id": "de871ab206bb43c4879ed376e355c758",
             "batch": {
               "topic": "Cloud",
               "topic_id": "cloud-b977b950",
               "notes": [
                 {
-                  "path": "Vault/Home/Cloud/Cloud.md",
-                  "content": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary; it does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n",
-                  "hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                  "path": "Vault/Home/Cloud/Disaster Recovery.md",
+                  "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt; orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n",
+                  "hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
                   "topic": "Cloud",
                   "violations": [],
                   "needs_fixing_ids": [],
@@ -34974,45 +35134,28 @@
               "version": 1,
               "edits": [
                 {
-                  "path": "Vault/Home/Cloud/Cloud.md",
-                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
-                  "before": "It moves an application's operating boundary; it does not remove it.",
-                  "after": "It moves an application's operating boundary but does not remove it.",
-                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                  "path": "Vault/Home/Cloud/Disaster Recovery.md",
+                  "expected_hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+                  "before": "Caches can be rebuilt; orders and identity records cannot.",
+                  "after": "Caches can be rebuilt, but orders and identity records cannot.",
+                  "reason": "Replaces a semicolon that joins two clauses with a conjunction, as the note-polish no-semicolons rule requires.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "Cloud moves the operating boundary",
-                    "Cloud does not remove the boundary"
+                    "Caches can be rebuilt",
+                    "Orders and identity records cannot be rebuilt"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
-                  "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
-                },
-                {
-                  "path": "Vault/Home/Cloud/Cloud.md",
-                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
-                  "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-                  "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-                  "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
-                  "kind": "note",
-                  "learning_target": "same",
-                  "essential_meanings": [
-                    "Cloud Cost Management covers cost",
-                    "Disaster Recovery links RPO and RTO to application design"
-                  ],
-                  "sources": [],
-                  "feedback_keys": [],
-                  "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
-                  "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+                  "problem": "Line in Application Design for Recovery joins two clauses with a semicolon, which departs from the stored no-semicolons rule.",
+                  "reader_benefit": "The sentence reads smoothly and the contrast between rebuildable and unrecoverable state is explicit."
                 }
               ],
               "dispositions": [
                 {
-                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "path": "Vault/Home/Cloud/Disaster Recovery.md",
                   "outcome": "changed",
-                  "reason": "Whole-note audit found the content accurate (ownership list, workload questions, retry, idempotency and cost behavior, NIST reference). The only defects were two semicolons joining clauses, in the opening and the last paragraph. Both are fixed with minimal edits, so the prose follows the no-semicolons rule and keeps its meaning."
+                  "reason": "The whole note was audited. The RPO/RTO definitions, mechanism table, strategy tiers, design guidance and proving section are accurate and consistent with NIST SP 800-34 and AWS DR strategies. The only defect was a semicolon joining two clauses in the recovery design list, now fixed with a conjunction. This brings the prose into line with the stored style rule and keeps the cache versus orders contrast clear."
                 }
               ],
               "feedback": [],
@@ -35020,113 +35163,108 @@
             },
             "result": {
               "sources": {
-                "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-08T02:27:07.709Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+                "Vault/Home/Cloud/Disaster Recovery.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-12-08T02:30:36.764Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt, but orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n"
               },
               "edits": [
                 {
-                  "path": "Vault/Home/Cloud/Cloud.md",
-                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
-                  "before": "It moves an application's operating boundary; it does not remove it.",
-                  "after": "It moves an application's operating boundary but does not remove it.",
-                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                  "path": "Vault/Home/Cloud/Disaster Recovery.md",
+                  "expected_hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+                  "before": "Caches can be rebuilt; orders and identity records cannot.",
+                  "after": "Caches can be rebuilt, but orders and identity records cannot.",
+                  "reason": "Replaces a semicolon that joins two clauses with a conjunction, as the note-polish no-semicolons rule requires.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "Cloud moves the operating boundary",
-                    "Cloud does not remove the boundary"
+                    "Caches can be rebuilt",
+                    "Orders and identity records cannot be rebuilt"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
-                  "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
-                },
-                {
-                  "path": "Vault/Home/Cloud/Cloud.md",
-                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
-                  "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-                  "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-                  "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
-                  "kind": "note",
-                  "learning_target": "same",
-                  "essential_meanings": [
-                    "Cloud Cost Management covers cost",
-                    "Disaster Recovery links RPO and RTO to application design"
-                  ],
-                  "sources": [],
-                  "feedback_keys": [],
-                  "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
-                  "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+                  "problem": "Line in Application Design for Recovery joins two clauses with a semicolon, which departs from the stored no-semicolons rule.",
+                  "reader_benefit": "The sentence reads smoothly and the contrast between rebuildable and unrecoverable state is explicit."
                 }
               ],
               "retired_ids": [],
               "lineage": [],
               "fingerprints": [
-                "9265e7fbc46a947c95ea61bf5c270719d8ac96dd1b8cd29a3954fa5c23316059",
-                "c01bd954def1127aa544ba3b822518e4bee3864cdefd2f6eac7d03d55259467e"
+                "bd89abde8583d27831bfe1822b0a915c9855133557babcd3b719adf5d2a51c58"
               ]
             },
             "review": {
               "verdict": "CLEAN",
-              "overall_reason": "Both edits remove the only concrete native violations, the two clause-joining semicolons, which breach the no-semicolons rule. The rest of the note is accurate and clear. No semicolons remain in the prose and the prior finding is resolved.",
-              "change_checks": [
-                {
-                  "edit_index": 0,
-                  "verdict": "WORTHWHILE",
-                  "reason": "The semicolon in the opening paragraph is a real violation of the no-semicolons rule. The conjunction 'but' keeps the meaning that the boundary moves and is not removed."
-                },
-                {
-                  "edit_index": 1,
-                  "verdict": "WORTHWHILE",
-                  "reason": "The second semicolon, between the two link sentences, is also a real rule violation. Splitting it into two sentences keeps both links and their meanings."
-                }
-              ],
+              "overall_reason": "The single edit removes the only semicolon in the note, which resolves the prior no-semicolons finding. The change keeps the meaning, and the rest of the note is accurate and clear.",
               "notes": [
                 {
-                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "path": "Vault/Home/Cloud/Disaster Recovery.md",
                   "verdict": "CLEAN",
-                  "summary": "Together the two edits remove the only two semicolon-joined sentences, which the stored note-polish rule forbids. The accurate ownership list, workload questions and code-behavior mechanisms are untouched. A reader now gets the same content in prose that follows the vault rules.",
-                  "page_type": "FolderNote: the Datacore folder map block is protected. Questions are absent, which is allowed. The single NIST reference is a bare descriptive link bullet.",
+                  "summary": "The semicolon at the recovery-design bullet is now a conjunction, which clears the stored no-semicolons rule. The rest of the note was read in full and is accurate: RPO/RTO definitions, mechanism table, strategy tiers matching the standard AWS DR strategies, design guidance and the proving section.",
+                  "page_type": "Concept note (Cloud): typed frontmatter, no Qards, References are bare links. Notes rules apply (no-semicolons, no-long-dashes, plain explanations).",
                   "current_text_evidence": [
                     {
-                      "quote": "It moves an application's operating boundary but does not remove it.",
-                      "line_start": 18,
-                      "reason": "The former semicolon is replaced by a conjunction, which resolves the prior finding and keeps the meaning. The managed-database example that follows is concrete and accurate."
+                      "quote": "Caches can be rebuilt, but orders and identity records cannot.",
+                      "line_start": 48,
+                      "reason": "The semicolon is replaced by a conjunction, so the no-semicolons rule is satisfied. The rebuildable versus irrecoverable contrast stays explicit."
                     },
                     {
-                      "quote": "Cloud failures are ordinary distributed-system failures.",
-                      "line_start": 51,
-                      "reason": "This section gives the mechanism and its consequences: throttling, redelivery, retries, bounded retries, idempotency and timeouts. It is accurate and ordered well."
+                      "quote": "its recovery point objective is 10 minutes and its recovery time objective is 45 minutes",
+                      "line_start": 13,
+                      "reason": "The opening ties RPO and RTO to a concrete checkout example, so the idea is recoverable quickly."
                     },
                     {
-                      "quote": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
-                      "line_start": 53,
-                      "reason": "The semicolon is now two sentences, and both links to related notes are kept."
+                      "quote": "Protection from corruption or deletion replicated from the primary",
+                      "line_start": 27,
+                      "reason": "The table states the key boundary between replicas and backups."
                     },
                     {
-                      "quote": "Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?",
-                      "line_start": 43,
-                      "reason": "The workload questions are decision-oriented and stay concrete. No remaining semicolons or em/en dashes appear in the prose."
+                      "quote": "a destructive deployment, invalid migration, or corrupted write can reach every region",
+                      "line_start": 42,
+                      "reason": "This is the condition that limits multi-region as a safety choice, so the tradeoff stays decision-ready."
                     }
                   ],
                   "target_resolution": "RESOLVED",
-                  "split_suggestion": "No split: the ownership, workload-question and code-behavior sections form one coherent orientation hub for the Cloud folder, and none is independently useful.",
+                  "split_suggestion": "No split: RPO/RTO, mechanisms, strategy tiers and recovery design form one coherent DR topic and are not independently useful as separate notes.",
                   "findings": [],
                   "source_checks": [],
                   "rejection_equivalence": [
                     {
                       "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
                       "equivalent": false,
-                      "reason": "That rejected proposal renames variables in a Tarjan SCC code block. It is unrelated to the semicolon fixes here."
+                      "reason": "A different note and unrelated code rename."
+                    },
+                    {
+                      "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                      "equivalent": false,
+                      "reason": "A different note and a code-fence change."
+                    },
+                    {
+                      "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                      "equivalent": false,
+                      "reason": "A different note and a code change."
+                    },
+                    {
+                      "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                      "equivalent": false,
+                      "reason": "A different note and a code-fence change."
+                    },
+                    {
+                      "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                      "equivalent": false,
+                      "reason": "A different note and different content."
                     },
                     {
                       "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
                       "equivalent": false,
-                      "reason": "That rejected proposal rewrites a NoSQL Qard answer and does not resemble these edits."
+                      "reason": "A different note and a Qard rewrite."
+                    },
+                    {
+                      "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                      "equivalent": false,
+                      "reason": "A different note and different content."
                     },
                     {
                       "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
                       "equivalent": false,
-                      "reason": "That rejected proposal rewrites a Re-ranking sentence in another note and is not equivalent."
+                      "reason": "A different note and different content."
                     }
                   ],
                   "quality": {
@@ -35137,20 +35275,27 @@
                     "rules_compliance": "PASS"
                   }
                 }
+              ],
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "The semicolon is a real violation of the note-polish no-semicolons rule. The replacement conjunction keeps the meaning, adds no content and does not touch metadata."
+                }
               ]
             },
             "decisions": [],
             "review_evidence": null,
             "source_hashes": {
-              "Vault/Home/Cloud/Cloud.md": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a"
+              "Vault/Home/Cloud/Disaster Recovery.md": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e"
             },
             "prepared_source_version": 1,
-            "prepared_at": "2026-12-08T02:27:07.709626Z",
+            "prepared_at": "2026-12-08T02:30:36.764532Z",
             "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
             "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-            "calls_reserved": 8,
-            "elapsed_seconds": 425.5410828,
-            "accepted_at": "2026-12-08T02:27:55.766187Z",
+            "calls_reserved": 12,
+            "elapsed_seconds": 640.7772665,
+            "accepted_at": "2026-12-08T02:31:31.002360Z",
             "phase": "accepted"
           }
         ],
@@ -35167,7 +35312,7 @@
       "export_required": true,
       "automatic_export": true,
       "prepared_source_version": 1,
-      "prepared_at": "2026-12-08T02:27:07.709626Z"
+      "prepared_at": "2026-12-08T02:30:36.764532Z"
     },
     "validation": [
       {
@@ -81698,239 +81843,6 @@
       "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "review_repair_key": "0be46ff50a74904a9b8a7f4ccc159ef5862318486e1d898344e5003a22ca0809",
       "author_repair_pending": true
-    }
-  },
-  "pending_author_proposal": {
-    "workload_id": "de871ab206bb43c4879ed376e355c758",
-    "topic_id": "cloud-b977b950",
-    "batch": {
-      "topic": "Cloud",
-      "topic_id": "cloud-b977b950",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/Disaster Recovery.md",
-          "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt; orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n",
-          "hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
-          "topic": "Cloud",
-          "violations": [],
-          "needs_fixing_ids": [],
-          "repair_input_hash": "",
-          "selection_reason": "changed"
-        }
-      ],
-      "feedback": [],
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-      "review_process": "focused-whole-note-v1",
-      "pr": null
-    },
-    "proposal": {
-      "version": 1,
-      "edits": [
-        {
-          "path": "Vault/Home/Cloud/Disaster Recovery.md",
-          "expected_hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
-          "before": "Caches can be rebuilt; orders and identity records cannot.",
-          "after": "Caches can be rebuilt, but orders and identity records cannot.",
-          "reason": "Replaces a semicolon that joins two clauses with a conjunction, as the note-polish no-semicolons rule requires.",
-          "kind": "note",
-          "learning_target": "same",
-          "essential_meanings": [
-            "Caches can be rebuilt",
-            "Orders and identity records cannot be rebuilt"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "Line in Application Design for Recovery joins two clauses with a semicolon, which departs from the stored no-semicolons rule.",
-          "reader_benefit": "The sentence reads smoothly and the contrast between rebuildable and unrecoverable state is explicit."
-        }
-      ],
-      "dispositions": [
-        {
-          "path": "Vault/Home/Cloud/Disaster Recovery.md",
-          "outcome": "changed",
-          "reason": "The whole note was audited. The RPO/RTO definitions, mechanism table, strategy tiers, design guidance and proving section are accurate and consistent with NIST SP 800-34 and AWS DR strategies. The only defect was a semicolon joining two clauses in the recovery design list, now fixed with a conjunction. This brings the prose into line with the stored style rule and keeps the cache versus orders contrast clear."
-        }
-      ],
-      "feedback": [],
-      "decisions": []
-    },
-    "source_hashes": {
-      "Vault/Home/Cloud/Disaster Recovery.md": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e"
-    },
-    "feedback_keys": [],
-    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "repair_inputs": {
-      "Vault/Home/Cloud/Disaster Recovery.md": ""
-    },
-    "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:30:36.764532Z",
-    "review_repair_key": "c72d29754cb3286985c07eb85c9f720cb48e4e62833272194324d82b3b96e62f",
-    "repair_reserved": true,
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/Disaster Recovery.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The note is technically sound and well organized, but line 48 joins two clauses with a semicolon. That breaks the stored no-semicolons note rule, and the keep disposition wrongly says the note has none.",
-          "page_type": "Concept note (Cloud). It has typed frontmatter, no Qards, and References as bare links.",
-          "current_text_evidence": [
-            {
-              "quote": "its recovery point objective is 10 minutes and its recovery time objective is 45 minutes",
-              "line_start": 13,
-              "reason": "The opening ties RPO and RTO to a concrete checkout example, so the idea is recoverable quickly."
-            },
-            {
-              "quote": "An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable.",
-              "line_start": 20,
-              "reason": "Explains why objectives are defined per flow rather than per process."
-            },
-            {
-              "quote": "Protection from corruption or deletion replicated from the primary",
-              "line_start": 27,
-              "reason": "The mechanism table states the key boundary of replicas versus backups."
-            },
-            {
-              "quote": "Caches can be rebuilt; orders and identity records cannot.",
-              "line_start": 48,
-              "reason": "A semicolon joins two clauses in authored prose. This violates the note-polish rule no-semicolons, and the keep reason incorrectly says the note has none."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: RPO/RTO, mechanisms, strategy tiers and recovery design form one coherent DR topic and are not independently separable.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (note-polish no-semicolons)",
-              "location": "# Application Design for Recovery, line 48",
-              "evidence": "Caches can be rebuilt; orders and identity records cannot.",
-              "effect": "Departs from the applicable stored rule that forbids semicolons joining clauses. The keep disposition also asserts compliance, which is false.",
-              "fix": "Rewrite as \"Caches can be rebuilt, but orders and identity records cannot.\""
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "overall_reason": "The keep is not justified because the current text has a concrete semicolon rule violation at line 48, despite the claim that none exists. The fix is a small one-clause edit.",
-      "change_checks": []
-    },
-    "repair_previous_proposal": {
-      "version": 1,
-      "edits": [],
-      "dispositions": [
-        {
-          "path": "Vault/Home/Cloud/Disaster Recovery.md",
-          "outcome": "keep",
-          "reason": "Audited the whole note. The opening defines DR and ties RPO/RTO to a concrete checkout example. Per-flow objectives correctly note that a running API can still leave the flow down because of identity, keys or a provider. The mechanism table separates backup, replica, failover and exercises with what each does not prove, including that replicas copy corruption. The strategy table matches the standard AWS tiers (backup and restore, pilot light, warm standby, active-active) and the NIST SP 800-34 contingency guidance. The design and proving sections cover idempotency, schema compatibility, dependencies, degraded mode and measured exercises. Frontmatter, References as bare links, and prose style (no long dashes or semicolons) comply. There are no cards and no known violations, and I found no factual defect or readability problem worth an edit."
-        }
-      ],
-      "feedback": [],
-      "decisions": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "completed_review": {
-      "verdict": "CLEAN",
-      "overall_reason": "The single edit removes the only semicolon in the note, which resolves the prior no-semicolons finding. The change keeps the meaning, and the rest of the note is accurate and clear.",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/Disaster Recovery.md",
-          "verdict": "CLEAN",
-          "summary": "The semicolon at the recovery-design bullet is now a conjunction, which clears the stored no-semicolons rule. The rest of the note was read in full and is accurate: RPO/RTO definitions, mechanism table, strategy tiers matching the standard AWS DR strategies, design guidance and the proving section.",
-          "page_type": "Concept note (Cloud): typed frontmatter, no Qards, References are bare links. Notes rules apply (no-semicolons, no-long-dashes, plain explanations).",
-          "current_text_evidence": [
-            {
-              "quote": "Caches can be rebuilt, but orders and identity records cannot.",
-              "line_start": 48,
-              "reason": "The semicolon is replaced by a conjunction, so the no-semicolons rule is satisfied. The rebuildable versus irrecoverable contrast stays explicit."
-            },
-            {
-              "quote": "its recovery point objective is 10 minutes and its recovery time objective is 45 minutes",
-              "line_start": 13,
-              "reason": "The opening ties RPO and RTO to a concrete checkout example, so the idea is recoverable quickly."
-            },
-            {
-              "quote": "Protection from corruption or deletion replicated from the primary",
-              "line_start": 27,
-              "reason": "The table states the key boundary between replicas and backups."
-            },
-            {
-              "quote": "a destructive deployment, invalid migration, or corrupted write can reach every region",
-              "line_start": 42,
-              "reason": "This is the condition that limits multi-region as a safety choice, so the tradeoff stays decision-ready."
-            }
-          ],
-          "target_resolution": "RESOLVED",
-          "split_suggestion": "No split: RPO/RTO, mechanisms, strategy tiers and recovery design form one coherent DR topic and are not independently useful as separate notes.",
-          "findings": [],
-          "source_checks": [],
-          "rejection_equivalence": [
-            {
-              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
-              "equivalent": false,
-              "reason": "A different note and unrelated code rename."
-            },
-            {
-              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
-              "equivalent": false,
-              "reason": "A different note and a code-fence change."
-            },
-            {
-              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
-              "equivalent": false,
-              "reason": "A different note and a code change."
-            },
-            {
-              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
-              "equivalent": false,
-              "reason": "A different note and a code-fence change."
-            },
-            {
-              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
-              "equivalent": false,
-              "reason": "A different note and different content."
-            },
-            {
-              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
-              "equivalent": false,
-              "reason": "A different note and a Qard rewrite."
-            },
-            {
-              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
-              "equivalent": false,
-              "reason": "A different note and different content."
-            },
-            {
-              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
-              "equivalent": false,
-              "reason": "A different note and different content."
-            }
-          ],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "identity_safety": "NOT APPLICABLE",
-            "question_quality": "NOT APPLICABLE",
-            "rules_compliance": "PASS"
-          }
-        }
-      ],
-      "change_checks": [
-        {
-          "edit_index": 0,
-          "verdict": "WORTHWHILE",
-          "reason": "The semicolon is a real violation of the note-polish no-semicolons rule. The replacement conjunction keeps the meaning, adds no content and does not touch metadata."
-        }
-      ]
     }
   }
 }
