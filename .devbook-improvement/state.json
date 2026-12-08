@@ -32145,14 +32145,295 @@
     "status": "active",
     "phase": "validation_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 205.71348159999994,
+    "elapsed_seconds": 210.52169699999996,
     "calls_reserved": 4,
     "responses_received": 4,
     "attempted_paths": [],
-    "accepted_records": [],
+    "accepted_records": [
+      {
+        "record_id": "38d28d5932d19dd15881703d22caed82c3f6d91782b492bd1e32318b1f446396",
+        "workload_id": "de871ab206bb43c4879ed376e355c758",
+        "batch": {
+          "topic": "Cloud",
+          "topic_id": "cloud-b977b950",
+          "notes": [
+            {
+              "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+              "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total; architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it; include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n",
+              "hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+              "topic": "Cloud",
+              "violations": [],
+              "needs_fixing_ids": [],
+              "repair_input_hash": "",
+              "selection_reason": "changed"
+            }
+          ],
+          "feedback": [],
+          "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+          "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+          "review_process": "focused-whole-note-v1",
+          "pr": null
+        },
+        "proposal": {
+          "version": 1,
+          "edits": [
+            {
+              "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+              "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+              "before": "The monthly bill shows the total; architecture explains why the work happened.",
+              "after": "The monthly bill shows the total, while architecture explains why the work happened.",
+              "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons note rule requires.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "The bill shows only the total",
+                "Architecture explains why the work happened"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "The opening paragraph joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule.",
+              "reader_benefit": "The contrast between the total and its architectural cause reads as one smooth sentence."
+            },
+            {
+              "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+              "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+              "before": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+              "after": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+              "reason": "Replaces the second semicolon with a conjunction, keeping the caching condition and key-scope requirement intact.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "Cache only when freshness and authorization permit",
+                "Include tenant or access scope in the cache key"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "The first Design Responses bullet joins clauses with a semicolon, violating the no-semicolons rule.",
+              "reader_benefit": "The caching condition and the key-scope requirement read as one rule without changing the technical content."
+            }
+          ],
+          "dispositions": [
+            {
+              "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+              "outcome": "changed",
+              "reason": "Whole-note audit found the technical content accurate: the cost-surface table, unit-economics formula with attempted-versus-successful guardrail, price-volatility caveat, design responses with conditions, and the Disaster Recovery link are sound and consistent with FinOps unit-economics guidance. The only defects were two semicolons, in the opening paragraph and the first design bullet. Both now use a conjunction, so the prose follows the no-semicolons rule and all technical meaning is preserved."
+            }
+          ],
+          "feedback": []
+        },
+        "result": {
+          "sources": {
+            "Vault/Home/Cloud/Cloud Cost Management.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-12-08T02:23:39.249Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total, while architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it, and include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n"
+          },
+          "edits": [
+            {
+              "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+              "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+              "before": "The monthly bill shows the total; architecture explains why the work happened.",
+              "after": "The monthly bill shows the total, while architecture explains why the work happened.",
+              "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons note rule requires.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "The bill shows only the total",
+                "Architecture explains why the work happened"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "The opening paragraph joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule.",
+              "reader_benefit": "The contrast between the total and its architectural cause reads as one smooth sentence."
+            },
+            {
+              "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+              "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+              "before": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+              "after": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+              "reason": "Replaces the second semicolon with a conjunction, keeping the caching condition and key-scope requirement intact.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "Cache only when freshness and authorization permit",
+                "Include tenant or access scope in the cache key"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "The first Design Responses bullet joins clauses with a semicolon, violating the no-semicolons rule.",
+              "reader_benefit": "The caching condition and the key-scope requirement read as one rule without changing the technical content."
+            }
+          ],
+          "retired_ids": [],
+          "lineage": [],
+          "fingerprints": [
+            "a6a3abb6928952e23f5219b7fdc3f92deccad9063ef0d7ea6050e2431079d89f",
+            "6ad2d0c036beca5a0a6aeb874ccaab006a3523983d68a728be1665783cec0af9"
+          ]
+        },
+        "review": {
+          "verdict": "CLEAN",
+          "notes": [
+            {
+              "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+              "verdict": "CLEAN",
+              "summary": "The two semicolons that the previous review flagged are now joined by conjunctions. This resolves the no-semicolons violation. The technical content is accurate and unchanged. A scan found no other semicolons or long dashes in the prose.",
+              "page_type": "Concept note with typed frontmatter, one wikilink to Disaster Recovery, an optional References section and no Qard cards.",
+              "current_text_evidence": [
+                {
+                  "quote": "The monthly bill shows the total, while architecture explains why the work happened.",
+                  "line_start": 13,
+                  "reason": "The former semicolon is now a conjunction. The contrast between the total and its architectural cause is intact."
+                },
+                {
+                  "quote": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+                  "line_start": 43,
+                  "reason": "The second semicolon is replaced. The caching condition and the key-scope requirement both remain."
+                },
+                {
+                  "quote": "Track attempted jobs beside successful jobs.",
+                  "line_start": 39,
+                  "reason": "The unit-economics guardrail of tracking attempted jobs beside successful jobs is explained with its reason, and this is preserved."
+                },
+                {
+                  "quote": "Prices change by service, region, tier, and date.",
+                  "line_start": 27,
+                  "reason": "The price-volatility caveat is correct and appropriately scoped. Architecture records are told to state workload assumptions."
+                }
+              ],
+              "target_resolution": "RESOLVED",
+              "split_suggestion": "No split: cost surfaces, unit economics and design responses form one compact topic that depends on its parts.",
+              "findings": [],
+              "source_checks": [],
+              "rejection_equivalence": [
+                {
+                  "fingerprint": "none",
+                  "equivalent": false,
+                  "reason": "The rejected proposals concern other notes and unrelated text, so none is equivalent to these two edits."
+                }
+              ],
+              "quality": {
+                "accuracy": "PASS",
+                "clarity": "PASS",
+                "identity_safety": "NOT APPLICABLE",
+                "question_quality": "NOT APPLICABLE",
+                "rules_compliance": "PASS"
+              }
+            }
+          ],
+          "overall_reason": "The two semicolon defects from the previous review are fixed with conjunctions. The meaning and technical content are unchanged, and no other issue remains.",
+          "change_checks": [
+            {
+              "edit_index": 0,
+              "verdict": "WORTHWHILE",
+              "reason": "Replaces a clause-joining semicolon with 'while'. This follows the no-semicolons rule and keeps the meaning."
+            },
+            {
+              "edit_index": 1,
+              "verdict": "WORTHWHILE",
+              "reason": "Replaces a clause-joining semicolon with 'and'. This follows the no-semicolons rule and keeps both caching conditions."
+            }
+          ]
+        },
+        "decisions": [],
+        "review_evidence": {
+          "raw_review": {
+            "verdict": "CLEAN",
+            "notes": [
+              {
+                "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                "verdict": "CLEAN",
+                "summary": "The two semicolons that the previous review flagged are now joined by conjunctions. This resolves the no-semicolons violation. The technical content is accurate and unchanged. A scan found no other semicolons or long dashes in the prose.",
+                "page_type": "Concept note with typed frontmatter, one wikilink to Disaster Recovery, an optional References section and no Qard cards.",
+                "current_text_evidence": [
+                  {
+                    "quote": "The monthly bill shows the total, while architecture explains why the work happened.",
+                    "line_start": 10,
+                    "reason": "The former semicolon is now a conjunction. The contrast between the total and its architectural cause is intact."
+                  },
+                  {
+                    "quote": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+                    "line_start": 43,
+                    "reason": "The second semicolon is replaced. The caching condition and the key-scope requirement both remain."
+                  },
+                  {
+                    "quote": "Track attempted jobs beside successful jobs.",
+                    "line_start": 39,
+                    "reason": "The unit-economics guardrail of tracking attempted jobs beside successful jobs is explained with its reason, and this is preserved."
+                  },
+                  {
+                    "quote": "Prices change by service, region, tier, and date.",
+                    "line_start": 24,
+                    "reason": "The price-volatility caveat is correct and appropriately scoped. Architecture records are told to state workload assumptions."
+                  }
+                ],
+                "target_resolution": "RESOLVED",
+                "split_suggestion": "No split: cost surfaces, unit economics and design responses form one compact topic that depends on its parts.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [
+                  {
+                    "fingerprint": "none",
+                    "equivalent": false,
+                    "reason": "The rejected proposals concern other notes and unrelated text, so none is equivalent to these two edits."
+                  }
+                ],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "identity_safety": "NOT APPLICABLE",
+                  "question_quality": "NOT APPLICABLE",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "overall_reason": "The two semicolon defects from the previous review are fixed with conjunctions. The meaning and technical content are unchanged, and no other issue remains.",
+            "change_checks": [
+              {
+                "edit_index": 0,
+                "verdict": "WORTHWHILE",
+                "reason": "Replaces a clause-joining semicolon with 'while'. This follows the no-semicolons rule and keeps the meaning."
+              },
+              {
+                "edit_index": 1,
+                "verdict": "WORTHWHILE",
+                "reason": "Replaces a clause-joining semicolon with 'and'. This follows the no-semicolons rule and keeps both caching conditions."
+              }
+            ]
+          },
+          "bindings": [
+            {
+              "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+              "citation_index": 0,
+              "reported_line_start": 10,
+              "resolved_line_start": 13
+            },
+            {
+              "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+              "citation_index": 3,
+              "reported_line_start": 24,
+              "resolved_line_start": 27
+            }
+          ],
+          "source_hashes": {
+            "Vault/Home/Cloud/Cloud Cost Management.md": "be3aea2f3e67d8809a2ddf5d29f4e8743e919885a6555e3bb40edc68f51a6150"
+          },
+          "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+          "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+        },
+        "source_hashes": {
+          "Vault/Home/Cloud/Cloud Cost Management.md": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff"
+        },
+        "prepared_source_version": 1,
+        "prepared_at": "2026-12-08T02:23:39.249829Z",
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "calls_reserved": 4,
+        "elapsed_seconds": 210.51543959999995,
+        "accepted_at": "2026-12-08T02:24:20.741043Z",
+        "phase": "accepted"
+      }
+    ],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:24:15.938494Z",
+    "checkpoint_at": "2026-12-08T02:24:20.746706Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -32177,7 +32458,660 @@
       "pr": null
     },
     "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
-    "reservation_deadline": "2026-12-08T02:50:50.225008Z"
+    "reservation_deadline": "2026-12-08T02:50:50.225008Z",
+    "last_request": {
+      "topic": "cloud-b977b950",
+      "generation": 1,
+      "branch": "notes/automated-cloud-b977b950-g1",
+      "base_sources": {
+        "Vault/Home/Cloud/Cloud Cost Management.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total; architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it; include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n"
+      },
+      "pr_sources": {
+        "Vault/Home/Cloud/Cloud Cost Management.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-12-08T02:23:39.249Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total, while architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it, and include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n"
+      },
+      "expected_sources": {
+        "Vault/Home/Cloud/Cloud Cost Management.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total; architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it; include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n"
+      },
+      "candidate": {
+        "Vault/Home/Cloud/Cloud Cost Management.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-12-08T02:23:39.249Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total, while architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it, and include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n"
+      },
+      "title": "notes: improve Cloud",
+      "body": "<!-- devbook-improvement:start topic=cloud-b977b950 -->\n## 1. Note improvements\n\n- [`Cloud/Cloud Cost Management.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-cloud-b977b950-g1/Vault/Home/Cloud/Cloud%20Cost%20Management.md) — The opening paragraph joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule. Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons note rule requires. The contrast between the total and its architectural cause reads as one smooth sentence.\n- [`Cloud/Cloud Cost Management.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-cloud-b977b950-g1/Vault/Home/Cloud/Cloud%20Cost%20Management.md) — The first Design Responses bullet joins clauses with a semicolon, violating the no-semicolons rule. Replaces the second semicolon with a conjunction, keeping the caching condition and key-scope requirement intact. The caching condition and the key-scope requirement read as one rule without changing the technical content.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n<!-- devbook-improvement:end -->\n",
+      "feedback_revision": {
+        "allowlist": [
+          "45916288:grafanaKibana"
+        ],
+        "processed": {}
+      },
+      "expected_base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
+      "expected_branch_sha": null,
+      "expected_pr_number": null,
+      "freeze": false,
+      "pending_feedback": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+          "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+          "before": "The monthly bill shows the total; architecture explains why the work happened.",
+          "after": "The monthly bill shows the total, while architecture explains why the work happened.",
+          "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons note rule requires.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "The bill shows only the total",
+            "Architecture explains why the work happened"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The opening paragraph joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule.",
+          "reader_benefit": "The contrast between the total and its architectural cause reads as one smooth sentence."
+        },
+        {
+          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+          "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+          "before": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+          "after": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+          "reason": "Replaces the second semicolon with a conjunction, keeping the caching condition and key-scope requirement intact.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Cache only when freshness and authorization permit",
+            "Include tenant or access scope in the cache key"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The first Design Responses bullet joins clauses with a semicolon, violating the no-semicolons rule.",
+          "reader_benefit": "The caching condition and the key-scope requirement read as one rule without changing the technical content."
+        }
+      ],
+      "operation_receipts": {
+        "version": 2,
+        "workload_id": "de871ab206bb43c4879ed376e355c758",
+        "records": [
+          {
+            "record_id": "38d28d5932d19dd15881703d22caed82c3f6d91782b492bd1e32318b1f446396",
+            "workload_id": "de871ab206bb43c4879ed376e355c758",
+            "batch": {
+              "topic": "Cloud",
+              "topic_id": "cloud-b977b950",
+              "notes": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total; architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it; include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n",
+                  "hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                  "topic": "Cloud",
+                  "violations": [],
+                  "needs_fixing_ids": [],
+                  "repair_input_hash": "",
+                  "selection_reason": "changed"
+                }
+              ],
+              "feedback": [],
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+              "review_process": "focused-whole-note-v1",
+              "pr": null
+            },
+            "proposal": {
+              "version": 1,
+              "edits": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                  "before": "The monthly bill shows the total; architecture explains why the work happened.",
+                  "after": "The monthly bill shows the total, while architecture explains why the work happened.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons note rule requires.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "The bill shows only the total",
+                    "Architecture explains why the work happened"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The opening paragraph joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule.",
+                  "reader_benefit": "The contrast between the total and its architectural cause reads as one smooth sentence."
+                },
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                  "before": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+                  "after": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+                  "reason": "Replaces the second semicolon with a conjunction, keeping the caching condition and key-scope requirement intact.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Cache only when freshness and authorization permit",
+                    "Include tenant or access scope in the cache key"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The first Design Responses bullet joins clauses with a semicolon, violating the no-semicolons rule.",
+                  "reader_benefit": "The caching condition and the key-scope requirement read as one rule without changing the technical content."
+                }
+              ],
+              "dispositions": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "outcome": "changed",
+                  "reason": "Whole-note audit found the technical content accurate: the cost-surface table, unit-economics formula with attempted-versus-successful guardrail, price-volatility caveat, design responses with conditions, and the Disaster Recovery link are sound and consistent with FinOps unit-economics guidance. The only defects were two semicolons, in the opening paragraph and the first design bullet. Both now use a conjunction, so the prose follows the no-semicolons rule and all technical meaning is preserved."
+                }
+              ],
+              "feedback": []
+            },
+            "result": {
+              "sources": {
+                "Vault/Home/Cloud/Cloud Cost Management.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-12-08T02:23:39.249Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total, while architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it, and include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n"
+              },
+              "edits": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                  "before": "The monthly bill shows the total; architecture explains why the work happened.",
+                  "after": "The monthly bill shows the total, while architecture explains why the work happened.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons note rule requires.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "The bill shows only the total",
+                    "Architecture explains why the work happened"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The opening paragraph joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule.",
+                  "reader_benefit": "The contrast between the total and its architectural cause reads as one smooth sentence."
+                },
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                  "before": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+                  "after": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+                  "reason": "Replaces the second semicolon with a conjunction, keeping the caching condition and key-scope requirement intact.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Cache only when freshness and authorization permit",
+                    "Include tenant or access scope in the cache key"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The first Design Responses bullet joins clauses with a semicolon, violating the no-semicolons rule.",
+                  "reader_benefit": "The caching condition and the key-scope requirement read as one rule without changing the technical content."
+                }
+              ],
+              "retired_ids": [],
+              "lineage": [],
+              "fingerprints": [
+                "a6a3abb6928952e23f5219b7fdc3f92deccad9063ef0d7ea6050e2431079d89f",
+                "6ad2d0c036beca5a0a6aeb874ccaab006a3523983d68a728be1665783cec0af9"
+              ]
+            },
+            "review": {
+              "verdict": "CLEAN",
+              "notes": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "verdict": "CLEAN",
+                  "summary": "The two semicolons that the previous review flagged are now joined by conjunctions. This resolves the no-semicolons violation. The technical content is accurate and unchanged. A scan found no other semicolons or long dashes in the prose.",
+                  "page_type": "Concept note with typed frontmatter, one wikilink to Disaster Recovery, an optional References section and no Qard cards.",
+                  "current_text_evidence": [
+                    {
+                      "quote": "The monthly bill shows the total, while architecture explains why the work happened.",
+                      "line_start": 13,
+                      "reason": "The former semicolon is now a conjunction. The contrast between the total and its architectural cause is intact."
+                    },
+                    {
+                      "quote": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+                      "line_start": 43,
+                      "reason": "The second semicolon is replaced. The caching condition and the key-scope requirement both remain."
+                    },
+                    {
+                      "quote": "Track attempted jobs beside successful jobs.",
+                      "line_start": 39,
+                      "reason": "The unit-economics guardrail of tracking attempted jobs beside successful jobs is explained with its reason, and this is preserved."
+                    },
+                    {
+                      "quote": "Prices change by service, region, tier, and date.",
+                      "line_start": 27,
+                      "reason": "The price-volatility caveat is correct and appropriately scoped. Architecture records are told to state workload assumptions."
+                    }
+                  ],
+                  "target_resolution": "RESOLVED",
+                  "split_suggestion": "No split: cost surfaces, unit economics and design responses form one compact topic that depends on its parts.",
+                  "findings": [],
+                  "source_checks": [],
+                  "rejection_equivalence": [
+                    {
+                      "fingerprint": "none",
+                      "equivalent": false,
+                      "reason": "The rejected proposals concern other notes and unrelated text, so none is equivalent to these two edits."
+                    }
+                  ],
+                  "quality": {
+                    "accuracy": "PASS",
+                    "clarity": "PASS",
+                    "identity_safety": "NOT APPLICABLE",
+                    "question_quality": "NOT APPLICABLE",
+                    "rules_compliance": "PASS"
+                  }
+                }
+              ],
+              "overall_reason": "The two semicolon defects from the previous review are fixed with conjunctions. The meaning and technical content are unchanged, and no other issue remains.",
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "Replaces a clause-joining semicolon with 'while'. This follows the no-semicolons rule and keeps the meaning."
+                },
+                {
+                  "edit_index": 1,
+                  "verdict": "WORTHWHILE",
+                  "reason": "Replaces a clause-joining semicolon with 'and'. This follows the no-semicolons rule and keeps both caching conditions."
+                }
+              ]
+            },
+            "decisions": [],
+            "review_evidence": {
+              "raw_review": {
+                "verdict": "CLEAN",
+                "notes": [
+                  {
+                    "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                    "verdict": "CLEAN",
+                    "summary": "The two semicolons that the previous review flagged are now joined by conjunctions. This resolves the no-semicolons violation. The technical content is accurate and unchanged. A scan found no other semicolons or long dashes in the prose.",
+                    "page_type": "Concept note with typed frontmatter, one wikilink to Disaster Recovery, an optional References section and no Qard cards.",
+                    "current_text_evidence": [
+                      {
+                        "quote": "The monthly bill shows the total, while architecture explains why the work happened.",
+                        "line_start": 10,
+                        "reason": "The former semicolon is now a conjunction. The contrast between the total and its architectural cause is intact."
+                      },
+                      {
+                        "quote": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+                        "line_start": 43,
+                        "reason": "The second semicolon is replaced. The caching condition and the key-scope requirement both remain."
+                      },
+                      {
+                        "quote": "Track attempted jobs beside successful jobs.",
+                        "line_start": 39,
+                        "reason": "The unit-economics guardrail of tracking attempted jobs beside successful jobs is explained with its reason, and this is preserved."
+                      },
+                      {
+                        "quote": "Prices change by service, region, tier, and date.",
+                        "line_start": 24,
+                        "reason": "The price-volatility caveat is correct and appropriately scoped. Architecture records are told to state workload assumptions."
+                      }
+                    ],
+                    "target_resolution": "RESOLVED",
+                    "split_suggestion": "No split: cost surfaces, unit economics and design responses form one compact topic that depends on its parts.",
+                    "findings": [],
+                    "source_checks": [],
+                    "rejection_equivalence": [
+                      {
+                        "fingerprint": "none",
+                        "equivalent": false,
+                        "reason": "The rejected proposals concern other notes and unrelated text, so none is equivalent to these two edits."
+                      }
+                    ],
+                    "quality": {
+                      "accuracy": "PASS",
+                      "clarity": "PASS",
+                      "identity_safety": "NOT APPLICABLE",
+                      "question_quality": "NOT APPLICABLE",
+                      "rules_compliance": "PASS"
+                    }
+                  }
+                ],
+                "overall_reason": "The two semicolon defects from the previous review are fixed with conjunctions. The meaning and technical content are unchanged, and no other issue remains.",
+                "change_checks": [
+                  {
+                    "edit_index": 0,
+                    "verdict": "WORTHWHILE",
+                    "reason": "Replaces a clause-joining semicolon with 'while'. This follows the no-semicolons rule and keeps the meaning."
+                  },
+                  {
+                    "edit_index": 1,
+                    "verdict": "WORTHWHILE",
+                    "reason": "Replaces a clause-joining semicolon with 'and'. This follows the no-semicolons rule and keeps both caching conditions."
+                  }
+                ]
+              },
+              "bindings": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "citation_index": 0,
+                  "reported_line_start": 10,
+                  "resolved_line_start": 13
+                },
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "citation_index": 3,
+                  "reported_line_start": 24,
+                  "resolved_line_start": 27
+                }
+              ],
+              "source_hashes": {
+                "Vault/Home/Cloud/Cloud Cost Management.md": "be3aea2f3e67d8809a2ddf5d29f4e8743e919885a6555e3bb40edc68f51a6150"
+              },
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+            },
+            "source_hashes": {
+              "Vault/Home/Cloud/Cloud Cost Management.md": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff"
+            },
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-08T02:23:39.249829Z",
+            "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+            "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+            "calls_reserved": 4,
+            "elapsed_seconds": 210.51543959999995,
+            "accepted_at": "2026-12-08T02:24:20.741043Z",
+            "phase": "accepted"
+          }
+        ],
+        "proposal_history": [
+          {
+            "record_id": "38d28d5932d19dd15881703d22caed82c3f6d91782b492bd1e32318b1f446396",
+            "workload_id": "de871ab206bb43c4879ed376e355c758",
+            "batch": {
+              "topic": "Cloud",
+              "topic_id": "cloud-b977b950",
+              "notes": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total; architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it; include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n",
+                  "hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                  "topic": "Cloud",
+                  "violations": [],
+                  "needs_fixing_ids": [],
+                  "repair_input_hash": "",
+                  "selection_reason": "changed"
+                }
+              ],
+              "feedback": [],
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+              "review_process": "focused-whole-note-v1",
+              "pr": null
+            },
+            "proposal": {
+              "version": 1,
+              "edits": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                  "before": "The monthly bill shows the total; architecture explains why the work happened.",
+                  "after": "The monthly bill shows the total, while architecture explains why the work happened.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons note rule requires.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "The bill shows only the total",
+                    "Architecture explains why the work happened"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The opening paragraph joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule.",
+                  "reader_benefit": "The contrast between the total and its architectural cause reads as one smooth sentence."
+                },
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                  "before": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+                  "after": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+                  "reason": "Replaces the second semicolon with a conjunction, keeping the caching condition and key-scope requirement intact.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Cache only when freshness and authorization permit",
+                    "Include tenant or access scope in the cache key"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The first Design Responses bullet joins clauses with a semicolon, violating the no-semicolons rule.",
+                  "reader_benefit": "The caching condition and the key-scope requirement read as one rule without changing the technical content."
+                }
+              ],
+              "dispositions": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "outcome": "changed",
+                  "reason": "Whole-note audit found the technical content accurate: the cost-surface table, unit-economics formula with attempted-versus-successful guardrail, price-volatility caveat, design responses with conditions, and the Disaster Recovery link are sound and consistent with FinOps unit-economics guidance. The only defects were two semicolons, in the opening paragraph and the first design bullet. Both now use a conjunction, so the prose follows the no-semicolons rule and all technical meaning is preserved."
+                }
+              ],
+              "feedback": []
+            },
+            "result": {
+              "sources": {
+                "Vault/Home/Cloud/Cloud Cost Management.md": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-12-08T02:23:39.249Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total, while architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it, and include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n"
+              },
+              "edits": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                  "before": "The monthly bill shows the total; architecture explains why the work happened.",
+                  "after": "The monthly bill shows the total, while architecture explains why the work happened.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons note rule requires.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "The bill shows only the total",
+                    "Architecture explains why the work happened"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The opening paragraph joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule.",
+                  "reader_benefit": "The contrast between the total and its architectural cause reads as one smooth sentence."
+                },
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                  "before": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+                  "after": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+                  "reason": "Replaces the second semicolon with a conjunction, keeping the caching condition and key-scope requirement intact.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Cache only when freshness and authorization permit",
+                    "Include tenant or access scope in the cache key"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The first Design Responses bullet joins clauses with a semicolon, violating the no-semicolons rule.",
+                  "reader_benefit": "The caching condition and the key-scope requirement read as one rule without changing the technical content."
+                }
+              ],
+              "retired_ids": [],
+              "lineage": [],
+              "fingerprints": [
+                "a6a3abb6928952e23f5219b7fdc3f92deccad9063ef0d7ea6050e2431079d89f",
+                "6ad2d0c036beca5a0a6aeb874ccaab006a3523983d68a728be1665783cec0af9"
+              ]
+            },
+            "review": {
+              "verdict": "CLEAN",
+              "notes": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "verdict": "CLEAN",
+                  "summary": "The two semicolons that the previous review flagged are now joined by conjunctions. This resolves the no-semicolons violation. The technical content is accurate and unchanged. A scan found no other semicolons or long dashes in the prose.",
+                  "page_type": "Concept note with typed frontmatter, one wikilink to Disaster Recovery, an optional References section and no Qard cards.",
+                  "current_text_evidence": [
+                    {
+                      "quote": "The monthly bill shows the total, while architecture explains why the work happened.",
+                      "line_start": 13,
+                      "reason": "The former semicolon is now a conjunction. The contrast between the total and its architectural cause is intact."
+                    },
+                    {
+                      "quote": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+                      "line_start": 43,
+                      "reason": "The second semicolon is replaced. The caching condition and the key-scope requirement both remain."
+                    },
+                    {
+                      "quote": "Track attempted jobs beside successful jobs.",
+                      "line_start": 39,
+                      "reason": "The unit-economics guardrail of tracking attempted jobs beside successful jobs is explained with its reason, and this is preserved."
+                    },
+                    {
+                      "quote": "Prices change by service, region, tier, and date.",
+                      "line_start": 27,
+                      "reason": "The price-volatility caveat is correct and appropriately scoped. Architecture records are told to state workload assumptions."
+                    }
+                  ],
+                  "target_resolution": "RESOLVED",
+                  "split_suggestion": "No split: cost surfaces, unit economics and design responses form one compact topic that depends on its parts.",
+                  "findings": [],
+                  "source_checks": [],
+                  "rejection_equivalence": [
+                    {
+                      "fingerprint": "none",
+                      "equivalent": false,
+                      "reason": "The rejected proposals concern other notes and unrelated text, so none is equivalent to these two edits."
+                    }
+                  ],
+                  "quality": {
+                    "accuracy": "PASS",
+                    "clarity": "PASS",
+                    "identity_safety": "NOT APPLICABLE",
+                    "question_quality": "NOT APPLICABLE",
+                    "rules_compliance": "PASS"
+                  }
+                }
+              ],
+              "overall_reason": "The two semicolon defects from the previous review are fixed with conjunctions. The meaning and technical content are unchanged, and no other issue remains.",
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "Replaces a clause-joining semicolon with 'while'. This follows the no-semicolons rule and keeps the meaning."
+                },
+                {
+                  "edit_index": 1,
+                  "verdict": "WORTHWHILE",
+                  "reason": "Replaces a clause-joining semicolon with 'and'. This follows the no-semicolons rule and keeps both caching conditions."
+                }
+              ]
+            },
+            "decisions": [],
+            "review_evidence": {
+              "raw_review": {
+                "verdict": "CLEAN",
+                "notes": [
+                  {
+                    "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                    "verdict": "CLEAN",
+                    "summary": "The two semicolons that the previous review flagged are now joined by conjunctions. This resolves the no-semicolons violation. The technical content is accurate and unchanged. A scan found no other semicolons or long dashes in the prose.",
+                    "page_type": "Concept note with typed frontmatter, one wikilink to Disaster Recovery, an optional References section and no Qard cards.",
+                    "current_text_evidence": [
+                      {
+                        "quote": "The monthly bill shows the total, while architecture explains why the work happened.",
+                        "line_start": 10,
+                        "reason": "The former semicolon is now a conjunction. The contrast between the total and its architectural cause is intact."
+                      },
+                      {
+                        "quote": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+                        "line_start": 43,
+                        "reason": "The second semicolon is replaced. The caching condition and the key-scope requirement both remain."
+                      },
+                      {
+                        "quote": "Track attempted jobs beside successful jobs.",
+                        "line_start": 39,
+                        "reason": "The unit-economics guardrail of tracking attempted jobs beside successful jobs is explained with its reason, and this is preserved."
+                      },
+                      {
+                        "quote": "Prices change by service, region, tier, and date.",
+                        "line_start": 24,
+                        "reason": "The price-volatility caveat is correct and appropriately scoped. Architecture records are told to state workload assumptions."
+                      }
+                    ],
+                    "target_resolution": "RESOLVED",
+                    "split_suggestion": "No split: cost surfaces, unit economics and design responses form one compact topic that depends on its parts.",
+                    "findings": [],
+                    "source_checks": [],
+                    "rejection_equivalence": [
+                      {
+                        "fingerprint": "none",
+                        "equivalent": false,
+                        "reason": "The rejected proposals concern other notes and unrelated text, so none is equivalent to these two edits."
+                      }
+                    ],
+                    "quality": {
+                      "accuracy": "PASS",
+                      "clarity": "PASS",
+                      "identity_safety": "NOT APPLICABLE",
+                      "question_quality": "NOT APPLICABLE",
+                      "rules_compliance": "PASS"
+                    }
+                  }
+                ],
+                "overall_reason": "The two semicolon defects from the previous review are fixed with conjunctions. The meaning and technical content are unchanged, and no other issue remains.",
+                "change_checks": [
+                  {
+                    "edit_index": 0,
+                    "verdict": "WORTHWHILE",
+                    "reason": "Replaces a clause-joining semicolon with 'while'. This follows the no-semicolons rule and keeps the meaning."
+                  },
+                  {
+                    "edit_index": 1,
+                    "verdict": "WORTHWHILE",
+                    "reason": "Replaces a clause-joining semicolon with 'and'. This follows the no-semicolons rule and keeps both caching conditions."
+                  }
+                ]
+              },
+              "bindings": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "citation_index": 0,
+                  "reported_line_start": 10,
+                  "resolved_line_start": 13
+                },
+                {
+                  "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+                  "citation_index": 3,
+                  "reported_line_start": 24,
+                  "resolved_line_start": 27
+                }
+              ],
+              "source_hashes": {
+                "Vault/Home/Cloud/Cloud Cost Management.md": "be3aea2f3e67d8809a2ddf5d29f4e8743e919885a6555e3bb40edc68f51a6150"
+              },
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+            },
+            "source_hashes": {
+              "Vault/Home/Cloud/Cloud Cost Management.md": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff"
+            },
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-08T02:23:39.249829Z",
+            "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+            "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+            "calls_reserved": 4,
+            "elapsed_seconds": 210.51543959999995,
+            "accepted_at": "2026-12-08T02:24:20.741043Z",
+            "phase": "accepted"
+          }
+        ],
+        "topic_id": "cloud-b977b950",
+        "generation": 1,
+        "base_note_hashes": {
+          "Vault/Home/Cloud/Cloud Cost Management.md": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+          "Vault/Home/Cloud/Cloud.md": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+          "Vault/Home/Cloud/Disaster Recovery.md": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+          "Vault/Home/Cloud/IaaS, PaaS, SaaS, CaaS.md": "1d9f562177f553f71425fd010c84968152e50fc07516c5563efb5219ad4207ca",
+          "Vault/Home/Cloud/Providers.md": "de7ce632400f1e2973945a5596345c34a58239c465e9d4db8a793b17f883b0c9"
+        }
+      },
+      "export_required": true,
+      "automatic_export": true,
+      "prepared_source_version": 1,
+      "prepared_at": "2026-12-08T02:23:39.249829Z"
+    },
+    "validation": [
+      {
+        "check": "dotnet run --no-cache --file DevBook.Tooling/Scripts/ValidateVault.cs -- --all --repo-root ..",
+        "result": "passed"
+      }
+    ]
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
@@ -78319,310 +79253,6 @@
       "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "review_repair_key": "0be46ff50a74904a9b8a7f4ccc159ef5862318486e1d898344e5003a22ca0809",
       "author_repair_pending": true
-    }
-  },
-  "pending_author_proposal": {
-    "workload_id": "de871ab206bb43c4879ed376e355c758",
-    "topic_id": "cloud-b977b950",
-    "batch": {
-      "topic": "Cloud",
-      "topic_id": "cloud-b977b950",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total; architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it; include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n",
-          "hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
-          "topic": "Cloud",
-          "violations": [],
-          "needs_fixing_ids": [],
-          "repair_input_hash": "",
-          "selection_reason": "changed"
-        }
-      ],
-      "feedback": [],
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-      "review_process": "focused-whole-note-v1",
-      "pr": null
-    },
-    "proposal": {
-      "version": 1,
-      "edits": [
-        {
-          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
-          "before": "The monthly bill shows the total; architecture explains why the work happened.",
-          "after": "The monthly bill shows the total, while architecture explains why the work happened.",
-          "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons note rule requires.",
-          "kind": "note",
-          "learning_target": "same",
-          "essential_meanings": [
-            "The bill shows only the total",
-            "Architecture explains why the work happened"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "The opening paragraph joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule.",
-          "reader_benefit": "The contrast between the total and its architectural cause reads as one smooth sentence."
-        },
-        {
-          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
-          "before": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
-          "after": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
-          "reason": "Replaces the second semicolon with a conjunction, keeping the caching condition and key-scope requirement intact.",
-          "kind": "note",
-          "learning_target": "same",
-          "essential_meanings": [
-            "Cache only when freshness and authorization permit",
-            "Include tenant or access scope in the cache key"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "The first Design Responses bullet joins clauses with a semicolon, violating the no-semicolons rule.",
-          "reader_benefit": "The caching condition and the key-scope requirement read as one rule without changing the technical content."
-        }
-      ],
-      "dispositions": [
-        {
-          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "outcome": "changed",
-          "reason": "Whole-note audit found the technical content accurate: the cost-surface table, unit-economics formula with attempted-versus-successful guardrail, price-volatility caveat, design responses with conditions, and the Disaster Recovery link are sound and consistent with FinOps unit-economics guidance. The only defects were two semicolons, in the opening paragraph and the first design bullet. Both now use a conjunction, so the prose follows the no-semicolons rule and all technical meaning is preserved."
-        }
-      ],
-      "feedback": []
-    },
-    "source_hashes": {
-      "Vault/Home/Cloud/Cloud Cost Management.md": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff"
-    },
-    "feedback_keys": [],
-    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "repair_inputs": {
-      "Vault/Home/Cloud/Cloud Cost Management.md": ""
-    },
-    "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:23:39.249829Z",
-    "review_repair_key": "bc2780e5cf48468ffd8b6f67d26bd980897ba53a6df64afe4a8d25dd04c1f3da",
-    "repair_reserved": true,
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The keep disposition claims the prose has no semicolons, but the note has two semicolons that join clauses. That departs from the stored no-semicolons note rule, so the audit target is not resolved.",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The technical content is accurate and well scoped, but two sentences join clauses with a semicolon. The author's keep reason wrongly says the prose has none. Replacing both with a conjunction or a sentence break would fix it.",
-          "page_type": "Concept note. Typed frontmatter, optional References present, no Qard cards, one wikilink to Disaster Recovery.",
-          "current_text_evidence": [
-            {
-              "quote": "The monthly bill shows the total; architecture explains why the work happened.",
-              "line_start": 13,
-              "reason": "A semicolon joins two clauses, which the note-polish rule no-semicolons forbids. It contradicts the author's claim of no semicolons."
-            },
-            {
-              "quote": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
-              "line_start": 43,
-              "reason": "A second semicolon joins clauses. It can be split into two sentences or joined with 'and'."
-            },
-            {
-              "quote": "Track attempted jobs beside successful jobs.",
-              "line_start": 39,
-              "reason": "The guardrail on unit economics is sound and well explained. It should be preserved."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the note is a compact single topic. Cost surfaces, unit economics and design responses depend on each other.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (note-polish no-semicolons)",
-              "location": "Line 13 (opening paragraph) and line 43 (first bullet under Design Responses)",
-              "evidence": "'the total; architecture explains' and 'allow it; include tenant'",
-              "effect": "Departs from the stored no-semicolons rule. The keep reason incorrectly states there are none, so the audit was inaccurate.",
-              "fix": "Line 13: 'The monthly bill shows the total, while architecture explains why the work happened.' Line 43: 'Cache only when freshness and authorization allow it, and include tenant or access scope in the key.'"
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [
-            {
-              "fingerprint": "none",
-              "equivalent": false,
-              "reason": "No edits are proposed. The rejected proposals concern other notes."
-            }
-          ],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "change_checks": []
-    },
-    "repair_previous_proposal": {
-      "version": 1,
-      "edits": [],
-      "dispositions": [
-        {
-          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "outcome": "keep",
-          "reason": "Audited the whole note. The opening ties cost to application behavior and unit cost. The table maps behaviors (fan-out/retries, data retention, service boundaries, capacity model, observability) to cost types and design questions, and every row is accurate and not tied to a specific price. The unit-economics formula includes shared allocation, and the note keeps attempted jobs and guardrails alongside it. This matches the FinOps unit-economics guidance in the single reference. The design responses state their conditions: cache freshness and tenant scope, batch latency, bounded retries, serverless versus steady load, and Disaster Recovery redundancy as intentional cost. The wikilink target exists in the Cloud folder. There are no cards and no known violations. The prose has no long dashes or semicolons. The text is already clear and has no verified defect, so edits would be cosmetic."
-        }
-      ],
-      "feedback": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_evidence": {
-      "raw_review": {
-        "verdict": "CLEAN",
-        "notes": [
-          {
-            "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-            "verdict": "CLEAN",
-            "summary": "The two semicolons that the previous review flagged are now joined by conjunctions. This resolves the no-semicolons violation. The technical content is accurate and unchanged. A scan found no other semicolons or long dashes in the prose.",
-            "page_type": "Concept note with typed frontmatter, one wikilink to Disaster Recovery, an optional References section and no Qard cards.",
-            "current_text_evidence": [
-              {
-                "quote": "The monthly bill shows the total, while architecture explains why the work happened.",
-                "line_start": 10,
-                "reason": "The former semicolon is now a conjunction. The contrast between the total and its architectural cause is intact."
-              },
-              {
-                "quote": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
-                "line_start": 43,
-                "reason": "The second semicolon is replaced. The caching condition and the key-scope requirement both remain."
-              },
-              {
-                "quote": "Track attempted jobs beside successful jobs.",
-                "line_start": 39,
-                "reason": "The unit-economics guardrail of tracking attempted jobs beside successful jobs is explained with its reason, and this is preserved."
-              },
-              {
-                "quote": "Prices change by service, region, tier, and date.",
-                "line_start": 24,
-                "reason": "The price-volatility caveat is correct and appropriately scoped. Architecture records are told to state workload assumptions."
-              }
-            ],
-            "target_resolution": "RESOLVED",
-            "split_suggestion": "No split: cost surfaces, unit economics and design responses form one compact topic that depends on its parts.",
-            "findings": [],
-            "source_checks": [],
-            "rejection_equivalence": [
-              {
-                "fingerprint": "none",
-                "equivalent": false,
-                "reason": "The rejected proposals concern other notes and unrelated text, so none is equivalent to these two edits."
-              }
-            ],
-            "quality": {
-              "accuracy": "PASS",
-              "clarity": "PASS",
-              "identity_safety": "NOT APPLICABLE",
-              "question_quality": "NOT APPLICABLE",
-              "rules_compliance": "PASS"
-            }
-          }
-        ],
-        "overall_reason": "The two semicolon defects from the previous review are fixed with conjunctions. The meaning and technical content are unchanged, and no other issue remains.",
-        "change_checks": [
-          {
-            "edit_index": 0,
-            "verdict": "WORTHWHILE",
-            "reason": "Replaces a clause-joining semicolon with 'while'. This follows the no-semicolons rule and keeps the meaning."
-          },
-          {
-            "edit_index": 1,
-            "verdict": "WORTHWHILE",
-            "reason": "Replaces a clause-joining semicolon with 'and'. This follows the no-semicolons rule and keeps both caching conditions."
-          }
-        ]
-      },
-      "bindings": [
-        {
-          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "citation_index": 0,
-          "reported_line_start": 10,
-          "resolved_line_start": 13
-        },
-        {
-          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "citation_index": 3,
-          "reported_line_start": 24,
-          "resolved_line_start": 27
-        }
-      ],
-      "source_hashes": {
-        "Vault/Home/Cloud/Cloud Cost Management.md": "be3aea2f3e67d8809a2ddf5d29f4e8743e919885a6555e3bb40edc68f51a6150"
-      },
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
-    },
-    "completed_review": {
-      "verdict": "CLEAN",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "verdict": "CLEAN",
-          "summary": "The two semicolons that the previous review flagged are now joined by conjunctions. This resolves the no-semicolons violation. The technical content is accurate and unchanged. A scan found no other semicolons or long dashes in the prose.",
-          "page_type": "Concept note with typed frontmatter, one wikilink to Disaster Recovery, an optional References section and no Qard cards.",
-          "current_text_evidence": [
-            {
-              "quote": "The monthly bill shows the total, while architecture explains why the work happened.",
-              "line_start": 13,
-              "reason": "The former semicolon is now a conjunction. The contrast between the total and its architectural cause is intact."
-            },
-            {
-              "quote": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
-              "line_start": 43,
-              "reason": "The second semicolon is replaced. The caching condition and the key-scope requirement both remain."
-            },
-            {
-              "quote": "Track attempted jobs beside successful jobs.",
-              "line_start": 39,
-              "reason": "The unit-economics guardrail of tracking attempted jobs beside successful jobs is explained with its reason, and this is preserved."
-            },
-            {
-              "quote": "Prices change by service, region, tier, and date.",
-              "line_start": 27,
-              "reason": "The price-volatility caveat is correct and appropriately scoped. Architecture records are told to state workload assumptions."
-            }
-          ],
-          "target_resolution": "RESOLVED",
-          "split_suggestion": "No split: cost surfaces, unit economics and design responses form one compact topic that depends on its parts.",
-          "findings": [],
-          "source_checks": [],
-          "rejection_equivalence": [
-            {
-              "fingerprint": "none",
-              "equivalent": false,
-              "reason": "The rejected proposals concern other notes and unrelated text, so none is equivalent to these two edits."
-            }
-          ],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "identity_safety": "NOT APPLICABLE",
-            "question_quality": "NOT APPLICABLE",
-            "rules_compliance": "PASS"
-          }
-        }
-      ],
-      "overall_reason": "The two semicolon defects from the previous review are fixed with conjunctions. The meaning and technical content are unchanged, and no other issue remains.",
-      "change_checks": [
-        {
-          "edit_index": 0,
-          "verdict": "WORTHWHILE",
-          "reason": "Replaces a clause-joining semicolon with 'while'. This follows the no-semicolons rule and keeps the meaning."
-        },
-        {
-          "edit_index": 1,
-          "verdict": "WORTHWHILE",
-          "reason": "Replaces a clause-joining semicolon with 'and'. This follows the no-semicolons rule and keeps both caching conditions."
-        }
-      ]
     }
   }
 }
