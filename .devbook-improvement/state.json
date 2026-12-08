@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 931.4193965999998,
+    "elapsed_seconds": 954.8100368999998,
     "calls_reserved": 18,
-    "responses_received": 17,
+    "responses_received": 18,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md",
       "Vault/Home/Cloud/Cloud.md",
@@ -36396,7 +36396,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:36:21.644415Z",
+    "checkpoint_at": "2026-12-08T02:36:45.035055Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -83516,6 +83516,57 @@
       "Vault/Home/Cloud/Providers.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:36:16.533929Z"
+    "prepared_at": "2026-12-08T02:36:16.533929Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The keep disposition is not justified. The capability map recommends AWS App Runner as a current managed web or container option, but AWS closed it to new customers on 30 April 2026 and recommends ECS Express Mode instead. The note is dated Dec 2026 and the keep claims the service names are current, so the factual error remains unfixed.",
+      "notes": [
+        {
+          "path": "Vault/Home/Cloud/Providers.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "Most of the note is accurate and well ordered, but the AWS entry for managed web or container applications lists App Runner. AWS closed App Runner to new customers on 30 April 2026, so the entry is outdated.",
+          "page_type": "Concept: a Cloud concept note with optional References present. No Qard cards.",
+          "current_text_evidence": [
+            {
+              "quote": "| Managed web or container application | App Runner, ECS with Fargate |",
+              "line_start": 29,
+              "reason": "This row presents App Runner as a current AWS option, but AWS has closed it to new customers. The keep disposition claimed the service names are current."
+            },
+            {
+              "quote": "The table translates categories, not guarantees.",
+              "line_start": 36,
+              "reason": "This caveat is sound and should be preserved."
+            },
+            {
+              "quote": "Do not build a lowest-common-denominator cloud abstraction without a real multi-provider requirement.",
+              "line_start": 46,
+              "reason": "This closing decision is clear and well-judged."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the note is a compact provider overview and its sections depend on each other.",
+          "findings": [
+            {
+              "severity": "High",
+              "dimension": "Accuracy",
+              "location": "# Representative Capability Map, row 'Managed web or container application'",
+              "evidence": "The AWS cell reads 'App Runner, ECS with Fargate'. AWS documentation says App Runner has been closed to new customers since April 30, 2026, with no new features planned, and recommends ECS Express Mode.",
+              "effect": "The reader is pointed at a service they cannot adopt on a new account, and the keep claim that the service names are current is wrong.",
+              "fix": "Replace App Runner with ECS Express Mode, or note it as closed to new customers. Keep ECS with Fargate. Verify against the AWS availability change page."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "FAIL",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": []
+    }
   }
 }
