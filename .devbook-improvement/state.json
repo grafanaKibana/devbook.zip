@@ -32143,16 +32143,16 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 154.14700889999995,
+    "elapsed_seconds": 169.02484529999995,
     "calls_reserved": 3,
-    "responses_received": 2,
+    "responses_received": 3,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:23:24.372022Z",
+    "checkpoint_at": "2026-12-08T02:23:39.249861Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -78347,12 +78347,47 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+          "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+          "before": "The monthly bill shows the total; architecture explains why the work happened.",
+          "after": "The monthly bill shows the total, while architecture explains why the work happened.",
+          "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons note rule requires.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "The bill shows only the total",
+            "Architecture explains why the work happened"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The opening paragraph joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule.",
+          "reader_benefit": "The contrast between the total and its architectural cause reads as one smooth sentence."
+        },
+        {
+          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+          "expected_hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+          "before": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+          "after": "Cache only when freshness and authorization allow it, and include tenant or access scope in the key.",
+          "reason": "Replaces the second semicolon with a conjunction, keeping the caching condition and key-scope requirement intact.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Cache only when freshness and authorization permit",
+            "Include tenant or access scope in the cache key"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The first Design Responses bullet joins clauses with a semicolon, violating the no-semicolons rule.",
+          "reader_benefit": "The caching condition and the key-scope requirement read as one rule without changing the technical content."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "outcome": "keep",
-          "reason": "Audited the whole note. The opening ties cost to application behavior and unit cost. The table maps behaviors (fan-out/retries, data retention, service boundaries, capacity model, observability) to cost types and design questions, and every row is accurate and not tied to a specific price. The unit-economics formula includes shared allocation, and the note keeps attempted jobs and guardrails alongside it. This matches the FinOps unit-economics guidance in the single reference. The design responses state their conditions: cache freshness and tenant scope, batch latency, bounded retries, serverless versus steady load, and Disaster Recovery redundancy as intentional cost. The wikilink target exists in the Cloud folder. There are no cards and no known violations. The prose has no long dashes or semicolons. The text is already clear and has no verified defect, so edits would be cosmetic."
+          "outcome": "changed",
+          "reason": "Whole-note audit found the technical content accurate: the cost-surface table, unit-economics formula with attempted-versus-successful guardrail, price-volatility caveat, design responses with conditions, and the Disaster Recovery link are sound and consistent with FinOps unit-economics guidance. The only defects were two semicolons, in the opening paragraph and the first design bullet. Both now use a conjunction, so the prose follows the no-semicolons rule and all technical meaning is preserved."
         }
       ],
       "feedback": []
@@ -78367,8 +78402,10 @@
       "Vault/Home/Cloud/Cloud Cost Management.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:21:54.796313Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-08T02:23:39.249829Z",
+    "review_repair_key": "bc2780e5cf48468ffd8b6f67d26bd980897ba53a6df64afe4a8d25dd04c1f3da",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The keep disposition claims the prose has no semicolons, but the note has two semicolons that join clauses. That departs from the stored no-semicolons note rule, so the audit target is not resolved.",
       "notes": [
@@ -78437,66 +78474,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The keep disposition claims the prose has no semicolons, but the note has two semicolons that join clauses. That departs from the stored no-semicolons note rule, so the audit target is not resolved.",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The technical content is accurate and well scoped, but two sentences join clauses with a semicolon. The author's keep reason wrongly says the prose has none. Replacing both with a conjunction or a sentence break would fix it.",
-          "page_type": "Concept note. Typed frontmatter, optional References present, no Qard cards, one wikilink to Disaster Recovery.",
-          "current_text_evidence": [
-            {
-              "quote": "The monthly bill shows the total; architecture explains why the work happened.",
-              "line_start": 13,
-              "reason": "A semicolon joins two clauses, which the note-polish rule no-semicolons forbids. It contradicts the author's claim of no semicolons."
-            },
-            {
-              "quote": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
-              "line_start": 43,
-              "reason": "A second semicolon joins clauses. It can be split into two sentences or joined with 'and'."
-            },
-            {
-              "quote": "Track attempted jobs beside successful jobs.",
-              "line_start": 39,
-              "reason": "The guardrail on unit economics is sound and well explained. It should be preserved."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the note is a compact single topic. Cost surfaces, unit economics and design responses depend on each other.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (note-polish no-semicolons)",
-              "location": "Line 13 (opening paragraph) and line 43 (first bullet under Design Responses)",
-              "evidence": "'the total; architecture explains' and 'allow it; include tenant'",
-              "effect": "Departs from the stored no-semicolons rule. The keep reason incorrectly states there are none, so the audit was inaccurate.",
-              "fix": "Line 13: 'The monthly bill shows the total, while architecture explains why the work happened.' Line 43: 'Cache only when freshness and authorization allow it, and include tenant or access scope in the key.'"
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [
-            {
-              "fingerprint": "none",
-              "equivalent": false,
-              "reason": "No edits are proposed. The rejected proposals concern other notes."
-            }
-          ],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "bc2780e5cf48468ffd8b6f67d26bd980897ba53a6df64afe4a8d25dd04c1f3da",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
