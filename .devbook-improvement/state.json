@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 575.6541036000001,
+    "elapsed_seconds": 586.5395346,
     "calls_reserved": 11,
-    "responses_received": 10,
+    "responses_received": 11,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md",
       "Vault/Home/Cloud/Cloud.md"
@@ -34642,7 +34642,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:30:25.879118Z",
+    "checkpoint_at": "2026-12-08T02:30:36.764548Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -81726,12 +81726,30 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Cloud/Disaster Recovery.md",
+          "expected_hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+          "before": "Caches can be rebuilt; orders and identity records cannot.",
+          "after": "Caches can be rebuilt, but orders and identity records cannot.",
+          "reason": "Replaces a semicolon that joins two clauses with a conjunction, as the note-polish no-semicolons rule requires.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Caches can be rebuilt",
+            "Orders and identity records cannot be rebuilt"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Line in Application Design for Recovery joins two clauses with a semicolon, which departs from the stored no-semicolons rule.",
+          "reader_benefit": "The sentence reads smoothly and the contrast between rebuildable and unrecoverable state is explicit."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Cloud/Disaster Recovery.md",
-          "outcome": "keep",
-          "reason": "Audited the whole note. The opening defines DR and ties RPO/RTO to a concrete checkout example. Per-flow objectives correctly note that a running API can still leave the flow down because of identity, keys or a provider. The mechanism table separates backup, replica, failover and exercises with what each does not prove, including that replicas copy corruption. The strategy table matches the standard AWS tiers (backup and restore, pilot light, warm standby, active-active) and the NIST SP 800-34 contingency guidance. The design and proving sections cover idempotency, schema compatibility, dependencies, degraded mode and measured exercises. Frontmatter, References as bare links, and prose style (no long dashes or semicolons) comply. There are no cards and no known violations, and I found no factual defect or readability problem worth an edit."
+          "outcome": "changed",
+          "reason": "The whole note was audited. The RPO/RTO definitions, mechanism table, strategy tiers, design guidance and proving section are accurate and consistent with NIST SP 800-34 and AWS DR strategies. The only defect was a semicolon joining two clauses in the recovery design list, now fixed with a conjunction. This brings the prose into line with the stored style rule and keeps the cache versus orders contrast clear."
         }
       ],
       "feedback": [],
@@ -81747,8 +81765,10 @@
       "Vault/Home/Cloud/Disaster Recovery.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:29:01.509177Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-08T02:30:36.764532Z",
+    "review_repair_key": "c72d29754cb3286985c07eb85c9f720cb48e4e62833272194324d82b3b96e62f",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "notes": [
         {
@@ -81817,65 +81837,6 @@
       "feedback": [],
       "decisions": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/Disaster Recovery.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The note is technically sound and well organized, but line 48 joins two clauses with a semicolon. That breaks the stored no-semicolons note rule, and the keep disposition wrongly says the note has none.",
-          "page_type": "Concept note (Cloud). It has typed frontmatter, no Qards, and References as bare links.",
-          "current_text_evidence": [
-            {
-              "quote": "its recovery point objective is 10 minutes and its recovery time objective is 45 minutes",
-              "line_start": 13,
-              "reason": "The opening ties RPO and RTO to a concrete checkout example, so the idea is recoverable quickly."
-            },
-            {
-              "quote": "An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable.",
-              "line_start": 20,
-              "reason": "Explains why objectives are defined per flow rather than per process."
-            },
-            {
-              "quote": "Protection from corruption or deletion replicated from the primary",
-              "line_start": 27,
-              "reason": "The mechanism table states the key boundary of replicas versus backups."
-            },
-            {
-              "quote": "Caches can be rebuilt; orders and identity records cannot.",
-              "line_start": 48,
-              "reason": "A semicolon joins two clauses in authored prose. This violates the note-polish rule no-semicolons, and the keep reason incorrectly says the note has none."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: RPO/RTO, mechanisms, strategy tiers and recovery design form one coherent DR topic and are not independently separable.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (note-polish no-semicolons)",
-              "location": "# Application Design for Recovery, line 48",
-              "evidence": "Caches can be rebuilt; orders and identity records cannot.",
-              "effect": "Departs from the applicable stored rule that forbids semicolons joining clauses. The keep disposition also asserts compliance, which is false.",
-              "fix": "Rewrite as \"Caches can be rebuilt, but orders and identity records cannot.\""
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "overall_reason": "The keep is not justified because the current text has a concrete semicolon rule violation at line 48, despite the claim that none exists. The fix is a small one-clause edit.",
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "c72d29754cb3286985c07eb85c9f720cb48e4e62833272194324d82b3b96e62f",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
