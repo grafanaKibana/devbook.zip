@@ -32145,14 +32145,14 @@
     "status": "active",
     "phase": "review_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 90.5314108,
+    "elapsed_seconds": 95.3276302,
     "calls_reserved": 2,
     "responses_received": 2,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:22:20.756423Z",
+    "checkpoint_at": "2026-12-08T02:22:25.552643Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -58984,81 +58984,167 @@
   },
   "held_proposals": {
     "cloud-b977b950": {
-      "workload_id": "5fe9ecfcc7344982bcd2cdfba7482c21",
+      "workload_id": "de871ab206bb43c4879ed376e355c758",
       "topic_id": "cloud-b977b950",
       "batch": {
         "topic": "Cloud",
         "topic_id": "cloud-b977b950",
         "notes": [
           {
-            "path": "Vault/Home/Cloud/Providers.md",
-            "content": "---\ntopic: [Cloud]\nsubtopic: []\nsummary: \"A developer-oriented introduction to AWS, Azure, and Google Cloud and the constraints that should choose between them.\"\nlevel: [\"2\"]\npriority: Medium\nstatus: New\npublish: true\ncreated: \"2026-08-16T07:07:52.000Z\"\nmodified: \"2026-11-12T10:29:34.513Z\"\npublished: \"2026-08-20T20:41:15.510Z\"\n---\n\nAWS, Microsoft Azure, and Google Cloud expose the same broad capability families: compute, storage, databases, messaging, identity, networking, observability, analytics, and AI. They are not interchangeable implementations. Each provider has different APIs, identity conventions, regions, quotas, pricing meters, consistency guarantees, and failure behavior.\n\n# Quick Orientation\n\n| Provider | Developer entry point | Architecture guidance | .NET integration |\n| --- | --- | --- | --- |\n| AWS | Service APIs grouped across compute, storage, data, integration, and AI | AWS Well-Architected Framework and service decision guides | AWS SDK for .NET packages and the AWS credential provider chain |\n| Microsoft Azure | Services integrated with Microsoft Entra identity and the wider Microsoft platform | Azure Architecture Center and Azure Well-Architected Framework | Azure SDK for .NET packages, `DefaultAzureCredential`, and managed identities |\n| Google Cloud | Managed compute, data, container, analytics, and AI services | Google Cloud Well-Architected Framework | Google Cloud .NET client libraries and Application Default Credentials |\n\nA familiar ecosystem is useful, but it is not sufficient. The exact managed-service contract still needs to fit the workload.\n\n# Representative Capability Map\n\n| Capability | AWS | Azure | Google Cloud |\n| --- | --- | --- | --- |\n| Managed web or container application | App Runner, ECS with Fargate | App Service, Container Apps | Cloud Run |\n| Event-driven functions | Lambda | Functions | Cloud Run functions |\n| Object storage | S3 | Blob Storage | Cloud Storage |\n| Managed relational database | RDS, Aurora | Azure SQL, Azure Database for PostgreSQL | Cloud SQL, AlloyDB |\n| Managed messaging | SQS, SNS, EventBridge | Service Bus, Event Grid, Event Hubs | Pub/Sub |\n| Foundation-model platform | Bedrock | Azure OpenAI, Microsoft Foundry | Vertex AI |\n\nThe table translates categories, not guarantees. A queue is not defined only by being a queue: delivery, ordering, replay, transaction, and dead-letter behavior decide whether it fits. The same caution applies to databases, functions, identity, and AI services.\n\n# How to Choose\n\n1. **Honor fixed constraints first.** Organization identity, compliance, data residency, procurement, and existing network boundaries can remove options before technical comparison begins.\n2. **Compare the critical managed services.** Select by the transaction, consistency, scaling, integration, and recovery contracts the application actually needs.\n3. **Include developer workflow.** SDK quality, local debugging, authentication, deployment feedback, observability, and team experience affect delivery and incident diagnosis.\n4. **Model the complete cost.** Include steady capacity, requests, data retention, transfer, observability, support, and the recovery posture required by the system.\n5. **Name provider dependencies.** Identity, database semantics, messaging behavior, and control-plane configuration usually create more lock-in than the application executable.\n\nDo not build a lowest-common-denominator cloud abstraction without a real multi-provider requirement. Keep business logic independent of provider SDKs where a normal application boundary already exists, but let infrastructure adapters use the selected provider directly. Add another provider only when an explicit availability, regulatory, acquisition, or migration requirement justifies the extra system.\n\n# References\n\n- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)\n- [Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/)\n- [Google Cloud Well-Architected Framework](https://cloud.google.com/architecture/framework)\n",
-            "hash": "545c446b1fe44c42473a99dbcfa3ad97dd8cf603261e4a445bc2407ace06a832",
+            "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+            "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.187Z\"\n---\n\nCloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total; architecture explains why the work happened.\n\nA useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.\n\n# Cost Surfaces Developers Influence\n\n| Application behavior | Cost it can create | Design question |\n| --- | --- | --- |\n| Request fan-out and retries | API calls, queue operations, database reads/writes, and compute duration | Is work duplicated, retried without bounds, or repeated instead of cached or batched? |\n| Data shape and retention | Primary storage, replicas, indexes, backups, logs, and retrieval charges | Which copies are required, and when can derived or temporary data expire? |\n| Service boundaries | Cross-zone, cross-region, gateway, and internet transfer | Does this boundary need a network call, and can the payload or call frequency shrink? |\n| Capacity model | Always-on instances, reserved throughput, minimum replicas, or scale-to-zero startup cost | Is demand steady, bursty, latency-sensitive, or schedulable? |\n| Observability | Log, metric, trace, indexing, and retention volume | Which signals support a decision, and which fields or sampling rates only add volume? |\n\nPrices change by service, region, tier, and date. Architecture records should link to the current pricing page and state the workload assumptions rather than copy a price as if it were permanent.\n\n# Unit Economics\n\nChoose one denominator that represents useful work and keep its quality definition stable:\n\n```text\ncost_per_1_000_successful_jobs =\n  (compute + storage + requests + network + observability + allocated_shared_cost)\n  / successful_jobs * 1_000\n```\n\nTrack attempted jobs beside successful jobs. Otherwise a system can appear cheaper by rejecting hard work early or counting degraded output as success. Latency, error rate, and recovery requirements remain guardrails: lowering cost by violating them is not an optimization.\n\n# Design Responses\n\n- Cache only when freshness and authorization allow it; include tenant or access scope in the key.\n- Batch operations when added latency and partial-failure behavior remain acceptable.\n- Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.\n- Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.\n- Match the compute model to demand. Serverless can reduce idle capacity, while a steady workload may be cheaper and more predictable on reserved or continuously running capacity.\n- Preserve redundancy required by [[Disaster Recovery]]. Recovery capacity is intentional cost, not waste.\n\n# References\n\n- [FinOps Framework: Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/)\n",
+            "hash": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
             "topic": "Cloud",
             "violations": [],
             "needs_fixing_ids": [],
             "repair_input_hash": "",
-            "selection_reason": "new"
+            "selection_reason": "changed"
           }
         ],
         "feedback": [],
-        "rules_hash": "b630341d2ee4eb309ccd408e54f17f196c3f4a8ee3828f3ca777904953e45d42",
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
         "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
         "review_process": "focused-whole-note-v1",
         "pr": null
       },
       "proposal": {
         "version": 1,
-        "edits": [
-          {
-            "path": "Vault/Home/Cloud/Providers.md",
-            "expected_hash": "545c446b1fe44c42473a99dbcfa3ad97dd8cf603261e4a445bc2407ace06a832",
-            "before": "| Managed web or container application | App Runner, ECS with Fargate |",
-            "after": "| Managed web or container application | ECS Express Mode, ECS with Fargate |",
-            "reason": "App Runner is closed to new customers since April 30, 2026 and in maintenance mode; AWS recommends ECS Express Mode as the managed-container alternative.",
-            "kind": "note",
-            "learning_target": "same",
-            "essential_meanings": [
-              "App Runner no longer suits new workloads; ECS Express Mode and Fargate are current AWS managed container options"
-            ],
-            "sources": [
-              {
-                "url": "https://docs.aws.amazon.com/ja_jp/apprunner/latest/dg/apprunner-availability-change.html",
-                "claim": "App Runner closed to new customers from April 30, 2026 and moved to maintenance mode; ECS Express Mode is recommended.",
-                "version": "AWS App Runner availability change, April 30, 2026"
-              }
-            ],
-            "feedback_keys": [],
-            "problem": "The capability map lists AWS App Runner as a representative managed application service, but it no longer accepts new customers.",
-            "reader_benefit": "The map points to services a reader can actually adopt today."
-          }
-        ],
+        "edits": [],
         "dispositions": [
           {
-            "path": "Vault/Home/Cloud/Providers.md",
-            "outcome": "changed",
-            "reason": "Audited the whole note: the orientation table, capability map (Cloud Run functions, Microsoft Foundry naming current), selection steps and references are accurate and well-reasoned; only the App Runner entry was outdated and is replaced with ECS Express Mode, so the map lists currently adoptable services."
+            "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+            "outcome": "keep",
+            "reason": "Audited the whole note. The opening ties cost to application behavior and unit cost. The table maps behaviors (fan-out/retries, data retention, service boundaries, capacity model, observability) to cost types and design questions, and every row is accurate and not tied to a specific price. The unit-economics formula includes shared allocation, and the note keeps attempted jobs and guardrails alongside it. This matches the FinOps unit-economics guidance in the single reference. The design responses state their conditions: cache freshness and tenant scope, batch latency, bounded retries, serverless versus steady load, and Disaster Recovery redundancy as intentional cost. The wikilink target exists in the Cloud folder. There are no cards and no known violations. The prose has no long dashes or semicolons. The text is already clear and has no verified defect, so edits would be cosmetic."
           }
         ],
         "feedback": []
       },
       "source_hashes": {
-        "Vault/Home/Cloud/Providers.md": "545c446b1fe44c42473a99dbcfa3ad97dd8cf603261e4a445bc2407ace06a832"
+        "Vault/Home/Cloud/Cloud Cost Management.md": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff"
       },
       "feedback_keys": [],
-      "rules_hash": "b630341d2ee4eb309ccd408e54f17f196c3f4a8ee3828f3ca777904953e45d42",
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
       "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "repair_inputs": {
-        "Vault/Home/Cloud/Providers.md": ""
+        "Vault/Home/Cloud/Cloud Cost Management.md": ""
       },
       "prepared_source_version": 1,
-      "prepared_at": "2026-11-14T22:37:10.860779Z",
-      "feedback_snapshot": [],
-      "blocked_review": {
-        "stage": "deterministic_application",
-        "reason": "source URL missing from owning note: https://docs.aws.amazon.com/ja_jp/apprunner/latest/dg/apprunner-availability-change.html"
+      "prepared_at": "2026-12-08T02:21:54.796313Z",
+      "completed_review": {
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The keep disposition claims the prose has no semicolons, but the note has two semicolons that join clauses. That departs from the stored no-semicolons note rule, so the audit target is not resolved.",
+        "notes": [
+          {
+            "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The technical content is accurate and well scoped, but two sentences join clauses with a semicolon. The author's keep reason wrongly says the prose has none. Replacing both with a conjunction or a sentence break would fix it.",
+            "page_type": "Concept note. Typed frontmatter, optional References present, no Qard cards, one wikilink to Disaster Recovery.",
+            "current_text_evidence": [
+              {
+                "quote": "The monthly bill shows the total; architecture explains why the work happened.",
+                "line_start": 13,
+                "reason": "A semicolon joins two clauses, which the note-polish rule no-semicolons forbids. It contradicts the author's claim of no semicolons."
+              },
+              {
+                "quote": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+                "line_start": 43,
+                "reason": "A second semicolon joins clauses. It can be split into two sentences or joined with 'and'."
+              },
+              {
+                "quote": "Track attempted jobs beside successful jobs.",
+                "line_start": 39,
+                "reason": "The guardrail on unit economics is sound and well explained. It should be preserved."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the note is a compact single topic. Cost surfaces, unit economics and design responses depend on each other.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance (note-polish no-semicolons)",
+                "location": "Line 13 (opening paragraph) and line 43 (first bullet under Design Responses)",
+                "evidence": "'the total; architecture explains' and 'allow it; include tenant'",
+                "effect": "Departs from the stored no-semicolons rule. The keep reason incorrectly states there are none, so the audit was inaccurate.",
+                "fix": "Line 13: 'The monthly bill shows the total, while architecture explains why the work happened.' Line 43: 'Cache only when freshness and authorization allow it, and include tenant or access scope in the key.'"
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [
+              {
+                "fingerprint": "none",
+                "equivalent": false,
+                "reason": "No edits are proposed. The rejected proposals concern other notes."
+              }
+            ],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "NOT APPLICABLE",
+              "identity_safety": "NOT APPLICABLE",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "change_checks": []
       },
-      "failed_at": "2026-11-14T22:37:14.637750Z"
+      "blocked_review": {
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The keep disposition claims the prose has no semicolons, but the note has two semicolons that join clauses. That departs from the stored no-semicolons note rule, so the audit target is not resolved.",
+        "notes": [
+          {
+            "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The technical content is accurate and well scoped, but two sentences join clauses with a semicolon. The author's keep reason wrongly says the prose has none. Replacing both with a conjunction or a sentence break would fix it.",
+            "page_type": "Concept note. Typed frontmatter, optional References present, no Qard cards, one wikilink to Disaster Recovery.",
+            "current_text_evidence": [
+              {
+                "quote": "The monthly bill shows the total; architecture explains why the work happened.",
+                "line_start": 13,
+                "reason": "A semicolon joins two clauses, which the note-polish rule no-semicolons forbids. It contradicts the author's claim of no semicolons."
+              },
+              {
+                "quote": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+                "line_start": 43,
+                "reason": "A second semicolon joins clauses. It can be split into two sentences or joined with 'and'."
+              },
+              {
+                "quote": "Track attempted jobs beside successful jobs.",
+                "line_start": 39,
+                "reason": "The guardrail on unit economics is sound and well explained. It should be preserved."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the note is a compact single topic. Cost surfaces, unit economics and design responses depend on each other.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance (note-polish no-semicolons)",
+                "location": "Line 13 (opening paragraph) and line 43 (first bullet under Design Responses)",
+                "evidence": "'the total; architecture explains' and 'allow it; include tenant'",
+                "effect": "Departs from the stored no-semicolons rule. The keep reason incorrectly states there are none, so the audit was inaccurate.",
+                "fix": "Line 13: 'The monthly bill shows the total, while architecture explains why the work happened.' Line 43: 'Cache only when freshness and authorization allow it, and include tenant or access scope in the key.'"
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [
+              {
+                "fingerprint": "none",
+                "equivalent": false,
+                "reason": "No edits are proposed. The rejected proposals concern other notes."
+              }
+            ],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "NOT APPLICABLE",
+              "identity_safety": "NOT APPLICABLE",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "change_checks": []
+      },
+      "feedback_snapshot": []
     },
     "devops-e491b463": {
       "workload_id": "dbc8c57dd5974251a623c83b7bde80ab",
@@ -74411,6 +74497,83 @@
         "reason": "note edits cannot overlap Qard cards or adjacent metadata"
       },
       "failed_at": "2026-12-05T08:18:26.009949Z"
+    },
+    "0d581b249bdc17c66c863b04c0831f0188bad269c10090ef376c9a38b08b0f60": {
+      "workload_id": "5fe9ecfcc7344982bcd2cdfba7482c21",
+      "topic_id": "cloud-b977b950",
+      "batch": {
+        "topic": "Cloud",
+        "topic_id": "cloud-b977b950",
+        "notes": [
+          {
+            "path": "Vault/Home/Cloud/Providers.md",
+            "content": "---\ntopic: [Cloud]\nsubtopic: []\nsummary: \"A developer-oriented introduction to AWS, Azure, and Google Cloud and the constraints that should choose between them.\"\nlevel: [\"2\"]\npriority: Medium\nstatus: New\npublish: true\ncreated: \"2026-08-16T07:07:52.000Z\"\nmodified: \"2026-11-12T10:29:34.513Z\"\npublished: \"2026-08-20T20:41:15.510Z\"\n---\n\nAWS, Microsoft Azure, and Google Cloud expose the same broad capability families: compute, storage, databases, messaging, identity, networking, observability, analytics, and AI. They are not interchangeable implementations. Each provider has different APIs, identity conventions, regions, quotas, pricing meters, consistency guarantees, and failure behavior.\n\n# Quick Orientation\n\n| Provider | Developer entry point | Architecture guidance | .NET integration |\n| --- | --- | --- | --- |\n| AWS | Service APIs grouped across compute, storage, data, integration, and AI | AWS Well-Architected Framework and service decision guides | AWS SDK for .NET packages and the AWS credential provider chain |\n| Microsoft Azure | Services integrated with Microsoft Entra identity and the wider Microsoft platform | Azure Architecture Center and Azure Well-Architected Framework | Azure SDK for .NET packages, `DefaultAzureCredential`, and managed identities |\n| Google Cloud | Managed compute, data, container, analytics, and AI services | Google Cloud Well-Architected Framework | Google Cloud .NET client libraries and Application Default Credentials |\n\nA familiar ecosystem is useful, but it is not sufficient. The exact managed-service contract still needs to fit the workload.\n\n# Representative Capability Map\n\n| Capability | AWS | Azure | Google Cloud |\n| --- | --- | --- | --- |\n| Managed web or container application | App Runner, ECS with Fargate | App Service, Container Apps | Cloud Run |\n| Event-driven functions | Lambda | Functions | Cloud Run functions |\n| Object storage | S3 | Blob Storage | Cloud Storage |\n| Managed relational database | RDS, Aurora | Azure SQL, Azure Database for PostgreSQL | Cloud SQL, AlloyDB |\n| Managed messaging | SQS, SNS, EventBridge | Service Bus, Event Grid, Event Hubs | Pub/Sub |\n| Foundation-model platform | Bedrock | Azure OpenAI, Microsoft Foundry | Vertex AI |\n\nThe table translates categories, not guarantees. A queue is not defined only by being a queue: delivery, ordering, replay, transaction, and dead-letter behavior decide whether it fits. The same caution applies to databases, functions, identity, and AI services.\n\n# How to Choose\n\n1. **Honor fixed constraints first.** Organization identity, compliance, data residency, procurement, and existing network boundaries can remove options before technical comparison begins.\n2. **Compare the critical managed services.** Select by the transaction, consistency, scaling, integration, and recovery contracts the application actually needs.\n3. **Include developer workflow.** SDK quality, local debugging, authentication, deployment feedback, observability, and team experience affect delivery and incident diagnosis.\n4. **Model the complete cost.** Include steady capacity, requests, data retention, transfer, observability, support, and the recovery posture required by the system.\n5. **Name provider dependencies.** Identity, database semantics, messaging behavior, and control-plane configuration usually create more lock-in than the application executable.\n\nDo not build a lowest-common-denominator cloud abstraction without a real multi-provider requirement. Keep business logic independent of provider SDKs where a normal application boundary already exists, but let infrastructure adapters use the selected provider directly. Add another provider only when an explicit availability, regulatory, acquisition, or migration requirement justifies the extra system.\n\n# References\n\n- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)\n- [Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/)\n- [Google Cloud Well-Architected Framework](https://cloud.google.com/architecture/framework)\n",
+            "hash": "545c446b1fe44c42473a99dbcfa3ad97dd8cf603261e4a445bc2407ace06a832",
+            "topic": "Cloud",
+            "violations": [],
+            "needs_fixing_ids": [],
+            "repair_input_hash": "",
+            "selection_reason": "new"
+          }
+        ],
+        "feedback": [],
+        "rules_hash": "b630341d2ee4eb309ccd408e54f17f196c3f4a8ee3828f3ca777904953e45d42",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "review_process": "focused-whole-note-v1",
+        "pr": null
+      },
+      "proposal": {
+        "version": 1,
+        "edits": [
+          {
+            "path": "Vault/Home/Cloud/Providers.md",
+            "expected_hash": "545c446b1fe44c42473a99dbcfa3ad97dd8cf603261e4a445bc2407ace06a832",
+            "before": "| Managed web or container application | App Runner, ECS with Fargate |",
+            "after": "| Managed web or container application | ECS Express Mode, ECS with Fargate |",
+            "reason": "App Runner is closed to new customers since April 30, 2026 and in maintenance mode; AWS recommends ECS Express Mode as the managed-container alternative.",
+            "kind": "note",
+            "learning_target": "same",
+            "essential_meanings": [
+              "App Runner no longer suits new workloads; ECS Express Mode and Fargate are current AWS managed container options"
+            ],
+            "sources": [
+              {
+                "url": "https://docs.aws.amazon.com/ja_jp/apprunner/latest/dg/apprunner-availability-change.html",
+                "claim": "App Runner closed to new customers from April 30, 2026 and moved to maintenance mode; ECS Express Mode is recommended.",
+                "version": "AWS App Runner availability change, April 30, 2026"
+              }
+            ],
+            "feedback_keys": [],
+            "problem": "The capability map lists AWS App Runner as a representative managed application service, but it no longer accepts new customers.",
+            "reader_benefit": "The map points to services a reader can actually adopt today."
+          }
+        ],
+        "dispositions": [
+          {
+            "path": "Vault/Home/Cloud/Providers.md",
+            "outcome": "changed",
+            "reason": "Audited the whole note: the orientation table, capability map (Cloud Run functions, Microsoft Foundry naming current), selection steps and references are accurate and well-reasoned; only the App Runner entry was outdated and is replaced with ECS Express Mode, so the map lists currently adoptable services."
+          }
+        ],
+        "feedback": []
+      },
+      "source_hashes": {
+        "Vault/Home/Cloud/Providers.md": "545c446b1fe44c42473a99dbcfa3ad97dd8cf603261e4a445bc2407ace06a832"
+      },
+      "feedback_keys": [],
+      "rules_hash": "b630341d2ee4eb309ccd408e54f17f196c3f4a8ee3828f3ca777904953e45d42",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "repair_inputs": {
+        "Vault/Home/Cloud/Providers.md": ""
+      },
+      "prepared_source_version": 1,
+      "prepared_at": "2026-11-14T22:37:10.860779Z",
+      "feedback_snapshot": [],
+      "blocked_review": {
+        "stage": "deterministic_application",
+        "reason": "source URL missing from owning note: https://docs.aws.amazon.com/ja_jp/apprunner/latest/dg/apprunner-availability-change.html"
+      },
+      "failed_at": "2026-11-14T22:37:14.637750Z"
     }
   },
   "completed_review_holds": {
@@ -78204,7 +78367,7 @@
     },
     "prepared_source_version": 1,
     "prepared_at": "2026-12-08T02:21:54.796313Z",
-    "completed_review": {
+    "blocked_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The keep disposition claims the prose has no semicolons, but the note has two semicolons that join clauses. That departs from the stored no-semicolons note rule, so the audit target is not resolved.",
       "notes": [
@@ -78260,6 +78423,78 @@
         }
       ],
       "change_checks": []
-    }
+    },
+    "repair_previous_proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+          "outcome": "keep",
+          "reason": "Audited the whole note. The opening ties cost to application behavior and unit cost. The table maps behaviors (fan-out/retries, data retention, service boundaries, capacity model, observability) to cost types and design questions, and every row is accurate and not tied to a specific price. The unit-economics formula includes shared allocation, and the note keeps attempted jobs and guardrails alongside it. This matches the FinOps unit-economics guidance in the single reference. The design responses state their conditions: cache freshness and tenant scope, batch latency, bounded retries, serverless versus steady load, and Disaster Recovery redundancy as intentional cost. The wikilink target exists in the Cloud folder. There are no cards and no known violations. The prose has no long dashes or semicolons. The text is already clear and has no verified defect, so edits would be cosmetic."
+        }
+      ],
+      "feedback": []
+    },
+    "repair_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The keep disposition claims the prose has no semicolons, but the note has two semicolons that join clauses. That departs from the stored no-semicolons note rule, so the audit target is not resolved.",
+      "notes": [
+        {
+          "path": "Vault/Home/Cloud/Cloud Cost Management.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The technical content is accurate and well scoped, but two sentences join clauses with a semicolon. The author's keep reason wrongly says the prose has none. Replacing both with a conjunction or a sentence break would fix it.",
+          "page_type": "Concept note. Typed frontmatter, optional References present, no Qard cards, one wikilink to Disaster Recovery.",
+          "current_text_evidence": [
+            {
+              "quote": "The monthly bill shows the total; architecture explains why the work happened.",
+              "line_start": 13,
+              "reason": "A semicolon joins two clauses, which the note-polish rule no-semicolons forbids. It contradicts the author's claim of no semicolons."
+            },
+            {
+              "quote": "Cache only when freshness and authorization allow it; include tenant or access scope in the key.",
+              "line_start": 43,
+              "reason": "A second semicolon joins clauses. It can be split into two sentences or joined with 'and'."
+            },
+            {
+              "quote": "Track attempted jobs beside successful jobs.",
+              "line_start": 39,
+              "reason": "The guardrail on unit economics is sound and well explained. It should be preserved."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the note is a compact single topic. Cost surfaces, unit economics and design responses depend on each other.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (note-polish no-semicolons)",
+              "location": "Line 13 (opening paragraph) and line 43 (first bullet under Design Responses)",
+              "evidence": "'the total; architecture explains' and 'allow it; include tenant'",
+              "effect": "Departs from the stored no-semicolons rule. The keep reason incorrectly states there are none, so the audit was inaccurate.",
+              "fix": "Line 13: 'The monthly bill shows the total, while architecture explains why the work happened.' Line 43: 'Cache only when freshness and authorization allow it, and include tenant or access scope in the key.'"
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "none",
+              "equivalent": false,
+              "reason": "No edits are proposed. The rejected proposals concern other notes."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "change_checks": []
+    },
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "review_repair_key": "bc2780e5cf48468ffd8b6f67d26bd980897ba53a6df64afe4a8d25dd04c1f3da",
+    "author_repair_pending": true
   }
 }
