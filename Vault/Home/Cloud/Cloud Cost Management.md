@@ -6,11 +6,11 @@ priority: High
 status: In Progress
 publish: true
 created: "2026-07-18T07:07:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-08T02:23:39.249Z"
 published: "2026-07-16T07:10:34.187Z"
 ---
 
-Cloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total; architecture explains why the work happened.
+Cloud cost is partly an application behavior. A request can consume compute time, database operations, queue deliveries, object storage, network transfer, and telemetry. The monthly bill shows the total, while architecture explains why the work happened.
 
 A useful measure connects spend to successful output. If an image pipeline costs more because it processes more images, the total alone cannot distinguish growth from waste. Cost per 1,000 successful images can.
 
@@ -40,7 +40,7 @@ Track attempted jobs beside successful jobs. Otherwise a system can appear cheap
 
 # Design Responses
 
-- Cache only when freshness and authorization allow it; include tenant or access scope in the key.
+- Cache only when freshness and authorization allow it, and include tenant or access scope in the key.
 - Batch operations when added latency and partial-failure behavior remain acceptable.
 - Use asynchronous work to absorb bursts, then bound retries and dead-letter handling so failures do not multiply cost indefinitely.
 - Expire temporary data, incomplete uploads, verbose logs, and derived artifacts according to explicit retention rules.
