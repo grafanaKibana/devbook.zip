@@ -32145,7 +32145,7 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 866.1223844999998,
+    "elapsed_seconds": 871.4583776999999,
     "calls_reserved": 16,
     "responses_received": 16,
     "attempted_paths": [
@@ -36396,7 +36396,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:35:16.347402Z",
+    "checkpoint_at": "2026-12-08T02:35:21.683396Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
