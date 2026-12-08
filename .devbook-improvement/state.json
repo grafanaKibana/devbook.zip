@@ -32143,9 +32143,9 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "review_completed",
+    "phase": "validation_reserved",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 617.7784103,
+    "elapsed_seconds": 623.7883453000001,
     "calls_reserved": 12,
     "responses_received": 12,
     "attempted_paths": [
@@ -34642,7 +34642,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:31:08.003425Z",
+    "checkpoint_at": "2026-12-08T02:31:14.013358Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -34667,7 +34667,7 @@
       "pr": null
     },
     "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
-    "reservation_deadline": "2026-12-08T02:45:41.387384Z",
+    "reservation_deadline": "2026-12-08T02:50:50.225013Z",
     "last_request": {
       "topic": "cloud-b977b950",
       "generation": 1,
