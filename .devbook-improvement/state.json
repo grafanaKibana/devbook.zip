@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 591.4892079,
+    "elapsed_seconds": 617.7784103,
     "calls_reserved": 12,
-    "responses_received": 11,
+    "responses_received": 12,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md",
       "Vault/Home/Cloud/Cloud.md"
@@ -34642,7 +34642,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:30:41.714223Z",
+    "checkpoint_at": "2026-12-08T02:31:08.003425Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -81837,6 +81837,100 @@
       "feedback": [],
       "decisions": []
     },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The single edit removes the only semicolon in the note, which resolves the prior no-semicolons finding. The change keeps the meaning, and the rest of the note is accurate and clear.",
+      "notes": [
+        {
+          "path": "Vault/Home/Cloud/Disaster Recovery.md",
+          "verdict": "CLEAN",
+          "summary": "The semicolon at the recovery-design bullet is now a conjunction, which clears the stored no-semicolons rule. The rest of the note was read in full and is accurate: RPO/RTO definitions, mechanism table, strategy tiers matching the standard AWS DR strategies, design guidance and the proving section.",
+          "page_type": "Concept note (Cloud): typed frontmatter, no Qards, References are bare links. Notes rules apply (no-semicolons, no-long-dashes, plain explanations).",
+          "current_text_evidence": [
+            {
+              "quote": "Caches can be rebuilt, but orders and identity records cannot.",
+              "line_start": 48,
+              "reason": "The semicolon is replaced by a conjunction, so the no-semicolons rule is satisfied. The rebuildable versus irrecoverable contrast stays explicit."
+            },
+            {
+              "quote": "its recovery point objective is 10 minutes and its recovery time objective is 45 minutes",
+              "line_start": 13,
+              "reason": "The opening ties RPO and RTO to a concrete checkout example, so the idea is recoverable quickly."
+            },
+            {
+              "quote": "Protection from corruption or deletion replicated from the primary",
+              "line_start": 27,
+              "reason": "The table states the key boundary between replicas and backups."
+            },
+            {
+              "quote": "a destructive deployment, invalid migration, or corrupted write can reach every region",
+              "line_start": 42,
+              "reason": "This is the condition that limits multi-region as a safety choice, so the tradeoff stays decision-ready."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: RPO/RTO, mechanisms, strategy tiers and recovery design form one coherent DR topic and are not independently useful as separate notes.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [
+            {
+              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+              "equivalent": false,
+              "reason": "A different note and unrelated code rename."
+            },
+            {
+              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+              "equivalent": false,
+              "reason": "A different note and a code-fence change."
+            },
+            {
+              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+              "equivalent": false,
+              "reason": "A different note and a code change."
+            },
+            {
+              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+              "equivalent": false,
+              "reason": "A different note and a code-fence change."
+            },
+            {
+              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+              "equivalent": false,
+              "reason": "A different note and different content."
+            },
+            {
+              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+              "equivalent": false,
+              "reason": "A different note and a Qard rewrite."
+            },
+            {
+              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+              "equivalent": false,
+              "reason": "A different note and different content."
+            },
+            {
+              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+              "equivalent": false,
+              "reason": "A different note and different content."
+            }
+          ],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "identity_safety": "NOT APPLICABLE",
+            "question_quality": "NOT APPLICABLE",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The semicolon is a real violation of the note-polish no-semicolons rule. The replacement conjunction keeps the meaning, adds no content and does not touch metadata."
+        }
+      ]
+    }
   }
 }
