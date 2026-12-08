@@ -32143,13 +32143,14 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "validation_completed",
+    "phase": "selecting",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 425.5415942,
+    "elapsed_seconds": 430.4721389,
     "calls_reserved": 8,
     "responses_received": 8,
     "attempted_paths": [
-      "Vault/Home/Cloud/Cloud Cost Management.md"
+      "Vault/Home/Cloud/Cloud Cost Management.md",
+      "Vault/Home/Cloud/Cloud.md"
     ],
     "accepted_records": [
       {
@@ -33785,10 +33786,863 @@
             "prepared_at": "2026-12-08T02:23:39.249829Z"
           }
         }
+      },
+      {
+        "path": "Vault/Home/Cloud/Cloud.md",
+        "outcome": "proposed",
+        "reason": "",
+        "result": {
+          "status": "proposed",
+          "topic": "Cloud",
+          "proposal": {
+            "version": 1,
+            "edits": [
+              {
+                "path": "Vault/Home/Cloud/Cloud.md",
+                "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                "before": "It moves an application's operating boundary; it does not remove it.",
+                "after": "It moves an application's operating boundary but does not remove it.",
+                "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                "kind": "note",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "Cloud moves the operating boundary",
+                  "Cloud does not remove the boundary"
+                ],
+                "sources": [],
+                "feedback_keys": [],
+                "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
+              },
+              {
+                "path": "Vault/Home/Cloud/Cloud.md",
+                "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
+                "kind": "note",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "Cloud Cost Management covers cost",
+                  "Disaster Recovery links RPO and RTO to application design"
+                ],
+                "sources": [],
+                "feedback_keys": [],
+                "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+              }
+            ],
+            "dispositions": [
+              {
+                "path": "Vault/Home/Cloud/Cloud.md",
+                "outcome": "changed",
+                "reason": "Whole-note audit found the content accurate (ownership list, workload questions, retry, idempotency and cost behavior, NIST reference). The only defects were two semicolons joining clauses, in the opening and the last paragraph. Both are fixed with minimal edits, so the prose follows the no-semicolons rule and keeps its meaning."
+              }
+            ],
+            "feedback": [],
+            "decisions": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "overall_reason": "Both edits remove the only concrete native violations, the two clause-joining semicolons, which breach the no-semicolons rule. The rest of the note is accurate and clear. No semicolons remain in the prose and the prior finding is resolved.",
+            "change_checks": [
+              {
+                "edit_index": 0,
+                "verdict": "WORTHWHILE",
+                "reason": "The semicolon in the opening paragraph is a real violation of the no-semicolons rule. The conjunction 'but' keeps the meaning that the boundary moves and is not removed."
+              },
+              {
+                "edit_index": 1,
+                "verdict": "WORTHWHILE",
+                "reason": "The second semicolon, between the two link sentences, is also a real rule violation. Splitting it into two sentences keeps both links and their meanings."
+              }
+            ],
+            "notes": [
+              {
+                "path": "Vault/Home/Cloud/Cloud.md",
+                "verdict": "CLEAN",
+                "summary": "Together the two edits remove the only two semicolon-joined sentences, which the stored note-polish rule forbids. The accurate ownership list, workload questions and code-behavior mechanisms are untouched. A reader now gets the same content in prose that follows the vault rules.",
+                "page_type": "FolderNote: the Datacore folder map block is protected. Questions are absent, which is allowed. The single NIST reference is a bare descriptive link bullet.",
+                "current_text_evidence": [
+                  {
+                    "quote": "It moves an application's operating boundary but does not remove it.",
+                    "line_start": 18,
+                    "reason": "The former semicolon is replaced by a conjunction, which resolves the prior finding and keeps the meaning. The managed-database example that follows is concrete and accurate."
+                  },
+                  {
+                    "quote": "Cloud failures are ordinary distributed-system failures.",
+                    "line_start": 51,
+                    "reason": "This section gives the mechanism and its consequences: throttling, redelivery, retries, bounded retries, idempotency and timeouts. It is accurate and ordered well."
+                  },
+                  {
+                    "quote": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                    "line_start": 53,
+                    "reason": "The semicolon is now two sentences, and both links to related notes are kept."
+                  },
+                  {
+                    "quote": "Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?",
+                    "line_start": 43,
+                    "reason": "The workload questions are decision-oriented and stay concrete. No remaining semicolons or em/en dashes appear in the prose."
+                  }
+                ],
+                "target_resolution": "RESOLVED",
+                "split_suggestion": "No split: the ownership, workload-question and code-behavior sections form one coherent orientation hub for the Cloud folder, and none is independently useful.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [
+                  {
+                    "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                    "equivalent": false,
+                    "reason": "That rejected proposal renames variables in a Tarjan SCC code block. It is unrelated to the semicolon fixes here."
+                  },
+                  {
+                    "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                    "equivalent": false,
+                    "reason": "That rejected proposal rewrites a NoSQL Qard answer and does not resemble these edits."
+                  },
+                  {
+                    "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                    "equivalent": false,
+                    "reason": "That rejected proposal rewrites a Re-ranking sentence in another note and is not equivalent."
+                  }
+                ],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "identity_safety": "NOT APPLICABLE",
+                  "question_quality": "NOT APPLICABLE",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ]
+          },
+          "review_evidence": null,
+          "candidate": {
+            "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-08T02:27:07.709Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+          },
+          "summary": "## 1. Note improvements\n\n- [`Cloud/Cloud.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-cloud-b977b950-g1/Vault/Home/Cloud/Cloud.md) — The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids. Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires. The opening reads smoothly and follows the vault's prose rules with the meaning unchanged.\n- [`Cloud/Cloud.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-cloud-b977b950-g1/Vault/Home/Cloud/Cloud.md) — The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids. Splits a semicolon-joined sentence into two sentences, keeping both links. Each link gets its own clear sentence, and the paragraph follows the prose rules.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n",
+          "validation": [
+            {
+              "check": "dotnet run --no-cache --file DevBook.Tooling/Scripts/ValidateVault.cs -- --all --repo-root ..",
+              "result": "passed"
+            }
+          ],
+          "question_changes": [],
+          "diff": "diff --git a/Vault/Home/Cloud/Cloud.md b/Vault/Home/Cloud/Cloud.md\nindex ede3492..8a0a97a 100644\n--- a/Vault/Home/Cloud/Cloud.md\n+++ b/Vault/Home/Cloud/Cloud.md\n@@ -10,12 +10,12 @@ status: New\n priority: High\n level: [\"2\"]\n created: \"2026-02-10T01:40:47.000Z\"\n-modified: \"2026-11-16T17:10:31.241Z\"\n+modified: \"2026-12-08T02:27:07.709Z\"\n published: \"2026-07-08T13:28:37.344Z\"\n summary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n ---\n \n-Cloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary; it does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n+Cloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n \n ```datacorejsx\n const { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\n@@ -50,7 +50,7 @@ Start from the workload contract:\n \n Cloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n \n-Cost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.\n+Cost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n \n # References\n \n",
+          "model_calls": 8,
+          "accepted_record": {
+            "record_id": "8144c69d3c0803388bbf7c79974424b409ccaec128545f49c6b5d18476d7cf17",
+            "workload_id": "de871ab206bb43c4879ed376e355c758",
+            "batch": {
+              "topic": "Cloud",
+              "topic_id": "cloud-b977b950",
+              "notes": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "content": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary; it does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n",
+                  "hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                  "topic": "Cloud",
+                  "violations": [],
+                  "needs_fixing_ids": [],
+                  "repair_input_hash": "",
+                  "selection_reason": "changed"
+                }
+              ],
+              "feedback": [],
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+              "review_process": "focused-whole-note-v1",
+              "pr": null
+            },
+            "proposal": {
+              "version": 1,
+              "edits": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                  "before": "It moves an application's operating boundary; it does not remove it.",
+                  "after": "It moves an application's operating boundary but does not remove it.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Cloud moves the operating boundary",
+                    "Cloud does not remove the boundary"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                  "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
+                },
+                {
+                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                  "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                  "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                  "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Cloud Cost Management covers cost",
+                    "Disaster Recovery links RPO and RTO to application design"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                  "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+                }
+              ],
+              "dispositions": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "outcome": "changed",
+                  "reason": "Whole-note audit found the content accurate (ownership list, workload questions, retry, idempotency and cost behavior, NIST reference). The only defects were two semicolons joining clauses, in the opening and the last paragraph. Both are fixed with minimal edits, so the prose follows the no-semicolons rule and keeps its meaning."
+                }
+              ],
+              "feedback": [],
+              "decisions": []
+            },
+            "result": {
+              "sources": {
+                "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-08T02:27:07.709Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+              },
+              "edits": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                  "before": "It moves an application's operating boundary; it does not remove it.",
+                  "after": "It moves an application's operating boundary but does not remove it.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Cloud moves the operating boundary",
+                    "Cloud does not remove the boundary"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                  "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
+                },
+                {
+                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                  "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                  "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                  "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Cloud Cost Management covers cost",
+                    "Disaster Recovery links RPO and RTO to application design"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                  "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+                }
+              ],
+              "retired_ids": [],
+              "lineage": [],
+              "fingerprints": [
+                "9265e7fbc46a947c95ea61bf5c270719d8ac96dd1b8cd29a3954fa5c23316059",
+                "c01bd954def1127aa544ba3b822518e4bee3864cdefd2f6eac7d03d55259467e"
+              ]
+            },
+            "review": {
+              "verdict": "CLEAN",
+              "overall_reason": "Both edits remove the only concrete native violations, the two clause-joining semicolons, which breach the no-semicolons rule. The rest of the note is accurate and clear. No semicolons remain in the prose and the prior finding is resolved.",
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "The semicolon in the opening paragraph is a real violation of the no-semicolons rule. The conjunction 'but' keeps the meaning that the boundary moves and is not removed."
+                },
+                {
+                  "edit_index": 1,
+                  "verdict": "WORTHWHILE",
+                  "reason": "The second semicolon, between the two link sentences, is also a real rule violation. Splitting it into two sentences keeps both links and their meanings."
+                }
+              ],
+              "notes": [
+                {
+                  "path": "Vault/Home/Cloud/Cloud.md",
+                  "verdict": "CLEAN",
+                  "summary": "Together the two edits remove the only two semicolon-joined sentences, which the stored note-polish rule forbids. The accurate ownership list, workload questions and code-behavior mechanisms are untouched. A reader now gets the same content in prose that follows the vault rules.",
+                  "page_type": "FolderNote: the Datacore folder map block is protected. Questions are absent, which is allowed. The single NIST reference is a bare descriptive link bullet.",
+                  "current_text_evidence": [
+                    {
+                      "quote": "It moves an application's operating boundary but does not remove it.",
+                      "line_start": 18,
+                      "reason": "The former semicolon is replaced by a conjunction, which resolves the prior finding and keeps the meaning. The managed-database example that follows is concrete and accurate."
+                    },
+                    {
+                      "quote": "Cloud failures are ordinary distributed-system failures.",
+                      "line_start": 51,
+                      "reason": "This section gives the mechanism and its consequences: throttling, redelivery, retries, bounded retries, idempotency and timeouts. It is accurate and ordered well."
+                    },
+                    {
+                      "quote": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                      "line_start": 53,
+                      "reason": "The semicolon is now two sentences, and both links to related notes are kept."
+                    },
+                    {
+                      "quote": "Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?",
+                      "line_start": 43,
+                      "reason": "The workload questions are decision-oriented and stay concrete. No remaining semicolons or em/en dashes appear in the prose."
+                    }
+                  ],
+                  "target_resolution": "RESOLVED",
+                  "split_suggestion": "No split: the ownership, workload-question and code-behavior sections form one coherent orientation hub for the Cloud folder, and none is independently useful.",
+                  "findings": [],
+                  "source_checks": [],
+                  "rejection_equivalence": [
+                    {
+                      "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                      "equivalent": false,
+                      "reason": "That rejected proposal renames variables in a Tarjan SCC code block. It is unrelated to the semicolon fixes here."
+                    },
+                    {
+                      "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                      "equivalent": false,
+                      "reason": "That rejected proposal rewrites a NoSQL Qard answer and does not resemble these edits."
+                    },
+                    {
+                      "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                      "equivalent": false,
+                      "reason": "That rejected proposal rewrites a Re-ranking sentence in another note and is not equivalent."
+                    }
+                  ],
+                  "quality": {
+                    "accuracy": "PASS",
+                    "clarity": "PASS",
+                    "identity_safety": "NOT APPLICABLE",
+                    "question_quality": "NOT APPLICABLE",
+                    "rules_compliance": "PASS"
+                  }
+                }
+              ]
+            },
+            "decisions": [],
+            "review_evidence": null,
+            "source_hashes": {
+              "Vault/Home/Cloud/Cloud.md": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a"
+            },
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-08T02:27:07.709626Z",
+            "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+            "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+            "calls_reserved": 8,
+            "elapsed_seconds": 425.5410828,
+            "accepted_at": "2026-12-08T02:27:55.766187Z",
+            "phase": "accepted"
+          },
+          "publication_request": {
+            "topic": "cloud-b977b950",
+            "generation": 1,
+            "branch": "notes/automated-cloud-b977b950-g1",
+            "base_sources": {
+              "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary; it does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+            },
+            "pr_sources": {
+              "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-08T02:27:07.709Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+            },
+            "expected_sources": {
+              "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary; it does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+            },
+            "candidate": {
+              "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-08T02:27:07.709Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+            },
+            "title": "notes: improve Cloud",
+            "body": "<!-- devbook-improvement:start topic=cloud-b977b950 -->\n## 1. Note improvements\n\n- [`Cloud/Cloud.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-cloud-b977b950-g1/Vault/Home/Cloud/Cloud.md) — The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids. Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires. The opening reads smoothly and follows the vault's prose rules with the meaning unchanged.\n- [`Cloud/Cloud.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-cloud-b977b950-g1/Vault/Home/Cloud/Cloud.md) — The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids. Splits a semicolon-joined sentence into two sentences, keeping both links. Each link gets its own clear sentence, and the paragraph follows the prose rules.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n<!-- devbook-improvement:end -->\n",
+            "feedback_revision": {
+              "allowlist": [
+                "45916288:grafanaKibana"
+              ],
+              "processed": {}
+            },
+            "expected_base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
+            "expected_branch_sha": null,
+            "expected_pr_number": null,
+            "freeze": false,
+            "pending_feedback": [],
+            "edits": [
+              {
+                "path": "Vault/Home/Cloud/Cloud.md",
+                "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                "before": "It moves an application's operating boundary; it does not remove it.",
+                "after": "It moves an application's operating boundary but does not remove it.",
+                "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                "kind": "note",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "Cloud moves the operating boundary",
+                  "Cloud does not remove the boundary"
+                ],
+                "sources": [],
+                "feedback_keys": [],
+                "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
+              },
+              {
+                "path": "Vault/Home/Cloud/Cloud.md",
+                "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
+                "kind": "note",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "Cloud Cost Management covers cost",
+                  "Disaster Recovery links RPO and RTO to application design"
+                ],
+                "sources": [],
+                "feedback_keys": [],
+                "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+              }
+            ],
+            "operation_receipts": {
+              "version": 2,
+              "workload_id": "de871ab206bb43c4879ed376e355c758",
+              "records": [
+                {
+                  "record_id": "8144c69d3c0803388bbf7c79974424b409ccaec128545f49c6b5d18476d7cf17",
+                  "workload_id": "de871ab206bb43c4879ed376e355c758",
+                  "batch": {
+                    "topic": "Cloud",
+                    "topic_id": "cloud-b977b950",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "content": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary; it does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n",
+                        "hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                        "topic": "Cloud",
+                        "violations": [],
+                        "needs_fixing_ids": [],
+                        "repair_input_hash": "",
+                        "selection_reason": "changed"
+                      }
+                    ],
+                    "feedback": [],
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                    "review_process": "focused-whole-note-v1",
+                    "pr": null
+                  },
+                  "proposal": {
+                    "version": 1,
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                        "before": "It moves an application's operating boundary; it does not remove it.",
+                        "after": "It moves an application's operating boundary but does not remove it.",
+                        "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Cloud moves the operating boundary",
+                          "Cloud does not remove the boundary"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                        "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
+                      },
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                        "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                        "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                        "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Cloud Cost Management covers cost",
+                          "Disaster Recovery links RPO and RTO to application design"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                        "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+                      }
+                    ],
+                    "dispositions": [
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "outcome": "changed",
+                        "reason": "Whole-note audit found the content accurate (ownership list, workload questions, retry, idempotency and cost behavior, NIST reference). The only defects were two semicolons joining clauses, in the opening and the last paragraph. Both are fixed with minimal edits, so the prose follows the no-semicolons rule and keeps its meaning."
+                      }
+                    ],
+                    "feedback": [],
+                    "decisions": []
+                  },
+                  "result": {
+                    "sources": {
+                      "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-08T02:27:07.709Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+                    },
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                        "before": "It moves an application's operating boundary; it does not remove it.",
+                        "after": "It moves an application's operating boundary but does not remove it.",
+                        "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Cloud moves the operating boundary",
+                          "Cloud does not remove the boundary"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                        "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
+                      },
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                        "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                        "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                        "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Cloud Cost Management covers cost",
+                          "Disaster Recovery links RPO and RTO to application design"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                        "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+                      }
+                    ],
+                    "retired_ids": [],
+                    "lineage": [],
+                    "fingerprints": [
+                      "9265e7fbc46a947c95ea61bf5c270719d8ac96dd1b8cd29a3954fa5c23316059",
+                      "c01bd954def1127aa544ba3b822518e4bee3864cdefd2f6eac7d03d55259467e"
+                    ]
+                  },
+                  "review": {
+                    "verdict": "CLEAN",
+                    "overall_reason": "Both edits remove the only concrete native violations, the two clause-joining semicolons, which breach the no-semicolons rule. The rest of the note is accurate and clear. No semicolons remain in the prose and the prior finding is resolved.",
+                    "change_checks": [
+                      {
+                        "edit_index": 0,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The semicolon in the opening paragraph is a real violation of the no-semicolons rule. The conjunction 'but' keeps the meaning that the boundary moves and is not removed."
+                      },
+                      {
+                        "edit_index": 1,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The second semicolon, between the two link sentences, is also a real rule violation. Splitting it into two sentences keeps both links and their meanings."
+                      }
+                    ],
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "verdict": "CLEAN",
+                        "summary": "Together the two edits remove the only two semicolon-joined sentences, which the stored note-polish rule forbids. The accurate ownership list, workload questions and code-behavior mechanisms are untouched. A reader now gets the same content in prose that follows the vault rules.",
+                        "page_type": "FolderNote: the Datacore folder map block is protected. Questions are absent, which is allowed. The single NIST reference is a bare descriptive link bullet.",
+                        "current_text_evidence": [
+                          {
+                            "quote": "It moves an application's operating boundary but does not remove it.",
+                            "line_start": 18,
+                            "reason": "The former semicolon is replaced by a conjunction, which resolves the prior finding and keeps the meaning. The managed-database example that follows is concrete and accurate."
+                          },
+                          {
+                            "quote": "Cloud failures are ordinary distributed-system failures.",
+                            "line_start": 51,
+                            "reason": "This section gives the mechanism and its consequences: throttling, redelivery, retries, bounded retries, idempotency and timeouts. It is accurate and ordered well."
+                          },
+                          {
+                            "quote": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                            "line_start": 53,
+                            "reason": "The semicolon is now two sentences, and both links to related notes are kept."
+                          },
+                          {
+                            "quote": "Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?",
+                            "line_start": 43,
+                            "reason": "The workload questions are decision-oriented and stay concrete. No remaining semicolons or em/en dashes appear in the prose."
+                          }
+                        ],
+                        "target_resolution": "RESOLVED",
+                        "split_suggestion": "No split: the ownership, workload-question and code-behavior sections form one coherent orientation hub for the Cloud folder, and none is independently useful.",
+                        "findings": [],
+                        "source_checks": [],
+                        "rejection_equivalence": [
+                          {
+                            "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                            "equivalent": false,
+                            "reason": "That rejected proposal renames variables in a Tarjan SCC code block. It is unrelated to the semicolon fixes here."
+                          },
+                          {
+                            "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                            "equivalent": false,
+                            "reason": "That rejected proposal rewrites a NoSQL Qard answer and does not resemble these edits."
+                          },
+                          {
+                            "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                            "equivalent": false,
+                            "reason": "That rejected proposal rewrites a Re-ranking sentence in another note and is not equivalent."
+                          }
+                        ],
+                        "quality": {
+                          "accuracy": "PASS",
+                          "clarity": "PASS",
+                          "identity_safety": "NOT APPLICABLE",
+                          "question_quality": "NOT APPLICABLE",
+                          "rules_compliance": "PASS"
+                        }
+                      }
+                    ]
+                  },
+                  "decisions": [],
+                  "review_evidence": null,
+                  "source_hashes": {
+                    "Vault/Home/Cloud/Cloud.md": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a"
+                  },
+                  "prepared_source_version": 1,
+                  "prepared_at": "2026-12-08T02:27:07.709626Z",
+                  "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                  "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                  "calls_reserved": 8,
+                  "elapsed_seconds": 425.5410828,
+                  "accepted_at": "2026-12-08T02:27:55.766187Z",
+                  "phase": "accepted"
+                }
+              ],
+              "proposal_history": [
+                {
+                  "record_id": "8144c69d3c0803388bbf7c79974424b409ccaec128545f49c6b5d18476d7cf17",
+                  "workload_id": "de871ab206bb43c4879ed376e355c758",
+                  "batch": {
+                    "topic": "Cloud",
+                    "topic_id": "cloud-b977b950",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "content": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary; it does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n",
+                        "hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                        "topic": "Cloud",
+                        "violations": [],
+                        "needs_fixing_ids": [],
+                        "repair_input_hash": "",
+                        "selection_reason": "changed"
+                      }
+                    ],
+                    "feedback": [],
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                    "review_process": "focused-whole-note-v1",
+                    "pr": null
+                  },
+                  "proposal": {
+                    "version": 1,
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                        "before": "It moves an application's operating boundary; it does not remove it.",
+                        "after": "It moves an application's operating boundary but does not remove it.",
+                        "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Cloud moves the operating boundary",
+                          "Cloud does not remove the boundary"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                        "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
+                      },
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                        "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                        "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                        "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Cloud Cost Management covers cost",
+                          "Disaster Recovery links RPO and RTO to application design"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                        "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+                      }
+                    ],
+                    "dispositions": [
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "outcome": "changed",
+                        "reason": "Whole-note audit found the content accurate (ownership list, workload questions, retry, idempotency and cost behavior, NIST reference). The only defects were two semicolons joining clauses, in the opening and the last paragraph. Both are fixed with minimal edits, so the prose follows the no-semicolons rule and keeps its meaning."
+                      }
+                    ],
+                    "feedback": [],
+                    "decisions": []
+                  },
+                  "result": {
+                    "sources": {
+                      "Vault/Home/Cloud/Cloud.md": "---\nicon: cloudy\norder: 90\ncolor: \"#3b82f6\"\ntopic: [Cloud]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\npriority: High\nlevel: [\"2\"]\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-08T02:27:07.709Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Using managed infrastructure without losing sight of the application responsibilities that remain.\"\n---\n\nCloud computing turns compute, storage, networking, and higher-level platforms into services that can be provisioned on demand. It moves an application's operating boundary but does not remove it. A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# What the Application Team Still Owns\n\nThe exact split changes by service model, but several responsibilities remain with the system regardless of provider:\n\n- **Application behavior:** correctness, authorization, input validation, idempotency, and safe retries.\n- **Data:** classification, access policy, retention, consistency, migration, backup requirements, and restore validation.\n- **Service configuration:** region, capacity, scaling limits, network exposure, encryption settings, and dependency timeouts.\n- **Resilience:** failure handling, recovery objectives, degraded modes, and dependency fallbacks.\n- **Economics:** which code paths generate compute, requests, storage, transfer, and observability volume.\n\n[[IaaS, PaaS, SaaS, CaaS]] shows how this boundary moves as the provider manages more of the stack.\n\n# Architecture Questions Before Product Names\n\nStart from the workload contract:\n\n1. What kind of execution is required: request-driven service, event handler, batch job, container, or VM-bound process?\n2. What data model, consistency, transaction scope, retention, and query patterns must the system support?\n3. Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?\n4. Which identity, residency, compliance, and network boundaries are fixed by the organization?\n5. Which provider-specific behaviors are worth accepting, and what would make migration necessary?\n\n[[Providers]] introduces AWS, Azure, and Google Cloud without treating similarly named products as equivalent. Product documentation must still confirm regional support, quotas, lifecycle, failure semantics, and price before a service becomes an architecture assumption.\n\n# Cloud Behavior Appears in Code\n\nCloud failures are ordinary distributed-system failures. APIs throttle, queues redeliver, functions retry, credentials expire, and regional dependencies become unavailable. The application therefore needs bounded retries, backpressure, idempotent side effects, observable dependency calls, and explicit timeout behavior. Managed services reduce infrastructure work but cannot infer these application semantics.\n\nCost and recovery also shape code. Chatty service boundaries multiply request and transfer charges. Unbounded telemetry or retention grows with traffic. A recovery design may require replayable events, compatible schemas, and writes that can be retried safely. [[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.\n\n# References\n\n- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf)\n"
+                    },
+                    "edits": [
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                        "before": "It moves an application's operating boundary; it does not remove it.",
+                        "after": "It moves an application's operating boundary but does not remove it.",
+                        "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Cloud moves the operating boundary",
+                          "Cloud does not remove the boundary"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "The opening sentence joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                        "reader_benefit": "The opening reads smoothly and follows the vault's prose rules with the meaning unchanged."
+                      },
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "expected_hash": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                        "before": "[[Cloud Cost Management]] develops the cost side; [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                        "after": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                        "reason": "Splits a semicolon-joined sentence into two sentences, keeping both links.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "Cloud Cost Management covers cost",
+                          "Disaster Recovery links RPO and RTO to application design"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "The final body paragraph also joins two clauses with a semicolon, which the stored no-semicolons rule forbids.",
+                        "reader_benefit": "Each link gets its own clear sentence, and the paragraph follows the prose rules."
+                      }
+                    ],
+                    "retired_ids": [],
+                    "lineage": [],
+                    "fingerprints": [
+                      "9265e7fbc46a947c95ea61bf5c270719d8ac96dd1b8cd29a3954fa5c23316059",
+                      "c01bd954def1127aa544ba3b822518e4bee3864cdefd2f6eac7d03d55259467e"
+                    ]
+                  },
+                  "review": {
+                    "verdict": "CLEAN",
+                    "overall_reason": "Both edits remove the only concrete native violations, the two clause-joining semicolons, which breach the no-semicolons rule. The rest of the note is accurate and clear. No semicolons remain in the prose and the prior finding is resolved.",
+                    "change_checks": [
+                      {
+                        "edit_index": 0,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The semicolon in the opening paragraph is a real violation of the no-semicolons rule. The conjunction 'but' keeps the meaning that the boundary moves and is not removed."
+                      },
+                      {
+                        "edit_index": 1,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The second semicolon, between the two link sentences, is also a real rule violation. Splitting it into two sentences keeps both links and their meanings."
+                      }
+                    ],
+                    "notes": [
+                      {
+                        "path": "Vault/Home/Cloud/Cloud.md",
+                        "verdict": "CLEAN",
+                        "summary": "Together the two edits remove the only two semicolon-joined sentences, which the stored note-polish rule forbids. The accurate ownership list, workload questions and code-behavior mechanisms are untouched. A reader now gets the same content in prose that follows the vault rules.",
+                        "page_type": "FolderNote: the Datacore folder map block is protected. Questions are absent, which is allowed. The single NIST reference is a bare descriptive link bullet.",
+                        "current_text_evidence": [
+                          {
+                            "quote": "It moves an application's operating boundary but does not remove it.",
+                            "line_start": 18,
+                            "reason": "The former semicolon is replaced by a conjunction, which resolves the prior finding and keeps the meaning. The managed-database example that follows is concrete and accurate."
+                          },
+                          {
+                            "quote": "Cloud failures are ordinary distributed-system failures.",
+                            "line_start": 51,
+                            "reason": "This section gives the mechanism and its consequences: throttling, redelivery, retries, bounded retries, idempotency and timeouts. It is accurate and ordered well."
+                          },
+                          {
+                            "quote": "[[Cloud Cost Management]] develops the cost side. [[Disaster Recovery]] connects RPO and RTO targets to application design.",
+                            "line_start": 53,
+                            "reason": "The semicolon is now two sentences, and both links to related notes are kept."
+                          },
+                          {
+                            "quote": "Which latency, throughput, availability, recovery point, and recovery time targets are real requirements?",
+                            "line_start": 43,
+                            "reason": "The workload questions are decision-oriented and stay concrete. No remaining semicolons or em/en dashes appear in the prose."
+                          }
+                        ],
+                        "target_resolution": "RESOLVED",
+                        "split_suggestion": "No split: the ownership, workload-question and code-behavior sections form one coherent orientation hub for the Cloud folder, and none is independently useful.",
+                        "findings": [],
+                        "source_checks": [],
+                        "rejection_equivalence": [
+                          {
+                            "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                            "equivalent": false,
+                            "reason": "That rejected proposal renames variables in a Tarjan SCC code block. It is unrelated to the semicolon fixes here."
+                          },
+                          {
+                            "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                            "equivalent": false,
+                            "reason": "That rejected proposal rewrites a NoSQL Qard answer and does not resemble these edits."
+                          },
+                          {
+                            "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                            "equivalent": false,
+                            "reason": "That rejected proposal rewrites a Re-ranking sentence in another note and is not equivalent."
+                          }
+                        ],
+                        "quality": {
+                          "accuracy": "PASS",
+                          "clarity": "PASS",
+                          "identity_safety": "NOT APPLICABLE",
+                          "question_quality": "NOT APPLICABLE",
+                          "rules_compliance": "PASS"
+                        }
+                      }
+                    ]
+                  },
+                  "decisions": [],
+                  "review_evidence": null,
+                  "source_hashes": {
+                    "Vault/Home/Cloud/Cloud.md": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a"
+                  },
+                  "prepared_source_version": 1,
+                  "prepared_at": "2026-12-08T02:27:07.709626Z",
+                  "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                  "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                  "calls_reserved": 8,
+                  "elapsed_seconds": 425.5410828,
+                  "accepted_at": "2026-12-08T02:27:55.766187Z",
+                  "phase": "accepted"
+                }
+              ],
+              "topic_id": "cloud-b977b950",
+              "generation": 1,
+              "base_note_hashes": {
+                "Vault/Home/Cloud/Cloud Cost Management.md": "a962e41974124e04d2c2b19d0853468bb739fdbff3b8f4fe9ede4d1901a559ff",
+                "Vault/Home/Cloud/Cloud.md": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a",
+                "Vault/Home/Cloud/Disaster Recovery.md": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+                "Vault/Home/Cloud/IaaS, PaaS, SaaS, CaaS.md": "1d9f562177f553f71425fd010c84968152e50fc07516c5563efb5219ad4207ca",
+                "Vault/Home/Cloud/Providers.md": "de7ce632400f1e2973945a5596345c34a58239c465e9d4db8a793b17f883b0c9"
+              }
+            },
+            "export_required": true,
+            "automatic_export": true,
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-08T02:27:07.709626Z"
+          }
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:27:55.766605Z",
+    "checkpoint_at": "2026-12-08T02:28:00.697152Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
