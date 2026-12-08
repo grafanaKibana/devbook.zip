@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 791.3386123,
+    "elapsed_seconds": 803.3517483999999,
     "calls_reserved": 15,
-    "responses_received": 14,
+    "responses_received": 15,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md",
       "Vault/Home/Cloud/Cloud.md",
@@ -35629,7 +35629,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:34:01.563629Z",
+    "checkpoint_at": "2026-12-08T02:34:13.576764Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -82818,12 +82818,29 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Cloud/IaaS, PaaS, SaaS, CaaS.md",
+          "expected_hash": "1d9f562177f553f71425fd010c84968152e50fc07516c5563efb5219ad4207ca",
+          "before": "Infrastructure and some container orchestration; managed Kubernetes usually includes the control plane",
+          "after": "Infrastructure and some container orchestration, where managed Kubernetes usually includes the control plane",
+          "reason": "Removes a semicolon that joins two clauses in the CaaS row, as the stored no-semicolons rule requires, without changing the meaning.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Managed Kubernetes usually includes the control plane in the provider-managed column"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The CaaS table cell joins two clauses with a semicolon, which departs from the note-polish no-semicolons rule.",
+          "reader_benefit": "The cell reads as one connected statement and follows the vault prose rules."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Cloud/IaaS, PaaS, SaaS, CaaS.md",
-          "outcome": "keep",
-          "reason": "Audited the whole note against the current text. The opening correctly says NIST defines only IaaS, PaaS and SaaS, and that CaaS and FaaS are industry labels whose boundaries vary by product. The responsibility table is accurate and consistent with the Azure shared-responsibility model. It notes that managed Kubernetes usually includes the control plane and that node duties vary. The selection rule and the consequences section name concrete conditions: runtime limits, retry and idempotency, container portability, upgrade ownership and cost shape. The prose has no semicolons or long dashes and no repetition worth removing. The note has no Qard cards and no known violations. The single References bullet is a real, relevant primary source. The note does not need an edit, and a forced change would add cosmetic churn."
+          "outcome": "changed",
+          "reason": "The whole note was re-read. The model table, selection rule and consequences section are accurate and consistent with NIST and the Azure shared-responsibility guidance. The only defect found was a semicolon in the CaaS table row, which is now replaced by a connecting phrase. The meaning is preserved and the prose follows the stored rules."
         }
       ],
       "feedback": []
@@ -82838,8 +82855,10 @@
       "Vault/Home/Cloud/IaaS, PaaS, SaaS, CaaS.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:32:38.058522Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-08T02:34:13.576748Z",
+    "review_repair_key": "0973ecca58bcbc9281444e0bd8cdf3da69839392f222826e49fe80aaed229c65",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "notes": [
         {
@@ -82902,60 +82921,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/IaaS, PaaS, SaaS, CaaS.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The note is accurate and well organised, but the CaaS table row still joins two independent clauses with a semicolon. That violates the stored no-semicolons rule, and the author's keep reason wrongly says the note has no semicolons.",
-          "page_type": "Concept note (Cloud). Typed frontmatter, no Qard cards, optional References present with one bare link. The note-polish general rules apply.",
-          "current_text_evidence": [
-            {
-              "quote": "NIST defines IaaS, PaaS, and SaaS. CaaS and FaaS are useful industry labels",
-              "line_start": 13,
-              "reason": "The opening states the NIST versus industry-label boundary accurately and sets up the table."
-            },
-            {
-              "quote": "Infrastructure and some container orchestration; managed Kubernetes usually includes the control plane",
-              "line_start": 20,
-              "reason": "A semicolon joins two independent clauses, which violates the note-polish rule no-semicolons. The author's claim of no semicolons is false."
-            },
-            {
-              "quote": "Managed does not mean responsibility-free.",
-              "line_start": 25,
-              "reason": "This is a clear and useful boundary statement that follows the table well."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the service models, the selection rule and their consequences form one coherent comparison. Splitting would reduce self-containment.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (note-polish no-semicolons)",
-              "location": "Responsibility and Control table, CaaS row, 'Provider manages' cell (line 20)",
-              "evidence": "\"Infrastructure and some container orchestration; managed Kubernetes usually includes the control plane\"",
-              "effect": "The semicolon departs from the applicable stored rule. The keep disposition also misreports the note as free of semicolons, so the audit is inaccurate.",
-              "fix": "Replace the semicolon with a conjunction or a new phrase, for example: \"Infrastructure and some container orchestration, where managed Kubernetes usually includes the control plane\"."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "overall_reason": "The keep disposition is not supported. The note still contains a semicolon joining clauses in the CaaS table row (line 20), which violates the stored no-semicolons rule. The author's reason says the note has no semicolons, and that is wrong. The target is unresolved until the semicolon is fixed.",
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "0973ecca58bcbc9281444e0bd8cdf3da69839392f222826e49fe80aaed229c65",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
