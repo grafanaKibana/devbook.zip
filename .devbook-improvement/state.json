@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 496.41618289999997,
+    "elapsed_seconds": 515.625686,
     "calls_reserved": 10,
-    "responses_received": 9,
+    "responses_received": 10,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md",
       "Vault/Home/Cloud/Cloud.md"
@@ -34642,7 +34642,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:29:06.641196Z",
+    "checkpoint_at": "2026-12-08T02:29:25.850699Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -81584,6 +81584,62 @@
       "Vault/Home/Cloud/Disaster Recovery.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:29:01.509177Z"
+    "prepared_at": "2026-12-08T02:29:01.509177Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "notes": [
+        {
+          "path": "Vault/Home/Cloud/Disaster Recovery.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The note is technically sound and well organized, but line 48 joins two clauses with a semicolon. That breaks the stored no-semicolons note rule, and the keep disposition wrongly says the note has none.",
+          "page_type": "Concept note (Cloud). It has typed frontmatter, no Qards, and References as bare links.",
+          "current_text_evidence": [
+            {
+              "quote": "its recovery point objective is 10 minutes and its recovery time objective is 45 minutes",
+              "line_start": 13,
+              "reason": "The opening ties RPO and RTO to a concrete checkout example, so the idea is recoverable quickly."
+            },
+            {
+              "quote": "An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable.",
+              "line_start": 20,
+              "reason": "Explains why objectives are defined per flow rather than per process."
+            },
+            {
+              "quote": "Protection from corruption or deletion replicated from the primary",
+              "line_start": 27,
+              "reason": "The mechanism table states the key boundary of replicas versus backups."
+            },
+            {
+              "quote": "Caches can be rebuilt; orders and identity records cannot.",
+              "line_start": 48,
+              "reason": "A semicolon joins two clauses in authored prose. This violates the note-polish rule no-semicolons, and the keep reason incorrectly says the note has none."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: RPO/RTO, mechanisms, strategy tiers and recovery design form one coherent DR topic and are not independently separable.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (note-polish no-semicolons)",
+              "location": "# Application Design for Recovery, line 48",
+              "evidence": "Caches can be rebuilt; orders and identity records cannot.",
+              "effect": "Departs from the applicable stored rule that forbids semicolons joining clauses. The keep disposition also asserts compliance, which is false.",
+              "fix": "Rewrite as \"Caches can be rebuilt, but orders and identity records cannot.\""
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "overall_reason": "The keep is not justified because the current text has a concrete semicolon rule violation at line 48, despite the claim that none exists. The fix is a small one-clause edit.",
+      "change_checks": []
+    }
   }
 }
