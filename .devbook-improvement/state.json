@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 713.0567835,
+    "elapsed_seconds": 731.4033041000001,
     "calls_reserved": 14,
-    "responses_received": 13,
+    "responses_received": 14,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md",
       "Vault/Home/Cloud/Cloud.md",
@@ -35629,7 +35629,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:32:43.281799Z",
+    "checkpoint_at": "2026-12-08T02:33:01.628320Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -82686,6 +82686,57 @@
       "Vault/Home/Cloud/IaaS, PaaS, SaaS, CaaS.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:32:38.058522Z"
+    "prepared_at": "2026-12-08T02:32:38.058522Z",
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "notes": [
+        {
+          "path": "Vault/Home/Cloud/IaaS, PaaS, SaaS, CaaS.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The note is accurate and well organised, but the CaaS table row still joins two independent clauses with a semicolon. That violates the stored no-semicolons rule, and the author's keep reason wrongly says the note has no semicolons.",
+          "page_type": "Concept note (Cloud). Typed frontmatter, no Qard cards, optional References present with one bare link. The note-polish general rules apply.",
+          "current_text_evidence": [
+            {
+              "quote": "NIST defines IaaS, PaaS, and SaaS. CaaS and FaaS are useful industry labels",
+              "line_start": 13,
+              "reason": "The opening states the NIST versus industry-label boundary accurately and sets up the table."
+            },
+            {
+              "quote": "Infrastructure and some container orchestration; managed Kubernetes usually includes the control plane",
+              "line_start": 20,
+              "reason": "A semicolon joins two independent clauses, which violates the note-polish rule no-semicolons. The author's claim of no semicolons is false."
+            },
+            {
+              "quote": "Managed does not mean responsibility-free.",
+              "line_start": 25,
+              "reason": "This is a clear and useful boundary statement that follows the table well."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the service models, the selection rule and their consequences form one coherent comparison. Splitting would reduce self-containment.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (note-polish no-semicolons)",
+              "location": "Responsibility and Control table, CaaS row, 'Provider manages' cell (line 20)",
+              "evidence": "\"Infrastructure and some container orchestration; managed Kubernetes usually includes the control plane\"",
+              "effect": "The semicolon departs from the applicable stored rule. The keep disposition also misreports the note as free of semicolons, so the audit is inaccurate.",
+              "fix": "Replace the semicolon with a conjunction or a new phrase, for example: \"Infrastructure and some container orchestration, where managed Kubernetes usually includes the control plane\"."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "overall_reason": "The keep disposition is not supported. The note still contains a semicolon joining clauses in the CaaS table row (line 20), which violates the stored no-semicolons rule. The author's reason says the note has no semicolons, and that is wrong. The target is unresolved until the semicolon is fixed.",
+      "change_checks": []
+    }
   }
 }
