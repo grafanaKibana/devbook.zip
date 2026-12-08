@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 1016.3852418999996,
+    "elapsed_seconds": 1035.8108337999997,
     "calls_reserved": 19,
-    "responses_received": 18,
+    "responses_received": 19,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md",
       "Vault/Home/Cloud/Cloud.md",
@@ -36396,7 +36396,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:37:46.610261Z",
+    "checkpoint_at": "2026-12-08T02:38:06.035852Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -83648,12 +83648,35 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/Cloud/Providers.md",
+          "expected_hash": "de7ce632400f1e2973945a5596345c34a58239c465e9d4db8a793b17f883b0c9",
+          "before": "| Managed web or container application | App Runner, ECS with Fargate |",
+          "after": "| Managed web or container application | ECS Express Mode, ECS with Fargate |",
+          "reason": "App Runner has been closed to new AWS customers since 30 April 2026, and AWS recommends ECS Express Mode as the replacement.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "AWS managed container option is ECS Express Mode or ECS with Fargate"
+          ],
+          "sources": [
+            {
+              "url": "https://docs.aws.amazon.com/apprunner/latest/dg/apprunner-availability-change.html",
+              "claim": "App Runner is closed to new customers from April 30, 2026 and AWS recommends ECS Express Mode.",
+              "version": "not version-specific"
+            }
+          ],
+          "feedback_keys": [],
+          "problem": "The AWS cell lists App Runner, a service no longer open to new customers, as a current option.",
+          "reader_benefit": "The map points to services a reader can adopt on a new AWS account."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/Cloud/Providers.md",
-          "outcome": "keep",
-          "reason": "I read the whole note. The opening states the shared capability families and the provider differences. The orientation table pairs each provider with its architecture guidance (AWS Well-Architected, Azure Architecture Center, Google Cloud Well-Architected) and its .NET credential mechanism (AWS credential provider chain, DefaultAzureCredential and managed identities, Application Default Credentials). Those pairings match the providers' public documentation. The capability map uses current service names, including Cloud Run functions, Microsoft Foundry, Bedrock and Vertex AI. The caveat after it correctly says the table translates categories and not delivery, ordering or transaction guarantees. The selection steps put fixed constraints first and then cover cost, developer workflow and lock-in, and the closing advice against a lowest-common-denominator abstraction is clearly stated. The References are three authoritative bare links. I found no factual errors, no long dashes or semicolons, and no Qard cards or known violations to fix. A forced edit would only add churn."
+          "outcome": "changed",
+          "reason": "Whole note audited. Prose, selection steps, caveats and references are sound. The only defect was the outdated AWS App Runner entry, which is replaced with ECS Express Mode, so the capability map reflects services open to new customers."
         }
       ],
       "feedback": []
@@ -83668,8 +83691,10 @@
       "Vault/Home/Cloud/Providers.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:36:16.533929Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-08T02:38:06.035836Z",
+    "review_repair_key": "33a4902fa192c6269dcbf386962a13b7cd9ac5bbe9f216da41b440d4211b3be2",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The keep disposition is not justified. The capability map recommends AWS App Runner as a current managed web or container option, but AWS closed it to new customers on 30 April 2026 and recommends ECS Express Mode instead. The note is dated Dec 2026 and the keep claims the service names are current, so the factual error remains unfixed.",
       "notes": [
@@ -83732,60 +83757,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The keep disposition is not justified. The capability map recommends AWS App Runner as a current managed web or container option, but AWS closed it to new customers on 30 April 2026 and recommends ECS Express Mode instead. The note is dated Dec 2026 and the keep claims the service names are current, so the factual error remains unfixed.",
-      "notes": [
-        {
-          "path": "Vault/Home/Cloud/Providers.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "Most of the note is accurate and well ordered, but the AWS entry for managed web or container applications lists App Runner. AWS closed App Runner to new customers on 30 April 2026, so the entry is outdated.",
-          "page_type": "Concept: a Cloud concept note with optional References present. No Qard cards.",
-          "current_text_evidence": [
-            {
-              "quote": "| Managed web or container application | App Runner, ECS with Fargate |",
-              "line_start": 29,
-              "reason": "This row presents App Runner as a current AWS option, but AWS has closed it to new customers. The keep disposition claimed the service names are current."
-            },
-            {
-              "quote": "The table translates categories, not guarantees.",
-              "line_start": 36,
-              "reason": "This caveat is sound and should be preserved."
-            },
-            {
-              "quote": "Do not build a lowest-common-denominator cloud abstraction without a real multi-provider requirement.",
-              "line_start": 46,
-              "reason": "This closing decision is clear and well-judged."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the note is a compact provider overview and its sections depend on each other.",
-          "findings": [
-            {
-              "severity": "High",
-              "dimension": "Accuracy",
-              "location": "# Representative Capability Map, row 'Managed web or container application'",
-              "evidence": "The AWS cell reads 'App Runner, ECS with Fargate'. AWS documentation says App Runner has been closed to new customers since April 30, 2026, with no new features planned, and recommends ECS Express Mode.",
-              "effect": "The reader is pointed at a service they cannot adopt on a new account, and the keep claim that the service names are current is wrong.",
-              "fix": "Replace App Runner with ECS Express Mode, or note it as closed to new customers. Keep ECS with Fargate. Verify against the AWS availability change page."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "FAIL",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "PASS"
-          }
-        }
-      ],
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "33a4902fa192c6269dcbf386962a13b7cd9ac5bbe9f216da41b440d4211b3be2",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
