@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 916.4707631999999,
+    "elapsed_seconds": 926.3089219999998,
     "calls_reserved": 17,
-    "responses_received": 16,
+    "responses_received": 17,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md",
       "Vault/Home/Cloud/Cloud.md",
@@ -36396,7 +36396,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:36:06.695781Z",
+    "checkpoint_at": "2026-12-08T02:36:16.533939Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -83469,5 +83469,53 @@
       "review_repair_key": "0be46ff50a74904a9b8a7f4ccc159ef5862318486e1d898344e5003a22ca0809",
       "author_repair_pending": true
     }
+  },
+  "pending_author_proposal": {
+    "workload_id": "de871ab206bb43c4879ed376e355c758",
+    "topic_id": "cloud-b977b950",
+    "batch": {
+      "topic": "Cloud",
+      "topic_id": "cloud-b977b950",
+      "notes": [
+        {
+          "path": "Vault/Home/Cloud/Providers.md",
+          "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: Medium\nstatus: New\npublish: true\ncreated: \"2026-08-16T07:07:52.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-08-20T20:41:15.510Z\"\n---\n\nAWS, Microsoft Azure, and Google Cloud expose the same broad capability families: compute, storage, databases, messaging, identity, networking, observability, analytics, and AI. They are not interchangeable implementations. Each provider has different APIs, identity conventions, regions, quotas, pricing meters, consistency guarantees, and failure behavior.\n\n# Quick Orientation\n\n| Provider | Developer entry point | Architecture guidance | .NET integration |\n| --- | --- | --- | --- |\n| AWS | Service APIs grouped across compute, storage, data, integration, and AI | AWS Well-Architected Framework and service decision guides | AWS SDK for .NET packages and the AWS credential provider chain |\n| Microsoft Azure | Services integrated with Microsoft Entra identity and the wider Microsoft platform | Azure Architecture Center and Azure Well-Architected Framework | Azure SDK for .NET packages, `DefaultAzureCredential`, and managed identities |\n| Google Cloud | Managed compute, data, container, analytics, and AI services | Google Cloud Well-Architected Framework | Google Cloud .NET client libraries and Application Default Credentials |\n\nA familiar ecosystem is useful, but it is not sufficient. The exact managed-service contract still needs to fit the workload.\n\n# Representative Capability Map\n\n| Capability | AWS | Azure | Google Cloud |\n| --- | --- | --- | --- |\n| Managed web or container application | App Runner, ECS with Fargate | App Service, Container Apps | Cloud Run |\n| Event-driven functions | Lambda | Functions | Cloud Run functions |\n| Object storage | S3 | Blob Storage | Cloud Storage |\n| Managed relational database | RDS, Aurora | Azure SQL, Azure Database for PostgreSQL | Cloud SQL, AlloyDB |\n| Managed messaging | SQS, SNS, EventBridge | Service Bus, Event Grid, Event Hubs | Pub/Sub |\n| Foundation-model platform | Bedrock | Azure OpenAI, Microsoft Foundry | Vertex AI |\n\nThe table translates categories, not guarantees. A queue is not defined only by being a queue: delivery, ordering, replay, transaction, and dead-letter behavior decide whether it fits. The same caution applies to databases, functions, identity, and AI services.\n\n# How to Choose\n\n1. **Honor fixed constraints first.** Organization identity, compliance, data residency, procurement, and existing network boundaries can remove options before technical comparison begins.\n2. **Compare the critical managed services.** Select by the transaction, consistency, scaling, integration, and recovery contracts the application actually needs.\n3. **Include developer workflow.** SDK quality, local debugging, authentication, deployment feedback, observability, and team experience affect delivery and incident diagnosis.\n4. **Model the complete cost.** Include steady capacity, requests, data retention, transfer, observability, support, and the recovery posture required by the system.\n5. **Name provider dependencies.** Identity, database semantics, messaging behavior, and control-plane configuration usually create more lock-in than the application executable.\n\nDo not build a lowest-common-denominator cloud abstraction without a real multi-provider requirement. Keep business logic independent of provider SDKs where a normal application boundary already exists, but let infrastructure adapters use the selected provider directly. Add another provider only when an explicit availability, regulatory, acquisition, or migration requirement justifies the extra system.\n\n# References\n\n- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)\n- [Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/)\n- [Google Cloud Well-Architected Framework](https://cloud.google.com/architecture/framework)\n",
+          "hash": "de7ce632400f1e2973945a5596345c34a58239c465e9d4db8a793b17f883b0c9",
+          "topic": "Cloud",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "changed"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Cloud/Providers.md",
+          "outcome": "keep",
+          "reason": "I read the whole note. The opening states the shared capability families and the provider differences. The orientation table pairs each provider with its architecture guidance (AWS Well-Architected, Azure Architecture Center, Google Cloud Well-Architected) and its .NET credential mechanism (AWS credential provider chain, DefaultAzureCredential and managed identities, Application Default Credentials). Those pairings match the providers' public documentation. The capability map uses current service names, including Cloud Run functions, Microsoft Foundry, Bedrock and Vertex AI. The caveat after it correctly says the table translates categories and not delivery, ordering or transaction guarantees. The selection steps put fixed constraints first and then cover cost, developer workflow and lock-in, and the closing advice against a lowest-common-denominator abstraction is clearly stated. The References are three authoritative bare links. I found no factual errors, no long dashes or semicolons, and no Qard cards or known violations to fix. A forced edit would only add churn."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/Cloud/Providers.md": "de7ce632400f1e2973945a5596345c34a58239c465e9d4db8a793b17f883b0c9"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Cloud/Providers.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-08T02:36:16.533929Z"
   }
 }
