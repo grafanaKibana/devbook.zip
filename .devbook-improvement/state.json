@@ -32990,7 +32990,7 @@
   "focused_workload": {
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
-    "status": "sealed",
+    "status": "published",
     "phase": "sealed",
     "started_at": "2026-12-08T02:20:50.225363Z",
     "elapsed_seconds": 1094.3613679999999,
