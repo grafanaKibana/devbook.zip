@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 480.6196828,
+    "elapsed_seconds": 491.2841744,
     "calls_reserved": 9,
-    "responses_received": 8,
+    "responses_received": 9,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md",
       "Vault/Home/Cloud/Cloud.md"
@@ -34642,7 +34642,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:28:50.844696Z",
+    "checkpoint_at": "2026-12-08T02:29:01.509187Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -81536,5 +81536,54 @@
       "review_repair_key": "0be46ff50a74904a9b8a7f4ccc159ef5862318486e1d898344e5003a22ca0809",
       "author_repair_pending": true
     }
+  },
+  "pending_author_proposal": {
+    "workload_id": "de871ab206bb43c4879ed376e355c758",
+    "topic_id": "cloud-b977b950",
+    "batch": {
+      "topic": "Cloud",
+      "topic_id": "cloud-b977b950",
+      "notes": [
+        {
+          "path": "Vault/Home/Cloud/Disaster Recovery.md",
+          "content": "---\ntopic: [Cloud]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-07-18T07:07:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-16T07:10:34.939Z\"\n---\n\nDisaster recovery (DR) is the tested ability to restore a business flow after severe failure, data corruption, or regional loss. The target comes before the topology. If checkout may lose at most 10 minutes of accepted orders and must return within 45 minutes, its recovery point objective is 10 minutes and its recovery time objective is 45 minutes.\n\n# Recovery Objectives\n\n- **Recovery point objective (RPO)** is the maximum acceptable data loss measured in time. Every authoritative state store on the critical flow must be restorable or replayable to within that window. Disposable state needs a bounded rebuild path, while external systems need recovery and data-loss contracts compatible with the flow.\n- **Recovery time objective (RTO)** is the maximum acceptable interruption before the flow returns to its defined service level. Provisioning, restore, validation, traffic changes, and dependency recovery all consume it.\n\nDefine both per user flow. An API process can be running while identity, encryption keys, a database, a queue backlog, or a payment provider remains unavailable. The flow is still down.\n\n# Mechanisms Solve Different Failures\n\n| Mechanism | What it provides | What it does not prove |\n| --- | --- | --- |\n| Backup | A separate recoverable copy with retention or point-in-time history | That restore completes within RTO |\n| Replica | A current or near-current serving copy | Protection from corruption or deletion replicated from the primary |\n| Failover | A switch to another serving environment | That dependencies and data are consistent after the switch |\n| Recovery exercise | Evidence that the complete flow can return | That the next architecture or schema change preserves recovery |\n\nA sound design usually combines them. Replicas shorten interruption, backups retain earlier clean states, failover moves traffic, and exercises test the complete path.\n\n# Recovery Strategy Tradeoffs\n\n| Strategy | Architecture | Best fit | Main cost or risk |\n| --- | --- | --- | --- |\n| Backup and restore | Recreate the stack and restore a clean copy after failure | Flows that tolerate a longer RTO | Restore time grows with data and provisioning work |\n| Pilot light | Keep data and a minimal core ready in another location | Moderate RTO without a full standby | Dormant components and scale-up paths can fail when first needed |\n| Warm standby | Keep a smaller functional copy running | Short RTO for critical flows | Continuous cost and unproven scale-up capacity |\n| Active-active or hot standby | Keep production-capable capacity and current data in multiple locations | The shortest justified RTO | Conflict handling, coordinated change, wider failure propagation, and highest steady cost |\n\nUse the least complex strategy that meets the business target. Multi-region architecture is not automatically safer: a destructive deployment, invalid migration, or corrupted write can reach every region.\n\n# Application Design for Recovery\n\n- **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.\n- **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.\n- **Separate recoverable state from disposable state.** Caches can be rebuilt; orders and identity records cannot. This distinction changes backup and validation work.\n- **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.\n- **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.\n- **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.\n\n# Proving Recovery\n\nTest the user flow, not only infrastructure health. A useful exercise records the restored data timestamp, actual RPO and RTO, duplicate or missing side effects, manual interventions, capacity gaps, and failed assumptions. Repeat after material changes to data volume, schema, identity, topology, or deployment automation.\n\n# References\n\n- [NIST SP 800-34 Rev. 1: Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/final)\n- [AWS Well-Architected: Use defined recovery strategies](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel_planning_for_recovery_disaster_recovery.html)\n",
+          "hash": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e",
+          "topic": "Cloud",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "changed"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/Cloud/Disaster Recovery.md",
+          "outcome": "keep",
+          "reason": "Audited the whole note. The opening defines DR and ties RPO/RTO to a concrete checkout example. Per-flow objectives correctly note that a running API can still leave the flow down because of identity, keys or a provider. The mechanism table separates backup, replica, failover and exercises with what each does not prove, including that replicas copy corruption. The strategy table matches the standard AWS tiers (backup and restore, pilot light, warm standby, active-active) and the NIST SP 800-34 contingency guidance. The design and proving sections cover idempotency, schema compatibility, dependencies, degraded mode and measured exercises. Frontmatter, References as bare links, and prose style (no long dashes or semicolons) comply. There are no cards and no known violations, and I found no factual defect or readability problem worth an edit."
+        }
+      ],
+      "feedback": [],
+      "decisions": []
+    },
+    "source_hashes": {
+      "Vault/Home/Cloud/Disaster Recovery.md": "a9c1645f1cde287925cd2815f56af974e58f8de1f083a037cb05d0f68e6ce84e"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/Cloud/Disaster Recovery.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-08T02:29:01.509177Z"
   }
 }
