@@ -15372,6 +15372,10 @@
     "software-architecture-97b503dd": {
       "generation": 1,
       "open_pr_key": "software-architecture-97b503dd:1"
+    },
+    "software-design-adfe4a67": {
+      "generation": 1,
+      "open_pr_key": "software-design-adfe4a67:1"
     }
   },
   "prs": {
@@ -15574,13 +15578,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -15594,7 +15598,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -15610,7 +15614,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -15709,13 +15713,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -15729,7 +15733,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -15745,7 +15749,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -16013,13 +16017,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -16033,7 +16037,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -16049,7 +16053,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -16148,13 +16152,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -16168,7 +16172,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -16184,7 +16188,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -16461,13 +16465,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -16481,7 +16485,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -16497,7 +16501,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -16596,13 +16600,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -16616,7 +16620,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -16632,7 +16636,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -16847,7 +16851,7 @@
       },
       "body": "<!-- devbook-improvement:start topic=computer-science-445ddaa5 -->\n## 1. Note improvements\n\nReviewed 9 notes in Computer Science; improved 1. Calls: 20; elapsed: 711 seconds; stop: call_limit.\n\n- [`Computer Science/Algorithms/Graph Algorithms/Articulation Points and Bridges.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-computer-science-445ddaa5-g1/Vault/Home/Computer%20Science/Algorithms/Graph%20Algorithms/Articulation%20Points%20and%20Bridges.md) — The Bridge bullet claims equality always leaves u a cut vertex, which is false for a DFS root with a single child and contradicts the Root cut vertex bullet. Qualifies the equality case so it no longer contradicts the root rule stated above. The >= versus > distinction is stated with its correct non-root condition and no longer conflicts with the root rule.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: verified in `9d85b49fe61c92358b4c91311c4633b588aed8d2`; required checks and full-vault validation passed on that exact head.\n<!-- devbook-improvement:end -->\n\n<!-- devbook-improvement:topic=computer-science-445ddaa5;generation=1 -->\n",
       "created_at": "2026-11-08T13:52:29Z",
-      "updated_at": "2026-11-08T18:43:21Z",
+      "updated_at": "2026-12-06T23:35:03Z",
       "closed_at": "2026-11-08T18:42:45Z",
       "merged_at": "2026-11-08T18:42:45Z",
       "merge_commit_sha": "fba0b54bbf3ab5a6699ba2a017e2f2e23fe559ba",
@@ -16956,13 +16960,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -16976,7 +16980,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -16992,7 +16996,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -17091,13 +17095,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -17111,7 +17115,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -17127,7 +17131,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -17342,7 +17346,7 @@
       },
       "body": "<!-- devbook-improvement:start topic=computer-science-445ddaa5 -->\n## 1. Note improvements\n\nReviewed 9 notes in Computer Science; improved 1. Calls: 20; elapsed: 652 seconds; stop: repair_pending.\n\n- [`Computer Science/Algorithms/Graph Algorithms/Graph Algorithms.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-computer-science-445ddaa5-g2/Vault/Home/Computer%20Science/Algorithms/Graph%20Algorithms/Graph%20Algorithms.md) — The decision diagram omits Topological Sort although the structure tables list it as a distinct answer to a dependency-order requirement. Adds the Topological Sort note, listed in the selection table, to the decision diagram so every structure-oriented outcome has a route. The diagram now covers dependency ordering, so it matches the tables below it.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: verified in `83f402a70c59956d0d2ad6996dfc56d83b3c9df4`; required checks and full-vault validation passed on that exact head.\n<!-- devbook-improvement:end -->\n\n<!-- devbook-improvement:topic=computer-science-445ddaa5;generation=2 -->\n",
       "created_at": "2026-11-08T22:28:44Z",
-      "updated_at": "2026-11-10T13:01:56Z",
+      "updated_at": "2026-12-06T23:35:05Z",
       "closed_at": "2026-11-10T13:00:58Z",
       "merged_at": "2026-11-10T13:00:58Z",
       "merge_commit_sha": "33eb965ee906ea62194f845aabf6eae0c840c9f3",
@@ -17451,13 +17455,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -17471,7 +17475,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -17487,7 +17491,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -17586,13 +17590,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -17606,7 +17610,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -17622,7 +17626,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -17951,13 +17955,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -17971,7 +17975,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -17987,7 +17991,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -18086,13 +18090,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -18106,7 +18110,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -18122,7 +18126,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -18372,13 +18376,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -18392,7 +18396,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -18408,7 +18412,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -18507,13 +18511,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -18527,7 +18531,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -18543,7 +18547,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -18807,13 +18811,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -18827,7 +18831,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -18843,7 +18847,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -18942,13 +18946,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -18962,7 +18966,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -18978,7 +18982,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -19313,13 +19317,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -19333,7 +19337,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -19349,7 +19353,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -19448,13 +19452,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -19468,7 +19472,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -19484,7 +19488,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -19779,13 +19783,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -19799,7 +19803,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -19815,7 +19819,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -19914,13 +19918,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -19934,7 +19938,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -19950,7 +19954,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -20181,13 +20185,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -20201,7 +20205,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -20217,7 +20221,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -20316,13 +20320,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -20336,7 +20340,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -20352,7 +20356,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -21181,13 +21185,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -21201,7 +21205,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -21217,7 +21221,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -21316,13 +21320,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -21336,7 +21340,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -21352,7 +21356,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -21877,13 +21881,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -21897,7 +21901,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -21913,7 +21917,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -22012,13 +22016,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -22032,7 +22036,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -22048,7 +22052,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -23535,13 +23539,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -23555,7 +23559,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -23571,7 +23575,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -23670,13 +23674,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -23690,7 +23694,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -23706,7 +23710,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -25447,13 +25451,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -25467,7 +25471,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -25483,7 +25487,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -25582,13 +25586,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -25602,7 +25606,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -25618,7 +25622,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -26716,13 +26720,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -26736,7 +26740,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -26752,7 +26756,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -26851,13 +26855,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -26871,7 +26875,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -26887,7 +26891,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -27908,13 +27912,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -27928,7 +27932,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -27944,7 +27948,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -28043,13 +28047,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -28063,7 +28067,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -28079,7 +28083,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -29771,13 +29775,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -29791,7 +29795,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -29807,7 +29811,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -29906,13 +29910,13 @@
           "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
           "created_at": "2026-02-10T15:48:40Z",
           "updated_at": "2026-11-23T17:03:39Z",
-          "pushed_at": "2026-12-05T21:03:11Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
           "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
           "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
           "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
           "svn_url": "https://github.com/grafanaKibana/devbook.zip",
           "homepage": "https://devbook.zip",
-          "size": 357144,
+          "size": 350190,
           "stargazers_count": 0,
           "watchers_count": 0,
           "language": "TypeScript",
@@ -29926,7 +29930,7 @@
           "mirror_url": null,
           "archived": false,
           "disabled": false,
-          "open_issues_count": 17,
+          "open_issues_count": 18,
           "license": {
             "key": "mit",
             "name": "MIT License",
@@ -29942,7 +29946,7 @@
           "topics": [],
           "visibility": "public",
           "forks": 0,
-          "open_issues": 17,
+          "open_issues": 18,
           "watchers": 0,
           "default_branch": "main"
         }
@@ -29994,7 +29998,7 @@
       "number": 281,
       "branch": "notes/automated-software-design-adfe4a67-g1",
       "status": "open",
-      "frozen": false,
+      "frozen": true,
       "head_sha": "8d424c1380bfcc95f5b6bd3f911d38b00ee643e5",
       "export_required": false,
       "export_operation_id": "2500af39c31f42e4",
@@ -31567,7 +31571,365 @@
         "Vault/Home/Software Design/UML Class Diagrams.md": "e450df60da30eaa6ed652f80ad1913002545f133f8da00d1dbbe180afb56b960"
       },
       "export_verified_head": "8d424c1380bfcc95f5b6bd3f911d38b00ee643e5",
-      "export_check_status": "success"
+      "export_check_status": "success",
+      "url": "https://api.github.com/repos/grafanaKibana/devbook.zip/pulls/281",
+      "id": 5667765078,
+      "node_id": "PR_kwDORNIvbs8AAAABUdM7Vg",
+      "html_url": "https://github.com/grafanaKibana/devbook.zip/pull/281",
+      "diff_url": "https://github.com/grafanaKibana/devbook.zip/pull/281.diff",
+      "patch_url": "https://github.com/grafanaKibana/devbook.zip/pull/281.patch",
+      "issue_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/issues/281",
+      "state": "open",
+      "locked": false,
+      "title": "notes: improve Software Design",
+      "user": {
+        "login": "grafanaKibana",
+        "id": 45916288,
+        "node_id": "MDQ6VXNlcjQ1OTE2Mjg4",
+        "avatar_url": "https://avatars.githubusercontent.com/u/45916288?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/grafanaKibana",
+        "html_url": "https://github.com/grafanaKibana",
+        "followers_url": "https://api.github.com/users/grafanaKibana/followers",
+        "following_url": "https://api.github.com/users/grafanaKibana/following{/other_user}",
+        "gists_url": "https://api.github.com/users/grafanaKibana/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/grafanaKibana/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/grafanaKibana/subscriptions",
+        "organizations_url": "https://api.github.com/users/grafanaKibana/orgs",
+        "repos_url": "https://api.github.com/users/grafanaKibana/repos",
+        "events_url": "https://api.github.com/users/grafanaKibana/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/grafanaKibana/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "body": "<!-- devbook-improvement:start topic=software-design-adfe4a67 -->\n## 1. Note improvements\n\nReviewed 8 notes in Software Design; improved 4. Calls: 20; elapsed: 1067 seconds; stop: repair_pending.\n\n- [`Software Design/Paradigms/Event-driven.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Paradigms/Event-driven.md) — The example's comment overstates safety and contradicts the surrounding prose about non-atomic publication. The comment claimed the event reflects committed state, which contradicts the paragraph above the example saying the save and publish are not atomic. It also used a long dash against the style rules. The code comment now agrees with the caveat and the Outbox section, so the reader is not misled about reliability.\n- [`Software Design/Paradigms/Functional Programming.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Paradigms/Functional%20Programming.md) — The immutability example comment uses an em dash, which the note-polish no-long-dashes rule forbids in authored text. Removes the em dash from the example comment to follow the no-long-dashes writing rule without changing meaning. Consistent punctuation with the vault's writing rules, with identical technical content.\n- [`Software Design/Paradigms/OOP.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Paradigms/OOP.md) — The Pitfalls section uses em dash characters, which the note style rules forbid. Remove em dash used as a separator in the pitfall label. Consistent punctuation with the vault style, with no change in meaning.\n- [`Software Design/Paradigms/OOP.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Paradigms/OOP.md) — Em dash in the Pitfalls label violates the style rule. Remove em dash. Consistent punctuation.\n- [`Software Design/Paradigms/OOP.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Paradigms/OOP.md) — Em dash in the Pitfalls label violates the style rule. Remove em dash. Consistent punctuation.\n- [`Software Design/Paradigms/OOP.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Paradigms/OOP.md) — Em dash in the Pitfalls label violates the style rule. Remove em dash. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in headings, labels and code comments, breaking the no-long-dashes rule. Remove em dash from heading. Consistent punctuation with the stored writing rules.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in headings, labels and code comments. Remove em dash from heading. Consistent punctuation with the stored writing rules.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in headings, labels and code comments. Remove em dash from heading. Consistent punctuation with the stored writing rules.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in headings, labels and code comments. Remove em dash from heading. Consistent punctuation with the stored writing rules.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in headings, labels and code comments. Remove em dash from heading. Consistent punctuation with the stored writing rules.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in labels. Remove em dash from label. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in labels. Remove em dash from label. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in labels. Remove em dash from label. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in labels. Remove em dash from label. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in labels. Remove em dash from label. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in labels. Remove em dash from label. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in labels. Remove em dash from label. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in labels. Remove em dash from label. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in labels. Remove em dash from label. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes appear in labels. Remove em dash from label. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes in code comments. Remove em dash from code comment. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes in code comments. Remove em dash from code comment. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes in code comments. Remove em dash from code comment. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — Em dashes in code comments. Remove em dash from code comment. Consistent punctuation.\n- [`Software Design/Principles/SOLID.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-software-design-adfe4a67-g1/Vault/Home/Software%20Design/Principles/SOLID.md) — A semicolon joins two clauses, breaking the no-semicolons rule. Replace semicolon with a conjunction. Compliant, readable sentence.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz artifact: verified for `8d424c1380bfcc95f5b6bd3f911d38b00ee643e5`; required checks and full-vault validation passed on that exact head.\n<!-- devbook-improvement:end -->\n\n<!-- devbook-improvement:topic=software-design-adfe4a67;generation=1 -->\n",
+      "created_at": "2026-12-05T21:05:01Z",
+      "updated_at": "2026-12-07T08:47:34Z",
+      "closed_at": null,
+      "merged_at": null,
+      "merge_commit_sha": "ea5df5c50ace9cf702331034e09d91fd2dba4b6c",
+      "assignees": [],
+      "requested_reviewers": [],
+      "requested_teams": [],
+      "labels": [],
+      "milestone": null,
+      "draft": false,
+      "commits_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/pulls/281/commits",
+      "review_comments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/pulls/281/comments",
+      "review_comment_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/pulls/comments{/number}",
+      "comments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/issues/281/comments",
+      "statuses_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/statuses/8d424c1380bfcc95f5b6bd3f911d38b00ee643e5",
+      "head": {
+        "label": "grafanaKibana:notes/automated-software-design-adfe4a67-g1",
+        "ref": "notes/automated-software-design-adfe4a67-g1",
+        "sha": "8d424c1380bfcc95f5b6bd3f911d38b00ee643e5",
+        "user": {
+          "login": "grafanaKibana",
+          "id": 45916288,
+          "node_id": "MDQ6VXNlcjQ1OTE2Mjg4",
+          "avatar_url": "https://avatars.githubusercontent.com/u/45916288?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/grafanaKibana",
+          "html_url": "https://github.com/grafanaKibana",
+          "followers_url": "https://api.github.com/users/grafanaKibana/followers",
+          "following_url": "https://api.github.com/users/grafanaKibana/following{/other_user}",
+          "gists_url": "https://api.github.com/users/grafanaKibana/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/grafanaKibana/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/grafanaKibana/subscriptions",
+          "organizations_url": "https://api.github.com/users/grafanaKibana/orgs",
+          "repos_url": "https://api.github.com/users/grafanaKibana/repos",
+          "events_url": "https://api.github.com/users/grafanaKibana/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/grafanaKibana/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "repo": {
+          "id": 1154625390,
+          "node_id": "R_kgDORNIvbg",
+          "name": "devbook.zip",
+          "full_name": "grafanaKibana/devbook.zip",
+          "private": false,
+          "owner": {
+            "login": "grafanaKibana",
+            "id": 45916288,
+            "node_id": "MDQ6VXNlcjQ1OTE2Mjg4",
+            "avatar_url": "https://avatars.githubusercontent.com/u/45916288?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/grafanaKibana",
+            "html_url": "https://github.com/grafanaKibana",
+            "followers_url": "https://api.github.com/users/grafanaKibana/followers",
+            "following_url": "https://api.github.com/users/grafanaKibana/following{/other_user}",
+            "gists_url": "https://api.github.com/users/grafanaKibana/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/grafanaKibana/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/grafanaKibana/subscriptions",
+            "organizations_url": "https://api.github.com/users/grafanaKibana/orgs",
+            "repos_url": "https://api.github.com/users/grafanaKibana/repos",
+            "events_url": "https://api.github.com/users/grafanaKibana/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/grafanaKibana/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/grafanaKibana/devbook.zip",
+          "description": "A structured collection of software engineering notes, designed for learning and interview preparation.",
+          "fork": false,
+          "url": "https://api.github.com/repos/grafanaKibana/devbook.zip",
+          "forks_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/forks",
+          "keys_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/teams",
+          "hooks_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/hooks",
+          "issue_events_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/events",
+          "assignees_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/tags",
+          "blobs_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/languages",
+          "stargazers_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/stargazers",
+          "contributors_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/contributors",
+          "subscribers_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/subscribers",
+          "subscription_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/subscription",
+          "commits_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/merges",
+          "archive_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/downloads",
+          "issues_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/labels{/name}",
+          "releases_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
+          "created_at": "2026-02-10T15:48:40Z",
+          "updated_at": "2026-11-23T17:03:39Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
+          "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
+          "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
+          "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
+          "svn_url": "https://github.com/grafanaKibana/devbook.zip",
+          "homepage": "https://devbook.zip",
+          "size": 350190,
+          "stargazers_count": 0,
+          "watchers_count": 0,
+          "language": "TypeScript",
+          "has_issues": true,
+          "has_projects": true,
+          "has_downloads": false,
+          "has_wiki": false,
+          "has_pages": true,
+          "has_discussions": true,
+          "forks_count": 0,
+          "mirror_url": null,
+          "archived": false,
+          "disabled": false,
+          "open_issues_count": 18,
+          "license": {
+            "key": "mit",
+            "name": "MIT License",
+            "spdx_id": "MIT",
+            "url": "https://api.github.com/licenses/mit",
+            "node_id": "MDc6TGljZW5zZTEz"
+          },
+          "allow_forking": true,
+          "is_template": false,
+          "web_commit_signoff_required": false,
+          "has_pull_requests": true,
+          "pull_request_creation_policy": "all",
+          "topics": [],
+          "visibility": "public",
+          "forks": 0,
+          "open_issues": 18,
+          "watchers": 0,
+          "default_branch": "main"
+        }
+      },
+      "base": {
+        "label": "grafanaKibana:main",
+        "ref": "main",
+        "sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
+        "user": {
+          "login": "grafanaKibana",
+          "id": 45916288,
+          "node_id": "MDQ6VXNlcjQ1OTE2Mjg4",
+          "avatar_url": "https://avatars.githubusercontent.com/u/45916288?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/grafanaKibana",
+          "html_url": "https://github.com/grafanaKibana",
+          "followers_url": "https://api.github.com/users/grafanaKibana/followers",
+          "following_url": "https://api.github.com/users/grafanaKibana/following{/other_user}",
+          "gists_url": "https://api.github.com/users/grafanaKibana/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/grafanaKibana/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/grafanaKibana/subscriptions",
+          "organizations_url": "https://api.github.com/users/grafanaKibana/orgs",
+          "repos_url": "https://api.github.com/users/grafanaKibana/repos",
+          "events_url": "https://api.github.com/users/grafanaKibana/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/grafanaKibana/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "repo": {
+          "id": 1154625390,
+          "node_id": "R_kgDORNIvbg",
+          "name": "devbook.zip",
+          "full_name": "grafanaKibana/devbook.zip",
+          "private": false,
+          "owner": {
+            "login": "grafanaKibana",
+            "id": 45916288,
+            "node_id": "MDQ6VXNlcjQ1OTE2Mjg4",
+            "avatar_url": "https://avatars.githubusercontent.com/u/45916288?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/grafanaKibana",
+            "html_url": "https://github.com/grafanaKibana",
+            "followers_url": "https://api.github.com/users/grafanaKibana/followers",
+            "following_url": "https://api.github.com/users/grafanaKibana/following{/other_user}",
+            "gists_url": "https://api.github.com/users/grafanaKibana/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/grafanaKibana/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/grafanaKibana/subscriptions",
+            "organizations_url": "https://api.github.com/users/grafanaKibana/orgs",
+            "repos_url": "https://api.github.com/users/grafanaKibana/repos",
+            "events_url": "https://api.github.com/users/grafanaKibana/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/grafanaKibana/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/grafanaKibana/devbook.zip",
+          "description": "A structured collection of software engineering notes, designed for learning and interview preparation.",
+          "fork": false,
+          "url": "https://api.github.com/repos/grafanaKibana/devbook.zip",
+          "forks_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/forks",
+          "keys_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/teams",
+          "hooks_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/hooks",
+          "issue_events_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/events",
+          "assignees_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/tags",
+          "blobs_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/languages",
+          "stargazers_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/stargazers",
+          "contributors_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/contributors",
+          "subscribers_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/subscribers",
+          "subscription_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/subscription",
+          "commits_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/merges",
+          "archive_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/downloads",
+          "issues_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/labels{/name}",
+          "releases_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/grafanaKibana/devbook.zip/deployments",
+          "created_at": "2026-02-10T15:48:40Z",
+          "updated_at": "2026-11-23T17:03:39Z",
+          "pushed_at": "2026-12-08T02:21:06Z",
+          "git_url": "git://github.com/grafanaKibana/devbook.zip.git",
+          "ssh_url": "git@github.com:grafanaKibana/devbook.zip.git",
+          "clone_url": "https://github.com/grafanaKibana/devbook.zip.git",
+          "svn_url": "https://github.com/grafanaKibana/devbook.zip",
+          "homepage": "https://devbook.zip",
+          "size": 350190,
+          "stargazers_count": 0,
+          "watchers_count": 0,
+          "language": "TypeScript",
+          "has_issues": true,
+          "has_projects": true,
+          "has_downloads": false,
+          "has_wiki": false,
+          "has_pages": true,
+          "has_discussions": true,
+          "forks_count": 0,
+          "mirror_url": null,
+          "archived": false,
+          "disabled": false,
+          "open_issues_count": 18,
+          "license": {
+            "key": "mit",
+            "name": "MIT License",
+            "spdx_id": "MIT",
+            "url": "https://api.github.com/licenses/mit",
+            "node_id": "MDc6TGljZW5zZTEz"
+          },
+          "allow_forking": true,
+          "is_template": false,
+          "web_commit_signoff_required": false,
+          "has_pull_requests": true,
+          "pull_request_creation_policy": "all",
+          "topics": [],
+          "visibility": "public",
+          "forks": 0,
+          "open_issues": 18,
+          "watchers": 0,
+          "default_branch": "main"
+        }
+      },
+      "_links": {
+        "self": {
+          "href": "https://api.github.com/repos/grafanaKibana/devbook.zip/pulls/281"
+        },
+        "html": {
+          "href": "https://github.com/grafanaKibana/devbook.zip/pull/281"
+        },
+        "issue": {
+          "href": "https://api.github.com/repos/grafanaKibana/devbook.zip/issues/281"
+        },
+        "comments": {
+          "href": "https://api.github.com/repos/grafanaKibana/devbook.zip/issues/281/comments"
+        },
+        "review_comments": {
+          "href": "https://api.github.com/repos/grafanaKibana/devbook.zip/pulls/281/comments"
+        },
+        "review_comment": {
+          "href": "https://api.github.com/repos/grafanaKibana/devbook.zip/pulls/comments{/number}"
+        },
+        "commits": {
+          "href": "https://api.github.com/repos/grafanaKibana/devbook.zip/pulls/281/commits"
+        },
+        "statuses": {
+          "href": "https://api.github.com/repos/grafanaKibana/devbook.zip/statuses/8d424c1380bfcc95f5b6bd3f911d38b00ee643e5"
+        }
+      },
+      "author_association": "OWNER",
+      "auto_merge": null,
+      "assignee": null,
+      "active_lock_reason": null,
+      "blocked_topic_ids": [],
+      "review_started_head_sha": "8d424c1380bfcc95f5b6bd3f911d38b00ee643e5",
+      "base_conflict": false,
+      "pause_reason": null,
+      "changed_paths": [
+        "Vault/Home/Software Design/Paradigms/Event-driven.md",
+        "Vault/Home/Software Design/Paradigms/Functional Programming.md",
+        "Vault/Home/Software Design/Paradigms/OOP.md",
+        "Vault/Home/Software Design/Principles/SOLID.md"
+      ]
     }
   },
   "feedback": {
@@ -31783,14 +32145,14 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 11.7579657,
+    "elapsed_seconds": 42.5586075,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:21:01.982975Z"
+    "checkpoint_at": "2026-12-08T02:21:32.783618Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
@@ -77603,170 +77965,171 @@
       "feedback_snapshot": []
     }
   },
-  "parked_author_proposals": {},
-  "pending_author_proposal": {
-    "workload_id": "2500af39c31f42e49f9ae544329a4543",
-    "topic_id": "software-design-adfe4a67",
-    "batch": {
-      "topic": "Software Design",
+  "parked_author_proposals": {
+    "c005bd1b5d39f6e5d9a478d2291840b3dc55efde63fe1d6648c496c8c4de69a8": {
+      "workload_id": "2500af39c31f42e49f9ae544329a4543",
       "topic_id": "software-design-adfe4a67",
-      "notes": [
-        {
-          "path": "Vault/Home/Software Design/Software Design.md",
-          "content": "---\nicon: ruler\norder: 60\ncolor: \"#84cc16\"\ntopic: [Software Design]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\nlevel: [\"4\"]\npriority: High\ncreated: \"2026-07-15T12:08:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-15T11:53:27.615Z\"\nsummary: \"How code is structured at the module and class scale — the principles, paradigms, and testing discipline that shape good design.\"\n---\n\nSoftware design determines how far a code change travels. If adding a payment method requires edits in checkout, invoicing, and unrelated tests, the code has put behavior or dependencies in the wrong places. A useful design gives each change a clear home, keeps state close to the rules that use it, and makes collaboration and failure visible in the code.\n\nThe subject has four complementary views. **Principles** such as SOLID, DRY, KISS, and YAGNI are heuristics for judging a decision. **Paradigms** such as object-oriented, functional, and event-driven programming provide different models for state and collaboration. **Testing** exposes coupling and verifies behaviour, but testability is evidence rather than proof of good design. **UML class diagrams** make selected static relationships discussable before or alongside code.\n\nSplitting an overloaded service helps when the pieces change for different reasons. Smaller classes and easier tests may show that coupling fell, but neither property is the goal. A fragmented model with behavior in the wrong class can be small and testable while still forcing one change through many files.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n",
-          "hash": "eb193660c1e270cd5f1489009cff7178b7c894be6f46ea8ae88ca2affc6ba2d4",
-          "topic": "Software Design",
-          "violations": [],
-          "needs_fixing_ids": [],
-          "repair_input_hash": "",
-          "selection_reason": "new"
-        }
-      ],
-      "feedback": [],
+      "batch": {
+        "topic": "Software Design",
+        "topic_id": "software-design-adfe4a67",
+        "notes": [
+          {
+            "path": "Vault/Home/Software Design/Software Design.md",
+            "content": "---\nicon: ruler\norder: 60\ncolor: \"#84cc16\"\ntopic: [Software Design]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\nlevel: [\"4\"]\npriority: High\ncreated: \"2026-07-15T12:08:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-15T11:53:27.615Z\"\nsummary: \"How code is structured at the module and class scale — the principles, paradigms, and testing discipline that shape good design.\"\n---\n\nSoftware design determines how far a code change travels. If adding a payment method requires edits in checkout, invoicing, and unrelated tests, the code has put behavior or dependencies in the wrong places. A useful design gives each change a clear home, keeps state close to the rules that use it, and makes collaboration and failure visible in the code.\n\nThe subject has four complementary views. **Principles** such as SOLID, DRY, KISS, and YAGNI are heuristics for judging a decision. **Paradigms** such as object-oriented, functional, and event-driven programming provide different models for state and collaboration. **Testing** exposes coupling and verifies behaviour, but testability is evidence rather than proof of good design. **UML class diagrams** make selected static relationships discussable before or alongside code.\n\nSplitting an overloaded service helps when the pieces change for different reasons. Smaller classes and easier tests may show that coupling fell, but neither property is the goal. A fragmented model with behavior in the wrong class can be small and testable while still forcing one change through many files.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n",
+            "hash": "eb193660c1e270cd5f1489009cff7178b7c894be6f46ea8ae88ca2affc6ba2d4",
+            "topic": "Software Design",
+            "violations": [],
+            "needs_fixing_ids": [],
+            "repair_input_hash": "",
+            "selection_reason": "new"
+          }
+        ],
+        "feedback": [],
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "review_process": "focused-whole-note-v1",
+        "pr": null
+      },
+      "proposal": {
+        "version": 1,
+        "edits": [],
+        "dispositions": [
+          {
+            "path": "Vault/Home/Software Design/Software Design.md",
+            "outcome": "keep",
+            "reason": "Audited the whole folder note. The opening gives a concrete cost-of-change example (adding a payment method touching checkout, invoicing and tests) that motivates design. The four views are named with accurate one-line roles: principles as heuristics, paradigms as state and collaboration models, testing as evidence not proof, UML as selected static relationships. The closing paragraph correctly warns that small, testable classes do not prove low coupling. No factual claims need external sources, since this is general design guidance and nothing is version-specific. There are no semicolons or long dashes in the prose (the summary frontmatter's dash is protected metadata). The Datacore map block is protected and intact. No Questions or References sections exist, and neither is required. No cards exist, so there are no card defects. There are no known violations, and the earlier rejected proposals concern unrelated notes."
+          }
+        ],
+        "feedback": []
+      },
+      "source_hashes": {
+        "Vault/Home/Software Design/Software Design.md": "eb193660c1e270cd5f1489009cff7178b7c894be6f46ea8ae88ca2affc6ba2d4"
+      },
+      "feedback_keys": [],
       "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
       "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-      "review_process": "focused-whole-note-v1",
-      "pr": null
-    },
-    "proposal": {
-      "version": 1,
-      "edits": [],
-      "dispositions": [
-        {
-          "path": "Vault/Home/Software Design/Software Design.md",
-          "outcome": "keep",
-          "reason": "Audited the whole folder note. The opening gives a concrete cost-of-change example (adding a payment method touching checkout, invoicing and tests) that motivates design. The four views are named with accurate one-line roles: principles as heuristics, paradigms as state and collaboration models, testing as evidence not proof, UML as selected static relationships. The closing paragraph correctly warns that small, testable classes do not prove low coupling. No factual claims need external sources, since this is general design guidance and nothing is version-specific. There are no semicolons or long dashes in the prose (the summary frontmatter's dash is protected metadata). The Datacore map block is protected and intact. No Questions or References sections exist, and neither is required. No cards exist, so there are no card defects. There are no known violations, and the earlier rejected proposals concern unrelated notes."
-        }
-      ],
-      "feedback": []
-    },
-    "source_hashes": {
-      "Vault/Home/Software Design/Software Design.md": "eb193660c1e270cd5f1489009cff7178b7c894be6f46ea8ae88ca2affc6ba2d4"
-    },
-    "feedback_keys": [],
-    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "repair_inputs": {
-      "Vault/Home/Software Design/Software Design.md": ""
-    },
-    "prepared_source_version": 1,
-    "prepared_at": "2026-12-05T21:03:49.952820Z",
-    "blocked_review": {
-      "verdict": "CHANGES REQUIRED",
-      "notes": [
-        {
-          "path": "Vault/Home/Software Design/Software Design.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The note is accurate and well ordered, but it mixes British and American spelling of the same word. The keep disposition did not catch this proofreading inconsistency.",
-          "page_type": "FolderNote: hub note with the protected Datacore folder map block; Questions and References are optional and absent; no cards.",
-          "current_text_evidence": [
-            {
-              "quote": "Software design determines how far a code change travels.",
-              "line_start": 18,
-              "reason": "The opening states the operating idea immediately and ties it to a familiar example (adding a payment method)."
-            },
-            {
-              "quote": "**Testing** exposes coupling and verifies behaviour, but testability is evidence rather than proof of good design.",
-              "line_start": 20,
-              "reason": "Uses the British spelling 'behaviour', while the same note uses 'behavior' elsewhere."
-            },
-            {
-              "quote": "A fragmented model with behavior in the wrong class can be small and testable while still forcing one change through many files.",
-              "line_start": 22,
-              "reason": "Uses 'behavior', which confirms the inconsistent spelling within one note."
+      "repair_inputs": {
+        "Vault/Home/Software Design/Software Design.md": ""
+      },
+      "prepared_source_version": 1,
+      "prepared_at": "2026-12-05T21:03:49.952820Z",
+      "blocked_review": {
+        "verdict": "CHANGES REQUIRED",
+        "notes": [
+          {
+            "path": "Vault/Home/Software Design/Software Design.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The note is accurate and well ordered, but it mixes British and American spelling of the same word. The keep disposition did not catch this proofreading inconsistency.",
+            "page_type": "FolderNote: hub note with the protected Datacore folder map block; Questions and References are optional and absent; no cards.",
+            "current_text_evidence": [
+              {
+                "quote": "Software design determines how far a code change travels.",
+                "line_start": 18,
+                "reason": "The opening states the operating idea immediately and ties it to a familiar example (adding a payment method)."
+              },
+              {
+                "quote": "**Testing** exposes coupling and verifies behaviour, but testability is evidence rather than proof of good design.",
+                "line_start": 20,
+                "reason": "Uses the British spelling 'behaviour', while the same note uses 'behavior' elsewhere."
+              },
+              {
+                "quote": "A fragmented model with behavior in the wrong class can be small and testable while still forcing one change through many files.",
+                "line_start": 22,
+                "reason": "Uses 'behavior', which confirms the inconsistent spelling within one note."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the note is a short hub whose four views (principles, paradigms, testing, UML) are navigated by the folder map.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Proofreading / terminology",
+                "location": "Second paragraph, line 20 vs first paragraph line 18 and third paragraph line 22",
+                "evidence": "'verifies behaviour' versus 'put behavior or dependencies' and 'behavior in the wrong class'.",
+                "effect": "Inconsistent spelling of the same term within a short note reads as a proofreading slip. The audit and keep reason did not detect it.",
+                "fix": "Change 'behaviour' to 'behavior' in the Testing sentence."
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "NOT APPLICABLE",
+              "identity_safety": "NOT APPLICABLE",
+              "rules_compliance": "FAIL"
             }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the note is a short hub whose four views (principles, paradigms, testing, UML) are navigated by the folder map.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Proofreading / terminology",
-              "location": "Second paragraph, line 20 vs first paragraph line 18 and third paragraph line 22",
-              "evidence": "'verifies behaviour' versus 'put behavior or dependencies' and 'behavior in the wrong class'.",
-              "effect": "Inconsistent spelling of the same term within a short note reads as a proofreading slip. The audit and keep reason did not detect it.",
-              "fix": "Change 'behaviour' to 'behavior' in the Testing sentence."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
           }
-        }
-      ],
-      "overall_reason": "The keep is not fully justified. The note mixes 'behaviour' and 'behavior', which is a concrete proofreading defect left unfixed in a whole-note audit. Otherwise the content is sound.",
-      "change_checks": []
-    },
-    "repair_previous_proposal": {
-      "version": 1,
-      "edits": [],
-      "dispositions": [
-        {
-          "path": "Vault/Home/Software Design/Software Design.md",
-          "outcome": "keep",
-          "reason": "Audited the whole folder note. The opening gives a concrete cost-of-change example (adding a payment method touching checkout, invoicing and tests) that motivates design. The four views are named with accurate one-line roles: principles as heuristics, paradigms as state and collaboration models, testing as evidence not proof, UML as selected static relationships. The closing paragraph correctly warns that small, testable classes do not prove low coupling. No factual claims need external sources, since this is general design guidance and nothing is version-specific. There are no semicolons or long dashes in the prose (the summary frontmatter's dash is protected metadata). The Datacore map block is protected and intact. No Questions or References sections exist, and neither is required. No cards exist, so there are no card defects. There are no known violations, and the earlier rejected proposals concern unrelated notes."
-        }
-      ],
-      "feedback": []
-    },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "notes": [
-        {
-          "path": "Vault/Home/Software Design/Software Design.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The note is accurate and well ordered, but it mixes British and American spelling of the same word. The keep disposition did not catch this proofreading inconsistency.",
-          "page_type": "FolderNote: hub note with the protected Datacore folder map block; Questions and References are optional and absent; no cards.",
-          "current_text_evidence": [
-            {
-              "quote": "Software design determines how far a code change travels.",
-              "line_start": 18,
-              "reason": "The opening states the operating idea immediately and ties it to a familiar example (adding a payment method)."
-            },
-            {
-              "quote": "**Testing** exposes coupling and verifies behaviour, but testability is evidence rather than proof of good design.",
-              "line_start": 20,
-              "reason": "Uses the British spelling 'behaviour', while the same note uses 'behavior' elsewhere."
-            },
-            {
-              "quote": "A fragmented model with behavior in the wrong class can be small and testable while still forcing one change through many files.",
-              "line_start": 22,
-              "reason": "Uses 'behavior', which confirms the inconsistent spelling within one note."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the note is a short hub whose four views (principles, paradigms, testing, UML) are navigated by the folder map.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Proofreading / terminology",
-              "location": "Second paragraph, line 20 vs first paragraph line 18 and third paragraph line 22",
-              "evidence": "'verifies behaviour' versus 'put behavior or dependencies' and 'behavior in the wrong class'.",
-              "effect": "Inconsistent spelling of the same term within a short note reads as a proofreading slip. The audit and keep reason did not detect it.",
-              "fix": "Change 'behaviour' to 'behavior' in the Testing sentence."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
+        ],
+        "overall_reason": "The keep is not fully justified. The note mixes 'behaviour' and 'behavior', which is a concrete proofreading defect left unfixed in a whole-note audit. Otherwise the content is sound.",
+        "change_checks": []
+      },
+      "repair_previous_proposal": {
+        "version": 1,
+        "edits": [],
+        "dispositions": [
+          {
+            "path": "Vault/Home/Software Design/Software Design.md",
+            "outcome": "keep",
+            "reason": "Audited the whole folder note. The opening gives a concrete cost-of-change example (adding a payment method touching checkout, invoicing and tests) that motivates design. The four views are named with accurate one-line roles: principles as heuristics, paradigms as state and collaboration models, testing as evidence not proof, UML as selected static relationships. The closing paragraph correctly warns that small, testable classes do not prove low coupling. No factual claims need external sources, since this is general design guidance and nothing is version-specific. There are no semicolons or long dashes in the prose (the summary frontmatter's dash is protected metadata). The Datacore map block is protected and intact. No Questions or References sections exist, and neither is required. No cards exist, so there are no card defects. There are no known violations, and the earlier rejected proposals concern unrelated notes."
           }
-        }
-      ],
-      "overall_reason": "The keep is not fully justified. The note mixes 'behaviour' and 'behavior', which is a concrete proofreading defect left unfixed in a whole-note audit. Otherwise the content is sound.",
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "0be46ff50a74904a9b8a7f4ccc159ef5862318486e1d898344e5003a22ca0809",
-    "author_repair_pending": true
+        ],
+        "feedback": []
+      },
+      "repair_review": {
+        "verdict": "CHANGES REQUIRED",
+        "notes": [
+          {
+            "path": "Vault/Home/Software Design/Software Design.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The note is accurate and well ordered, but it mixes British and American spelling of the same word. The keep disposition did not catch this proofreading inconsistency.",
+            "page_type": "FolderNote: hub note with the protected Datacore folder map block; Questions and References are optional and absent; no cards.",
+            "current_text_evidence": [
+              {
+                "quote": "Software design determines how far a code change travels.",
+                "line_start": 18,
+                "reason": "The opening states the operating idea immediately and ties it to a familiar example (adding a payment method)."
+              },
+              {
+                "quote": "**Testing** exposes coupling and verifies behaviour, but testability is evidence rather than proof of good design.",
+                "line_start": 20,
+                "reason": "Uses the British spelling 'behaviour', while the same note uses 'behavior' elsewhere."
+              },
+              {
+                "quote": "A fragmented model with behavior in the wrong class can be small and testable while still forcing one change through many files.",
+                "line_start": 22,
+                "reason": "Uses 'behavior', which confirms the inconsistent spelling within one note."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the note is a short hub whose four views (principles, paradigms, testing, UML) are navigated by the folder map.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Proofreading / terminology",
+                "location": "Second paragraph, line 20 vs first paragraph line 18 and third paragraph line 22",
+                "evidence": "'verifies behaviour' versus 'put behavior or dependencies' and 'behavior in the wrong class'.",
+                "effect": "Inconsistent spelling of the same term within a short note reads as a proofreading slip. The audit and keep reason did not detect it.",
+                "fix": "Change 'behaviour' to 'behavior' in the Testing sentence."
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "NOT APPLICABLE",
+              "identity_safety": "NOT APPLICABLE",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "overall_reason": "The keep is not fully justified. The note mixes 'behaviour' and 'behavior', which is a concrete proofreading defect left unfixed in a whole-note audit. Otherwise the content is sound.",
+        "change_checks": []
+      },
+      "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_repair_key": "0be46ff50a74904a9b8a7f4ccc159ef5862318486e1d898344e5003a22ca0809",
+      "author_repair_pending": true
+    }
   }
 }
