@@ -32143,11 +32143,11 @@
     "version": 1,
     "id": "de871ab206bb43c4879ed376e355c758",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-08T02:20:50.225363Z",
-    "elapsed_seconds": 286.2443071999999,
+    "elapsed_seconds": 304.2671203999999,
     "calls_reserved": 6,
-    "responses_received": 5,
+    "responses_received": 6,
     "attempted_paths": [
       "Vault/Home/Cloud/Cloud Cost Management.md"
     ],
@@ -33581,7 +33581,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-08T02:25:36.469330Z",
+    "checkpoint_at": "2026-12-08T02:25:54.492131Z",
     "topic": "Cloud",
     "topic_id": "cloud-b977b950",
     "current_batch": {
@@ -80450,6 +80450,123 @@
       "Vault/Home/Cloud/Cloud.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-08T02:25:29.771111Z"
+    "prepared_at": "2026-12-08T02:25:29.771111Z",
+    "review_evidence": {
+      "raw_review": {
+        "verdict": "CHANGES REQUIRED",
+        "notes": [
+          {
+            "path": "Vault/Home/Cloud/Cloud.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The note is accurate and well organized, but the opening paragraph still joins two clauses with a semicolon, which the stored no-semicolons rule forbids. The proposed keep misses it, and a one-line fix is available.",
+            "page_type": "FolderNote: the Datacore folder map block is protected. Questions and References are optional. The single NIST reference is a bare link bullet.",
+            "current_text_evidence": [
+              {
+                "quote": "It moves an application's operating boundary; it does not remove it.",
+                "line_start": 18,
+                "reason": "The semicolon joins two clauses. This violates the no-semicolons rule in the note-polish store, which governs authored prose. The keep disposition claims there are no semicolons, which is wrong."
+              },
+              {
+                "quote": "A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.",
+                "line_start": 18,
+                "reason": "This is a concrete, accurate example of the boundary claim, and it should be preserved."
+              },
+              {
+                "quote": "Cloud failures are ordinary distributed-system failures.",
+                "line_start": 46,
+                "reason": "The code-behavior section is accurate and gives mechanism and consequence: bounded retries, idempotency and timeouts. The cost and recovery paragraph and its links are sound."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the ownership, workload-questions and code-behavior sections are one coherent orientation hub for the Cloud folder, and none is independently separable.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance (note-polish no-semicolons)",
+                "location": "Opening paragraph, line 18",
+                "evidence": "\"It moves an application's operating boundary; it does not remove it.\"",
+                "effect": "The semicolon joins two clauses in untouched prose, violating a stored writing rule. The proposal's keep reason wrongly states the note has no semicolons.",
+                "fix": "Rewrite as two sentences or use a conjunction, for example: \"It moves an application's operating boundary but does not remove it.\""
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "NOT APPLICABLE",
+              "identity_safety": "NOT APPLICABLE",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "overall_reason": "The note has no edits, and the keep review found one concrete native rule violation. The opening paragraph uses a semicolon to join clauses, which the no-semicolons rule forbids. The proposed keep claims there are no semicolons, so the target is unresolved. The rest of the note is accurate and clear.",
+        "change_checks": []
+      },
+      "bindings": [
+        {
+          "path": "Vault/Home/Cloud/Cloud.md",
+          "citation_index": 2,
+          "reported_line_start": 46,
+          "resolved_line_start": 51
+        }
+      ],
+      "source_hashes": {
+        "Vault/Home/Cloud/Cloud.md": "966b1277e639cc3305d77d960b83ff0b83367d56d70b42fb1745be473d9fb23a"
+      },
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    },
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "notes": [
+        {
+          "path": "Vault/Home/Cloud/Cloud.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The note is accurate and well organized, but the opening paragraph still joins two clauses with a semicolon, which the stored no-semicolons rule forbids. The proposed keep misses it, and a one-line fix is available.",
+          "page_type": "FolderNote: the Datacore folder map block is protected. Questions and References are optional. The single NIST reference is a bare link bullet.",
+          "current_text_evidence": [
+            {
+              "quote": "It moves an application's operating boundary; it does not remove it.",
+              "line_start": 18,
+              "reason": "The semicolon joins two clauses. This violates the no-semicolons rule in the note-polish store, which governs authored prose. The keep disposition claims there are no semicolons, which is wrong."
+            },
+            {
+              "quote": "A managed database can eliminate host maintenance while leaving schema design, access control, consistency, recovery, service limits, and cost with the application team.",
+              "line_start": 18,
+              "reason": "This is a concrete, accurate example of the boundary claim, and it should be preserved."
+            },
+            {
+              "quote": "Cloud failures are ordinary distributed-system failures.",
+              "line_start": 51,
+              "reason": "The code-behavior section is accurate and gives mechanism and consequence: bounded retries, idempotency and timeouts. The cost and recovery paragraph and its links are sound."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the ownership, workload-questions and code-behavior sections are one coherent orientation hub for the Cloud folder, and none is independently separable.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (note-polish no-semicolons)",
+              "location": "Opening paragraph, line 18",
+              "evidence": "\"It moves an application's operating boundary; it does not remove it.\"",
+              "effect": "The semicolon joins two clauses in untouched prose, violating a stored writing rule. The proposal's keep reason wrongly states the note has no semicolons.",
+              "fix": "Rewrite as two sentences or use a conjunction, for example: \"It moves an application's operating boundary but does not remove it.\""
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "overall_reason": "The note has no edits, and the keep review found one concrete native rule violation. The opening paragraph uses a semicolon to join clauses, which the no-semicolons rule forbids. The proposed keep claims there are no semicolons, so the target is unresolved. The rest of the note is accurate and clear.",
+      "change_checks": []
+    }
   }
 }
