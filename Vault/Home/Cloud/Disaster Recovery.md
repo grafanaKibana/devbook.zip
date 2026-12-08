@@ -6,7 +6,7 @@ priority: High
 status: In Progress
 publish: true
 created: "2026-07-18T07:07:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-08T02:30:36.764Z"
 published: "2026-07-16T07:10:34.939Z"
 ---
 
@@ -45,7 +45,7 @@ Use the least complex strategy that meets the business target. Multi-region arch
 
 - **Make side effects idempotent.** Queue replay, client retry, and failover can repeat accepted work.
 - **Preserve schema compatibility.** A standby or restored dataset may run against a different application version during recovery or failback.
-- **Separate recoverable state from disposable state.** Caches can be rebuilt; orders and identity records cannot. This distinction changes backup and validation work.
+- **Separate recoverable state from disposable state.** Caches can be rebuilt, but orders and identity records cannot. This distinction changes backup and validation work.
 - **Externalize environment-specific configuration.** Region names, endpoints, credentials, and feature flags must not require a code rewrite during recovery.
 - **Include every critical dependency.** Identity, keys, DNS, queues, object storage, third-party APIs, and deployment artifacts can block the user flow even when the main database is healthy.
 - **Define degraded behavior.** A read-only mode, queued write, or disabled optional feature may restore useful service before the entire topology returns.
