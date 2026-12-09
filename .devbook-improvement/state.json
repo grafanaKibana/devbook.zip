@@ -33357,14 +33357,14 @@
     "status": "active",
     "phase": "review_completed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 97.70638079999999,
+    "elapsed_seconds": 103.8040899,
     "calls_reserved": 2,
     "responses_received": 2,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T11:46:35.362625Z",
+    "checkpoint_at": "2026-12-09T11:46:41.460334Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -67062,159 +67062,97 @@
       "failed_at": "2026-12-08T02:38:10.921694Z"
     },
     "devops-e491b463": {
-      "workload_id": "dbc8c57dd5974251a623c83b7bde80ab",
+      "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
       "topic_id": "devops-e491b463",
       "batch": {
         "topic": "DevOps",
         "topic_id": "devops-e491b463",
         "notes": [
           {
-            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
-            "content": "---\ntopic: [DevOps]\nsubtopic: [Deployment Strategies]\nsummary: \"How new versions reach production, balancing risk, cost, and rollback speed.\"\npublish: true\nstatus: Ready to Repeat\npriority: Medium\nlevel: [\"2\"]\ntags: [FolderNote]\nqard-deck: \"DevOps\"\nqard-topic: \"Deployment Strategies/Deployment Strategies\"\nflashcard_uid: \"f7d6b407\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-02T09:03:54.806Z\"\npublished: \"2026-07-08T13:14:17.508Z\"\n---\n\nA deployment strategy decides how a new artifact replaces the old one, how users are exposed to it, and how that exposure can be reversed. The choice trades spare capacity and rollout complexity against the size and duration of a failed release.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# Replacement and Exposure Are Separate\n\nDeployment changes which processes run. Traffic management changes which healthy processes receive requests. A feature flag changes which code path a request reaches inside an already deployed process. These controls may be composed, but they prove different things.\n\nEvery safe rollout needs:\n\n- a known previous artifact and a reversal path;\n- readiness evidence before the candidate receives traffic;\n- service-health evidence during exposure;\n- compatible APIs, messages, and data while adjacent versions coexist;\n- enough capacity for the old and new versions during overlap.\n\nDatabase changes often determine whether rollback is real. If the candidate writes data the old version cannot read, shifting traffic back does not restore the previous system.\n\n# Strategies\n\n| Strategy | Mechanism | Main cost | Reversal |\n| --- | --- | --- | --- |\n| Recreate | Stop the old fleet, then start the new fleet | Downtime and full immediate exposure | Redeploy the old artifact |\n| Rolling | Replace instances in batches | Adjacent-version compatibility and temporary capacity pressure | Roll the old revision through the fleet |\n| Blue-green | Run a complete candidate beside the serving environment, then switch traffic | Near-duplicate capacity | Switch traffic back while the old environment remains compatible |\n| Canary | Send a small representative share of traffic to the candidate, then expand from health evidence | Traffic control, separated telemetry, and a longer coexistence window | Remove the canary from traffic |\n\n## Recreate and Rolling\n\nKubernetes exposes the two replacement policies directly:\n\n```yaml\n# Full replacement; downtime is expected.\nstrategy:\n  type: Recreate\n```\n\n```yaml\n# Batch replacement; values control overlap and minimum available capacity.\nstrategy:\n  type: RollingUpdate\n  rollingUpdate:\n    maxUnavailable: 1\n    maxSurge: 1\n```\n\n`maxUnavailable` limits how many desired replicas may be unavailable during the rollout. `maxSurge` permits temporary replicas above the desired count. Neither field guarantees successful requests; readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.\n\nRecreate fits disposable environments or an explicit maintenance window. Rolling is the common baseline for replaceable services that can tolerate adjacent versions.\n\n## Blue-Green and Canary\n\nBlue-green provisions a complete candidate before a traffic switch. It favors fast traffic reversal and pre-cutover testing, but pays for two environments during the decision.\n\nCanary increases exposure only after a small cohort produces enough representative evidence. A fixed pause is not evidence by itself. The rollout needs a metric, a threshold, and an observation window long enough to detect the failure that matters. Very low traffic can make a small canary inconclusive.\n\nNeither strategy removes data compatibility requirements. Both keep old and new versions alive during the decision, so shared schemas, messages, sessions, and external side effects must work across that overlap.\n\n# Choosing a Strategy\n\nRecreate fits when downtime is acceptable and overlap buys little. Rolling fits when instances can be replaced gradually and adjacent versions are compatible. Blue-green fits when a fully provisioned candidate and fast traffic reversal justify duplicate capacity. Canary fits when representative traffic can be isolated and measured before full exposure.\n\nThe question is not which strategy is universally safest. It is which failure can be detected, how much traffic may see it, and whether the previous version remains usable when that evidence arrives.\n\n# Questions\n\n> [!qard]- How do the main deployment strategies differ?\n> Deployment strategies differ in how the new version replaces the old one and how quickly users are exposed to it. Recreate stops the old version before starting the new one. Rolling replaces instances in batches. Blue-green switches traffic to a fully prepared copy. Canary sends a small share of traffic to the new version first. They trade spare capacity and rollout complexity against downtime, the number of users a defect can reach, and how fast a release can be reversed.\n>\n> | Strategy | Mechanism | User exposure | Main cost | Reversal |\n> |---|---|---|---|---|\n> | Recreate | All old instances stop, then the new ones start. | Downtime, then every user gets the new version at once. | An outage during each release. | Redeploying the old artifact the same way. |\n> | Rolling | Instances are replaced in batches while the rest keep serving. | Grows batch by batch; old and new versions usually serve side by side during the rollout. | Compatibility between adjacent versions while they overlap, and capacity that dips or surges during the rollout. | Rolling the previous version back through the fleet. |\n> | Blue-green | A complete new environment runs and is tested beside the live one, then traffic switches to it. | All traffic moves at the switch. | Near-duplicate capacity while the decision is open. | Switching traffic back while the old environment still runs. |\n> | Canary | A small representative share of traffic goes to the new version, and exposure expands as health evidence allows. | Starts with a small cohort and grows in steps. | Fine-grained traffic routing and telemetry separated by version. | Removing the canary from traffic. |\n>\n> Kubernetes Deployments offer the first two directly as the `Recreate` and `RollingUpdate` strategies. For rolling updates, `maxUnavailable` limits how many desired Pods may be unavailable, and `maxSurge` allows temporary extra Pods. These settings and the replica count shape how much the old and new versions overlap.\n>\n> Rolling, blue-green and canary commonly involve a period in which old and new versions run at the same time. Whenever they coexist, shared schemas, messages and data must work for both. If the new version writes data the old one cannot read, moving traffic back does not restore the previous system.\n>\n> [Kubernetes: Deployment strategy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy) · [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html)\n\n<!-- qard-id: ff5bb659-796b-4880-846e-a20a2b0fd672 -->\n> [!qard]- When does canary fit better than blue-green deployment?\n> Canary fits better when a small, representative share of production traffic can be routed to the new version and its health measured before exposure grows. Blue-green fits better when a complete candidate environment can be tested before traffic is switched to it.\n>\n> Routing limits direct exposure, not total impact. The canary and the old version can share databases, caches, queues and downstream services. If the canary corrupts shared data or overloads a shared dependency, requests still served by the old version can fail too. A small cohort therefore contains a defect only as far as its failure domain is isolated.\n>\n> A canary is only as useful as its evidence. Expanding exposure needs a metric, a threshold and an observation window long enough to show the failure that matters. A fixed pause is not evidence by itself, and very low traffic can leave a small cohort inconclusive.\n>\n> Neither strategy removes compatibility requirements. While both versions exist, shared schemas, messages and external side effects must work for both. If the new version writes data the old one cannot read, moving traffic back does not restore the previous system.\n>\n> [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html) · [Google SRE Workbook: Canarying releases](https://sre.google/workbook/canarying-releases/#dependencies_and_isolation)\n\n> [!qard]- What operational costs distinguish canary from blue-green deployment?\n> Canary requires controlled traffic routing and reliable telemetry per version. Blue-green requires near-duplicate capacity while the release decision remains open, plus a safe cutover and switch-back path.\n>\n> | Aspect | Canary | Blue-green |\n> |---|---|---|\n> | How the release proceeds | A small cohort gets the new version first, and exposure expands only while its health evidence stays acceptable. | The candidate runs and is tested beside the live environment, then traffic moves to it. |\n> | Direct exposure to the new version | Only the current cohort's requests run the new version until the next expansion step, so a missed defect directly reaches only that cohort. | With a single switch, all requests are routed to the new version at once, so a missed defect can affect any request that exercises the defective code path. |\n> | Main cost | Routing a controlled share of traffic, telemetry separated by version, and a phase in which both versions serve live traffic. | Close to a second full environment while the decision is open, plus a reliable traffic switch. |\n> | Reversal | Removing the canary from traffic. | Switching traffic back, which works only while the old environment is still running and compatible. |\n>\n> [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html) · [Google SRE Workbook: Canarying releases](https://sre.google/workbook/canarying-releases/#dependencies_and_isolation)\n\n# References\n\n- [AWS deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html)\n- [Kubernetes Deployment strategies](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy)\n",
-            "hash": "399c186970817594c19c2ec731fd0ec5619881c3dab5badd5fc152ea7ae3b512",
+            "path": "Vault/Home/DevOps/CI CD tools.md",
+            "content": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n",
+            "hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
             "topic": "DevOps",
             "violations": [],
             "needs_fixing_ids": [],
             "repair_input_hash": "",
-            "selection_reason": "new"
+            "selection_reason": "changed"
           }
         ],
         "feedback": [],
-        "rules_hash": "e7e2f4083e3f3c9e8e8ab3131a5784e66ac22f7e0c9570b762cb68c00519b8c1",
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
         "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
         "review_process": "focused-whole-note-v1",
         "pr": null
       },
       "proposal": {
         "version": 1,
-        "edits": [
-          {
-            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
-            "expected_hash": "399c186970817594c19c2ec731fd0ec5619881c3dab5badd5fc152ea7ae3b512",
-            "before": "> Kubernetes Deployments offer the first two directly as the `Recreate` and `RollingUpdate` strategies. For rolling updates, `maxUnavailable` limits how many desired Pods may be unavailable, and `maxSurge` allows temporary extra Pods. These settings and the replica count shape how much the old and new versions overlap.\n>\n> Rolling, blue-green and canary commonly involve a period in which old and new versions run at the same time. Whenever they coexist, shared schemas, messages and data must work for both. If the new version writes data the old one cannot read, moving traffic back does not restore the previous system.\n>\n> [Kubernetes: Deployment strategy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy) · [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html)\n",
-            "after": "> [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html)\n",
-            "reason": "Remove the Kubernetes-field and data-compatibility paragraphs, which are separate recall tasks already taught in the body, so the card tests only the strategy comparison.",
-            "kind": "rewrite",
-            "learning_target": "same",
-            "essential_meanings": [
-              "Recreate, rolling, blue-green and canary differ in replacement mechanism, exposure, cost and reversal"
-            ],
-            "sources": [],
-            "feedback_keys": [],
-            "problem": "The overview card bundles the strategy comparison with Kubernetes field semantics and a compatibility rule, making it ungradeable as one task and duplicating the body and card 2.",
-            "reader_benefit": "The card now tests one comparison and can be graded cleanly."
-          },
-          {
-            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
-            "expected_hash": "399c186970817594c19c2ec731fd0ec5619881c3dab5badd5fc152ea7ae3b512",
-            "before": "> Neither strategy removes compatibility requirements. While both versions exist, shared schemas, messages and external side effects must work for both. If the new version writes data the old one cannot read, moving traffic back does not restore the previous system.\n>\n> [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html) · [Google SRE Workbook: Canarying releases](https://sre.google/workbook/canarying-releases/#dependencies_and_isolation)\n\n> [!qard]- What operational costs",
-            "after": "> [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html) · [Google SRE Workbook: Canarying releases](https://sre.google/workbook/canarying-releases/#dependencies_and_isolation)\n\n> [!qard]- What operational costs",
-            "reason": "Drop the compatibility paragraph repeated from the body and the former card 1, keeping the card on the fit decision and evidence requirements.",
-            "kind": "note",
-            "learning_target": "same",
-            "essential_meanings": [
-              "Canary fits when representative traffic can be isolated and measured",
-              "Blue-green fits when a full candidate must be tested before cutover"
-            ],
-            "sources": [],
-            "feedback_keys": [],
-            "problem": "The compatibility paragraph duplicates the body and another card, diluting the fit-decision task.",
-            "reader_benefit": "Less repetition and a tighter answer."
-          },
-          {
-            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
-            "expected_hash": "399c186970817594c19c2ec731fd0ec5619881c3dab5badd5fc152ea7ae3b512",
-            "before": "> | Aspect | Canary | Blue-green |\n> |---|---|---|\n> | How the release proceeds | A small cohort gets the new version first, and exposure expands only while its health evidence stays acceptable. | The candidate runs and is tested beside the live environment, then traffic moves to it. |\n> | Direct exposure to the new version | Only the current cohort's requests run the new version until the next expansion step, so a missed defect directly reaches only that cohort. | With a single switch, all requests are routed to the new version at once, so a missed defect can affect any request that exercises the defective code path. |\n> | Main cost |",
-            "after": "> | Aspect | Canary | Blue-green |\n> |---|---|---|\n> | Main cost |",
-            "reason": "Remove table rows on release flow and exposure, which restate other cards, leaving only the cost and reversal contrast the question asks about.",
-            "kind": "note",
-            "learning_target": "same",
-            "essential_meanings": [
-              "Canary costs routing and per-version telemetry",
-              "Blue-green costs near-duplicate capacity and a switch-back path"
-            ],
-            "sources": [],
-            "feedback_keys": [],
-            "problem": "The cost card restates exposure and release-flow content from card 1 and card 2.",
-            "reader_benefit": "The card isolates the cost contrast."
-          }
-        ],
+        "edits": [],
         "dispositions": [
           {
-            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
-            "outcome": "changed",
-            "reason": "Body prose, YAML and references were audited and are accurate against the Kubernetes and AWS docs, so they are untouched. The cards were refined: card 1 now tests only the comparison, card 2 drops the repeated compatibility paragraph, and card 3 keeps only cost and reversal. Each card is one gradeable task with less duplication."
+            "path": "Vault/Home/DevOps/CI CD tools.md",
+            "outcome": "keep",
+            "reason": "Audited the whole note against its text. The opening defines CI, continuous delivery and continuous deployment accurately. The one-artifact section correctly says that promoting an immutable digest preserves the evidence chain, with the caveat that a rebuild must be verified to match. The stage and gate table separates build checks from environment checks. The GitHub Actions example uses `needs`, `environment` and `runs-on` correctly. It notes that the `uses` ref is a placeholder and that environment protection lives outside the YAML. The platform comparison of GitHub Actions, Azure Pipelines and Jenkins is accurate at the level stated. The single Qard asks one focused comparison, answers it first, and cites AWS. It is consistent with the note, and it has no scenario framing. The note has no known violations, no flagged cards and no semicolon or long-dash problems in authored prose. The References are bare descriptive links. No factual or editorial defect justifies an edit."
           }
         ],
-        "feedback": []
+        "feedback": [],
+        "decisions": []
       },
       "source_hashes": {
-        "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md": "399c186970817594c19c2ec731fd0ec5619881c3dab5badd5fc152ea7ae3b512"
+        "Vault/Home/DevOps/CI CD tools.md": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8"
       },
       "feedback_keys": [],
-      "rules_hash": "e7e2f4083e3f3c9e8e8ab3131a5784e66ac22f7e0c9570b762cb68c00519b8c1",
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
       "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "repair_inputs": {
-        "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md": ""
+        "Vault/Home/DevOps/CI CD tools.md": ""
       },
       "prepared_source_version": 1,
-      "prepared_at": "2026-11-11T19:47:43.618543Z",
-      "review_repair_key": "7fa3f3c726a7a8396762e16ec3078acae1fb46db65313403d41602659f130b5d",
-      "repair_reserved": true,
-      "repair_review": {
+      "prepared_at": "2026-12-09T11:46:09.330613Z",
+      "completed_review": {
         "verdict": "CHANGES REQUIRED",
-        "overall_reason": "The prose is accurate, but the keep leaves Qard question-quality problems unresolved: the overview card bundles independent recall tasks, and the cards duplicate each other and the body.",
+        "overall_reason": "The keep disposition claims the note has no semicolon problems, but it has semicolons joining clauses in authored prose in both the note body and the Qard answer. These violate the no-semicolons rule in both preference stores.",
         "notes": [
           {
-            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+            "path": "Vault/Home/DevOps/CI CD tools.md",
             "verdict": "CHANGES REQUIRED",
-            "summary": "The body is factually sound and well ordered. The first Qard bundles the strategy comparison with Kubernetes field semantics and a separate data-compatibility rule. Cards 1 and 2 repeat the same rollback-compatibility paragraph, and card 3 largely restates the table in card 1 and the body.",
-            "page_type": "FolderNote — hub with a protected datacorejsx card map; Questions and References are optional but present and therefore must meet quality rules.",
+            "summary": "The note is technically accurate and well structured, but it keeps clause-joining semicolons in the body and in the Qard table. The keep disposition's claim of no semicolon problems is incorrect, so the audit target is unresolved.",
+            "page_type": "Concept: DevOps note with a protected Qard ID, optional Questions and References sections. Note-polish and qard-polish general rules apply.",
             "current_text_evidence": [
               {
-                "quote": "A deployment strategy decides how a new artifact replaces the old one",
-                "line_start": 18,
-                "reason": "The opening states the operating idea and the trade-off quickly."
-              },
-              {
-                "quote": "Neither field guarantees successful requests; readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.",
+                "quote": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
                 "line_start": 67,
-                "reason": "The note correctly bounds what the Kubernetes rolling fields guarantee."
+                "reason": "A semicolon joins two clauses in note prose, which violates the note-polish rule no-semicolons."
               },
               {
-                "quote": "Kubernetes Deployments offer the first two directly as the `Recreate` and `RollingUpdate` strategies.",
-                "line_start": 97,
-                "reason": "This paragraph in the answer to 'How do the main deployment strategies differ?' is a separate recall task about Kubernetes config, not part of the comparison."
+                "quote": "They show that an artifact is ready to release; the approval adds the decision to release it.",
+                "line_start": 83,
+                "reason": "A semicolon joins two clauses in the Qard answer, which violates the qard-polish rule no-semicolons."
               },
               {
-                "quote": "Rolling, blue-green and canary commonly involve a period in which old and new versions run at the same time.",
-                "line_start": 99,
-                "reason": "This data-compatibility paragraph is a third independent topic, and card 2 repeats it almost verbatim."
-              },
-              {
-                "quote": "Neither strategy removes compatibility requirements.",
-                "line_start": 111,
-                "reason": "This repeats the compatibility paragraph from card 1 and the same point in the body, which is redundant."
+                "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+                "line_start": 21,
+                "reason": "Accurate and complete explanation of the one-artifact principle. This passage is worth preserving."
               }
             ],
             "target_resolution": "UNRESOLVED",
-            "split_suggestion": "No split: the topic is one coherent folder note. The Kubernetes policy fields could become a separate ID-less card, and the compatibility paragraph could be removed from the overview card.",
+            "split_suggestion": "No split: the artifact flow, stages and gates, and workflow reading all serve one CI/CD concept and are coherent together.",
             "findings": [
               {
                 "severity": "Medium",
-                "dimension": "Question quality",
-                "location": "First Qard, 'How do the main deployment strategies differ?'",
-                "evidence": "The answer covers the strategy comparison, then the Kubernetes maxUnavailable/maxSurge semantics, then the data-compatibility rule for rollback.",
-                "effect": "Three independently gradeable tasks sit in one card, so it cannot be graded cleanly. The card also repeats the body and card 2.",
-                "fix": "Keep the existing ID on the comparison task with the table. Move the Kubernetes fields to a separate ID-less card, and drop or relocate the compatibility paragraph."
+                "dimension": "Rules compliance",
+                "location": "Reading a Workflow File paragraph, line 67",
+                "evidence": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+                "effect": "Violates the no-semicolons rule for note prose, and the keep disposition wrongly asserted that no semicolon problems exist.",
+                "fix": "Split into two sentences or join them with 'so' or 'where'."
               },
               {
                 "severity": "Medium",
-                "dimension": "Duplication",
-                "location": "Cards 2 and 3",
-                "evidence": "Both cards end with the same AWS and SRE sources. Card 3's table restates the cost and reversal columns from card 1 and the body table, and card 2 repeats the compatibility paragraph.",
-                "effect": "Overlapping recall targets add no new learning and make the card set repetitive.",
-                "fix": "Narrow card 2 to the fit decision and evidence requirements, and make card 3 only the cost contrast without re-explaining exposure."
+                "dimension": "Rules compliance",
+                "location": "Qard table, Role of automated gates row, line 83",
+                "evidence": "They show that an artifact is ready to release; the approval adds the decision to release it.",
+                "effect": "Violates the qard-polish no-semicolons rule in authored answer text.",
+                "fix": "Rewrite with a conjunction, for example 'They show that an artifact is ready to release, while the approval adds the decision to release it.' Keep the existing qard-id."
               }
             ],
             "source_checks": [],
@@ -67222,33 +67160,74 @@
             "quality": {
               "accuracy": "PASS",
               "clarity": "PASS",
-              "question_quality": "FAIL",
+              "question_quality": "PASS",
               "identity_safety": "PASS",
-              "rules_compliance": "PASS"
+              "rules_compliance": "FAIL"
             }
           }
         ],
         "change_checks": []
       },
-      "repair_previous_proposal": {
-        "version": 1,
-        "edits": [],
-        "dispositions": [
+      "blocked_review": {
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The keep disposition claims the note has no semicolon problems, but it has semicolons joining clauses in authored prose in both the note body and the Qard answer. These violate the no-semicolons rule in both preference stores.",
+        "notes": [
           {
-            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
-            "outcome": "keep",
-            "reason": "Audited the whole note against its text and the Kubernetes Deployment and AWS deployment-methods docs. The opening, the separation of replacement from exposure, the strategy table, and the Recreate/RollingUpdate YAML are accurate. The maxUnavailable and maxSurge descriptions match the Kubernetes semantics, and the note correctly says they do not guarantee successful requests. The canary evidence, blue-green cost and data-compatibility caveats are consistent across prose and cards. The three Qards are each gradeable, and each carries answer-side sources. The comparison card keeps a single focused task. The References section has two non-duplicated, authoritative bare links, and the code fences carry language tags. No factual error or editorial defect was found, so the note is left as is."
+            "path": "Vault/Home/DevOps/CI CD tools.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The note is technically accurate and well structured, but it keeps clause-joining semicolons in the body and in the Qard table. The keep disposition's claim of no semicolon problems is incorrect, so the audit target is unresolved.",
+            "page_type": "Concept: DevOps note with a protected Qard ID, optional Questions and References sections. Note-polish and qard-polish general rules apply.",
+            "current_text_evidence": [
+              {
+                "quote": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+                "line_start": 67,
+                "reason": "A semicolon joins two clauses in note prose, which violates the note-polish rule no-semicolons."
+              },
+              {
+                "quote": "They show that an artifact is ready to release; the approval adds the decision to release it.",
+                "line_start": 83,
+                "reason": "A semicolon joins two clauses in the Qard answer, which violates the qard-polish rule no-semicolons."
+              },
+              {
+                "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+                "line_start": 21,
+                "reason": "Accurate and complete explanation of the one-artifact principle. This passage is worth preserving."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the artifact flow, stages and gates, and workflow reading all serve one CI/CD concept and are coherent together.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance",
+                "location": "Reading a Workflow File paragraph, line 67",
+                "evidence": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+                "effect": "Violates the no-semicolons rule for note prose, and the keep disposition wrongly asserted that no semicolon problems exist.",
+                "fix": "Split into two sentences or join them with 'so' or 'where'."
+              },
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance",
+                "location": "Qard table, Role of automated gates row, line 83",
+                "evidence": "They show that an artifact is ready to release; the approval adds the decision to release it.",
+                "effect": "Violates the qard-polish no-semicolons rule in authored answer text.",
+                "fix": "Rewrite with a conjunction, for example 'They show that an artifact is ready to release, while the approval adds the decision to release it.' Keep the existing qard-id."
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "FAIL"
+            }
           }
         ],
-        "feedback": []
+        "change_checks": []
       },
-      "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-      "feedback_snapshot": [],
-      "blocked_review": {
-        "stage": "deterministic_application",
-        "reason": "card edit must replace one complete active Qard block including adjacent metadata"
-      },
-      "failed_at": "2026-11-11T19:47:47.260620Z"
+      "feedback_snapshot": []
     },
     "networks-ab2c47c3": {
       "workload_id": "7c74b21713b8477fad684bf4b97fc256",
@@ -82788,6 +82767,195 @@
         "change_checks": []
       },
       "feedback_snapshot": []
+    },
+    "8e5a524d7de97740597649c2d886936dd17a8c7060cd343c07169322991728a4": {
+      "workload_id": "dbc8c57dd5974251a623c83b7bde80ab",
+      "topic_id": "devops-e491b463",
+      "batch": {
+        "topic": "DevOps",
+        "topic_id": "devops-e491b463",
+        "notes": [
+          {
+            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+            "content": "---\ntopic: [DevOps]\nsubtopic: [Deployment Strategies]\nsummary: \"How new versions reach production, balancing risk, cost, and rollback speed.\"\npublish: true\nstatus: Ready to Repeat\npriority: Medium\nlevel: [\"2\"]\ntags: [FolderNote]\nqard-deck: \"DevOps\"\nqard-topic: \"Deployment Strategies/Deployment Strategies\"\nflashcard_uid: \"f7d6b407\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-02T09:03:54.806Z\"\npublished: \"2026-07-08T13:14:17.508Z\"\n---\n\nA deployment strategy decides how a new artifact replaces the old one, how users are exposed to it, and how that exposure can be reversed. The choice trades spare capacity and rollout complexity against the size and duration of a failed release.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# Replacement and Exposure Are Separate\n\nDeployment changes which processes run. Traffic management changes which healthy processes receive requests. A feature flag changes which code path a request reaches inside an already deployed process. These controls may be composed, but they prove different things.\n\nEvery safe rollout needs:\n\n- a known previous artifact and a reversal path;\n- readiness evidence before the candidate receives traffic;\n- service-health evidence during exposure;\n- compatible APIs, messages, and data while adjacent versions coexist;\n- enough capacity for the old and new versions during overlap.\n\nDatabase changes often determine whether rollback is real. If the candidate writes data the old version cannot read, shifting traffic back does not restore the previous system.\n\n# Strategies\n\n| Strategy | Mechanism | Main cost | Reversal |\n| --- | --- | --- | --- |\n| Recreate | Stop the old fleet, then start the new fleet | Downtime and full immediate exposure | Redeploy the old artifact |\n| Rolling | Replace instances in batches | Adjacent-version compatibility and temporary capacity pressure | Roll the old revision through the fleet |\n| Blue-green | Run a complete candidate beside the serving environment, then switch traffic | Near-duplicate capacity | Switch traffic back while the old environment remains compatible |\n| Canary | Send a small representative share of traffic to the candidate, then expand from health evidence | Traffic control, separated telemetry, and a longer coexistence window | Remove the canary from traffic |\n\n## Recreate and Rolling\n\nKubernetes exposes the two replacement policies directly:\n\n```yaml\n# Full replacement; downtime is expected.\nstrategy:\n  type: Recreate\n```\n\n```yaml\n# Batch replacement; values control overlap and minimum available capacity.\nstrategy:\n  type: RollingUpdate\n  rollingUpdate:\n    maxUnavailable: 1\n    maxSurge: 1\n```\n\n`maxUnavailable` limits how many desired replicas may be unavailable during the rollout. `maxSurge` permits temporary replicas above the desired count. Neither field guarantees successful requests; readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.\n\nRecreate fits disposable environments or an explicit maintenance window. Rolling is the common baseline for replaceable services that can tolerate adjacent versions.\n\n## Blue-Green and Canary\n\nBlue-green provisions a complete candidate before a traffic switch. It favors fast traffic reversal and pre-cutover testing, but pays for two environments during the decision.\n\nCanary increases exposure only after a small cohort produces enough representative evidence. A fixed pause is not evidence by itself. The rollout needs a metric, a threshold, and an observation window long enough to detect the failure that matters. Very low traffic can make a small canary inconclusive.\n\nNeither strategy removes data compatibility requirements. Both keep old and new versions alive during the decision, so shared schemas, messages, sessions, and external side effects must work across that overlap.\n\n# Choosing a Strategy\n\nRecreate fits when downtime is acceptable and overlap buys little. Rolling fits when instances can be replaced gradually and adjacent versions are compatible. Blue-green fits when a fully provisioned candidate and fast traffic reversal justify duplicate capacity. Canary fits when representative traffic can be isolated and measured before full exposure.\n\nThe question is not which strategy is universally safest. It is which failure can be detected, how much traffic may see it, and whether the previous version remains usable when that evidence arrives.\n\n# Questions\n\n> [!qard]- How do the main deployment strategies differ?\n> Deployment strategies differ in how the new version replaces the old one and how quickly users are exposed to it. Recreate stops the old version before starting the new one. Rolling replaces instances in batches. Blue-green switches traffic to a fully prepared copy. Canary sends a small share of traffic to the new version first. They trade spare capacity and rollout complexity against downtime, the number of users a defect can reach, and how fast a release can be reversed.\n>\n> | Strategy | Mechanism | User exposure | Main cost | Reversal |\n> |---|---|---|---|---|\n> | Recreate | All old instances stop, then the new ones start. | Downtime, then every user gets the new version at once. | An outage during each release. | Redeploying the old artifact the same way. |\n> | Rolling | Instances are replaced in batches while the rest keep serving. | Grows batch by batch; old and new versions usually serve side by side during the rollout. | Compatibility between adjacent versions while they overlap, and capacity that dips or surges during the rollout. | Rolling the previous version back through the fleet. |\n> | Blue-green | A complete new environment runs and is tested beside the live one, then traffic switches to it. | All traffic moves at the switch. | Near-duplicate capacity while the decision is open. | Switching traffic back while the old environment still runs. |\n> | Canary | A small representative share of traffic goes to the new version, and exposure expands as health evidence allows. | Starts with a small cohort and grows in steps. | Fine-grained traffic routing and telemetry separated by version. | Removing the canary from traffic. |\n>\n> Kubernetes Deployments offer the first two directly as the `Recreate` and `RollingUpdate` strategies. For rolling updates, `maxUnavailable` limits how many desired Pods may be unavailable, and `maxSurge` allows temporary extra Pods. These settings and the replica count shape how much the old and new versions overlap.\n>\n> Rolling, blue-green and canary commonly involve a period in which old and new versions run at the same time. Whenever they coexist, shared schemas, messages and data must work for both. If the new version writes data the old one cannot read, moving traffic back does not restore the previous system.\n>\n> [Kubernetes: Deployment strategy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy) · [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html)\n\n<!-- qard-id: ff5bb659-796b-4880-846e-a20a2b0fd672 -->\n> [!qard]- When does canary fit better than blue-green deployment?\n> Canary fits better when a small, representative share of production traffic can be routed to the new version and its health measured before exposure grows. Blue-green fits better when a complete candidate environment can be tested before traffic is switched to it.\n>\n> Routing limits direct exposure, not total impact. The canary and the old version can share databases, caches, queues and downstream services. If the canary corrupts shared data or overloads a shared dependency, requests still served by the old version can fail too. A small cohort therefore contains a defect only as far as its failure domain is isolated.\n>\n> A canary is only as useful as its evidence. Expanding exposure needs a metric, a threshold and an observation window long enough to show the failure that matters. A fixed pause is not evidence by itself, and very low traffic can leave a small cohort inconclusive.\n>\n> Neither strategy removes compatibility requirements. While both versions exist, shared schemas, messages and external side effects must work for both. If the new version writes data the old one cannot read, moving traffic back does not restore the previous system.\n>\n> [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html) · [Google SRE Workbook: Canarying releases](https://sre.google/workbook/canarying-releases/#dependencies_and_isolation)\n\n> [!qard]- What operational costs distinguish canary from blue-green deployment?\n> Canary requires controlled traffic routing and reliable telemetry per version. Blue-green requires near-duplicate capacity while the release decision remains open, plus a safe cutover and switch-back path.\n>\n> | Aspect | Canary | Blue-green |\n> |---|---|---|\n> | How the release proceeds | A small cohort gets the new version first, and exposure expands only while its health evidence stays acceptable. | The candidate runs and is tested beside the live environment, then traffic moves to it. |\n> | Direct exposure to the new version | Only the current cohort's requests run the new version until the next expansion step, so a missed defect directly reaches only that cohort. | With a single switch, all requests are routed to the new version at once, so a missed defect can affect any request that exercises the defective code path. |\n> | Main cost | Routing a controlled share of traffic, telemetry separated by version, and a phase in which both versions serve live traffic. | Close to a second full environment while the decision is open, plus a reliable traffic switch. |\n> | Reversal | Removing the canary from traffic. | Switching traffic back, which works only while the old environment is still running and compatible. |\n>\n> [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html) · [Google SRE Workbook: Canarying releases](https://sre.google/workbook/canarying-releases/#dependencies_and_isolation)\n\n# References\n\n- [AWS deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html)\n- [Kubernetes Deployment strategies](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy)\n",
+            "hash": "399c186970817594c19c2ec731fd0ec5619881c3dab5badd5fc152ea7ae3b512",
+            "topic": "DevOps",
+            "violations": [],
+            "needs_fixing_ids": [],
+            "repair_input_hash": "",
+            "selection_reason": "new"
+          }
+        ],
+        "feedback": [],
+        "rules_hash": "e7e2f4083e3f3c9e8e8ab3131a5784e66ac22f7e0c9570b762cb68c00519b8c1",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "review_process": "focused-whole-note-v1",
+        "pr": null
+      },
+      "proposal": {
+        "version": 1,
+        "edits": [
+          {
+            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+            "expected_hash": "399c186970817594c19c2ec731fd0ec5619881c3dab5badd5fc152ea7ae3b512",
+            "before": "> Kubernetes Deployments offer the first two directly as the `Recreate` and `RollingUpdate` strategies. For rolling updates, `maxUnavailable` limits how many desired Pods may be unavailable, and `maxSurge` allows temporary extra Pods. These settings and the replica count shape how much the old and new versions overlap.\n>\n> Rolling, blue-green and canary commonly involve a period in which old and new versions run at the same time. Whenever they coexist, shared schemas, messages and data must work for both. If the new version writes data the old one cannot read, moving traffic back does not restore the previous system.\n>\n> [Kubernetes: Deployment strategy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy) · [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html)\n",
+            "after": "> [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html)\n",
+            "reason": "Remove the Kubernetes-field and data-compatibility paragraphs, which are separate recall tasks already taught in the body, so the card tests only the strategy comparison.",
+            "kind": "rewrite",
+            "learning_target": "same",
+            "essential_meanings": [
+              "Recreate, rolling, blue-green and canary differ in replacement mechanism, exposure, cost and reversal"
+            ],
+            "sources": [],
+            "feedback_keys": [],
+            "problem": "The overview card bundles the strategy comparison with Kubernetes field semantics and a compatibility rule, making it ungradeable as one task and duplicating the body and card 2.",
+            "reader_benefit": "The card now tests one comparison and can be graded cleanly."
+          },
+          {
+            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+            "expected_hash": "399c186970817594c19c2ec731fd0ec5619881c3dab5badd5fc152ea7ae3b512",
+            "before": "> Neither strategy removes compatibility requirements. While both versions exist, shared schemas, messages and external side effects must work for both. If the new version writes data the old one cannot read, moving traffic back does not restore the previous system.\n>\n> [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html) · [Google SRE Workbook: Canarying releases](https://sre.google/workbook/canarying-releases/#dependencies_and_isolation)\n\n> [!qard]- What operational costs",
+            "after": "> [AWS: Deployment methods](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/deployment-methods.html) · [Google SRE Workbook: Canarying releases](https://sre.google/workbook/canarying-releases/#dependencies_and_isolation)\n\n> [!qard]- What operational costs",
+            "reason": "Drop the compatibility paragraph repeated from the body and the former card 1, keeping the card on the fit decision and evidence requirements.",
+            "kind": "note",
+            "learning_target": "same",
+            "essential_meanings": [
+              "Canary fits when representative traffic can be isolated and measured",
+              "Blue-green fits when a full candidate must be tested before cutover"
+            ],
+            "sources": [],
+            "feedback_keys": [],
+            "problem": "The compatibility paragraph duplicates the body and another card, diluting the fit-decision task.",
+            "reader_benefit": "Less repetition and a tighter answer."
+          },
+          {
+            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+            "expected_hash": "399c186970817594c19c2ec731fd0ec5619881c3dab5badd5fc152ea7ae3b512",
+            "before": "> | Aspect | Canary | Blue-green |\n> |---|---|---|\n> | How the release proceeds | A small cohort gets the new version first, and exposure expands only while its health evidence stays acceptable. | The candidate runs and is tested beside the live environment, then traffic moves to it. |\n> | Direct exposure to the new version | Only the current cohort's requests run the new version until the next expansion step, so a missed defect directly reaches only that cohort. | With a single switch, all requests are routed to the new version at once, so a missed defect can affect any request that exercises the defective code path. |\n> | Main cost |",
+            "after": "> | Aspect | Canary | Blue-green |\n> |---|---|---|\n> | Main cost |",
+            "reason": "Remove table rows on release flow and exposure, which restate other cards, leaving only the cost and reversal contrast the question asks about.",
+            "kind": "note",
+            "learning_target": "same",
+            "essential_meanings": [
+              "Canary costs routing and per-version telemetry",
+              "Blue-green costs near-duplicate capacity and a switch-back path"
+            ],
+            "sources": [],
+            "feedback_keys": [],
+            "problem": "The cost card restates exposure and release-flow content from card 1 and card 2.",
+            "reader_benefit": "The card isolates the cost contrast."
+          }
+        ],
+        "dispositions": [
+          {
+            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+            "outcome": "changed",
+            "reason": "Body prose, YAML and references were audited and are accurate against the Kubernetes and AWS docs, so they are untouched. The cards were refined: card 1 now tests only the comparison, card 2 drops the repeated compatibility paragraph, and card 3 keeps only cost and reversal. Each card is one gradeable task with less duplication."
+          }
+        ],
+        "feedback": []
+      },
+      "source_hashes": {
+        "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md": "399c186970817594c19c2ec731fd0ec5619881c3dab5badd5fc152ea7ae3b512"
+      },
+      "feedback_keys": [],
+      "rules_hash": "e7e2f4083e3f3c9e8e8ab3131a5784e66ac22f7e0c9570b762cb68c00519b8c1",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "repair_inputs": {
+        "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md": ""
+      },
+      "prepared_source_version": 1,
+      "prepared_at": "2026-11-11T19:47:43.618543Z",
+      "review_repair_key": "7fa3f3c726a7a8396762e16ec3078acae1fb46db65313403d41602659f130b5d",
+      "repair_reserved": true,
+      "repair_review": {
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The prose is accurate, but the keep leaves Qard question-quality problems unresolved: the overview card bundles independent recall tasks, and the cards duplicate each other and the body.",
+        "notes": [
+          {
+            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The body is factually sound and well ordered. The first Qard bundles the strategy comparison with Kubernetes field semantics and a separate data-compatibility rule. Cards 1 and 2 repeat the same rollback-compatibility paragraph, and card 3 largely restates the table in card 1 and the body.",
+            "page_type": "FolderNote — hub with a protected datacorejsx card map; Questions and References are optional but present and therefore must meet quality rules.",
+            "current_text_evidence": [
+              {
+                "quote": "A deployment strategy decides how a new artifact replaces the old one",
+                "line_start": 18,
+                "reason": "The opening states the operating idea and the trade-off quickly."
+              },
+              {
+                "quote": "Neither field guarantees successful requests; readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.",
+                "line_start": 67,
+                "reason": "The note correctly bounds what the Kubernetes rolling fields guarantee."
+              },
+              {
+                "quote": "Kubernetes Deployments offer the first two directly as the `Recreate` and `RollingUpdate` strategies.",
+                "line_start": 97,
+                "reason": "This paragraph in the answer to 'How do the main deployment strategies differ?' is a separate recall task about Kubernetes config, not part of the comparison."
+              },
+              {
+                "quote": "Rolling, blue-green and canary commonly involve a period in which old and new versions run at the same time.",
+                "line_start": 99,
+                "reason": "This data-compatibility paragraph is a third independent topic, and card 2 repeats it almost verbatim."
+              },
+              {
+                "quote": "Neither strategy removes compatibility requirements.",
+                "line_start": 111,
+                "reason": "This repeats the compatibility paragraph from card 1 and the same point in the body, which is redundant."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: the topic is one coherent folder note. The Kubernetes policy fields could become a separate ID-less card, and the compatibility paragraph could be removed from the overview card.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Question quality",
+                "location": "First Qard, 'How do the main deployment strategies differ?'",
+                "evidence": "The answer covers the strategy comparison, then the Kubernetes maxUnavailable/maxSurge semantics, then the data-compatibility rule for rollback.",
+                "effect": "Three independently gradeable tasks sit in one card, so it cannot be graded cleanly. The card also repeats the body and card 2.",
+                "fix": "Keep the existing ID on the comparison task with the table. Move the Kubernetes fields to a separate ID-less card, and drop or relocate the compatibility paragraph."
+              },
+              {
+                "severity": "Medium",
+                "dimension": "Duplication",
+                "location": "Cards 2 and 3",
+                "evidence": "Both cards end with the same AWS and SRE sources. Card 3's table restates the cost and reversal columns from card 1 and the body table, and card 2 repeats the compatibility paragraph.",
+                "effect": "Overlapping recall targets add no new learning and make the card set repetitive.",
+                "fix": "Narrow card 2 to the fit decision and evidence requirements, and make card 3 only the cost contrast without re-explaining exposure."
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "FAIL",
+              "identity_safety": "PASS",
+              "rules_compliance": "PASS"
+            }
+          }
+        ],
+        "change_checks": []
+      },
+      "repair_previous_proposal": {
+        "version": 1,
+        "edits": [],
+        "dispositions": [
+          {
+            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+            "outcome": "keep",
+            "reason": "Audited the whole note against its text and the Kubernetes Deployment and AWS deployment-methods docs. The opening, the separation of replacement from exposure, the strategy table, and the Recreate/RollingUpdate YAML are accurate. The maxUnavailable and maxSurge descriptions match the Kubernetes semantics, and the note correctly says they do not guarantee successful requests. The canary evidence, blue-green cost and data-compatibility caveats are consistent across prose and cards. The three Qards are each gradeable, and each carries answer-side sources. The comparison card keeps a single focused task. The References section has two non-duplicated, authoritative bare links, and the code fences carry language tags. No factual error or editorial defect was found, so the note is left as is."
+          }
+        ],
+        "feedback": []
+      },
+      "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "feedback_snapshot": [],
+      "blocked_review": {
+        "stage": "deterministic_application",
+        "reason": "card edit must replace one complete active Qard block including adjacent metadata"
+      },
+      "failed_at": "2026-11-11T19:47:47.260620Z"
     }
   },
   "completed_review_holds": {
@@ -87276,7 +87444,7 @@
     },
     "prepared_source_version": 1,
     "prepared_at": "2026-12-09T11:46:09.330613Z",
-    "completed_review": {
+    "blocked_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The keep disposition claims the note has no semicolon problems, but it has semicolons joining clauses in authored prose in both the note body and the Qard answer. These violate the no-semicolons rule in both preference stores.",
       "notes": [
@@ -87334,6 +87502,81 @@
         }
       ],
       "change_checks": []
-    }
+    },
+    "repair_previous_proposal": {
+      "version": 1,
+      "edits": [],
+      "dispositions": [
+        {
+          "path": "Vault/Home/DevOps/CI CD tools.md",
+          "outcome": "keep",
+          "reason": "Audited the whole note against its text. The opening defines CI, continuous delivery and continuous deployment accurately. The one-artifact section correctly says that promoting an immutable digest preserves the evidence chain, with the caveat that a rebuild must be verified to match. The stage and gate table separates build checks from environment checks. The GitHub Actions example uses `needs`, `environment` and `runs-on` correctly. It notes that the `uses` ref is a placeholder and that environment protection lives outside the YAML. The platform comparison of GitHub Actions, Azure Pipelines and Jenkins is accurate at the level stated. The single Qard asks one focused comparison, answers it first, and cites AWS. It is consistent with the note, and it has no scenario framing. The note has no known violations, no flagged cards and no semicolon or long-dash problems in authored prose. The References are bare descriptive links. No factual or editorial defect justifies an edit."
+        }
+      ],
+      "feedback": [],
+      "decisions": []
+    },
+    "repair_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The keep disposition claims the note has no semicolon problems, but it has semicolons joining clauses in authored prose in both the note body and the Qard answer. These violate the no-semicolons rule in both preference stores.",
+      "notes": [
+        {
+          "path": "Vault/Home/DevOps/CI CD tools.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The note is technically accurate and well structured, but it keeps clause-joining semicolons in the body and in the Qard table. The keep disposition's claim of no semicolon problems is incorrect, so the audit target is unresolved.",
+          "page_type": "Concept: DevOps note with a protected Qard ID, optional Questions and References sections. Note-polish and qard-polish general rules apply.",
+          "current_text_evidence": [
+            {
+              "quote": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+              "line_start": 67,
+              "reason": "A semicolon joins two clauses in note prose, which violates the note-polish rule no-semicolons."
+            },
+            {
+              "quote": "They show that an artifact is ready to release; the approval adds the decision to release it.",
+              "line_start": 83,
+              "reason": "A semicolon joins two clauses in the Qard answer, which violates the qard-polish rule no-semicolons."
+            },
+            {
+              "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+              "line_start": 21,
+              "reason": "Accurate and complete explanation of the one-artifact principle. This passage is worth preserving."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: the artifact flow, stages and gates, and workflow reading all serve one CI/CD concept and are coherent together.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance",
+              "location": "Reading a Workflow File paragraph, line 67",
+              "evidence": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+              "effect": "Violates the no-semicolons rule for note prose, and the keep disposition wrongly asserted that no semicolon problems exist.",
+              "fix": "Split into two sentences or join them with 'so' or 'where'."
+            },
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance",
+              "location": "Qard table, Role of automated gates row, line 83",
+              "evidence": "They show that an artifact is ready to release; the approval adds the decision to release it.",
+              "effect": "Violates the qard-polish no-semicolons rule in authored answer text.",
+              "fix": "Rewrite with a conjunction, for example 'They show that an artifact is ready to release, while the approval adds the decision to release it.' Keep the existing qard-id."
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "change_checks": []
+    },
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "review_repair_key": "0cc55449b9e4019d2866f0f00fc4bcad132bd20069be5b534bfe749280b5d744",
+    "author_repair_pending": true
   }
 }
