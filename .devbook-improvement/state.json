@@ -33357,14 +33357,279 @@
     "status": "active",
     "phase": "validation_completed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 241.83584349999998,
+    "elapsed_seconds": 247.2479607,
     "calls_reserved": 4,
     "responses_received": 4,
     "attempted_paths": [],
-    "accepted_records": [],
+    "accepted_records": [
+      {
+        "record_id": "a5ea62c6a11b6d9f043a4d69a4b7f5eddf89fb3b14f5c4eb1480e710e240e599",
+        "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
+        "batch": {
+          "topic": "DevOps",
+          "topic_id": "devops-e491b463",
+          "notes": [
+            {
+              "path": "Vault/Home/DevOps/CI CD tools.md",
+              "content": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n",
+              "hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+              "topic": "DevOps",
+              "violations": [],
+              "needs_fixing_ids": [],
+              "repair_input_hash": "",
+              "selection_reason": "changed"
+            }
+          ],
+          "feedback": [],
+          "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+          "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+          "review_process": "focused-whole-note-v1",
+          "pr": null
+        },
+        "proposal": {
+          "version": 1,
+          "edits": [
+            {
+              "path": "Vault/Home/DevOps/CI CD tools.md",
+              "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+              "before": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+              "after": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+              "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "uses invokes reusable action code",
+                "the placeholder stands for a reviewed immutable ref"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "The workflow-field explanation joins two clauses with a semicolon, violating the no-semicolons rule.",
+              "reader_benefit": "The sentence reads smoothly with the same meaning."
+            },
+            {
+              "path": "Vault/Home/DevOps/CI CD tools.md",
+              "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+              "before": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+              "after": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+              "reason": "Replaces the semicolon in the gates row with a conjunction, keeping the complete callout and qard-id intact.",
+              "kind": "rewrite",
+              "learning_target": "same",
+              "essential_meanings": [
+                "delivery leaves the production release decision to a person or business process",
+                "deployment releases automatically once required gates pass",
+                "gates are broader than tests"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "The Role of automated gates row joins clauses with a semicolon, violating the qard-polish no-semicolons rule.",
+              "reader_benefit": "The answer follows the preference rules while its meaning and ID stay unchanged."
+            }
+          ],
+          "dispositions": [
+            {
+              "path": "Vault/Home/DevOps/CI CD tools.md",
+              "outcome": "changed",
+              "reason": "The audit of the whole note found it factually sound: the artifact-digest promotion, stage and gate table, workflow field explanation and platform comparison are accurate. The only defects were two clause-joining semicolons, one in the workflow-field paragraph and one in the Qard gates row. Both are now joined with conjunctions, and the existing qard-id is preserved."
+            }
+          ],
+          "feedback": []
+        },
+        "result": {
+          "sources": {
+            "Vault/Home/DevOps/CI CD tools.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:48:08.164Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n"
+          },
+          "edits": [
+            {
+              "path": "Vault/Home/DevOps/CI CD tools.md",
+              "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+              "before": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+              "after": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+              "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "uses invokes reusable action code",
+                "the placeholder stands for a reviewed immutable ref"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "The workflow-field explanation joins two clauses with a semicolon, violating the no-semicolons rule.",
+              "reader_benefit": "The sentence reads smoothly with the same meaning."
+            },
+            {
+              "path": "Vault/Home/DevOps/CI CD tools.md",
+              "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+              "before": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+              "after": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+              "reason": "Replaces the semicolon in the gates row with a conjunction, keeping the complete callout and qard-id intact.",
+              "kind": "rewrite",
+              "learning_target": "same",
+              "essential_meanings": [
+                "delivery leaves the production release decision to a person or business process",
+                "deployment releases automatically once required gates pass",
+                "gates are broader than tests"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "The Role of automated gates row joins clauses with a semicolon, violating the qard-polish no-semicolons rule.",
+              "reader_benefit": "The answer follows the preference rules while its meaning and ID stay unchanged."
+            }
+          ],
+          "retired_ids": [],
+          "lineage": [],
+          "fingerprints": [
+            "3a8d766735e9784e6e01890ed23281b6e143a9cf3b6f8faba9ae6295a70b079e",
+            "dbf946e2ec970e72d7b627d581c8267c16ff60eb894af4b0d5ccfcc8b3e93fb1"
+          ]
+        },
+        "review": {
+          "verdict": "CLEAN",
+          "notes": [
+            {
+              "path": "Vault/Home/DevOps/CI CD tools.md",
+              "verdict": "CLEAN",
+              "summary": "The note is accurate and coherent. The two clause-joining semicolons that remained in the prose and in the Qard gates row are now joined with conjunctions. Meaning and the Qard ID are unchanged, and no other semicolons or long dashes remain.",
+              "page_type": "Concept: DevOps note with optional Questions and References and one protected Qard ID. The note-polish and qard-polish general rules apply.",
+              "current_text_evidence": [
+                {
+                  "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+                  "line_start": 21,
+                  "reason": "This gives the mechanism and its condition for promoting one immutable artifact. It is accurate and worth preserving."
+                },
+                {
+                  "quote": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                  "line_start": 67,
+                  "reason": "The former semicolon is now a conjunction, so the note prose complies with no-semicolons while the field explanation is unchanged."
+                },
+                {
+                  "quote": "They show that an artifact is ready to release, while the approval adds the decision to release it.",
+                  "line_start": 83,
+                  "reason": "The Qard table cell now complies with the qard-polish no-semicolons rule. It keeps the delivery versus deployment contrast and sits under the preserved qard-id."
+                },
+                {
+                  "quote": "Build checks describe the artifact. Deployment checks describe that artifact in a particular environment.",
+                  "line_start": 39,
+                  "reason": "The stage and gate explanation is ordered logically, keeps the distinction between artifact checks and environment checks, and needs no rewrite."
+                }
+              ],
+              "target_resolution": "RESOLVED",
+              "split_suggestion": "No split: the artifact flow, stages and gates, workflow reading and platform policy placement form one coherent CI/CD concept.",
+              "findings": [],
+              "source_checks": [],
+              "rejection_equivalence": [],
+              "quality": {
+                "accuracy": "PASS",
+                "clarity": "PASS",
+                "identity_safety": "PASS",
+                "question_quality": "PASS",
+                "rules_compliance": "PASS"
+              }
+            }
+          ],
+          "overall_reason": "Both semicolons the prior review flagged are fixed, and the whole-note audit found no remaining defects. The Qard ID and its single focused comparison task are intact.",
+          "change_checks": [
+            {
+              "edit_index": 0,
+              "verdict": "WORTHWHILE",
+              "reason": "It replaces a real clause-joining semicolon in note prose with a conjunction. The meaning is unchanged and the no-semicolons rule is satisfied."
+            },
+            {
+              "edit_index": 1,
+              "verdict": "WORTHWHILE",
+              "reason": "It replaces the semicolon in the Qard gates row with a conjunction. The qard-id, the question and the rest of the answer are unchanged, so identity is preserved."
+            }
+          ]
+        },
+        "decisions": [],
+        "review_evidence": {
+          "raw_review": {
+            "verdict": "CLEAN",
+            "notes": [
+              {
+                "path": "Vault/Home/DevOps/CI CD tools.md",
+                "verdict": "CLEAN",
+                "summary": "The note is accurate and coherent. The two clause-joining semicolons that remained in the prose and in the Qard gates row are now joined with conjunctions. Meaning and the Qard ID are unchanged, and no other semicolons or long dashes remain.",
+                "page_type": "Concept: DevOps note with optional Questions and References and one protected Qard ID. The note-polish and qard-polish general rules apply.",
+                "current_text_evidence": [
+                  {
+                    "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+                    "line_start": 21,
+                    "reason": "This gives the mechanism and its condition for promoting one immutable artifact. It is accurate and worth preserving."
+                  },
+                  {
+                    "quote": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                    "line_start": 67,
+                    "reason": "The former semicolon is now a conjunction, so the note prose complies with no-semicolons while the field explanation is unchanged."
+                  },
+                  {
+                    "quote": "They show that an artifact is ready to release, while the approval adds the decision to release it.",
+                    "line_start": 83,
+                    "reason": "The Qard table cell now complies with the qard-polish no-semicolons rule. It keeps the delivery versus deployment contrast and sits under the preserved qard-id."
+                  },
+                  {
+                    "quote": "Build checks describe the artifact. Deployment checks describe that artifact in a particular environment.",
+                    "line_start": 38,
+                    "reason": "The stage and gate explanation is ordered logically, keeps the distinction between artifact checks and environment checks, and needs no rewrite."
+                  }
+                ],
+                "target_resolution": "RESOLVED",
+                "split_suggestion": "No split: the artifact flow, stages and gates, workflow reading and platform policy placement form one coherent CI/CD concept.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "identity_safety": "PASS",
+                  "question_quality": "PASS",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "overall_reason": "Both semicolons the prior review flagged are fixed, and the whole-note audit found no remaining defects. The Qard ID and its single focused comparison task are intact.",
+            "change_checks": [
+              {
+                "edit_index": 0,
+                "verdict": "WORTHWHILE",
+                "reason": "It replaces a real clause-joining semicolon in note prose with a conjunction. The meaning is unchanged and the no-semicolons rule is satisfied."
+              },
+              {
+                "edit_index": 1,
+                "verdict": "WORTHWHILE",
+                "reason": "It replaces the semicolon in the Qard gates row with a conjunction. The qard-id, the question and the rest of the answer are unchanged, so identity is preserved."
+              }
+            ]
+          },
+          "bindings": [
+            {
+              "path": "Vault/Home/DevOps/CI CD tools.md",
+              "citation_index": 3,
+              "reported_line_start": 38,
+              "resolved_line_start": 39
+            }
+          ],
+          "source_hashes": {
+            "Vault/Home/DevOps/CI CD tools.md": "d82324510aff126eb170cf0cf7799bcd1dd87a208f53b2bc2a496abefbed44c0"
+          },
+          "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+          "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+        },
+        "source_hashes": {
+          "Vault/Home/DevOps/CI CD tools.md": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8"
+        },
+        "prepared_source_version": 1,
+        "prepared_at": "2026-12-09T11:48:08.164787Z",
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "calls_reserved": 4,
+        "elapsed_seconds": 247.23729609999998,
+        "accepted_at": "2026-12-09T11:49:04.894249Z",
+        "phase": "accepted"
+      }
+    ],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T11:48:59.492087Z",
+    "checkpoint_at": "2026-12-09T11:49:04.904202Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -33389,7 +33654,633 @@
       "pr": null
     },
     "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
-    "reservation_deadline": "2026-12-09T12:14:57.656239Z"
+    "reservation_deadline": "2026-12-09T12:14:57.656239Z",
+    "last_request": {
+      "topic": "devops-e491b463",
+      "generation": 1,
+      "branch": "notes/automated-devops-e491b463-g1",
+      "base_sources": {
+        "Vault/Home/DevOps/CI CD tools.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n"
+      },
+      "pr_sources": {
+        "Vault/Home/DevOps/CI CD tools.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:48:08.164Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n"
+      },
+      "expected_sources": {
+        "Vault/Home/DevOps/CI CD tools.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n"
+      },
+      "candidate": {
+        "Vault/Home/DevOps/CI CD tools.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:48:08.164Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n"
+      },
+      "title": "notes: improve DevOps",
+      "body": "<!-- devbook-improvement:start topic=devops-e491b463 -->\n## 1. Note improvements\n\n- [`DevOps/CI CD tools.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/CI%20CD%20tools.md) — The workflow-field explanation joins two clauses with a semicolon, violating the no-semicolons rule. Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires. The sentence reads smoothly with the same meaning.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 1\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- [`DevOps/CI CD tools.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/CI%20CD%20tools.md)\n  - Before: “What separates continuous delivery from continuous deployment?” — They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Contin\n  - After: “What separates continuous delivery from continuous deployment?” — They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Contin\n  - Rationale: The Role of automated gates row joins clauses with a semicolon, violating the qard-polish no-semicolons rule. Replaces the semicolon in the gates row with a conjunction, keeping the complete callout and qard-id intact. The answer follows the preference rules while its meaning and ID stay unchanged.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n<!-- devbook-improvement:end -->\n",
+      "feedback_revision": {
+        "allowlist": [
+          "45916288:grafanaKibana"
+        ],
+        "processed": {}
+      },
+      "expected_base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
+      "expected_branch_sha": null,
+      "expected_pr_number": null,
+      "freeze": false,
+      "pending_feedback": [],
+      "edits": [
+        {
+          "path": "Vault/Home/DevOps/CI CD tools.md",
+          "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+          "before": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+          "after": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+          "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "uses invokes reusable action code",
+            "the placeholder stands for a reviewed immutable ref"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The workflow-field explanation joins two clauses with a semicolon, violating the no-semicolons rule.",
+          "reader_benefit": "The sentence reads smoothly with the same meaning."
+        },
+        {
+          "path": "Vault/Home/DevOps/CI CD tools.md",
+          "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+          "before": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+          "after": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+          "reason": "Replaces the semicolon in the gates row with a conjunction, keeping the complete callout and qard-id intact.",
+          "kind": "rewrite",
+          "learning_target": "same",
+          "essential_meanings": [
+            "delivery leaves the production release decision to a person or business process",
+            "deployment releases automatically once required gates pass",
+            "gates are broader than tests"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The Role of automated gates row joins clauses with a semicolon, violating the qard-polish no-semicolons rule.",
+          "reader_benefit": "The answer follows the preference rules while its meaning and ID stay unchanged."
+        }
+      ],
+      "operation_receipts": {
+        "version": 2,
+        "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
+        "records": [
+          {
+            "record_id": "a5ea62c6a11b6d9f043a4d69a4b7f5eddf89fb3b14f5c4eb1480e710e240e599",
+            "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
+            "batch": {
+              "topic": "DevOps",
+              "topic_id": "devops-e491b463",
+              "notes": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "content": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n",
+                  "hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                  "topic": "DevOps",
+                  "violations": [],
+                  "needs_fixing_ids": [],
+                  "repair_input_hash": "",
+                  "selection_reason": "changed"
+                }
+              ],
+              "feedback": [],
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+              "review_process": "focused-whole-note-v1",
+              "pr": null
+            },
+            "proposal": {
+              "version": 1,
+              "edits": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                  "before": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+                  "after": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "uses invokes reusable action code",
+                    "the placeholder stands for a reviewed immutable ref"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The workflow-field explanation joins two clauses with a semicolon, violating the no-semicolons rule.",
+                  "reader_benefit": "The sentence reads smoothly with the same meaning."
+                },
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                  "before": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+                  "after": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+                  "reason": "Replaces the semicolon in the gates row with a conjunction, keeping the complete callout and qard-id intact.",
+                  "kind": "rewrite",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "delivery leaves the production release decision to a person or business process",
+                    "deployment releases automatically once required gates pass",
+                    "gates are broader than tests"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The Role of automated gates row joins clauses with a semicolon, violating the qard-polish no-semicolons rule.",
+                  "reader_benefit": "The answer follows the preference rules while its meaning and ID stay unchanged."
+                }
+              ],
+              "dispositions": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "outcome": "changed",
+                  "reason": "The audit of the whole note found it factually sound: the artifact-digest promotion, stage and gate table, workflow field explanation and platform comparison are accurate. The only defects were two clause-joining semicolons, one in the workflow-field paragraph and one in the Qard gates row. Both are now joined with conjunctions, and the existing qard-id is preserved."
+                }
+              ],
+              "feedback": []
+            },
+            "result": {
+              "sources": {
+                "Vault/Home/DevOps/CI CD tools.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:48:08.164Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n"
+              },
+              "edits": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                  "before": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+                  "after": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "uses invokes reusable action code",
+                    "the placeholder stands for a reviewed immutable ref"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The workflow-field explanation joins two clauses with a semicolon, violating the no-semicolons rule.",
+                  "reader_benefit": "The sentence reads smoothly with the same meaning."
+                },
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                  "before": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+                  "after": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+                  "reason": "Replaces the semicolon in the gates row with a conjunction, keeping the complete callout and qard-id intact.",
+                  "kind": "rewrite",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "delivery leaves the production release decision to a person or business process",
+                    "deployment releases automatically once required gates pass",
+                    "gates are broader than tests"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The Role of automated gates row joins clauses with a semicolon, violating the qard-polish no-semicolons rule.",
+                  "reader_benefit": "The answer follows the preference rules while its meaning and ID stay unchanged."
+                }
+              ],
+              "retired_ids": [],
+              "lineage": [],
+              "fingerprints": [
+                "3a8d766735e9784e6e01890ed23281b6e143a9cf3b6f8faba9ae6295a70b079e",
+                "dbf946e2ec970e72d7b627d581c8267c16ff60eb894af4b0d5ccfcc8b3e93fb1"
+              ]
+            },
+            "review": {
+              "verdict": "CLEAN",
+              "notes": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "verdict": "CLEAN",
+                  "summary": "The note is accurate and coherent. The two clause-joining semicolons that remained in the prose and in the Qard gates row are now joined with conjunctions. Meaning and the Qard ID are unchanged, and no other semicolons or long dashes remain.",
+                  "page_type": "Concept: DevOps note with optional Questions and References and one protected Qard ID. The note-polish and qard-polish general rules apply.",
+                  "current_text_evidence": [
+                    {
+                      "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+                      "line_start": 21,
+                      "reason": "This gives the mechanism and its condition for promoting one immutable artifact. It is accurate and worth preserving."
+                    },
+                    {
+                      "quote": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                      "line_start": 67,
+                      "reason": "The former semicolon is now a conjunction, so the note prose complies with no-semicolons while the field explanation is unchanged."
+                    },
+                    {
+                      "quote": "They show that an artifact is ready to release, while the approval adds the decision to release it.",
+                      "line_start": 83,
+                      "reason": "The Qard table cell now complies with the qard-polish no-semicolons rule. It keeps the delivery versus deployment contrast and sits under the preserved qard-id."
+                    },
+                    {
+                      "quote": "Build checks describe the artifact. Deployment checks describe that artifact in a particular environment.",
+                      "line_start": 39,
+                      "reason": "The stage and gate explanation is ordered logically, keeps the distinction between artifact checks and environment checks, and needs no rewrite."
+                    }
+                  ],
+                  "target_resolution": "RESOLVED",
+                  "split_suggestion": "No split: the artifact flow, stages and gates, workflow reading and platform policy placement form one coherent CI/CD concept.",
+                  "findings": [],
+                  "source_checks": [],
+                  "rejection_equivalence": [],
+                  "quality": {
+                    "accuracy": "PASS",
+                    "clarity": "PASS",
+                    "identity_safety": "PASS",
+                    "question_quality": "PASS",
+                    "rules_compliance": "PASS"
+                  }
+                }
+              ],
+              "overall_reason": "Both semicolons the prior review flagged are fixed, and the whole-note audit found no remaining defects. The Qard ID and its single focused comparison task are intact.",
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "It replaces a real clause-joining semicolon in note prose with a conjunction. The meaning is unchanged and the no-semicolons rule is satisfied."
+                },
+                {
+                  "edit_index": 1,
+                  "verdict": "WORTHWHILE",
+                  "reason": "It replaces the semicolon in the Qard gates row with a conjunction. The qard-id, the question and the rest of the answer are unchanged, so identity is preserved."
+                }
+              ]
+            },
+            "decisions": [],
+            "review_evidence": {
+              "raw_review": {
+                "verdict": "CLEAN",
+                "notes": [
+                  {
+                    "path": "Vault/Home/DevOps/CI CD tools.md",
+                    "verdict": "CLEAN",
+                    "summary": "The note is accurate and coherent. The two clause-joining semicolons that remained in the prose and in the Qard gates row are now joined with conjunctions. Meaning and the Qard ID are unchanged, and no other semicolons or long dashes remain.",
+                    "page_type": "Concept: DevOps note with optional Questions and References and one protected Qard ID. The note-polish and qard-polish general rules apply.",
+                    "current_text_evidence": [
+                      {
+                        "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+                        "line_start": 21,
+                        "reason": "This gives the mechanism and its condition for promoting one immutable artifact. It is accurate and worth preserving."
+                      },
+                      {
+                        "quote": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                        "line_start": 67,
+                        "reason": "The former semicolon is now a conjunction, so the note prose complies with no-semicolons while the field explanation is unchanged."
+                      },
+                      {
+                        "quote": "They show that an artifact is ready to release, while the approval adds the decision to release it.",
+                        "line_start": 83,
+                        "reason": "The Qard table cell now complies with the qard-polish no-semicolons rule. It keeps the delivery versus deployment contrast and sits under the preserved qard-id."
+                      },
+                      {
+                        "quote": "Build checks describe the artifact. Deployment checks describe that artifact in a particular environment.",
+                        "line_start": 38,
+                        "reason": "The stage and gate explanation is ordered logically, keeps the distinction between artifact checks and environment checks, and needs no rewrite."
+                      }
+                    ],
+                    "target_resolution": "RESOLVED",
+                    "split_suggestion": "No split: the artifact flow, stages and gates, workflow reading and platform policy placement form one coherent CI/CD concept.",
+                    "findings": [],
+                    "source_checks": [],
+                    "rejection_equivalence": [],
+                    "quality": {
+                      "accuracy": "PASS",
+                      "clarity": "PASS",
+                      "identity_safety": "PASS",
+                      "question_quality": "PASS",
+                      "rules_compliance": "PASS"
+                    }
+                  }
+                ],
+                "overall_reason": "Both semicolons the prior review flagged are fixed, and the whole-note audit found no remaining defects. The Qard ID and its single focused comparison task are intact.",
+                "change_checks": [
+                  {
+                    "edit_index": 0,
+                    "verdict": "WORTHWHILE",
+                    "reason": "It replaces a real clause-joining semicolon in note prose with a conjunction. The meaning is unchanged and the no-semicolons rule is satisfied."
+                  },
+                  {
+                    "edit_index": 1,
+                    "verdict": "WORTHWHILE",
+                    "reason": "It replaces the semicolon in the Qard gates row with a conjunction. The qard-id, the question and the rest of the answer are unchanged, so identity is preserved."
+                  }
+                ]
+              },
+              "bindings": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "citation_index": 3,
+                  "reported_line_start": 38,
+                  "resolved_line_start": 39
+                }
+              ],
+              "source_hashes": {
+                "Vault/Home/DevOps/CI CD tools.md": "d82324510aff126eb170cf0cf7799bcd1dd87a208f53b2bc2a496abefbed44c0"
+              },
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+            },
+            "source_hashes": {
+              "Vault/Home/DevOps/CI CD tools.md": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8"
+            },
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-09T11:48:08.164787Z",
+            "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+            "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+            "calls_reserved": 4,
+            "elapsed_seconds": 247.23729609999998,
+            "accepted_at": "2026-12-09T11:49:04.894249Z",
+            "phase": "accepted"
+          }
+        ],
+        "proposal_history": [
+          {
+            "record_id": "a5ea62c6a11b6d9f043a4d69a4b7f5eddf89fb3b14f5c4eb1480e710e240e599",
+            "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
+            "batch": {
+              "topic": "DevOps",
+              "topic_id": "devops-e491b463",
+              "notes": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "content": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n",
+                  "hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                  "topic": "DevOps",
+                  "violations": [],
+                  "needs_fixing_ids": [],
+                  "repair_input_hash": "",
+                  "selection_reason": "changed"
+                }
+              ],
+              "feedback": [],
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+              "review_process": "focused-whole-note-v1",
+              "pr": null
+            },
+            "proposal": {
+              "version": 1,
+              "edits": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                  "before": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+                  "after": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "uses invokes reusable action code",
+                    "the placeholder stands for a reviewed immutable ref"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The workflow-field explanation joins two clauses with a semicolon, violating the no-semicolons rule.",
+                  "reader_benefit": "The sentence reads smoothly with the same meaning."
+                },
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                  "before": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+                  "after": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+                  "reason": "Replaces the semicolon in the gates row with a conjunction, keeping the complete callout and qard-id intact.",
+                  "kind": "rewrite",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "delivery leaves the production release decision to a person or business process",
+                    "deployment releases automatically once required gates pass",
+                    "gates are broader than tests"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The Role of automated gates row joins clauses with a semicolon, violating the qard-polish no-semicolons rule.",
+                  "reader_benefit": "The answer follows the preference rules while its meaning and ID stay unchanged."
+                }
+              ],
+              "dispositions": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "outcome": "changed",
+                  "reason": "The audit of the whole note found it factually sound: the artifact-digest promotion, stage and gate table, workflow field explanation and platform comparison are accurate. The only defects were two clause-joining semicolons, one in the workflow-field paragraph and one in the Qard gates row. Both are now joined with conjunctions, and the existing qard-id is preserved."
+                }
+              ],
+              "feedback": []
+            },
+            "result": {
+              "sources": {
+                "Vault/Home/DevOps/CI CD tools.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:48:08.164Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n"
+              },
+              "edits": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                  "before": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
+                  "after": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "uses invokes reusable action code",
+                    "the placeholder stands for a reviewed immutable ref"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The workflow-field explanation joins two clauses with a semicolon, violating the no-semicolons rule.",
+                  "reader_benefit": "The sentence reads smoothly with the same meaning."
+                },
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                  "before": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+                  "after": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
+                  "reason": "Replaces the semicolon in the gates row with a conjunction, keeping the complete callout and qard-id intact.",
+                  "kind": "rewrite",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "delivery leaves the production release decision to a person or business process",
+                    "deployment releases automatically once required gates pass",
+                    "gates are broader than tests"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "The Role of automated gates row joins clauses with a semicolon, violating the qard-polish no-semicolons rule.",
+                  "reader_benefit": "The answer follows the preference rules while its meaning and ID stay unchanged."
+                }
+              ],
+              "retired_ids": [],
+              "lineage": [],
+              "fingerprints": [
+                "3a8d766735e9784e6e01890ed23281b6e143a9cf3b6f8faba9ae6295a70b079e",
+                "dbf946e2ec970e72d7b627d581c8267c16ff60eb894af4b0d5ccfcc8b3e93fb1"
+              ]
+            },
+            "review": {
+              "verdict": "CLEAN",
+              "notes": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "verdict": "CLEAN",
+                  "summary": "The note is accurate and coherent. The two clause-joining semicolons that remained in the prose and in the Qard gates row are now joined with conjunctions. Meaning and the Qard ID are unchanged, and no other semicolons or long dashes remain.",
+                  "page_type": "Concept: DevOps note with optional Questions and References and one protected Qard ID. The note-polish and qard-polish general rules apply.",
+                  "current_text_evidence": [
+                    {
+                      "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+                      "line_start": 21,
+                      "reason": "This gives the mechanism and its condition for promoting one immutable artifact. It is accurate and worth preserving."
+                    },
+                    {
+                      "quote": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                      "line_start": 67,
+                      "reason": "The former semicolon is now a conjunction, so the note prose complies with no-semicolons while the field explanation is unchanged."
+                    },
+                    {
+                      "quote": "They show that an artifact is ready to release, while the approval adds the decision to release it.",
+                      "line_start": 83,
+                      "reason": "The Qard table cell now complies with the qard-polish no-semicolons rule. It keeps the delivery versus deployment contrast and sits under the preserved qard-id."
+                    },
+                    {
+                      "quote": "Build checks describe the artifact. Deployment checks describe that artifact in a particular environment.",
+                      "line_start": 39,
+                      "reason": "The stage and gate explanation is ordered logically, keeps the distinction between artifact checks and environment checks, and needs no rewrite."
+                    }
+                  ],
+                  "target_resolution": "RESOLVED",
+                  "split_suggestion": "No split: the artifact flow, stages and gates, workflow reading and platform policy placement form one coherent CI/CD concept.",
+                  "findings": [],
+                  "source_checks": [],
+                  "rejection_equivalence": [],
+                  "quality": {
+                    "accuracy": "PASS",
+                    "clarity": "PASS",
+                    "identity_safety": "PASS",
+                    "question_quality": "PASS",
+                    "rules_compliance": "PASS"
+                  }
+                }
+              ],
+              "overall_reason": "Both semicolons the prior review flagged are fixed, and the whole-note audit found no remaining defects. The Qard ID and its single focused comparison task are intact.",
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "It replaces a real clause-joining semicolon in note prose with a conjunction. The meaning is unchanged and the no-semicolons rule is satisfied."
+                },
+                {
+                  "edit_index": 1,
+                  "verdict": "WORTHWHILE",
+                  "reason": "It replaces the semicolon in the Qard gates row with a conjunction. The qard-id, the question and the rest of the answer are unchanged, so identity is preserved."
+                }
+              ]
+            },
+            "decisions": [],
+            "review_evidence": {
+              "raw_review": {
+                "verdict": "CLEAN",
+                "notes": [
+                  {
+                    "path": "Vault/Home/DevOps/CI CD tools.md",
+                    "verdict": "CLEAN",
+                    "summary": "The note is accurate and coherent. The two clause-joining semicolons that remained in the prose and in the Qard gates row are now joined with conjunctions. Meaning and the Qard ID are unchanged, and no other semicolons or long dashes remain.",
+                    "page_type": "Concept: DevOps note with optional Questions and References and one protected Qard ID. The note-polish and qard-polish general rules apply.",
+                    "current_text_evidence": [
+                      {
+                        "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+                        "line_start": 21,
+                        "reason": "This gives the mechanism and its condition for promoting one immutable artifact. It is accurate and worth preserving."
+                      },
+                      {
+                        "quote": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                        "line_start": 67,
+                        "reason": "The former semicolon is now a conjunction, so the note prose complies with no-semicolons while the field explanation is unchanged."
+                      },
+                      {
+                        "quote": "They show that an artifact is ready to release, while the approval adds the decision to release it.",
+                        "line_start": 83,
+                        "reason": "The Qard table cell now complies with the qard-polish no-semicolons rule. It keeps the delivery versus deployment contrast and sits under the preserved qard-id."
+                      },
+                      {
+                        "quote": "Build checks describe the artifact. Deployment checks describe that artifact in a particular environment.",
+                        "line_start": 38,
+                        "reason": "The stage and gate explanation is ordered logically, keeps the distinction between artifact checks and environment checks, and needs no rewrite."
+                      }
+                    ],
+                    "target_resolution": "RESOLVED",
+                    "split_suggestion": "No split: the artifact flow, stages and gates, workflow reading and platform policy placement form one coherent CI/CD concept.",
+                    "findings": [],
+                    "source_checks": [],
+                    "rejection_equivalence": [],
+                    "quality": {
+                      "accuracy": "PASS",
+                      "clarity": "PASS",
+                      "identity_safety": "PASS",
+                      "question_quality": "PASS",
+                      "rules_compliance": "PASS"
+                    }
+                  }
+                ],
+                "overall_reason": "Both semicolons the prior review flagged are fixed, and the whole-note audit found no remaining defects. The Qard ID and its single focused comparison task are intact.",
+                "change_checks": [
+                  {
+                    "edit_index": 0,
+                    "verdict": "WORTHWHILE",
+                    "reason": "It replaces a real clause-joining semicolon in note prose with a conjunction. The meaning is unchanged and the no-semicolons rule is satisfied."
+                  },
+                  {
+                    "edit_index": 1,
+                    "verdict": "WORTHWHILE",
+                    "reason": "It replaces the semicolon in the Qard gates row with a conjunction. The qard-id, the question and the rest of the answer are unchanged, so identity is preserved."
+                  }
+                ]
+              },
+              "bindings": [
+                {
+                  "path": "Vault/Home/DevOps/CI CD tools.md",
+                  "citation_index": 3,
+                  "reported_line_start": 38,
+                  "resolved_line_start": 39
+                }
+              ],
+              "source_hashes": {
+                "Vault/Home/DevOps/CI CD tools.md": "d82324510aff126eb170cf0cf7799bcd1dd87a208f53b2bc2a496abefbed44c0"
+              },
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+            },
+            "source_hashes": {
+              "Vault/Home/DevOps/CI CD tools.md": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8"
+            },
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-09T11:48:08.164787Z",
+            "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+            "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+            "calls_reserved": 4,
+            "elapsed_seconds": 247.23729609999998,
+            "accepted_at": "2026-12-09T11:49:04.894249Z",
+            "phase": "accepted"
+          }
+        ],
+        "topic_id": "devops-e491b463",
+        "generation": 1,
+        "base_note_hashes": {
+          "Vault/Home/DevOps/CI CD tools.md": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+          "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md": "d03ef206d42a6fbca1e388623fbc6797e08dea2608a54b40995db9a6f3c39fc5",
+          "Vault/Home/DevOps/DevOps.md": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+          "Vault/Home/DevOps/Docker.md": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+          "Vault/Home/DevOps/Infrastructure as Code.md": "e2baf6d73c03c0ff41aad4026e73ff9c56abc5bedb4b57891e794827fc330b8c",
+          "Vault/Home/DevOps/Kubernetes.md": "6d38ea46e0810b9c573dd56b0c39ca6ebe53e2f087ae0099bf1b2fd836047db3",
+          "Vault/Home/DevOps/Observability.md": "13974625509174ffd1cf201278683a1b57ce8470a46517582af5a9c8b50bd7fd",
+          "Vault/Home/DevOps/Version Control Systems/Branching Stratagies.md": "090917306b7fd818894efe3fe365b4d4a9110ecc81c0b9f18b46d3944d71a849",
+          "Vault/Home/DevOps/Version Control Systems/Version Control Systems.md": "3f4bf42ccfd5a66f8138eb647548bcda26185e2138b5b205a032490d36a90903"
+        }
+      },
+      "export_required": true,
+      "automatic_export": true,
+      "prepared_source_version": 1,
+      "prepared_at": "2026-12-09T11:48:08.164787Z"
+    },
+    "validation": [
+      {
+        "check": "dotnet run --no-cache --file DevBook.Tooling/Scripts/ValidateVault.cs -- --all --repo-root ..",
+        "result": "passed"
+      }
+    ]
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
@@ -87395,296 +88286,6 @@
       "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "review_repair_key": "0be46ff50a74904a9b8a7f4ccc159ef5862318486e1d898344e5003a22ca0809",
       "author_repair_pending": true
-    }
-  },
-  "pending_author_proposal": {
-    "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
-    "topic_id": "devops-e491b463",
-    "batch": {
-      "topic": "DevOps",
-      "topic_id": "devops-e491b463",
-      "notes": [
-        {
-          "path": "Vault/Home/DevOps/CI CD tools.md",
-          "content": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\n\npublish: true\nqard-deck: \"DevOps\"\nqard-topic: \"CI CD tools\"\nflashcard_uid: \"26290128\"\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:28:37.423Z\"\n---\n\nCI/CD turns a source change into a traceable release decision. Continuous integration (CI) combines small changes frequently and verifies them while the context is fresh. Continuous delivery keeps a verified artifact releasable. Continuous deployment releases qualifying changes without a routine human approval.\n\n# One Artifact Through the Pipeline\n\nA commit should produce one immutable package or image. Every later stage promotes that exact artifact rather than rebuilding it. If CI verifies `checkout-api@sha256:8f31…`, production should run that digest. Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.\n\n```text\ncommit -> build artifact -> verify artifact -> deploy artifact -> expose artifact\n             same digest       same digest       same digest\n```\n\nDelivery and deployment differ at the last production decision. Continuous delivery leaves that decision to a person or business process. Continuous deployment makes it from automated evidence. Both can enforce tests, security policy, environment checks, and [[Home/DevOps/Deployment Strategies/Deployment Strategies|progressive exposure]].\n\n# Stages and Gates\n\n| Stage | Produces or proves | Typical gate | Failure consequence |\n| --- | --- | --- | --- |\n| Build | Versioned package or image | Reproducible build and artifact identity | Nothing is promoted |\n| Verify | Test, security, and policy evidence for that artifact | Required evidence passes | Fix the change or record an explicit exception |\n| Deploy | Running instances in one environment | Startup, readiness, and smoke evidence | Remove the candidate from traffic |\n| Release | User exposure to the healthy candidate | Service and business guardrails | Shift traffic back or disable the feature |\n\nBuild checks describe the artifact. Deployment checks describe that artifact in a particular environment. A pipeline should make the running version, previous recoverable version, responsible environment, and gate result visible.\n\n# Reading a Workflow File\n\nThis simplified GitHub Actions workflow is for field recognition, not production use:\n\n```yaml\nname: verify-and-deploy\non:\n  push:\n    branches: [main]\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<reviewed-immutable-ref>\n      - run: ./build.sh\n      - run: ./test.sh\n\n  deploy:\n    runs-on: ubuntu-latest\n    needs: verify\n    environment: production\n    steps:\n      - run: ./deploy.sh registry.example/checkout@sha256:8f31...\n```\n\n`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.\n\nRepository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.\n\n# Questions\n\n<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)\n\n# References\n\n- [GitHub Actions documentation](https://docs.github.com/en/actions)\n- [Azure Pipelines documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/)\n- [Jenkins documentation](https://www.jenkins.io/doc/)\n- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html)\n- [SLSA provenance](https://slsa.dev/spec/v1.2/provenance)\n",
-          "hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
-          "topic": "DevOps",
-          "violations": [],
-          "needs_fixing_ids": [],
-          "repair_input_hash": "",
-          "selection_reason": "changed"
-        }
-      ],
-      "feedback": [],
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-      "review_process": "focused-whole-note-v1",
-      "pr": null
-    },
-    "proposal": {
-      "version": 1,
-      "edits": [
-        {
-          "path": "Vault/Home/DevOps/CI CD tools.md",
-          "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
-          "before": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
-          "after": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
-          "reason": "Replaces a clause-joining semicolon with a conjunction, as the note-polish no-semicolons rule requires.",
-          "kind": "note",
-          "learning_target": "same",
-          "essential_meanings": [
-            "uses invokes reusable action code",
-            "the placeholder stands for a reviewed immutable ref"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "The workflow-field explanation joins two clauses with a semicolon, violating the no-semicolons rule.",
-          "reader_benefit": "The sentence reads smoothly with the same meaning."
-        },
-        {
-          "path": "Vault/Home/DevOps/CI CD tools.md",
-          "expected_hash": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
-          "before": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
-          "after": "<!-- qard-id: 3ea361b7-f5fa-47ca-8da8-ea9adb1a360d -->\n> [!qard]- What separates continuous delivery from continuous deployment?\n> They differ only in the final step to production. Continuous delivery keeps every change that passes the pipeline releasable, but a separate authorized decision releases it. Continuous deployment has no routine approval step: each change that passes all required gates is released to production automatically.\n>\n> Both build on continuous integration, in which small changes are merged frequently and each one is built and verified automatically.\n>\n> | Aspect | Continuous delivery | Continuous deployment |\n> |---|---|---|\n> | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |\n> | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |\n> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |\n>\n> The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.\n>\n> [AWS: Continuous integration and continuous delivery/deployment](https://docs.aws.amazon.com/whitepapers/latest/practicing-continuous-integration-continuous-delivery/what-is-continuous-integration-and-continuous-deliverydeployment.html)",
-          "reason": "Replaces the semicolon in the gates row with a conjunction, keeping the complete callout and qard-id intact.",
-          "kind": "rewrite",
-          "learning_target": "same",
-          "essential_meanings": [
-            "delivery leaves the production release decision to a person or business process",
-            "deployment releases automatically once required gates pass",
-            "gates are broader than tests"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "The Role of automated gates row joins clauses with a semicolon, violating the qard-polish no-semicolons rule.",
-          "reader_benefit": "The answer follows the preference rules while its meaning and ID stay unchanged."
-        }
-      ],
-      "dispositions": [
-        {
-          "path": "Vault/Home/DevOps/CI CD tools.md",
-          "outcome": "changed",
-          "reason": "The audit of the whole note found it factually sound: the artifact-digest promotion, stage and gate table, workflow field explanation and platform comparison are accurate. The only defects were two clause-joining semicolons, one in the workflow-field paragraph and one in the Qard gates row. Both are now joined with conjunctions, and the existing qard-id is preserved."
-        }
-      ],
-      "feedback": []
-    },
-    "source_hashes": {
-      "Vault/Home/DevOps/CI CD tools.md": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8"
-    },
-    "feedback_keys": [],
-    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "repair_inputs": {
-      "Vault/Home/DevOps/CI CD tools.md": ""
-    },
-    "prepared_source_version": 1,
-    "prepared_at": "2026-12-09T11:48:08.164787Z",
-    "review_repair_key": "0cc55449b9e4019d2866f0f00fc4bcad132bd20069be5b534bfe749280b5d744",
-    "repair_reserved": true,
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The keep disposition claims the note has no semicolon problems, but it has semicolons joining clauses in authored prose in both the note body and the Qard answer. These violate the no-semicolons rule in both preference stores.",
-      "notes": [
-        {
-          "path": "Vault/Home/DevOps/CI CD tools.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The note is technically accurate and well structured, but it keeps clause-joining semicolons in the body and in the Qard table. The keep disposition's claim of no semicolon problems is incorrect, so the audit target is unresolved.",
-          "page_type": "Concept: DevOps note with a protected Qard ID, optional Questions and References sections. Note-polish and qard-polish general rules apply.",
-          "current_text_evidence": [
-            {
-              "quote": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
-              "line_start": 67,
-              "reason": "A semicolon joins two clauses in note prose, which violates the note-polish rule no-semicolons."
-            },
-            {
-              "quote": "They show that an artifact is ready to release; the approval adds the decision to release it.",
-              "line_start": 83,
-              "reason": "A semicolon joins two clauses in the Qard answer, which violates the qard-polish rule no-semicolons."
-            },
-            {
-              "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
-              "line_start": 21,
-              "reason": "Accurate and complete explanation of the one-artifact principle. This passage is worth preserving."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the artifact flow, stages and gates, and workflow reading all serve one CI/CD concept and are coherent together.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance",
-              "location": "Reading a Workflow File paragraph, line 67",
-              "evidence": "`uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref.",
-              "effect": "Violates the no-semicolons rule for note prose, and the keep disposition wrongly asserted that no semicolon problems exist.",
-              "fix": "Split into two sentences or join them with 'so' or 'where'."
-            },
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance",
-              "location": "Qard table, Role of automated gates row, line 83",
-              "evidence": "They show that an artifact is ready to release; the approval adds the decision to release it.",
-              "effect": "Violates the qard-polish no-semicolons rule in authored answer text.",
-              "fix": "Rewrite with a conjunction, for example 'They show that an artifact is ready to release, while the approval adds the decision to release it.' Keep the existing qard-id."
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "PASS",
-            "identity_safety": "PASS",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "change_checks": []
-    },
-    "repair_previous_proposal": {
-      "version": 1,
-      "edits": [],
-      "dispositions": [
-        {
-          "path": "Vault/Home/DevOps/CI CD tools.md",
-          "outcome": "keep",
-          "reason": "Audited the whole note against its text. The opening defines CI, continuous delivery and continuous deployment accurately. The one-artifact section correctly says that promoting an immutable digest preserves the evidence chain, with the caveat that a rebuild must be verified to match. The stage and gate table separates build checks from environment checks. The GitHub Actions example uses `needs`, `environment` and `runs-on` correctly. It notes that the `uses` ref is a placeholder and that environment protection lives outside the YAML. The platform comparison of GitHub Actions, Azure Pipelines and Jenkins is accurate at the level stated. The single Qard asks one focused comparison, answers it first, and cites AWS. It is consistent with the note, and it has no scenario framing. The note has no known violations, no flagged cards and no semicolon or long-dash problems in authored prose. The References are bare descriptive links. No factual or editorial defect justifies an edit."
-        }
-      ],
-      "feedback": [],
-      "decisions": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_evidence": {
-      "raw_review": {
-        "verdict": "CLEAN",
-        "notes": [
-          {
-            "path": "Vault/Home/DevOps/CI CD tools.md",
-            "verdict": "CLEAN",
-            "summary": "The note is accurate and coherent. The two clause-joining semicolons that remained in the prose and in the Qard gates row are now joined with conjunctions. Meaning and the Qard ID are unchanged, and no other semicolons or long dashes remain.",
-            "page_type": "Concept: DevOps note with optional Questions and References and one protected Qard ID. The note-polish and qard-polish general rules apply.",
-            "current_text_evidence": [
-              {
-                "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
-                "line_start": 21,
-                "reason": "This gives the mechanism and its condition for promoting one immutable artifact. It is accurate and worth preserving."
-              },
-              {
-                "quote": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
-                "line_start": 67,
-                "reason": "The former semicolon is now a conjunction, so the note prose complies with no-semicolons while the field explanation is unchanged."
-              },
-              {
-                "quote": "They show that an artifact is ready to release, while the approval adds the decision to release it.",
-                "line_start": 83,
-                "reason": "The Qard table cell now complies with the qard-polish no-semicolons rule. It keeps the delivery versus deployment contrast and sits under the preserved qard-id."
-              },
-              {
-                "quote": "Build checks describe the artifact. Deployment checks describe that artifact in a particular environment.",
-                "line_start": 38,
-                "reason": "The stage and gate explanation is ordered logically, keeps the distinction between artifact checks and environment checks, and needs no rewrite."
-              }
-            ],
-            "target_resolution": "RESOLVED",
-            "split_suggestion": "No split: the artifact flow, stages and gates, workflow reading and platform policy placement form one coherent CI/CD concept.",
-            "findings": [],
-            "source_checks": [],
-            "rejection_equivalence": [],
-            "quality": {
-              "accuracy": "PASS",
-              "clarity": "PASS",
-              "identity_safety": "PASS",
-              "question_quality": "PASS",
-              "rules_compliance": "PASS"
-            }
-          }
-        ],
-        "overall_reason": "Both semicolons the prior review flagged are fixed, and the whole-note audit found no remaining defects. The Qard ID and its single focused comparison task are intact.",
-        "change_checks": [
-          {
-            "edit_index": 0,
-            "verdict": "WORTHWHILE",
-            "reason": "It replaces a real clause-joining semicolon in note prose with a conjunction. The meaning is unchanged and the no-semicolons rule is satisfied."
-          },
-          {
-            "edit_index": 1,
-            "verdict": "WORTHWHILE",
-            "reason": "It replaces the semicolon in the Qard gates row with a conjunction. The qard-id, the question and the rest of the answer are unchanged, so identity is preserved."
-          }
-        ]
-      },
-      "bindings": [
-        {
-          "path": "Vault/Home/DevOps/CI CD tools.md",
-          "citation_index": 3,
-          "reported_line_start": 38,
-          "resolved_line_start": 39
-        }
-      ],
-      "source_hashes": {
-        "Vault/Home/DevOps/CI CD tools.md": "d82324510aff126eb170cf0cf7799bcd1dd87a208f53b2bc2a496abefbed44c0"
-      },
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
-    },
-    "completed_review": {
-      "verdict": "CLEAN",
-      "notes": [
-        {
-          "path": "Vault/Home/DevOps/CI CD tools.md",
-          "verdict": "CLEAN",
-          "summary": "The note is accurate and coherent. The two clause-joining semicolons that remained in the prose and in the Qard gates row are now joined with conjunctions. Meaning and the Qard ID are unchanged, and no other semicolons or long dashes remain.",
-          "page_type": "Concept: DevOps note with optional Questions and References and one protected Qard ID. The note-polish and qard-polish general rules apply.",
-          "current_text_evidence": [
-            {
-              "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
-              "line_start": 21,
-              "reason": "This gives the mechanism and its condition for promoting one immutable artifact. It is accurate and worth preserving."
-            },
-            {
-              "quote": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
-              "line_start": 67,
-              "reason": "The former semicolon is now a conjunction, so the note prose complies with no-semicolons while the field explanation is unchanged."
-            },
-            {
-              "quote": "They show that an artifact is ready to release, while the approval adds the decision to release it.",
-              "line_start": 83,
-              "reason": "The Qard table cell now complies with the qard-polish no-semicolons rule. It keeps the delivery versus deployment contrast and sits under the preserved qard-id."
-            },
-            {
-              "quote": "Build checks describe the artifact. Deployment checks describe that artifact in a particular environment.",
-              "line_start": 39,
-              "reason": "The stage and gate explanation is ordered logically, keeps the distinction between artifact checks and environment checks, and needs no rewrite."
-            }
-          ],
-          "target_resolution": "RESOLVED",
-          "split_suggestion": "No split: the artifact flow, stages and gates, workflow reading and platform policy placement form one coherent CI/CD concept.",
-          "findings": [],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "identity_safety": "PASS",
-            "question_quality": "PASS",
-            "rules_compliance": "PASS"
-          }
-        }
-      ],
-      "overall_reason": "Both semicolons the prior review flagged are fixed, and the whole-note audit found no remaining defects. The Qard ID and its single focused comparison task are intact.",
-      "change_checks": [
-        {
-          "edit_index": 0,
-          "verdict": "WORTHWHILE",
-          "reason": "It replaces a real clause-joining semicolon in note prose with a conjunction. The meaning is unchanged and the no-semicolons rule is satisfied."
-        },
-        {
-          "edit_index": 1,
-          "verdict": "WORTHWHILE",
-          "reason": "It replaces the semicolon in the Qard gates row with a conjunction. The qard-id, the question and the rest of the answer are unchanged, so identity is preserved."
-        }
-      ]
     }
   }
 }
