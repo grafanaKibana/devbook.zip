@@ -10,7 +10,7 @@ qard-deck: "DevOps"
 qard-topic: "CI CD tools"
 flashcard_uid: "26290128"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-09T11:48:08.164Z"
 published: "2026-07-08T13:28:37.423Z"
 ---
 
@@ -64,7 +64,7 @@ jobs:
       - run: ./deploy.sh registry.example/checkout@sha256:8f31...
 ```
 
-`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code; the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.
+`on` selects the repository event. `jobs` separates independently scheduled work. `runs-on` selects an execution environment for each job that runs steps. `uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref. `steps` run in order within a job. `needs: verify` prevents deployment before verification completes. `environment: production` can attach host-level protection and secrets outside the YAML. The digest makes the deployed artifact explicit.
 
 Repository workflow files are not the whole control plane. GitHub Actions can attach policy to repositories and environments. Azure Pipelines can attach checks to environments, service connections, and agent pools. Jenkins keeps more policy in an organization-operated controller and plugin estate. The important architectural questions are where release policy lives, which identities may deploy, what runners can reach, and who operates them.
 
@@ -80,7 +80,7 @@ Repository workflow files are not the whole control plane. GitHub Actions can at
 > |---|---|---|
 > | Production release decision | A person or business process approves the release of an already verified artifact. | The pipeline releases the artifact as soon as the required gates pass. |
 > | Release timing | Verified changes can wait, so a release can follow business timing such as a planned launch. | Each qualifying change reaches production shortly after it is verified, without waiting for an approver. |
-> | Role of automated gates | They show that an artifact is ready to release; the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |
+> | Role of automated gates | They show that an artifact is ready to release, while the approval adds the decision to release it. | They make the whole release decision, so their evidence must be trustworthy enough to stand in for an approver. |
 >
 > The gates are broader than tests. They can include security and policy checks, environment checks, and health checks during a progressive rollout.
 >

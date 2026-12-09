@@ -7,11 +7,11 @@ status: In Progress
 
 publish: true
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-09T11:59:07.777Z"
 published: "2026-07-08T13:14:17.509Z"
 ---
 
-Docker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable; the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.
+Docker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable, but the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.
 
 # Image, Container, and Runtime Boundary
 
@@ -21,7 +21,7 @@ A Linux container is a host process isolated with namespaces and constrained wit
 
 # Reading a Multi-Stage Dockerfile
 
-This small .NET example teaches stage and runtime boundaries; it is not a production-ready build:
+This small .NET example teaches stage and runtime boundaries. It is not a production-ready build:
 
 ```dockerfile
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
@@ -71,17 +71,17 @@ volumes:
   pgdata:
 ```
 
-`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML; its source file must remain outside Git.
+`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML, so its source file must remain outside Git.
 
 # Safety Boundaries
 
-- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.
-- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.
-- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.
-- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.
-- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.
+- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.
+- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.
+- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.
+- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.
+- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.
 
-Docker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them; it does not replace the image or application runtime contract.
+Docker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them, but it does not replace the image or application runtime contract.
 
 # References
 
