@@ -33355,11 +33355,11 @@
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 428.0554652,
+    "elapsed_seconds": 450.669316,
     "calls_reserved": 7,
-    "responses_received": 6,
+    "responses_received": 7,
     "attempted_paths": [
       "Vault/Home/DevOps/CI CD tools.md"
     ],
@@ -34736,7 +34736,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T11:52:05.711708Z",
+    "checkpoint_at": "2026-12-09T11:52:28.325558Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -89681,12 +89681,78 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+          "expected_hash": "d03ef206d42a6fbca1e388623fbc6797e08dea2608a54b40995db9a6f3c39fc5",
+          "before": "# Full replacement; downtime is expected.",
+          "after": "# Full replacement, so downtime is expected.",
+          "reason": "Replaces a clause-joining semicolon in a code comment with a conjunction.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Recreate means full replacement with expected downtime"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored comments join clauses with semicolons, against the note no-semicolons rule.",
+          "reader_benefit": "Same meaning, consistent with the vault punctuation rule."
+        },
+        {
+          "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+          "expected_hash": "d03ef206d42a6fbca1e388623fbc6797e08dea2608a54b40995db9a6f3c39fc5",
+          "before": "# Batch replacement; values control overlap and minimum available capacity.",
+          "after": "# Batch replacement, where the values control overlap and minimum available capacity.",
+          "reason": "Removes the semicolon from the second YAML comment.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Rolling replaces in batches and the values control overlap and available capacity"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored comments join clauses with semicolons, against the note no-semicolons rule.",
+          "reader_benefit": "Same meaning, consistent punctuation."
+        },
+        {
+          "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+          "expected_hash": "d03ef206d42a6fbca1e388623fbc6797e08dea2608a54b40995db9a6f3c39fc5",
+          "before": "Neither field guarantees successful requests; readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.",
+          "after": "Neither field guarantees successful requests, because readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.",
+          "reason": "Joins the clauses with a conjunction that also states the causal link.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "maxUnavailable and maxSurge do not guarantee successful requests",
+            "readiness, shutdown, capacity and compatibility decide success"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "A semicolon joins two independent clauses in note prose.",
+          "reader_benefit": "Clearer cause and rule compliance."
+        },
+        {
+          "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+          "expected_hash": "d03ef206d42a6fbca1e388623fbc6797e08dea2608a54b40995db9a6f3c39fc5",
+          "before": "> | Rolling | Instances are replaced in batches while the rest keep serving. | Grows batch by batch; old and new versions usually serve side by side during the rollout. |",
+          "after": "> | Rolling | Instances are replaced in batches while the rest keep serving. | Grows batch by batch, and old and new versions usually serve side by side during the rollout. |",
+          "reason": "Removes the clause-joining semicolon in the first Qard answer table.",
+          "kind": "rewrite",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Rolling exposure grows batch by batch with old and new versions overlapping"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The first Qard answer joins clauses with a semicolon, against the Qard no-semicolons rule.",
+          "reader_benefit": "Same answer, compliant punctuation."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
-          "outcome": "keep",
-          "reason": "Audited the whole note against the current text and the Kubernetes and AWS deployment sources. The strategy table, the Recreate and RollingUpdate YAML, the definitions of maxUnavailable and maxSurge, and the canary and blue-green trade-offs are accurate. The note keeps replacement, traffic exposure and feature flags separate. It carries the rollback and data-compatibility caveat from the opening through the cards, and the canary evidence conditions and shared-dependency isolation limit are stated correctly. The three cards each test one gradeable task, with an answer-first opening and no scenario framing. The qard-id metadata is intact and the code fences have languages. I found no long dashes or semicolons joining clauses in prose. Some repetition between the note body and the cards is deliberate recall reinforcement, so I made no edit."
+          "outcome": "changed",
+          "reason": "The audit confirmed the technical content against the Kubernetes and AWS deployment docs: strategy table, YAML, maxUnavailable/maxSurge semantics, canary evidence conditions and data-compatibility caveat are accurate. The prior review correctly found clause-joining semicolons in two YAML comments, one prose sentence and a Qard table cell. These edits replace them with conjunctions, so the note and its first card follow the no-semicolons rules while keeping meaning and protected metadata intact."
         }
       ],
       "feedback": []
@@ -89701,8 +89767,10 @@
       "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-09T11:50:22.152719Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-09T11:52:28.325538Z",
+    "review_repair_key": "2c26d514dd110ca0c9044e5f42f707d25cedb3c2ecd878ae1d49247b2aad7f75",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The note is technically accurate, but the keep disposition's claim that no semicolons join clauses is wrong. The first Qard answer and two YAML comments still contain them, which breaks the no-semicolons rule. The target is therefore unresolved.",
       "notes": [
@@ -89775,70 +89843,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The note is technically accurate, but the keep disposition's claim that no semicolons join clauses is wrong. The first Qard answer and two YAML comments still contain them, which breaks the no-semicolons rule. The target is therefore unresolved.",
-      "notes": [
-        {
-          "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The note is accurate and well ordered, with sound cards. However, it still contains semicolons joining clauses in the first Qard answer table and in the YAML comments, which the author keep disposition said were absent. That violates the no-semicolons rule in both the Qard and note stores.",
-          "page_type": "FolderNote: the Datacore folder map is protected, and the optional Questions and References sections are present and valid.",
-          "current_text_evidence": [
-            {
-              "quote": "Grows batch by batch; old and new versions usually serve side by side during the rollout.",
-              "line_start": 92,
-              "reason": "A semicolon joins two clauses in Qard answer prose. This violates the Qard rule no-semicolons, and the disposition claimed no such semicolons exist."
-            },
-            {
-              "quote": "# Full replacement; downtime is expected.",
-              "line_start": 52,
-              "reason": "A semicolon joins clauses in an authored code comment. The note rule no-semicolons applies to authored prose."
-            },
-            {
-              "quote": "# Batch replacement; values control overlap and minimum available capacity.",
-              "line_start": 58,
-              "reason": "The same clause-joining semicolon appears in a second YAML comment."
-            },
-            {
-              "quote": "Neither field guarantees successful requests; readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.",
-              "line_start": 66,
-              "reason": "A semicolon joins two independent clauses in note prose."
-            },
-            {
-              "quote": "Neither strategy removes data compatibility requirements.",
-              "line_start": 76,
-              "reason": "This passage is accurate. It states the data-compatibility caveat correctly, so it needs no change."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: replacement, exposure and the strategy comparison form one coherent topic, and the note is not too long to hold together.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance (no-semicolons)",
-              "location": "First Qard answer, Rolling row (line 93); YAML comments (lines 52 and 58); line 67 prose",
-              "evidence": "The text uses semicolons to join clauses, for example 'Grows batch by batch; old and new versions usually serve side by side...' and 'Neither field guarantees successful requests; readiness, ...'.",
-              "effect": "This departs from the stored no-semicolons rules for both Qard and note prose. The author's keep rationale incorrectly said none were found, so the audit target remains unresolved.",
-              "fix": "Replace each clause-joining semicolon with a conjunction such as 'while' or 'because', or split it into two sentences. For example: 'Grows batch by batch, and old and new versions usually serve side by side during the rollout.'"
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "PASS",
-            "identity_safety": "PASS",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "2c26d514dd110ca0c9044e5f42f707d25cedb3c2ecd878ae1d49247b2aad7f75",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
