@@ -33355,16 +33355,16 @@
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
     "status": "active",
-    "phase": "evaluating",
+    "phase": "author_reserved",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 55.6018905,
-    "calls_reserved": 0,
+    "elapsed_seconds": 61.142667,
+    "calls_reserved": 1,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T11:45:53.258135Z",
+    "checkpoint_at": "2026-12-09T11:45:58.798911Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -33388,7 +33388,8 @@
       "review_process": "focused-whole-note-v1",
       "pr": null
     },
-    "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316"
+    "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
+    "reservation_deadline": "2026-12-09T12:00:58.441128Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
