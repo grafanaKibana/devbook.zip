@@ -33357,7 +33357,7 @@
     "status": "active",
     "phase": "validation_completed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 921.4144593000002,
+    "elapsed_seconds": 926.8232207000002,
     "calls_reserved": 14,
     "responses_received": 14,
     "attempted_paths": [
@@ -34123,6 +34123,352 @@
         "calls_reserved": 12,
         "elapsed_seconds": 761.0600412000002,
         "accepted_at": "2026-12-09T11:57:38.716395Z",
+        "phase": "accepted"
+      },
+      {
+        "record_id": "5797c92b8c4f95ec0b02e469b438226416c1b7748d2108db91b92ece4424e76b",
+        "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
+        "batch": {
+          "topic": "DevOps",
+          "topic_id": "devops-e491b463",
+          "notes": [
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "content": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable; the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries; it is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML; its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them; it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n",
+              "hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "topic": "DevOps",
+              "violations": [],
+              "needs_fixing_ids": [],
+              "repair_input_hash": "",
+              "selection_reason": "changed"
+            }
+          ],
+          "feedback": [],
+          "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+          "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+          "review_process": "focused-whole-note-v1",
+          "pr": null
+        },
+        "proposal": {
+          "version": 1,
+          "edits": [
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "before": "The image is portable; the complete runtime is not.",
+              "after": "The image is portable, but the complete runtime is not.",
+              "reason": "Replaces a semicolon joining clauses.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "image portable, runtime not"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+              "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+            },
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "before": "teaches stage and runtime boundaries; it is not a production-ready build:",
+              "after": "teaches stage and runtime boundaries. It is not a production-ready build:",
+              "reason": "Splits a semicolon-joined sentence.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "example is not production-ready"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+              "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+            },
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "before": "committed YAML; its source file must remain outside Git.",
+              "after": "committed YAML, so its source file must remain outside Git.",
+              "reason": "Joins the clauses with a conjunction and makes the reason explicit.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "secret source file stays outside Git"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+              "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+            },
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "before": "- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.",
+              "after": "- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.",
+              "reason": "Removes em dashes and a semicolon from the safety list.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "five safety boundaries preserved"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+              "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+            },
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "before": "when the workload requires them; it does not replace",
+              "after": "when the workload requires them, but it does not replace",
+              "reason": "Replaces a semicolon with a conjunction.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "Kubernetes does not replace image/runtime contract"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+              "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+            }
+          ],
+          "dispositions": [
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "outcome": "changed",
+              "reason": "Audited the whole note: image/container/runtime explanation, the multi-stage Dockerfile (USER $APP_UID, port 8080 in .NET 8 images), Compose example (secrets, depends_on semantics, named volume) and safety bullets are technically accurate and well ordered, so content is preserved. The only defects were semicolons and em dashes in authored prose, which the note style rules forbid. Fixing them makes the prose consistent without changing any technical meaning. The note has no cards, and none are needed."
+            }
+          ],
+          "feedback": []
+        },
+        "result": {
+          "sources": {
+            "Vault/Home/DevOps/Docker.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:59:07.777Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable, but the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries. It is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML, so its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them, but it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n"
+          },
+          "edits": [
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "before": "The image is portable; the complete runtime is not.",
+              "after": "The image is portable, but the complete runtime is not.",
+              "reason": "Replaces a semicolon joining clauses.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "image portable, runtime not"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+              "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+            },
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "before": "teaches stage and runtime boundaries; it is not a production-ready build:",
+              "after": "teaches stage and runtime boundaries. It is not a production-ready build:",
+              "reason": "Splits a semicolon-joined sentence.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "example is not production-ready"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+              "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+            },
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "before": "committed YAML; its source file must remain outside Git.",
+              "after": "committed YAML, so its source file must remain outside Git.",
+              "reason": "Joins the clauses with a conjunction and makes the reason explicit.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "secret source file stays outside Git"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+              "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+            },
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "before": "- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.",
+              "after": "- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.",
+              "reason": "Removes em dashes and a semicolon from the safety list.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "five safety boundaries preserved"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+              "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+            },
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+              "before": "when the workload requires them; it does not replace",
+              "after": "when the workload requires them, but it does not replace",
+              "reason": "Replaces a semicolon with a conjunction.",
+              "kind": "note",
+              "learning_target": "same",
+              "essential_meanings": [
+                "Kubernetes does not replace image/runtime contract"
+              ],
+              "sources": [],
+              "feedback_keys": [],
+              "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+              "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+            }
+          ],
+          "retired_ids": [],
+          "lineage": [],
+          "fingerprints": [
+            "2dd4a1da8b935721ea80622dcde3777f4590ad37188c33cd9a2b092d0e3d1a07",
+            "d495801654b9e1ac9838cc8f76ccb132bdf41524c931fbe67c85854c2c16d16a",
+            "e04b49e4d3acb89a5da9d8b1d5a7d339ea64156011ba3d28445895858b003594",
+            "8ab74aad234bfbe25799bef155e6fb319b963854b21255280720934a1f5891aa",
+            "fea002c9e8147051a786e0f0aa620488fe3475db6742aa75391a8b7f248bc896"
+          ]
+        },
+        "review": {
+          "verdict": "CLEAN",
+          "overall_reason": "The note is technically accurate and well ordered. The five edits only remove forbidden semicolons and em dashes, and each preserves meaning. The current text has no remaining violations.",
+          "notes": [
+            {
+              "path": "Vault/Home/DevOps/Docker.md",
+              "verdict": "CLEAN",
+              "summary": "The whole-note audit found accurate content in a sensible order: image/container, Dockerfile, Compose, safety boundaries. The five edits remove semicolons and em dashes that the note style rules forbid, leaving consistent prose with the same technical content.",
+              "page_type": "Concept: DevOps note with optional References. It has no Qard cards, and none are required.",
+              "current_text_evidence": [
+                {
+                  "quote": "The image is portable, but the complete runtime is not.",
+                  "line_start": 14,
+                  "reason": "The semicolon is now a conjunction. The portability-versus-runtime claim is intact."
+                },
+                {
+                  "quote": "This small .NET example teaches stage and runtime boundaries. It is not a production-ready build:",
+                  "line_start": 24,
+                  "reason": "The semicolon is replaced by two sentences. The caveat is unchanged."
+                },
+                {
+                  "quote": "committed YAML, so its source file must remain outside Git.",
+                  "line_start": 74,
+                  "reason": "The semicolon is replaced by a conjunction, and the sentence remains accurate."
+                },
+                {
+                  "quote": "because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.",
+                  "line_start": 81,
+                  "reason": "The em dash and semicolon are removed and the reason is made explicit. The technical point is preserved."
+                },
+                {
+                  "quote": "but it does not replace the image or application runtime contract.",
+                  "line_start": 84,
+                  "reason": "The semicolon is removed and the Kubernetes boundary is preserved."
+                }
+              ],
+              "target_resolution": "RESOLVED",
+              "split_suggestion": "No split: image, Dockerfile, Compose and safety boundaries form one cohesive, compact Docker topic.",
+              "findings": [],
+              "source_checks": [],
+              "rejection_equivalence": [
+                {
+                  "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note and different content."
+                },
+                {
+                  "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note."
+                },
+                {
+                  "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note."
+                },
+                {
+                  "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note."
+                },
+                {
+                  "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note."
+                },
+                {
+                  "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note."
+                },
+                {
+                  "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note."
+                },
+                {
+                  "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                  "equivalent": false,
+                  "reason": "The rejected proposal targets a different note."
+                }
+              ],
+              "quality": {
+                "accuracy": "PASS",
+                "clarity": "PASS",
+                "question_quality": "NOT APPLICABLE",
+                "identity_safety": "NOT APPLICABLE",
+                "rules_compliance": "PASS"
+              }
+            }
+          ],
+          "change_checks": [
+            {
+              "edit_index": 0,
+              "verdict": "WORTHWHILE",
+              "reason": "Removes a forbidden semicolon with no change in meaning."
+            },
+            {
+              "edit_index": 1,
+              "verdict": "WORTHWHILE",
+              "reason": "Splits a semicolon-joined sentence into two sentences, as the style rule requires."
+            },
+            {
+              "edit_index": 2,
+              "verdict": "WORTHWHILE",
+              "reason": "Replaces a semicolon with a conjunction. The causal link is accurate."
+            },
+            {
+              "edit_index": 3,
+              "verdict": "WORTHWHILE",
+              "reason": "Removes em dashes and a semicolon from the safety list while keeping all five bullets and their technical content."
+            },
+            {
+              "edit_index": 4,
+              "verdict": "WORTHWHILE",
+              "reason": "Replaces a semicolon with a conjunction. The Kubernetes boundary is preserved."
+            }
+          ]
+        },
+        "decisions": [],
+        "review_evidence": null,
+        "source_hashes": {
+          "Vault/Home/DevOps/Docker.md": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d"
+        },
+        "prepared_source_version": 1,
+        "prepared_at": "2026-12-09T11:59:07.777260Z",
+        "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+        "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+        "calls_reserved": 14,
+        "elapsed_seconds": 926.8221074000002,
+        "accepted_at": "2026-12-09T12:00:24.478534Z",
         "phase": "accepted"
       }
     ],
@@ -37286,7 +37632,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T12:00:19.070706Z",
+    "checkpoint_at": "2026-12-09T12:00:24.479466Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -37317,19 +37663,19 @@
       "generation": 1,
       "branch": "notes/automated-devops-e491b463-g1",
       "base_sources": {
-        "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+        "Vault/Home/DevOps/Docker.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable; the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries; it is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML; its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them; it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n"
       },
       "pr_sources": {
-        "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:56:41.840Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+        "Vault/Home/DevOps/Docker.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:59:07.777Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable, but the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries. It is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML, so its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them, but it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n"
       },
       "expected_sources": {
-        "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+        "Vault/Home/DevOps/Docker.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable; the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries; it is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML; its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them; it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n"
       },
       "candidate": {
-        "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:56:41.840Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+        "Vault/Home/DevOps/Docker.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:59:07.777Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable, but the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries. It is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML, so its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them, but it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n"
       },
       "title": "notes: improve DevOps",
-      "body": "<!-- devbook-improvement:start topic=devops-e491b463 -->\n## 1. Note improvements\n\n- [`DevOps/DevOps.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/DevOps.md) — A semicolon joins two clauses, departing from the no-semicolons note rule. Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions. The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules.\n- [`DevOps/DevOps.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/DevOps.md) — A second semicolon joins clauses, departing from the no-semicolons note rule. Splits the semicolon-joined sentence into two sentences without changing the criteria listed. The blocking criteria stand as their own clear sentence and the note follows the prose rule.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n<!-- devbook-improvement:end -->\n",
+      "body": "<!-- devbook-improvement:start topic=devops-e491b463 -->\n## 1. Note improvements\n\n- [`DevOps/Docker.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/Docker.md) — Authored prose uses semicolons and em dashes, which the note style rules forbid. Replaces a semicolon joining clauses. Consistent, easier first-read prose with identical technical content.\n- [`DevOps/Docker.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/Docker.md) — Authored prose uses semicolons and em dashes, which the note style rules forbid. Splits a semicolon-joined sentence. Consistent, easier first-read prose with identical technical content.\n- [`DevOps/Docker.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/Docker.md) — Authored prose uses semicolons and em dashes, which the note style rules forbid. Joins the clauses with a conjunction and makes the reason explicit. Consistent, easier first-read prose with identical technical content.\n- [`DevOps/Docker.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/Docker.md) — Authored prose uses semicolons and em dashes, which the note style rules forbid. Removes em dashes and a semicolon from the safety list. Consistent, easier first-read prose with identical technical content.\n- [`DevOps/Docker.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/Docker.md) — Authored prose uses semicolons and em dashes, which the note style rules forbid. Replaces a semicolon with a conjunction. Consistent, easier first-read prose with identical technical content.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n<!-- devbook-improvement:end -->\n",
       "feedback_revision": {
         "allowlist": [
           "45916288:grafanaKibana"
@@ -37343,38 +37689,84 @@
       "pending_feedback": [],
       "edits": [
         {
-          "path": "Vault/Home/DevOps/DevOps.md",
-          "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
-          "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
-          "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
-          "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+          "path": "Vault/Home/DevOps/Docker.md",
+          "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+          "before": "The image is portable; the complete runtime is not.",
+          "after": "The image is portable, but the complete runtime is not.",
+          "reason": "Replaces a semicolon joining clauses.",
           "kind": "note",
           "learning_target": "same",
           "essential_meanings": [
-            "SRE fits when reliability needs an explicit budget",
-            "a platform pays off when several teams adopt the same path"
+            "image portable, runtime not"
           ],
           "sources": [],
           "feedback_keys": [],
-          "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
-          "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+          "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+          "reader_benefit": "Consistent, easier first-read prose with identical technical content."
         },
         {
-          "path": "Vault/Home/DevOps/DevOps.md",
-          "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
-          "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-          "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-          "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+          "path": "Vault/Home/DevOps/Docker.md",
+          "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+          "before": "teaches stage and runtime boundaries; it is not a production-ready build:",
+          "after": "teaches stage and runtime boundaries. It is not a production-ready build:",
+          "reason": "Splits a semicolon-joined sentence.",
           "kind": "note",
           "learning_target": "same",
           "essential_meanings": [
-            "severity alone does not decide blocking",
-            "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+            "example is not production-ready"
           ],
           "sources": [],
           "feedback_keys": [],
-          "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
-          "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+          "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+          "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+        },
+        {
+          "path": "Vault/Home/DevOps/Docker.md",
+          "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+          "before": "committed YAML; its source file must remain outside Git.",
+          "after": "committed YAML, so its source file must remain outside Git.",
+          "reason": "Joins the clauses with a conjunction and makes the reason explicit.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "secret source file stays outside Git"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+          "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+        },
+        {
+          "path": "Vault/Home/DevOps/Docker.md",
+          "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+          "before": "- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.",
+          "after": "- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.",
+          "reason": "Removes em dashes and a semicolon from the safety list.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "five safety boundaries preserved"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+          "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+        },
+        {
+          "path": "Vault/Home/DevOps/Docker.md",
+          "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+          "before": "when the workload requires them; it does not replace",
+          "after": "when the workload requires them, but it does not replace",
+          "reason": "Replaces a semicolon with a conjunction.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Kubernetes does not replace image/runtime contract"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+          "reader_benefit": "Consistent, easier first-read prose with identical technical content."
         }
       ],
       "operation_receipts": {
@@ -37382,16 +37774,16 @@
         "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
         "records": [
           {
-            "record_id": "591746ec7635a88434902a41d0c8070964c15f05193ad49f9efef5e34859819c",
+            "record_id": "5797c92b8c4f95ec0b02e469b438226416c1b7748d2108db91b92ece4424e76b",
             "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
             "batch": {
               "topic": "DevOps",
               "topic_id": "devops-e491b463",
               "notes": [
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
-                  "content": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n",
-                  "hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "content": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable; the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries; it is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML; its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them; it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n",
+                  "hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
                   "topic": "DevOps",
                   "violations": [],
                   "needs_fixing_ids": [],
@@ -37409,173 +37801,278 @@
               "version": 1,
               "edits": [
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
-                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
-                  "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
-                  "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
-                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "The image is portable; the complete runtime is not.",
+                  "after": "The image is portable, but the complete runtime is not.",
+                  "reason": "Replaces a semicolon joining clauses.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "SRE fits when reliability needs an explicit budget",
-                    "a platform pays off when several teams adopt the same path"
+                    "image portable, runtime not"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
-                  "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
                 },
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
-                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
-                  "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-                  "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-                  "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "teaches stage and runtime boundaries; it is not a production-ready build:",
+                  "after": "teaches stage and runtime boundaries. It is not a production-ready build:",
+                  "reason": "Splits a semicolon-joined sentence.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "severity alone does not decide blocking",
-                    "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                    "example is not production-ready"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
-                  "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "committed YAML; its source file must remain outside Git.",
+                  "after": "committed YAML, so its source file must remain outside Git.",
+                  "reason": "Joins the clauses with a conjunction and makes the reason explicit.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "secret source file stays outside Git"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.",
+                  "after": "- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.",
+                  "reason": "Removes em dashes and a semicolon from the safety list.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "five safety boundaries preserved"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "when the workload requires them; it does not replace",
+                  "after": "when the workload requires them, but it does not replace",
+                  "reason": "Replaces a semicolon with a conjunction.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Kubernetes does not replace image/runtime contract"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
                 }
               ],
               "dispositions": [
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "path": "Vault/Home/DevOps/Docker.md",
                   "outcome": "changed",
-                  "reason": "Re-audited the full note. Content is accurate and well scoped: operating idea, SRE/platform conditions, build/release/run split, security gate criteria, protected Datacore map, five bare references. The only defects are two clause-joining semicolons, which violate the no-semicolons rule. Both are fixed with a conjunction and a sentence split, with no meaning change."
+                  "reason": "Audited the whole note: image/container/runtime explanation, the multi-stage Dockerfile (USER $APP_UID, port 8080 in .NET 8 images), Compose example (secrets, depends_on semantics, named volume) and safety bullets are technically accurate and well ordered, so content is preserved. The only defects were semicolons and em dashes in authored prose, which the note style rules forbid. Fixing them makes the prose consistent without changing any technical meaning. The note has no cards, and none are needed."
                 }
               ],
               "feedback": []
             },
             "result": {
               "sources": {
-                "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:56:41.840Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+                "Vault/Home/DevOps/Docker.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:59:07.777Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable, but the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries. It is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML, so its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them, but it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n"
               },
               "edits": [
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
-                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
-                  "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
-                  "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
-                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "The image is portable; the complete runtime is not.",
+                  "after": "The image is portable, but the complete runtime is not.",
+                  "reason": "Replaces a semicolon joining clauses.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "SRE fits when reliability needs an explicit budget",
-                    "a platform pays off when several teams adopt the same path"
+                    "image portable, runtime not"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
-                  "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
                 },
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
-                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
-                  "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-                  "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-                  "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "teaches stage and runtime boundaries; it is not a production-ready build:",
+                  "after": "teaches stage and runtime boundaries. It is not a production-ready build:",
+                  "reason": "Splits a semicolon-joined sentence.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "severity alone does not decide blocking",
-                    "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                    "example is not production-ready"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
-                  "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "committed YAML; its source file must remain outside Git.",
+                  "after": "committed YAML, so its source file must remain outside Git.",
+                  "reason": "Joins the clauses with a conjunction and makes the reason explicit.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "secret source file stays outside Git"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.",
+                  "after": "- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.",
+                  "reason": "Removes em dashes and a semicolon from the safety list.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "five safety boundaries preserved"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "when the workload requires them; it does not replace",
+                  "after": "when the workload requires them, but it does not replace",
+                  "reason": "Replaces a semicolon with a conjunction.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Kubernetes does not replace image/runtime contract"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
                 }
               ],
               "retired_ids": [],
               "lineage": [],
               "fingerprints": [
-                "fe9420e291e7ab1f9c261bace8d27c28b1eb58712decebb2b8f8690963ed3479",
-                "e5ddc23a1dfeb80aa8a31830e219d7a9bed24266f10228e8bc13c33339672a34"
+                "2dd4a1da8b935721ea80622dcde3777f4590ad37188c33cd9a2b092d0e3d1a07",
+                "d495801654b9e1ac9838cc8f76ccb132bdf41524c931fbe67c85854c2c16d16a",
+                "e04b49e4d3acb89a5da9d8b1d5a7d339ea64156011ba3d28445895858b003594",
+                "8ab74aad234bfbe25799bef155e6fb319b963854b21255280720934a1f5891aa",
+                "fea002c9e8147051a786e0f0aa620488fe3475db6742aa75391a8b7f248bc896"
               ]
             },
             "review": {
               "verdict": "CLEAN",
-              "overall_reason": "Both edits remove the only clause-joining semicolons, which violated the no-semicolons rule. Meaning, facts and the protected Datacore map are unchanged. No other rule violations remain in the note.",
+              "overall_reason": "The note is technically accurate and well ordered. The five edits only remove forbidden semicolons and em dashes, and each preserves meaning. The current text has no remaining violations.",
               "notes": [
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "path": "Vault/Home/DevOps/Docker.md",
                   "verdict": "CLEAN",
-                  "summary": "The folder note is accurate and compact. The two semicolons that broke the note-polish no-semicolons rule are fixed with a conjunction and a sentence split. Meaning and the decision conditions are unchanged, and the previous finding is resolved.",
-                  "page_type": "FolderNote: the Datacore folder map is protected, Questions are absent and optional, References are bare links, and the note-polish general rules apply.",
+                  "summary": "The whole-note audit found accurate content in a sensible order: image/container, Dockerfile, Compose, safety boundaries. The five edits remove semicolons and em dashes that the note style rules forbid, leaving consistent prose with the same technical content.",
+                  "page_type": "Concept: DevOps note with optional References. It has no Qard cards, and none are required.",
                   "current_text_evidence": [
                     {
-                      "quote": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
-                      "line_start": 29,
-                      "reason": "The semicolon is replaced by 'while', so the SRE versus platform decision conditions are kept and the rule is met."
+                      "quote": "The image is portable, but the complete runtime is not.",
+                      "line_start": 14,
+                      "reason": "The semicolon is now a conjunction. The portability-versus-runtime claim is intact."
                     },
                     {
-                      "quote": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-                      "line_start": 45,
-                      "reason": "The sentence is split with no change in meaning, and the blocking criteria are all kept."
+                      "quote": "This small .NET example teaches stage and runtime boundaries. It is not a production-ready build:",
+                      "line_start": 24,
+                      "reason": "The semicolon is replaced by two sentences. The caveat is unchanged."
                     },
                     {
-                      "quote": "The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.",
-                      "line_start": 39,
-                      "reason": "This accurate decision test for the build, release and run split is preserved. No semicolons or long dashes remain in the note."
+                      "quote": "committed YAML, so its source file must remain outside Git.",
+                      "line_start": 74,
+                      "reason": "The semicolon is replaced by a conjunction, and the sentence remains accurate."
+                    },
+                    {
+                      "quote": "because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.",
+                      "line_start": 81,
+                      "reason": "The em dash and semicolon are removed and the reason is made explicit. The technical point is preserved."
+                    },
+                    {
+                      "quote": "but it does not replace the image or application runtime contract.",
+                      "line_start": 84,
+                      "reason": "The semicolon is removed and the Kubernetes boundary is preserved."
                     }
                   ],
                   "target_resolution": "RESOLVED",
-                  "split_suggestion": "No split: three short sections (operating models, deployment contract, security evidence) share the delivery theme, so the hub stays one note.",
+                  "split_suggestion": "No split: image, Dockerfile, Compose and safety boundaries form one cohesive, compact Docker topic.",
                   "findings": [],
                   "source_checks": [],
                   "rejection_equivalence": [
                     {
                       "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Tarjan's SCC Algorithm) and different content."
+                      "reason": "The rejected proposal targets a different note and different content."
                     },
                     {
                       "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Cyclic Sort) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Monotonic Stack and Queue) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (NoSQL) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     }
                   ],
                   "quality": {
                     "accuracy": "PASS",
                     "clarity": "PASS",
-                    "identity_safety": "NOT APPLICABLE",
                     "question_quality": "NOT APPLICABLE",
+                    "identity_safety": "NOT APPLICABLE",
                     "rules_compliance": "PASS"
                   }
                 }
@@ -37584,42 +38081,57 @@
                 {
                   "edit_index": 0,
                   "verdict": "WORTHWHILE",
-                  "reason": "The semicolon is replaced with 'while', which satisfies no-semicolons and keeps both decision conditions."
+                  "reason": "Removes a forbidden semicolon with no change in meaning."
                 },
                 {
                   "edit_index": 1,
                   "verdict": "WORTHWHILE",
-                  "reason": "The sentence is split in two, which satisfies no-semicolons and keeps every blocking criterion."
+                  "reason": "Splits a semicolon-joined sentence into two sentences, as the style rule requires."
+                },
+                {
+                  "edit_index": 2,
+                  "verdict": "WORTHWHILE",
+                  "reason": "Replaces a semicolon with a conjunction. The causal link is accurate."
+                },
+                {
+                  "edit_index": 3,
+                  "verdict": "WORTHWHILE",
+                  "reason": "Removes em dashes and a semicolon from the safety list while keeping all five bullets and their technical content."
+                },
+                {
+                  "edit_index": 4,
+                  "verdict": "WORTHWHILE",
+                  "reason": "Replaces a semicolon with a conjunction. The Kubernetes boundary is preserved."
                 }
               ]
             },
             "decisions": [],
             "review_evidence": null,
             "source_hashes": {
-              "Vault/Home/DevOps/DevOps.md": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3"
+              "Vault/Home/DevOps/Docker.md": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d"
             },
             "prepared_source_version": 1,
-            "prepared_at": "2026-12-09T11:56:41.840751Z",
+            "prepared_at": "2026-12-09T11:59:07.777260Z",
             "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
             "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-            "calls_reserved": 12,
-            "elapsed_seconds": 761.0600412000002,
-            "accepted_at": "2026-12-09T11:57:38.716395Z",
+            "calls_reserved": 14,
+            "elapsed_seconds": 926.8221074000002,
+            "accepted_at": "2026-12-09T12:00:24.478534Z",
             "phase": "accepted"
           }
         ],
         "proposal_history": [
           {
-            "record_id": "591746ec7635a88434902a41d0c8070964c15f05193ad49f9efef5e34859819c",
+            "record_id": "5797c92b8c4f95ec0b02e469b438226416c1b7748d2108db91b92ece4424e76b",
             "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
             "batch": {
               "topic": "DevOps",
               "topic_id": "devops-e491b463",
               "notes": [
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
-                  "content": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n",
-                  "hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "content": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable; the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries; it is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML; its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them; it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n",
+                  "hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
                   "topic": "DevOps",
                   "violations": [],
                   "needs_fixing_ids": [],
@@ -37637,173 +38149,278 @@
               "version": 1,
               "edits": [
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
-                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
-                  "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
-                  "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
-                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "The image is portable; the complete runtime is not.",
+                  "after": "The image is portable, but the complete runtime is not.",
+                  "reason": "Replaces a semicolon joining clauses.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "SRE fits when reliability needs an explicit budget",
-                    "a platform pays off when several teams adopt the same path"
+                    "image portable, runtime not"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
-                  "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
                 },
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
-                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
-                  "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-                  "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-                  "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "teaches stage and runtime boundaries; it is not a production-ready build:",
+                  "after": "teaches stage and runtime boundaries. It is not a production-ready build:",
+                  "reason": "Splits a semicolon-joined sentence.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "severity alone does not decide blocking",
-                    "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                    "example is not production-ready"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
-                  "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "committed YAML; its source file must remain outside Git.",
+                  "after": "committed YAML, so its source file must remain outside Git.",
+                  "reason": "Joins the clauses with a conjunction and makes the reason explicit.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "secret source file stays outside Git"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.",
+                  "after": "- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.",
+                  "reason": "Removes em dashes and a semicolon from the safety list.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "five safety boundaries preserved"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "when the workload requires them; it does not replace",
+                  "after": "when the workload requires them, but it does not replace",
+                  "reason": "Replaces a semicolon with a conjunction.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Kubernetes does not replace image/runtime contract"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
                 }
               ],
               "dispositions": [
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "path": "Vault/Home/DevOps/Docker.md",
                   "outcome": "changed",
-                  "reason": "Re-audited the full note. Content is accurate and well scoped: operating idea, SRE/platform conditions, build/release/run split, security gate criteria, protected Datacore map, five bare references. The only defects are two clause-joining semicolons, which violate the no-semicolons rule. Both are fixed with a conjunction and a sentence split, with no meaning change."
+                  "reason": "Audited the whole note: image/container/runtime explanation, the multi-stage Dockerfile (USER $APP_UID, port 8080 in .NET 8 images), Compose example (secrets, depends_on semantics, named volume) and safety bullets are technically accurate and well ordered, so content is preserved. The only defects were semicolons and em dashes in authored prose, which the note style rules forbid. Fixing them makes the prose consistent without changing any technical meaning. The note has no cards, and none are needed."
                 }
               ],
               "feedback": []
             },
             "result": {
               "sources": {
-                "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:56:41.840Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+                "Vault/Home/DevOps/Docker.md": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:59:07.777Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable, but the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries. It is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML, so its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them, but it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n"
               },
               "edits": [
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
-                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
-                  "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
-                  "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
-                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "The image is portable; the complete runtime is not.",
+                  "after": "The image is portable, but the complete runtime is not.",
+                  "reason": "Replaces a semicolon joining clauses.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "SRE fits when reliability needs an explicit budget",
-                    "a platform pays off when several teams adopt the same path"
+                    "image portable, runtime not"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
-                  "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
                 },
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
-                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
-                  "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-                  "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-                  "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "teaches stage and runtime boundaries; it is not a production-ready build:",
+                  "after": "teaches stage and runtime boundaries. It is not a production-ready build:",
+                  "reason": "Splits a semicolon-joined sentence.",
                   "kind": "note",
                   "learning_target": "same",
                   "essential_meanings": [
-                    "severity alone does not decide blocking",
-                    "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                    "example is not production-ready"
                   ],
                   "sources": [],
                   "feedback_keys": [],
-                  "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
-                  "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "committed YAML; its source file must remain outside Git.",
+                  "after": "committed YAML, so its source file must remain outside Git.",
+                  "reason": "Joins the clauses with a conjunction and makes the reason explicit.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "secret source file stays outside Git"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.",
+                  "after": "- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.",
+                  "reason": "Removes em dashes and a semicolon from the safety list.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "five safety boundaries preserved"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
+                },
+                {
+                  "path": "Vault/Home/DevOps/Docker.md",
+                  "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                  "before": "when the workload requires them; it does not replace",
+                  "after": "when the workload requires them, but it does not replace",
+                  "reason": "Replaces a semicolon with a conjunction.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "Kubernetes does not replace image/runtime contract"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
+                  "reader_benefit": "Consistent, easier first-read prose with identical technical content."
                 }
               ],
               "retired_ids": [],
               "lineage": [],
               "fingerprints": [
-                "fe9420e291e7ab1f9c261bace8d27c28b1eb58712decebb2b8f8690963ed3479",
-                "e5ddc23a1dfeb80aa8a31830e219d7a9bed24266f10228e8bc13c33339672a34"
+                "2dd4a1da8b935721ea80622dcde3777f4590ad37188c33cd9a2b092d0e3d1a07",
+                "d495801654b9e1ac9838cc8f76ccb132bdf41524c931fbe67c85854c2c16d16a",
+                "e04b49e4d3acb89a5da9d8b1d5a7d339ea64156011ba3d28445895858b003594",
+                "8ab74aad234bfbe25799bef155e6fb319b963854b21255280720934a1f5891aa",
+                "fea002c9e8147051a786e0f0aa620488fe3475db6742aa75391a8b7f248bc896"
               ]
             },
             "review": {
               "verdict": "CLEAN",
-              "overall_reason": "Both edits remove the only clause-joining semicolons, which violated the no-semicolons rule. Meaning, facts and the protected Datacore map are unchanged. No other rule violations remain in the note.",
+              "overall_reason": "The note is technically accurate and well ordered. The five edits only remove forbidden semicolons and em dashes, and each preserves meaning. The current text has no remaining violations.",
               "notes": [
                 {
-                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "path": "Vault/Home/DevOps/Docker.md",
                   "verdict": "CLEAN",
-                  "summary": "The folder note is accurate and compact. The two semicolons that broke the note-polish no-semicolons rule are fixed with a conjunction and a sentence split. Meaning and the decision conditions are unchanged, and the previous finding is resolved.",
-                  "page_type": "FolderNote: the Datacore folder map is protected, Questions are absent and optional, References are bare links, and the note-polish general rules apply.",
+                  "summary": "The whole-note audit found accurate content in a sensible order: image/container, Dockerfile, Compose, safety boundaries. The five edits remove semicolons and em dashes that the note style rules forbid, leaving consistent prose with the same technical content.",
+                  "page_type": "Concept: DevOps note with optional References. It has no Qard cards, and none are required.",
                   "current_text_evidence": [
                     {
-                      "quote": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
-                      "line_start": 29,
-                      "reason": "The semicolon is replaced by 'while', so the SRE versus platform decision conditions are kept and the rule is met."
+                      "quote": "The image is portable, but the complete runtime is not.",
+                      "line_start": 14,
+                      "reason": "The semicolon is now a conjunction. The portability-versus-runtime claim is intact."
                     },
                     {
-                      "quote": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-                      "line_start": 45,
-                      "reason": "The sentence is split with no change in meaning, and the blocking criteria are all kept."
+                      "quote": "This small .NET example teaches stage and runtime boundaries. It is not a production-ready build:",
+                      "line_start": 24,
+                      "reason": "The semicolon is replaced by two sentences. The caveat is unchanged."
                     },
                     {
-                      "quote": "The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.",
-                      "line_start": 39,
-                      "reason": "This accurate decision test for the build, release and run split is preserved. No semicolons or long dashes remain in the note."
+                      "quote": "committed YAML, so its source file must remain outside Git.",
+                      "line_start": 74,
+                      "reason": "The semicolon is replaced by a conjunction, and the sentence remains accurate."
+                    },
+                    {
+                      "quote": "because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.",
+                      "line_start": 81,
+                      "reason": "The em dash and semicolon are removed and the reason is made explicit. The technical point is preserved."
+                    },
+                    {
+                      "quote": "but it does not replace the image or application runtime contract.",
+                      "line_start": 84,
+                      "reason": "The semicolon is removed and the Kubernetes boundary is preserved."
                     }
                   ],
                   "target_resolution": "RESOLVED",
-                  "split_suggestion": "No split: three short sections (operating models, deployment contract, security evidence) share the delivery theme, so the hub stays one note.",
+                  "split_suggestion": "No split: image, Dockerfile, Compose and safety boundaries form one cohesive, compact Docker topic.",
                   "findings": [],
                   "source_checks": [],
                   "rejection_equivalence": [
                     {
                       "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Tarjan's SCC Algorithm) and different content."
+                      "reason": "The rejected proposal targets a different note and different content."
                     },
                     {
                       "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Cyclic Sort) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Monotonic Stack and Queue) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (NoSQL) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     },
                     {
                       "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
                       "equivalent": false,
-                      "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                      "reason": "The rejected proposal targets a different note."
                     }
                   ],
                   "quality": {
                     "accuracy": "PASS",
                     "clarity": "PASS",
-                    "identity_safety": "NOT APPLICABLE",
                     "question_quality": "NOT APPLICABLE",
+                    "identity_safety": "NOT APPLICABLE",
                     "rules_compliance": "PASS"
                   }
                 }
@@ -37812,27 +38429,42 @@
                 {
                   "edit_index": 0,
                   "verdict": "WORTHWHILE",
-                  "reason": "The semicolon is replaced with 'while', which satisfies no-semicolons and keeps both decision conditions."
+                  "reason": "Removes a forbidden semicolon with no change in meaning."
                 },
                 {
                   "edit_index": 1,
                   "verdict": "WORTHWHILE",
-                  "reason": "The sentence is split in two, which satisfies no-semicolons and keeps every blocking criterion."
+                  "reason": "Splits a semicolon-joined sentence into two sentences, as the style rule requires."
+                },
+                {
+                  "edit_index": 2,
+                  "verdict": "WORTHWHILE",
+                  "reason": "Replaces a semicolon with a conjunction. The causal link is accurate."
+                },
+                {
+                  "edit_index": 3,
+                  "verdict": "WORTHWHILE",
+                  "reason": "Removes em dashes and a semicolon from the safety list while keeping all five bullets and their technical content."
+                },
+                {
+                  "edit_index": 4,
+                  "verdict": "WORTHWHILE",
+                  "reason": "Replaces a semicolon with a conjunction. The Kubernetes boundary is preserved."
                 }
               ]
             },
             "decisions": [],
             "review_evidence": null,
             "source_hashes": {
-              "Vault/Home/DevOps/DevOps.md": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3"
+              "Vault/Home/DevOps/Docker.md": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d"
             },
             "prepared_source_version": 1,
-            "prepared_at": "2026-12-09T11:56:41.840751Z",
+            "prepared_at": "2026-12-09T11:59:07.777260Z",
             "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
             "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-            "calls_reserved": 12,
-            "elapsed_seconds": 761.0600412000002,
-            "accepted_at": "2026-12-09T11:57:38.716395Z",
+            "calls_reserved": 14,
+            "elapsed_seconds": 926.8221074000002,
+            "accepted_at": "2026-12-09T12:00:24.478534Z",
             "phase": "accepted"
           }
         ],
@@ -37853,7 +38485,7 @@
       "export_required": true,
       "automatic_export": true,
       "prepared_source_version": 1,
-      "prepared_at": "2026-12-09T11:56:41.840751Z"
+      "prepared_at": "2026-12-09T11:59:07.777260Z"
     },
     "validation": [
       {
@@ -92278,254 +92910,6 @@
       "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
       "review_repair_key": "0be46ff50a74904a9b8a7f4ccc159ef5862318486e1d898344e5003a22ca0809",
       "author_repair_pending": true
-    }
-  },
-  "pending_author_proposal": {
-    "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
-    "topic_id": "devops-e491b463",
-    "batch": {
-      "topic": "DevOps",
-      "topic_id": "devops-e491b463",
-      "notes": [
-        {
-          "path": "Vault/Home/DevOps/Docker.md",
-          "content": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"2\"]\npriority: High\nstatus: In Progress\n\npublish: true\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nDocker builds an OCI-compatible image containing an application and its filesystem dependencies, then starts isolated processes from that image. The image is portable; the complete runtime is not. The host kernel and CPU architecture, networking, mounts, resource limits, injected configuration, security policy, and external services remain environmental inputs.\n\n# Image, Container, and Runtime Boundary\n\nAn **image** is an immutable set of filesystem layers plus configuration such as the entry point and default environment. A **container** is one running instance of that image with a writable layer. Removing the container removes that writable layer unless data lives in a volume or external service.\n\nA Linux container is a host process isolated with namespaces and constrained with cgroups, not a virtual machine. Docker Desktop commonly runs Linux containers inside a Linux VM on macOS or Windows. The image must therefore match the target operating system and CPU architecture, or publish a multi-platform manifest with a compatible variant.\n\n# Reading a Multi-Stage Dockerfile\n\nThis small .NET example teaches stage and runtime boundaries; it is not a production-ready build:\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish MyApp.csproj -c Release -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime\nWORKDIR /app\nCOPY --from=build /out .\nUSER $APP_UID\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"MyApp.dll\"]\n```\n\n`FROM ... AS build` gives compilation its own stage. The second `FROM` starts a new image that has the runtime but not the SDK. `COPY --from=build` transfers only published output. `USER` avoids running the application as root. `EXPOSE 8080` documents the intended listening port but does not publish it to the host. `ENTRYPOINT` defines the process whose lifetime is the container lifetime.\n\nA real build should use a small `.dockerignore`, lock or review base-image identity, keep private-feed credentials out of layers, scan the final digest, and promote that same digest through environments.\n\n# Reading a Compose File\n\nCompose describes a multi-container application, commonly for local development. This example is intentionally incomplete for production:\n\n```yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:8080\"\n    depends_on:\n      - db\n\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password\n\nvolumes:\n  pgdata:\n```\n\n`build` creates the API image from the local Dockerfile. `ports` publishes a container port on the host. `depends_on` controls start order but does not prove the database is ready. The named volume keeps database files outside the replaceable container. The secret is mounted as a file instead of embedded in the image or committed YAML; its source file must remain outside Git.\n\n# Safety Boundaries\n\n- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.\n\nDocker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them; it does not replace the image or application runtime contract.\n\n# References\n\n- [Docker documentation](https://docs.docker.com/)\n- [.NET Docker samples](https://github.com/dotnet/dotnet-docker/tree/main/samples)\n",
-          "hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
-          "topic": "DevOps",
-          "violations": [],
-          "needs_fixing_ids": [],
-          "repair_input_hash": "",
-          "selection_reason": "changed"
-        }
-      ],
-      "feedback": [],
-      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-      "review_process": "focused-whole-note-v1",
-      "pr": null
-    },
-    "proposal": {
-      "version": 1,
-      "edits": [
-        {
-          "path": "Vault/Home/DevOps/Docker.md",
-          "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
-          "before": "The image is portable; the complete runtime is not.",
-          "after": "The image is portable, but the complete runtime is not.",
-          "reason": "Replaces a semicolon joining clauses.",
-          "kind": "note",
-          "learning_target": "same",
-          "essential_meanings": [
-            "image portable, runtime not"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
-          "reader_benefit": "Consistent, easier first-read prose with identical technical content."
-        },
-        {
-          "path": "Vault/Home/DevOps/Docker.md",
-          "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
-          "before": "teaches stage and runtime boundaries; it is not a production-ready build:",
-          "after": "teaches stage and runtime boundaries. It is not a production-ready build:",
-          "reason": "Splits a semicolon-joined sentence.",
-          "kind": "note",
-          "learning_target": "same",
-          "essential_meanings": [
-            "example is not production-ready"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
-          "reader_benefit": "Consistent, easier first-read prose with identical technical content."
-        },
-        {
-          "path": "Vault/Home/DevOps/Docker.md",
-          "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
-          "before": "committed YAML; its source file must remain outside Git.",
-          "after": "committed YAML, so its source file must remain outside Git.",
-          "reason": "Joins the clauses with a conjunction and makes the reason explicit.",
-          "kind": "note",
-          "learning_target": "same",
-          "essential_meanings": [
-            "secret source file stays outside Git"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
-          "reader_benefit": "Consistent, easier first-read prose with identical technical content."
-        },
-        {
-          "path": "Vault/Home/DevOps/Docker.md",
-          "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
-          "before": "- **Privilege** — run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets** — keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State** — treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health** — a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime; a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.",
-          "after": "- **Privilege:** run as a non-root user and add only required capabilities or mounts. Container isolation does not make root harmless.\n- **Secrets:** keep credentials out of Dockerfile `ARG`/`ENV`, copied files, image history, and tracked Compose values. Inject them at build or run time through the platform's secret mechanism.\n- **State:** treat the writable container layer as disposable. Put durable data in a volume or external service.\n- **Health:** a running process may still be unable to serve traffic. Configure the health mechanism consumed by the actual runtime, because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.\n- **Artifact identity:** tags can move. A digest identifies the exact image that passed verification.",
-          "reason": "Removes em dashes and a semicolon from the safety list.",
-          "kind": "note",
-          "learning_target": "same",
-          "essential_meanings": [
-            "five safety boundaries preserved"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
-          "reader_benefit": "Consistent, easier first-read prose with identical technical content."
-        },
-        {
-          "path": "Vault/Home/DevOps/Docker.md",
-          "expected_hash": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
-          "before": "when the workload requires them; it does not replace",
-          "after": "when the workload requires them, but it does not replace",
-          "reason": "Replaces a semicolon with a conjunction.",
-          "kind": "note",
-          "learning_target": "same",
-          "essential_meanings": [
-            "Kubernetes does not replace image/runtime contract"
-          ],
-          "sources": [],
-          "feedback_keys": [],
-          "problem": "Authored prose uses semicolons and em dashes, which the note style rules forbid.",
-          "reader_benefit": "Consistent, easier first-read prose with identical technical content."
-        }
-      ],
-      "dispositions": [
-        {
-          "path": "Vault/Home/DevOps/Docker.md",
-          "outcome": "changed",
-          "reason": "Audited the whole note: image/container/runtime explanation, the multi-stage Dockerfile (USER $APP_UID, port 8080 in .NET 8 images), Compose example (secrets, depends_on semantics, named volume) and safety bullets are technically accurate and well ordered, so content is preserved. The only defects were semicolons and em dashes in authored prose, which the note style rules forbid. Fixing them makes the prose consistent without changing any technical meaning. The note has no cards, and none are needed."
-        }
-      ],
-      "feedback": []
-    },
-    "source_hashes": {
-      "Vault/Home/DevOps/Docker.md": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d"
-    },
-    "feedback_keys": [],
-    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
-    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "repair_inputs": {
-      "Vault/Home/DevOps/Docker.md": ""
-    },
-    "prepared_source_version": 1,
-    "prepared_at": "2026-12-09T11:59:07.777260Z",
-    "completed_review": {
-      "verdict": "CLEAN",
-      "overall_reason": "The note is technically accurate and well ordered. The five edits only remove forbidden semicolons and em dashes, and each preserves meaning. The current text has no remaining violations.",
-      "notes": [
-        {
-          "path": "Vault/Home/DevOps/Docker.md",
-          "verdict": "CLEAN",
-          "summary": "The whole-note audit found accurate content in a sensible order: image/container, Dockerfile, Compose, safety boundaries. The five edits remove semicolons and em dashes that the note style rules forbid, leaving consistent prose with the same technical content.",
-          "page_type": "Concept: DevOps note with optional References. It has no Qard cards, and none are required.",
-          "current_text_evidence": [
-            {
-              "quote": "The image is portable, but the complete runtime is not.",
-              "line_start": 14,
-              "reason": "The semicolon is now a conjunction. The portability-versus-runtime claim is intact."
-            },
-            {
-              "quote": "This small .NET example teaches stage and runtime boundaries. It is not a production-ready build:",
-              "line_start": 24,
-              "reason": "The semicolon is replaced by two sentences. The caveat is unchanged."
-            },
-            {
-              "quote": "committed YAML, so its source file must remain outside Git.",
-              "line_start": 74,
-              "reason": "The semicolon is replaced by a conjunction, and the sentence remains accurate."
-            },
-            {
-              "quote": "because a Docker `HEALTHCHECK` does not automatically become a Kubernetes readiness probe.",
-              "line_start": 81,
-              "reason": "The em dash and semicolon are removed and the reason is made explicit. The technical point is preserved."
-            },
-            {
-              "quote": "but it does not replace the image or application runtime contract.",
-              "line_start": 84,
-              "reason": "The semicolon is removed and the Kubernetes boundary is preserved."
-            }
-          ],
-          "target_resolution": "RESOLVED",
-          "split_suggestion": "No split: image, Dockerfile, Compose and safety boundaries form one cohesive, compact Docker topic.",
-          "findings": [],
-          "source_checks": [],
-          "rejection_equivalence": [
-            {
-              "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
-              "equivalent": false,
-              "reason": "The rejected proposal targets a different note and different content."
-            },
-            {
-              "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
-              "equivalent": false,
-              "reason": "The rejected proposal targets a different note."
-            },
-            {
-              "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
-              "equivalent": false,
-              "reason": "The rejected proposal targets a different note."
-            },
-            {
-              "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
-              "equivalent": false,
-              "reason": "The rejected proposal targets a different note."
-            },
-            {
-              "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
-              "equivalent": false,
-              "reason": "The rejected proposal targets a different note."
-            },
-            {
-              "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
-              "equivalent": false,
-              "reason": "The rejected proposal targets a different note."
-            },
-            {
-              "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
-              "equivalent": false,
-              "reason": "The rejected proposal targets a different note."
-            },
-            {
-              "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
-              "equivalent": false,
-              "reason": "The rejected proposal targets a different note."
-            }
-          ],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "PASS"
-          }
-        }
-      ],
-      "change_checks": [
-        {
-          "edit_index": 0,
-          "verdict": "WORTHWHILE",
-          "reason": "Removes a forbidden semicolon with no change in meaning."
-        },
-        {
-          "edit_index": 1,
-          "verdict": "WORTHWHILE",
-          "reason": "Splits a semicolon-joined sentence into two sentences, as the style rule requires."
-        },
-        {
-          "edit_index": 2,
-          "verdict": "WORTHWHILE",
-          "reason": "Replaces a semicolon with a conjunction. The causal link is accurate."
-        },
-        {
-          "edit_index": 3,
-          "verdict": "WORTHWHILE",
-          "reason": "Removes em dashes and a semicolon from the safety list while keeping all five bullets and their technical content."
-        },
-        {
-          "edit_index": 4,
-          "verdict": "WORTHWHILE",
-          "reason": "Replaces a semicolon with a conjunction. The Kubernetes boundary is preserved."
-        }
-      ]
     }
   }
 }
