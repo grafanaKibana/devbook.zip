@@ -33355,11 +33355,11 @@
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 456.49367829999994,
+    "elapsed_seconds": 481.6380577999999,
     "calls_reserved": 8,
-    "responses_received": 7,
+    "responses_received": 8,
     "attempted_paths": [
       "Vault/Home/DevOps/CI CD tools.md"
     ],
@@ -34736,7 +34736,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T11:52:34.149921Z",
+    "checkpoint_at": "2026-12-09T11:52:59.294301Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -89843,6 +89843,79 @@
       ],
       "feedback": []
     },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "completed_review": {
+      "verdict": "CLEAN",
+      "overall_reason": "The four edits remove the clause-joining semicolons the previous review found, without changing meaning, sources, or Qard identity. A full read of the current note found no remaining native violation, and the technical content is accurate.",
+      "notes": [
+        {
+          "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+          "verdict": "CLEAN",
+          "summary": "The edits remove every clause-joining semicolon: two YAML comments, one prose sentence and one Qard table cell. Together they bring the note and its first card into line with the stored no-semicolons rules. The causal 'because' also makes the maxUnavailable/maxSurge caveat clearer. The explanation, tables, cards and metadata are unchanged and accurate.",
+          "page_type": "FolderNote: the Datacore folder map is protected. The optional Questions and References sections are present and valid, and the first card has no ID to preserve.",
+          "current_text_evidence": [
+            {
+              "quote": "# Full replacement, so downtime is expected.",
+              "line_start": 52,
+              "reason": "The YAML comment now joins the clause with 'so' instead of a semicolon, and the Recreate meaning is unchanged."
+            },
+            {
+              "quote": "# Batch replacement, where the values control overlap and minimum available capacity.",
+              "line_start": 58,
+              "reason": "The second comment is also free of a clause-joining semicolon, and it still says the values control overlap and available capacity."
+            },
+            {
+              "quote": "Neither field guarantees successful requests, because readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.",
+              "line_start": 66,
+              "reason": "'because' makes the cause explicit. The Kubernetes semantics are accurate: these fields do not guarantee successful requests."
+            },
+            {
+              "quote": "Grows batch by batch, and old and new versions usually serve side by side during the rollout.",
+              "line_start": 92,
+              "reason": "The Qard table cell no longer contains a semicolon. The Rolling exposure and overlap meaning is preserved."
+            },
+            {
+              "quote": "Neither strategy removes data compatibility requirements.",
+              "line_start": 76,
+              "reason": "This passage is accurate and well ordered. It stays unchanged, so the note's explanation flow is preserved."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: replacement, exposure and the strategy comparison form one coherent topic, and the note holds together at its current length.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "identity_safety": "PASS",
+            "question_quality": "PASS",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "The YAML comment had a clause-joining semicolon, which the note rule prohibits. The replacement uses 'so' and keeps the meaning."
+        },
+        {
+          "edit_index": 1,
+          "verdict": "WORTHWHILE",
+          "reason": "The second YAML comment had the same semicolon problem. The fix keeps the meaning and reads more clearly."
+        },
+        {
+          "edit_index": 2,
+          "verdict": "WORTHWHILE",
+          "reason": "The semicolon in the prose is replaced with 'because', which states the cause directly and keeps the technical meaning."
+        },
+        {
+          "edit_index": 3,
+          "verdict": "WORTHWHILE",
+          "reason": "The semicolon in the Qard table cell is replaced with ', and'. This follows the Qard no-semicolons rule with no change to the answer's content, and no protected ID is affected."
+        }
+      ]
+    }
   }
 }
