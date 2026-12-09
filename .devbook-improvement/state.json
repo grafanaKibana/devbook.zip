@@ -33355,11 +33355,11 @@
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 1014.0619786000003,
+    "elapsed_seconds": 1031.0293363000003,
     "calls_reserved": 16,
-    "responses_received": 15,
+    "responses_received": 16,
     "attempted_paths": [
       "Vault/Home/DevOps/CI CD tools.md",
       "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
@@ -39043,7 +39043,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T12:01:51.718226Z",
+    "checkpoint_at": "2026-12-09T12:02:08.685584Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -94387,6 +94387,147 @@
       "Vault/Home/DevOps/Infrastructure as Code.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-09T12:01:45.844915Z"
+    "prepared_at": "2026-12-09T12:01:45.844915Z",
+    "review_evidence": {
+      "raw_review": {
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The proposed edit is correct, but the note still has two clause-joining semicolons that break the no-semicolons rule. The proposal's claim that this was the only semicolon defect is wrong.",
+        "notes": [
+          {
+            "path": "Vault/Home/DevOps/Infrastructure as Code.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The edit correctly removes the semicolons from the controller-ownership paragraph. The opening paragraph and the Engineering Boundaries bullet still join clauses with semicolons, so the note-polish no-semicolons rule is still violated. The proposal's whole-note audit therefore missed them.",
+            "page_type": "Concept: DevOps note with no cards. Note prose rules apply. References are present and appropriate.",
+            "current_text_evidence": [
+              {
+                "quote": "The definition makes intent reviewable; provider behavior, credentials, quotas, existing data, and regional capacity still affect the result.",
+                "line_start": 11,
+                "reason": "The opening paragraph joins two clauses with a semicolon, which the no-semicolons rule forbids. The proposal did not fix it."
+              },
+              {
+                "quote": "Promote provider and module versions deliberately; changed defaults can change a plan.",
+                "line_start": 55,
+                "reason": "This bullet joins two clauses with a semicolon and is also unfixed."
+              },
+              {
+                "quote": "Terraform can bootstrap machine configuration, Kubernetes controllers can provision cloud resources, and configuration-management tools can create infrastructure.",
+                "line_start": 47,
+                "reason": "This is the proposed fix. It is correct and preserves the meaning."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: IaC, plan/apply, state and drift, and single-controller ownership form one coherent topic. The note is compact.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance (note-polish no-semicolons)",
+                "location": "Opening paragraph, and bullet 'Promote provider and module versions deliberately'",
+                "evidence": "\"reviewable; provider behavior\" and \"deliberately; changed defaults\"",
+                "effect": "The stored rule is still violated in authored prose, and the proposal claims it fixed the only defect.",
+                "fix": "Rewrite the opening as 'The definition makes intent reviewable, but provider behavior, credentials, quotas, existing data, and regional capacity still affect the result.' Rewrite the bullet as 'Promote provider and module versions deliberately, because changed defaults can change a plan.'"
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "NOT APPLICABLE",
+              "identity_safety": "NOT APPLICABLE",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "change_checks": [
+          {
+            "edit_index": 0,
+            "verdict": "WORTHWHILE",
+            "reason": "It correctly applies the no-semicolons rule to the controller-ownership sentence without changing meaning. The note remains incomplete because other semicolons are untouched."
+          }
+        ]
+      },
+      "bindings": [
+        {
+          "path": "Vault/Home/DevOps/Infrastructure as Code.md",
+          "citation_index": 0,
+          "reported_line_start": 11,
+          "resolved_line_start": 13
+        },
+        {
+          "path": "Vault/Home/DevOps/Infrastructure as Code.md",
+          "citation_index": 1,
+          "reported_line_start": 55,
+          "resolved_line_start": 58
+        },
+        {
+          "path": "Vault/Home/DevOps/Infrastructure as Code.md",
+          "citation_index": 2,
+          "reported_line_start": 47,
+          "resolved_line_start": 51
+        }
+      ],
+      "source_hashes": {
+        "Vault/Home/DevOps/Infrastructure as Code.md": "31759e58106345832d344d6d302ea1c7509337e7d74f95b17e24c06c2a96d34e"
+      },
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    },
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The proposed edit is correct, but the note still has two clause-joining semicolons that break the no-semicolons rule. The proposal's claim that this was the only semicolon defect is wrong.",
+      "notes": [
+        {
+          "path": "Vault/Home/DevOps/Infrastructure as Code.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The edit correctly removes the semicolons from the controller-ownership paragraph. The opening paragraph and the Engineering Boundaries bullet still join clauses with semicolons, so the note-polish no-semicolons rule is still violated. The proposal's whole-note audit therefore missed them.",
+          "page_type": "Concept: DevOps note with no cards. Note prose rules apply. References are present and appropriate.",
+          "current_text_evidence": [
+            {
+              "quote": "The definition makes intent reviewable; provider behavior, credentials, quotas, existing data, and regional capacity still affect the result.",
+              "line_start": 13,
+              "reason": "The opening paragraph joins two clauses with a semicolon, which the no-semicolons rule forbids. The proposal did not fix it."
+            },
+            {
+              "quote": "Promote provider and module versions deliberately; changed defaults can change a plan.",
+              "line_start": 58,
+              "reason": "This bullet joins two clauses with a semicolon and is also unfixed."
+            },
+            {
+              "quote": "Terraform can bootstrap machine configuration, Kubernetes controllers can provision cloud resources, and configuration-management tools can create infrastructure.",
+              "line_start": 51,
+              "reason": "This is the proposed fix. It is correct and preserves the meaning."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: IaC, plan/apply, state and drift, and single-controller ownership form one coherent topic. The note is compact.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (note-polish no-semicolons)",
+              "location": "Opening paragraph, and bullet 'Promote provider and module versions deliberately'",
+              "evidence": "\"reviewable; provider behavior\" and \"deliberately; changed defaults\"",
+              "effect": "The stored rule is still violated in authored prose, and the proposal claims it fixed the only defect.",
+              "fix": "Rewrite the opening as 'The definition makes intent reviewable, but provider behavior, credentials, quotas, existing data, and regional capacity still affect the result.' Rewrite the bullet as 'Promote provider and module versions deliberately, because changed defaults can change a plan.'"
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "NOT APPLICABLE",
+            "identity_safety": "NOT APPLICABLE",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "It correctly applies the no-semicolons rule to the controller-ownership sentence without changing meaning. The note remains incomplete because other semicolons are untouched."
+        }
+      ]
+    }
   }
 }
