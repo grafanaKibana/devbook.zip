@@ -33355,11 +33355,11 @@
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 689.7801947,
+    "elapsed_seconds": 704.1845253,
     "calls_reserved": 11,
-    "responses_received": 10,
+    "responses_received": 11,
     "attempted_paths": [
       "Vault/Home/DevOps/CI CD tools.md",
       "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md"
@@ -36126,7 +36126,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T11:56:27.436440Z",
+    "checkpoint_at": "2026-12-09T11:56:41.840770Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -91263,12 +91263,47 @@
     },
     "proposal": {
       "version": 1,
-      "edits": [],
+      "edits": [
+        {
+          "path": "Vault/Home/DevOps/DevOps.md",
+          "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+          "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
+          "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+          "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "SRE fits when reliability needs an explicit budget",
+            "a platform pays off when several teams adopt the same path"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
+          "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+        },
+        {
+          "path": "Vault/Home/DevOps/DevOps.md",
+          "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+          "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+          "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+          "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "severity alone does not decide blocking",
+            "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
+          "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+        }
+      ],
       "dispositions": [
         {
           "path": "Vault/Home/DevOps/DevOps.md",
-          "outcome": "keep",
-          "reason": "Audited the whole folder note against its text and general knowledge of the cited sources, without fetching them. The opening states the operating idea: automation, observability and service ownership shorten the path to production without losing control of risk. The DevOps/SRE/platform section separates the three models and names the condition that justifies each: SRE when reliability needs an explicit budget, a platform when several teams adopt the same path. It also keeps accountability with application teams. The build/release/run section is consistent with the Twelve-Factor model, and the note correctly says that model does not define Kubernetes, supply-chain security or telemetry. The security section gives decision criteria (exploitability, reachability, asset importance, compensating controls, ownership, expiry). It also states that a signature proves identity and integrity, not safety. The Datacore folder map block is intact and protected. The References section has five bare, topic-specific primary-source links. There are no semicolons or long dashes. No cards exist, no known violations are open and no feedback was supplied. Any edit would be cosmetic churn."
+          "outcome": "changed",
+          "reason": "Re-audited the full note. Content is accurate and well scoped: operating idea, SRE/platform conditions, build/release/run split, security gate criteria, protected Datacore map, five bare references. The only defects are two clause-joining semicolons, which violate the no-semicolons rule. Both are fixed with a conjunction and a sentence split, with no meaning change."
         }
       ],
       "feedback": []
@@ -91283,8 +91318,10 @@
       "Vault/Home/DevOps/DevOps.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-09T11:54:50.506626Z",
-    "blocked_review": {
+    "prepared_at": "2026-12-09T11:56:41.840751Z",
+    "review_repair_key": "944de5eb3acf0484c97800e1d5ba571149f562746661d3c94800b7129040972b",
+    "repair_reserved": true,
+    "repair_review": {
       "verdict": "CHANGES REQUIRED",
       "overall_reason": "The keep disposition says the note has no semicolons, but two sentences join clauses with semicolons. That breaks the stored note-polish rule no-semicolons, so the whole-note audit is not resolved.",
       "notes": [
@@ -91347,60 +91384,6 @@
       ],
       "feedback": []
     },
-    "repair_review": {
-      "verdict": "CHANGES REQUIRED",
-      "overall_reason": "The keep disposition says the note has no semicolons, but two sentences join clauses with semicolons. That breaks the stored note-polish rule no-semicolons, so the whole-note audit is not resolved.",
-      "notes": [
-        {
-          "path": "Vault/Home/DevOps/DevOps.md",
-          "verdict": "CHANGES REQUIRED",
-          "summary": "The content is accurate and well scoped, with a clear opening, decision conditions and a protected Datacore map. The author's claim that there are no semicolons is false. Two sentences use semicolons to join clauses, against the note-polish rule no-semicolons, and the keep does not address them.",
-          "page_type": "FolderNote: Datacore folder map is protected, Questions and References are optional, and note-polish general rules apply.",
-          "current_text_evidence": [
-            {
-              "quote": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
-              "line_start": 29,
-              "reason": "A semicolon joins two clauses. This violates the note-polish rule no-semicolons, and the keep reason wrongly says there are no semicolons."
-            },
-            {
-              "quote": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
-              "line_start": 45,
-              "reason": "A second semicolon joins clauses. The sentence needs a conjunction or a split into two sentences."
-            },
-            {
-              "quote": "The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.",
-              "line_start": 39,
-              "reason": "This sentence is accurate and useful. It states the decision test for the build, release and run split, so it should be preserved."
-            }
-          ],
-          "target_resolution": "UNRESOLVED",
-          "split_suggestion": "No split: the folder note is a short hub whose three sections (operating models, deployment contract, security evidence) are compact and share the delivery theme.",
-          "findings": [
-            {
-              "severity": "Medium",
-              "dimension": "Rules compliance",
-              "location": "Lines 29 and 45",
-              "evidence": "The note has two semicolons that join clauses: 'budget; a platform earns its cost' and 'not enough; exploitability, reachability...'. The disposition says there are no semicolons.",
-              "effect": "The text departs from the stored general rule no-semicolons. The audit claim is also inaccurate, so the keep is not a sound whole-note review.",
-              "fix": "Rewrite each as two sentences or join them with a conjunction. For example: 'SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.' and 'Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.'"
-            }
-          ],
-          "source_checks": [],
-          "rejection_equivalence": [],
-          "quality": {
-            "accuracy": "PASS",
-            "clarity": "PASS",
-            "question_quality": "NOT APPLICABLE",
-            "identity_safety": "NOT APPLICABLE",
-            "rules_compliance": "FAIL"
-          }
-        }
-      ],
-      "change_checks": []
-    },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
-    "review_repair_key": "944de5eb3acf0484c97800e1d5ba571149f562746661d3c94800b7129040972b",
-    "author_repair_pending": true,
-    "repair_reserved": true
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
   }
 }
