@@ -6,11 +6,11 @@ priority: High
 status: In Progress
 publish: true
 created: "2026-06-20T19:32:24.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-09T12:03:40.900Z"
 published: "2026-07-08T13:14:17.509Z"
 ---
 
-Infrastructure as Code (IaC) records intended infrastructure in version-controlled definitions. A tool compares that desired state with observed resources, proposes create, update, replace, or delete operations, then applies the approved change. The definition makes intent reviewable; provider behavior, credentials, quotas, existing data, and regional capacity still affect the result.
+Infrastructure as Code (IaC) records intended infrastructure in version-controlled definitions. A tool compares that desired state with observed resources, proposes create, update, replace, or delete operations, then applies the approved change. The definition makes intent reviewable, but provider behavior, credentials, quotas, existing data, and regional capacity still affect the result.
 
 # Desired State and the Plan/Apply Loop
 
@@ -48,14 +48,14 @@ Provider-native systems such as ARM or CloudFormation keep equivalent deployment
 
 # One Authoritative Controller
 
-Infrastructure tools overlap. Terraform can bootstrap machine configuration; Kubernetes controllers can provision cloud resources; configuration-management tools can create infrastructure. The critical question is which controller owns each resource or field. Two reconcilers managing the same value can repeatedly overwrite each other.
+Infrastructure tools overlap. Terraform can bootstrap machine configuration, Kubernetes controllers can provision cloud resources, and configuration-management tools can create infrastructure. The critical question is which controller owns each resource or field. Two reconcilers managing the same value can repeatedly overwrite each other.
 
 Split ownership by lifecycle and failure impact. Networks, shared data services, application deployments, and runtime configuration often change at different rates and need different permissions. The split should reduce the scope of a destructive plan, not create modules merely for structure.
 
 # Engineering Boundaries
 
 - Review replacements and deletes, not only textual diffs.
-- Promote provider and module versions deliberately; changed defaults can change a plan.
+- Promote provider and module versions deliberately, because changed defaults can change a plan.
 - Keep state and secrets out of Git.
 - Authenticate CI with short-lived workload identity where the platform supports it.
 - Treat data backup and recovery as separate from resource recreation. Recreating a database resource does not restore its data.

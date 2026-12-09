@@ -10,7 +10,7 @@ qard-deck: "DevOps"
 qard-topic: "Deployment Strategies/Deployment Strategies"
 flashcard_uid: "f7d6b407"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-09T11:52:28.325Z"
 published: "2026-07-08T13:14:17.508Z"
 ---
 
@@ -49,13 +49,13 @@ Database changes often determine whether rollback is real. If the candidate writ
 Kubernetes exposes the two replacement policies directly:
 
 ```yaml
-# Full replacement; downtime is expected.
+# Full replacement, so downtime is expected.
 strategy:
   type: Recreate
 ```
 
 ```yaml
-# Batch replacement; values control overlap and minimum available capacity.
+# Batch replacement, where the values control overlap and minimum available capacity.
 strategy:
   type: RollingUpdate
   rollingUpdate:
@@ -63,7 +63,7 @@ strategy:
     maxSurge: 1
 ```
 
-`maxUnavailable` limits how many desired replicas may be unavailable during the rollout. `maxSurge` permits temporary replicas above the desired count. Neither field guarantees successful requests; readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.
+`maxUnavailable` limits how many desired replicas may be unavailable during the rollout. `maxSurge` permits temporary replicas above the desired count. Neither field guarantees successful requests, because readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.
 
 Recreate fits disposable environments or an explicit maintenance window. Rolling is the common baseline for replaceable services that can tolerate adjacent versions.
 
@@ -89,7 +89,7 @@ The question is not which strategy is universally safest. It is which failure ca
 > | Strategy | Mechanism | User exposure | Main cost | Reversal |
 > |---|---|---|---|---|
 > | Recreate | All old instances stop, then the new ones start. | Downtime, then every user gets the new version at once. | An outage during each release. | Redeploying the old artifact the same way. |
-> | Rolling | Instances are replaced in batches while the rest keep serving. | Grows batch by batch; old and new versions usually serve side by side during the rollout. | Compatibility between adjacent versions while they overlap, and capacity that dips or surges during the rollout. | Rolling the previous version back through the fleet. |
+> | Rolling | Instances are replaced in batches while the rest keep serving. | Grows batch by batch, and old and new versions usually serve side by side during the rollout. | Compatibility between adjacent versions while they overlap, and capacity that dips or surges during the rollout. | Rolling the previous version back through the fleet. |
 > | Blue-green | A complete new environment runs and is tested beside the live one, then traffic switches to it. | All traffic moves at the switch. | Near-duplicate capacity while the decision is open. | Switching traffic back while the old environment still runs. |
 > | Canary | A small representative share of traffic goes to the new version, and exposure expands as health evidence allows. | Starts with a small cohort and grows in steps. | Fine-grained traffic routing and telemetry separated by version. | Removing the canary from traffic. |
 >

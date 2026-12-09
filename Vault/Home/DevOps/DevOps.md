@@ -10,7 +10,7 @@ priority: High
 level: ["4"]
 status: In Progress
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T17:10:31.241Z"
+modified: "2026-12-09T11:56:41.840Z"
 published: "2026-07-08T13:28:37.344Z"
 summary: "Automation, observability, and delivery practices that move changes to production safely."
 ---
@@ -26,7 +26,7 @@ return FolderStructureMap;
 
 DevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.
 
-These models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.
+These models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.
 
 # Twelve-Factor Application and Deployment Contract
 
@@ -42,7 +42,7 @@ This shape comes from the Twelve-Factor model and remains useful with containers
 
 Security checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.
 
-A gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.
+A gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.
 
 # References
 
