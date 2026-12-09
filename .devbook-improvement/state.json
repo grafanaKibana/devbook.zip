@@ -33354,10 +33354,10 @@
   "focused_workload": {
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
-    "status": "active",
-    "phase": "selecting",
+    "status": "sealed",
+    "phase": "sealed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 1197.4116609999999,
+    "elapsed_seconds": 1202.9151878,
     "calls_reserved": 18,
     "responses_received": 18,
     "attempted_paths": [
@@ -40247,7 +40247,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T12:04:55.067910Z",
+    "checkpoint_at": "2026-12-09T12:05:00.571435Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -40856,7 +40856,9 @@
         "check": "dotnet run --no-cache --file DevBook.Tooling/Scripts/ValidateVault.cs -- --all --repo-root ..",
         "result": "passed"
       }
-    ]
+    ],
+    "stop_reason": "target_reached",
+    "sealed_at": "2026-12-09T12:05:00.571436Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
