@@ -59664,11 +59664,13 @@
     "automatic_export": true,
     "prepared_source_version": 1,
     "prepared_at": "2026-12-09T12:03:40.900356Z",
-    "phase": "branch_updated",
-    "updated_at": "2026-12-09T12:05:40Z",
+    "phase": "pr_updated",
+    "updated_at": "2026-12-09T12:05:51Z",
     "evidence": {
       "commit_sha": "98f83d2d57b3b1c30f5181172a811373cce301c4",
-      "branch_sha": "98f83d2d57b3b1c30f5181172a811373cce301c4"
+      "branch_sha": "98f83d2d57b3b1c30f5181172a811373cce301c4",
+      "pr_number": 283,
+      "created": true
     }
   },
   "export_operations": {
