@@ -33355,14 +33355,15 @@
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
     "status": "active",
-    "phase": "validation_completed",
+    "phase": "selecting",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 761.0609102000002,
+    "elapsed_seconds": 766.8811548000002,
     "calls_reserved": 12,
     "responses_received": 12,
     "attempted_paths": [
       "Vault/Home/DevOps/CI CD tools.md",
-      "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md"
+      "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+      "Vault/Home/DevOps/DevOps.md"
     ],
     "accepted_records": [
       {
@@ -36349,10 +36350,943 @@
             "prepared_at": "2026-12-09T11:52:28.325538Z"
           }
         }
+      },
+      {
+        "path": "Vault/Home/DevOps/DevOps.md",
+        "outcome": "proposed",
+        "reason": "",
+        "result": {
+          "status": "proposed",
+          "topic": "DevOps",
+          "proposal": {
+            "version": 1,
+            "edits": [
+              {
+                "path": "Vault/Home/DevOps/DevOps.md",
+                "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
+                "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                "kind": "note",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "SRE fits when reliability needs an explicit budget",
+                  "a platform pays off when several teams adopt the same path"
+                ],
+                "sources": [],
+                "feedback_keys": [],
+                "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
+                "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+              },
+              {
+                "path": "Vault/Home/DevOps/DevOps.md",
+                "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                "kind": "note",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "severity alone does not decide blocking",
+                  "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                ],
+                "sources": [],
+                "feedback_keys": [],
+                "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
+                "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+              }
+            ],
+            "dispositions": [
+              {
+                "path": "Vault/Home/DevOps/DevOps.md",
+                "outcome": "changed",
+                "reason": "Re-audited the full note. Content is accurate and well scoped: operating idea, SRE/platform conditions, build/release/run split, security gate criteria, protected Datacore map, five bare references. The only defects are two clause-joining semicolons, which violate the no-semicolons rule. Both are fixed with a conjunction and a sentence split, with no meaning change."
+              }
+            ],
+            "feedback": []
+          },
+          "review": {
+            "verdict": "CLEAN",
+            "overall_reason": "Both edits remove the only clause-joining semicolons, which violated the no-semicolons rule. Meaning, facts and the protected Datacore map are unchanged. No other rule violations remain in the note.",
+            "notes": [
+              {
+                "path": "Vault/Home/DevOps/DevOps.md",
+                "verdict": "CLEAN",
+                "summary": "The folder note is accurate and compact. The two semicolons that broke the note-polish no-semicolons rule are fixed with a conjunction and a sentence split. Meaning and the decision conditions are unchanged, and the previous finding is resolved.",
+                "page_type": "FolderNote: the Datacore folder map is protected, Questions are absent and optional, References are bare links, and the note-polish general rules apply.",
+                "current_text_evidence": [
+                  {
+                    "quote": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                    "line_start": 29,
+                    "reason": "The semicolon is replaced by 'while', so the SRE versus platform decision conditions are kept and the rule is met."
+                  },
+                  {
+                    "quote": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                    "line_start": 45,
+                    "reason": "The sentence is split with no change in meaning, and the blocking criteria are all kept."
+                  },
+                  {
+                    "quote": "The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.",
+                    "line_start": 39,
+                    "reason": "This accurate decision test for the build, release and run split is preserved. No semicolons or long dashes remain in the note."
+                  }
+                ],
+                "target_resolution": "RESOLVED",
+                "split_suggestion": "No split: three short sections (operating models, deployment contract, security evidence) share the delivery theme, so the hub stays one note.",
+                "findings": [],
+                "source_checks": [],
+                "rejection_equivalence": [
+                  {
+                    "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                    "equivalent": false,
+                    "reason": "The rejected proposal targets a different note (Tarjan's SCC Algorithm) and different content."
+                  },
+                  {
+                    "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                    "equivalent": false,
+                    "reason": "The rejected proposal targets a different note (Cyclic Sort) and different content."
+                  },
+                  {
+                    "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                    "equivalent": false,
+                    "reason": "The rejected proposal targets a different note (Monotonic Stack and Queue) and different content."
+                  },
+                  {
+                    "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                    "equivalent": false,
+                    "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                  },
+                  {
+                    "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                    "equivalent": false,
+                    "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                  },
+                  {
+                    "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                    "equivalent": false,
+                    "reason": "The rejected proposal targets a different note (NoSQL) and different content."
+                  },
+                  {
+                    "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                    "equivalent": false,
+                    "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                  },
+                  {
+                    "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                    "equivalent": false,
+                    "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                  }
+                ],
+                "quality": {
+                  "accuracy": "PASS",
+                  "clarity": "PASS",
+                  "identity_safety": "NOT APPLICABLE",
+                  "question_quality": "NOT APPLICABLE",
+                  "rules_compliance": "PASS"
+                }
+              }
+            ],
+            "change_checks": [
+              {
+                "edit_index": 0,
+                "verdict": "WORTHWHILE",
+                "reason": "The semicolon is replaced with 'while', which satisfies no-semicolons and keeps both decision conditions."
+              },
+              {
+                "edit_index": 1,
+                "verdict": "WORTHWHILE",
+                "reason": "The sentence is split in two, which satisfies no-semicolons and keeps every blocking criterion."
+              }
+            ]
+          },
+          "review_evidence": null,
+          "candidate": {
+            "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:56:41.840Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+          },
+          "summary": "## 1. Note improvements\n\n- [`DevOps/DevOps.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/DevOps.md) — A semicolon joins two clauses, departing from the no-semicolons note rule. Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions. The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules.\n- [`DevOps/DevOps.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/DevOps.md) — A second semicolon joins clauses, departing from the no-semicolons note rule. Splits the semicolon-joined sentence into two sentences without changing the criteria listed. The blocking criteria stand as their own clear sentence and the note follows the prose rule.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n",
+          "validation": [
+            {
+              "check": "dotnet run --no-cache --file DevBook.Tooling/Scripts/ValidateVault.cs -- --all --repo-root ..",
+              "result": "passed"
+            }
+          ],
+          "question_changes": [],
+          "diff": "diff --git a/Vault/Home/DevOps/DevOps.md b/Vault/Home/DevOps/DevOps.md\nindex 5688c5c..cc48b5d 100644\n--- a/Vault/Home/DevOps/DevOps.md\n+++ b/Vault/Home/DevOps/DevOps.md\n@@ -10,7 +10,7 @@ priority: High\n level: [\"4\"]\n status: In Progress\n created: \"2026-02-10T01:40:47.000Z\"\n-modified: \"2026-11-16T17:10:31.241Z\"\n+modified: \"2026-12-09T11:56:41.840Z\"\n published: \"2026-07-08T13:28:37.344Z\"\n summary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n ---\n@@ -26,7 +26,7 @@ return FolderStructureMap;\n \n DevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n \n-These models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.\n+These models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n \n # Twelve-Factor Application and Deployment Contract\n \n@@ -42,7 +42,7 @@ This shape comes from the Twelve-Factor model and remains useful with containers\n \n Security checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n \n-A gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n+A gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n \n # References\n \n",
+          "model_calls": 12,
+          "accepted_record": {
+            "record_id": "591746ec7635a88434902a41d0c8070964c15f05193ad49f9efef5e34859819c",
+            "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
+            "batch": {
+              "topic": "DevOps",
+              "topic_id": "devops-e491b463",
+              "notes": [
+                {
+                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "content": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n",
+                  "hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                  "topic": "DevOps",
+                  "violations": [],
+                  "needs_fixing_ids": [],
+                  "repair_input_hash": "",
+                  "selection_reason": "changed"
+                }
+              ],
+              "feedback": [],
+              "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+              "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+              "review_process": "focused-whole-note-v1",
+              "pr": null
+            },
+            "proposal": {
+              "version": 1,
+              "edits": [
+                {
+                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                  "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
+                  "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "SRE fits when reliability needs an explicit budget",
+                    "a platform pays off when several teams adopt the same path"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
+                  "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+                },
+                {
+                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                  "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                  "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                  "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "severity alone does not decide blocking",
+                    "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
+                  "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+                }
+              ],
+              "dispositions": [
+                {
+                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "outcome": "changed",
+                  "reason": "Re-audited the full note. Content is accurate and well scoped: operating idea, SRE/platform conditions, build/release/run split, security gate criteria, protected Datacore map, five bare references. The only defects are two clause-joining semicolons, which violate the no-semicolons rule. Both are fixed with a conjunction and a sentence split, with no meaning change."
+                }
+              ],
+              "feedback": []
+            },
+            "result": {
+              "sources": {
+                "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:56:41.840Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+              },
+              "edits": [
+                {
+                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                  "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
+                  "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                  "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "SRE fits when reliability needs an explicit budget",
+                    "a platform pays off when several teams adopt the same path"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
+                  "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+                },
+                {
+                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                  "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                  "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                  "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                  "kind": "note",
+                  "learning_target": "same",
+                  "essential_meanings": [
+                    "severity alone does not decide blocking",
+                    "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                  ],
+                  "sources": [],
+                  "feedback_keys": [],
+                  "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
+                  "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+                }
+              ],
+              "retired_ids": [],
+              "lineage": [],
+              "fingerprints": [
+                "fe9420e291e7ab1f9c261bace8d27c28b1eb58712decebb2b8f8690963ed3479",
+                "e5ddc23a1dfeb80aa8a31830e219d7a9bed24266f10228e8bc13c33339672a34"
+              ]
+            },
+            "review": {
+              "verdict": "CLEAN",
+              "overall_reason": "Both edits remove the only clause-joining semicolons, which violated the no-semicolons rule. Meaning, facts and the protected Datacore map are unchanged. No other rule violations remain in the note.",
+              "notes": [
+                {
+                  "path": "Vault/Home/DevOps/DevOps.md",
+                  "verdict": "CLEAN",
+                  "summary": "The folder note is accurate and compact. The two semicolons that broke the note-polish no-semicolons rule are fixed with a conjunction and a sentence split. Meaning and the decision conditions are unchanged, and the previous finding is resolved.",
+                  "page_type": "FolderNote: the Datacore folder map is protected, Questions are absent and optional, References are bare links, and the note-polish general rules apply.",
+                  "current_text_evidence": [
+                    {
+                      "quote": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                      "line_start": 29,
+                      "reason": "The semicolon is replaced by 'while', so the SRE versus platform decision conditions are kept and the rule is met."
+                    },
+                    {
+                      "quote": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                      "line_start": 45,
+                      "reason": "The sentence is split with no change in meaning, and the blocking criteria are all kept."
+                    },
+                    {
+                      "quote": "The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.",
+                      "line_start": 39,
+                      "reason": "This accurate decision test for the build, release and run split is preserved. No semicolons or long dashes remain in the note."
+                    }
+                  ],
+                  "target_resolution": "RESOLVED",
+                  "split_suggestion": "No split: three short sections (operating models, deployment contract, security evidence) share the delivery theme, so the hub stays one note.",
+                  "findings": [],
+                  "source_checks": [],
+                  "rejection_equivalence": [
+                    {
+                      "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                      "equivalent": false,
+                      "reason": "The rejected proposal targets a different note (Tarjan's SCC Algorithm) and different content."
+                    },
+                    {
+                      "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                      "equivalent": false,
+                      "reason": "The rejected proposal targets a different note (Cyclic Sort) and different content."
+                    },
+                    {
+                      "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                      "equivalent": false,
+                      "reason": "The rejected proposal targets a different note (Monotonic Stack and Queue) and different content."
+                    },
+                    {
+                      "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                      "equivalent": false,
+                      "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                    },
+                    {
+                      "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                      "equivalent": false,
+                      "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                    },
+                    {
+                      "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                      "equivalent": false,
+                      "reason": "The rejected proposal targets a different note (NoSQL) and different content."
+                    },
+                    {
+                      "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                      "equivalent": false,
+                      "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                    },
+                    {
+                      "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                      "equivalent": false,
+                      "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                    }
+                  ],
+                  "quality": {
+                    "accuracy": "PASS",
+                    "clarity": "PASS",
+                    "identity_safety": "NOT APPLICABLE",
+                    "question_quality": "NOT APPLICABLE",
+                    "rules_compliance": "PASS"
+                  }
+                }
+              ],
+              "change_checks": [
+                {
+                  "edit_index": 0,
+                  "verdict": "WORTHWHILE",
+                  "reason": "The semicolon is replaced with 'while', which satisfies no-semicolons and keeps both decision conditions."
+                },
+                {
+                  "edit_index": 1,
+                  "verdict": "WORTHWHILE",
+                  "reason": "The sentence is split in two, which satisfies no-semicolons and keeps every blocking criterion."
+                }
+              ]
+            },
+            "decisions": [],
+            "review_evidence": null,
+            "source_hashes": {
+              "Vault/Home/DevOps/DevOps.md": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3"
+            },
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-09T11:56:41.840751Z",
+            "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+            "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+            "calls_reserved": 12,
+            "elapsed_seconds": 761.0600412000002,
+            "accepted_at": "2026-12-09T11:57:38.716395Z",
+            "phase": "accepted"
+          },
+          "publication_request": {
+            "topic": "devops-e491b463",
+            "generation": 1,
+            "branch": "notes/automated-devops-e491b463-g1",
+            "base_sources": {
+              "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+            },
+            "pr_sources": {
+              "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:56:41.840Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+            },
+            "expected_sources": {
+              "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+            },
+            "candidate": {
+              "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:56:41.840Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+            },
+            "title": "notes: improve DevOps",
+            "body": "<!-- devbook-improvement:start topic=devops-e491b463 -->\n## 1. Note improvements\n\n- [`DevOps/DevOps.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/DevOps.md) — A semicolon joins two clauses, departing from the no-semicolons note rule. Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions. The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules.\n- [`DevOps/DevOps.md`](https://github.com/grafanaKibana/devbook.zip/blob/notes/automated-devops-e491b463-g1/Vault/Home/DevOps/DevOps.md) — A second semicolon joins clauses, departing from the no-semicolons note rule. Splits the semicolon-joined sentence into two sentences without changing the criteria listed. The blocking criteria stand as their own clear sentence and the note follows the prose rule.\n\n## 2. Questions and answers\n\n- Added: 0\n- Rewritten: 0\n- Split: 0\n- Proposed for removal: 0\n- Replaced: 0\n\n## 3. Significant question changes\n\n- No significant question changes.\n\n## 4. User feedback\n\n- No owner feedback in this workload.\n\n<!-- devbook-export-validation -->Quartz export: awaiting the source-bound native export and checks.\n\nOwner review or size limits freeze unrelated additions; requested fixes and export can continue.\n<!-- devbook-improvement:end -->\n",
+            "feedback_revision": {
+              "allowlist": [
+                "45916288:grafanaKibana"
+              ],
+              "processed": {}
+            },
+            "expected_base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
+            "expected_branch_sha": null,
+            "expected_pr_number": null,
+            "freeze": false,
+            "pending_feedback": [],
+            "edits": [
+              {
+                "path": "Vault/Home/DevOps/DevOps.md",
+                "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
+                "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                "kind": "note",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "SRE fits when reliability needs an explicit budget",
+                  "a platform pays off when several teams adopt the same path"
+                ],
+                "sources": [],
+                "feedback_keys": [],
+                "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
+                "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+              },
+              {
+                "path": "Vault/Home/DevOps/DevOps.md",
+                "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                "kind": "note",
+                "learning_target": "same",
+                "essential_meanings": [
+                  "severity alone does not decide blocking",
+                  "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                ],
+                "sources": [],
+                "feedback_keys": [],
+                "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
+                "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+              }
+            ],
+            "operation_receipts": {
+              "version": 2,
+              "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
+              "records": [
+                {
+                  "record_id": "591746ec7635a88434902a41d0c8070964c15f05193ad49f9efef5e34859819c",
+                  "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
+                  "batch": {
+                    "topic": "DevOps",
+                    "topic_id": "devops-e491b463",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "content": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n",
+                        "hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                        "topic": "DevOps",
+                        "violations": [],
+                        "needs_fixing_ids": [],
+                        "repair_input_hash": "",
+                        "selection_reason": "changed"
+                      }
+                    ],
+                    "feedback": [],
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                    "review_process": "focused-whole-note-v1",
+                    "pr": null
+                  },
+                  "proposal": {
+                    "version": 1,
+                    "edits": [
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                        "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
+                        "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                        "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "SRE fits when reliability needs an explicit budget",
+                          "a platform pays off when several teams adopt the same path"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
+                        "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+                      },
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                        "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                        "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                        "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "severity alone does not decide blocking",
+                          "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
+                        "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+                      }
+                    ],
+                    "dispositions": [
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "outcome": "changed",
+                        "reason": "Re-audited the full note. Content is accurate and well scoped: operating idea, SRE/platform conditions, build/release/run split, security gate criteria, protected Datacore map, five bare references. The only defects are two clause-joining semicolons, which violate the no-semicolons rule. Both are fixed with a conjunction and a sentence split, with no meaning change."
+                      }
+                    ],
+                    "feedback": []
+                  },
+                  "result": {
+                    "sources": {
+                      "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:56:41.840Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+                    },
+                    "edits": [
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                        "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
+                        "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                        "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "SRE fits when reliability needs an explicit budget",
+                          "a platform pays off when several teams adopt the same path"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
+                        "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+                      },
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                        "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                        "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                        "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "severity alone does not decide blocking",
+                          "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
+                        "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+                      }
+                    ],
+                    "retired_ids": [],
+                    "lineage": [],
+                    "fingerprints": [
+                      "fe9420e291e7ab1f9c261bace8d27c28b1eb58712decebb2b8f8690963ed3479",
+                      "e5ddc23a1dfeb80aa8a31830e219d7a9bed24266f10228e8bc13c33339672a34"
+                    ]
+                  },
+                  "review": {
+                    "verdict": "CLEAN",
+                    "overall_reason": "Both edits remove the only clause-joining semicolons, which violated the no-semicolons rule. Meaning, facts and the protected Datacore map are unchanged. No other rule violations remain in the note.",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "verdict": "CLEAN",
+                        "summary": "The folder note is accurate and compact. The two semicolons that broke the note-polish no-semicolons rule are fixed with a conjunction and a sentence split. Meaning and the decision conditions are unchanged, and the previous finding is resolved.",
+                        "page_type": "FolderNote: the Datacore folder map is protected, Questions are absent and optional, References are bare links, and the note-polish general rules apply.",
+                        "current_text_evidence": [
+                          {
+                            "quote": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                            "line_start": 29,
+                            "reason": "The semicolon is replaced by 'while', so the SRE versus platform decision conditions are kept and the rule is met."
+                          },
+                          {
+                            "quote": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                            "line_start": 45,
+                            "reason": "The sentence is split with no change in meaning, and the blocking criteria are all kept."
+                          },
+                          {
+                            "quote": "The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.",
+                            "line_start": 39,
+                            "reason": "This accurate decision test for the build, release and run split is preserved. No semicolons or long dashes remain in the note."
+                          }
+                        ],
+                        "target_resolution": "RESOLVED",
+                        "split_suggestion": "No split: three short sections (operating models, deployment contract, security evidence) share the delivery theme, so the hub stays one note.",
+                        "findings": [],
+                        "source_checks": [],
+                        "rejection_equivalence": [
+                          {
+                            "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Tarjan's SCC Algorithm) and different content."
+                          },
+                          {
+                            "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Cyclic Sort) and different content."
+                          },
+                          {
+                            "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Monotonic Stack and Queue) and different content."
+                          },
+                          {
+                            "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                          },
+                          {
+                            "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                          },
+                          {
+                            "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (NoSQL) and different content."
+                          },
+                          {
+                            "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                          },
+                          {
+                            "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                          }
+                        ],
+                        "quality": {
+                          "accuracy": "PASS",
+                          "clarity": "PASS",
+                          "identity_safety": "NOT APPLICABLE",
+                          "question_quality": "NOT APPLICABLE",
+                          "rules_compliance": "PASS"
+                        }
+                      }
+                    ],
+                    "change_checks": [
+                      {
+                        "edit_index": 0,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The semicolon is replaced with 'while', which satisfies no-semicolons and keeps both decision conditions."
+                      },
+                      {
+                        "edit_index": 1,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The sentence is split in two, which satisfies no-semicolons and keeps every blocking criterion."
+                      }
+                    ]
+                  },
+                  "decisions": [],
+                  "review_evidence": null,
+                  "source_hashes": {
+                    "Vault/Home/DevOps/DevOps.md": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3"
+                  },
+                  "prepared_source_version": 1,
+                  "prepared_at": "2026-12-09T11:56:41.840751Z",
+                  "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                  "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                  "calls_reserved": 12,
+                  "elapsed_seconds": 761.0600412000002,
+                  "accepted_at": "2026-12-09T11:57:38.716395Z",
+                  "phase": "accepted"
+                }
+              ],
+              "proposal_history": [
+                {
+                  "record_id": "591746ec7635a88434902a41d0c8070964c15f05193ad49f9efef5e34859819c",
+                  "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
+                  "batch": {
+                    "topic": "DevOps",
+                    "topic_id": "devops-e491b463",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "content": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n",
+                        "hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                        "topic": "DevOps",
+                        "violations": [],
+                        "needs_fixing_ids": [],
+                        "repair_input_hash": "",
+                        "selection_reason": "changed"
+                      }
+                    ],
+                    "feedback": [],
+                    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                    "review_process": "focused-whole-note-v1",
+                    "pr": null
+                  },
+                  "proposal": {
+                    "version": 1,
+                    "edits": [
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                        "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
+                        "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                        "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "SRE fits when reliability needs an explicit budget",
+                          "a platform pays off when several teams adopt the same path"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
+                        "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+                      },
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                        "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                        "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                        "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "severity alone does not decide blocking",
+                          "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
+                        "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+                      }
+                    ],
+                    "dispositions": [
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "outcome": "changed",
+                        "reason": "Re-audited the full note. Content is accurate and well scoped: operating idea, SRE/platform conditions, build/release/run split, security gate criteria, protected Datacore map, five bare references. The only defects are two clause-joining semicolons, which violate the no-semicolons rule. Both are fixed with a conjunction and a sentence split, with no meaning change."
+                      }
+                    ],
+                    "feedback": []
+                  },
+                  "result": {
+                    "sources": {
+                      "Vault/Home/DevOps/DevOps.md": "---\nicon: skull\norder: 100\ncolor: \"#6366f1\"\ntopic: [DevOps]\nsubtopic: []\ntags: [FolderNote]\npublish: true\npriority: High\nlevel: [\"4\"]\nstatus: In Progress\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-12-09T11:56:41.840Z\"\npublished: \"2026-07-08T13:28:37.344Z\"\nsummary: \"Automation, observability, and delivery practices that move changes to production safely.\"\n---\n\nDevOps shortens the path from a code change to production without giving up control of risk. Automation removes avoidable variation, observability exposes what the change did, and service ownership keeps production feedback with the team that can act on it. A healthy delivery system makes the normal path repeatable and the recovery path routine.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# DevOps, SRE, and Platform Engineering\n\nDevOps is a way of working: the team that changes a service also sees and owns its behavior in production. SRE makes reliability measurable through service-level objectives (SLOs) and error budgets, then uses engineering to reduce operational toil. Platform engineering builds a supported internal product that gives application teams a safer self-service path through repeated infrastructure and delivery work.\n\nThese models change support, not accountability. Application teams remain responsible for service behavior. SRE supplies reliability policy and expertise. A platform supplies reusable paths such as deployment templates, environments, and observability defaults. SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.\n\n# Twelve-Factor Application and Deployment Contract\n\nThe deployment contract separates three things:\n\n- **Build** produces an immutable package or image from source.\n- **Release** combines that artifact with environment configuration and secret references.\n- **Run** starts disposable processes that can shut down gracefully and keep durable state in attached services.\n\nThis shape comes from the Twelve-Factor model and remains useful with containers and orchestration. It does not define Kubernetes, supply-chain security, or telemetry. Those are separate decisions. The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.\n\n# Security as Delivery Evidence\n\nSecurity checks belong at the boundary where they can still prevent or contain harm: threat analysis during design, secret and dependency checks before merge, provenance and artifact scanning during build, authorization testing before release, signature or policy checks during deployment, and detection after release.\n\nA gate needs evidence and a named response. Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release. A signature proves artifact identity and integrity, not that the code is safe.\n\n# References\n\n- [DORA software delivery performance metrics](https://dora.dev/guides/dora-metrics/)\n- [Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)\n- [The Twelve-Factor App](https://12factor.net/)\n- [CNCF Platforms White Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)\n- [NIST Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final)\n"
+                    },
+                    "edits": [
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                        "before": "SRE fits when reliability needs an explicit budget; a platform earns its cost when several teams will adopt the same path.",
+                        "after": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                        "reason": "Replaces a clause-joining semicolon with a conjunction, as the stored no-semicolons rule requires, keeping both decision conditions.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "SRE fits when reliability needs an explicit budget",
+                          "a platform pays off when several teams adopt the same path"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "A semicolon joins two clauses, departing from the no-semicolons note rule.",
+                        "reader_benefit": "The contrast between the SRE and platform conditions reads smoothly and follows the house prose rules."
+                      },
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "expected_hash": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                        "before": "Severity alone is not enough; exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                        "after": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                        "reason": "Splits the semicolon-joined sentence into two sentences without changing the criteria listed.",
+                        "kind": "note",
+                        "learning_target": "same",
+                        "essential_meanings": [
+                          "severity alone does not decide blocking",
+                          "exploitability, reachability, asset importance, compensating controls, ownership and expiry decide"
+                        ],
+                        "sources": [],
+                        "feedback_keys": [],
+                        "problem": "A second semicolon joins clauses, departing from the no-semicolons note rule.",
+                        "reader_benefit": "The blocking criteria stand as their own clear sentence and the note follows the prose rule."
+                      }
+                    ],
+                    "retired_ids": [],
+                    "lineage": [],
+                    "fingerprints": [
+                      "fe9420e291e7ab1f9c261bace8d27c28b1eb58712decebb2b8f8690963ed3479",
+                      "e5ddc23a1dfeb80aa8a31830e219d7a9bed24266f10228e8bc13c33339672a34"
+                    ]
+                  },
+                  "review": {
+                    "verdict": "CLEAN",
+                    "overall_reason": "Both edits remove the only clause-joining semicolons, which violated the no-semicolons rule. Meaning, facts and the protected Datacore map are unchanged. No other rule violations remain in the note.",
+                    "notes": [
+                      {
+                        "path": "Vault/Home/DevOps/DevOps.md",
+                        "verdict": "CLEAN",
+                        "summary": "The folder note is accurate and compact. The two semicolons that broke the note-polish no-semicolons rule are fixed with a conjunction and a sentence split. Meaning and the decision conditions are unchanged, and the previous finding is resolved.",
+                        "page_type": "FolderNote: the Datacore folder map is protected, Questions are absent and optional, References are bare links, and the note-polish general rules apply.",
+                        "current_text_evidence": [
+                          {
+                            "quote": "SRE fits when reliability needs an explicit budget, while a platform earns its cost when several teams will adopt the same path.",
+                            "line_start": 29,
+                            "reason": "The semicolon is replaced by 'while', so the SRE versus platform decision conditions are kept and the rule is met."
+                          },
+                          {
+                            "quote": "Severity alone is not enough. Exploitability, reachability, asset importance, compensating controls, ownership, and expiry decide whether a finding blocks release.",
+                            "line_start": 45,
+                            "reason": "The sentence is split with no change in meaning, and the blocking criteria are all kept."
+                          },
+                          {
+                            "quote": "The practical test is whether the running artifact, its configuration, its dependencies, and its previous recoverable version can be identified without rebuilding it.",
+                            "line_start": 39,
+                            "reason": "This accurate decision test for the build, release and run split is preserved. No semicolons or long dashes remain in the note."
+                          }
+                        ],
+                        "target_resolution": "RESOLVED",
+                        "split_suggestion": "No split: three short sections (operating models, deployment contract, security evidence) share the delivery theme, so the hub stays one note.",
+                        "findings": [],
+                        "source_checks": [],
+                        "rejection_equivalence": [
+                          {
+                            "fingerprint": "3fd0195aebe22928e501b312bfc8cb752e99596494e9d6ed969ffb179cba4d58",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Tarjan's SCC Algorithm) and different content."
+                          },
+                          {
+                            "fingerprint": "0edee5f0203803acc165c0049d2267a55596a7e6fe24fa880d7877062525177d",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Cyclic Sort) and different content."
+                          },
+                          {
+                            "fingerprint": "244d8a0f13c2abb4f10f48aecb71e8b61b9b273f632444076a4815a9956f07d9",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Monotonic Stack and Queue) and different content."
+                          },
+                          {
+                            "fingerprint": "27b8ff207ad19a6687a083b6a903afbf642cb7da722dcef9f41f92da607c9f84",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                          },
+                          {
+                            "fingerprint": "a84e9c6353348559fc2fa8be75d2d5183237375a59e0bfcbdd61e59fbfd9b75f",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Prefix Sum) and different content."
+                          },
+                          {
+                            "fingerprint": "211e8deab424a6b66d3a0dcf54dbcdebb43502f289d5bd459bc79ac82aa5219c",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (NoSQL) and different content."
+                          },
+                          {
+                            "fingerprint": "9071849019d08ac59c180c9079be25dd38f1d0f6e802aa017a629cbb5f68a7bd",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                          },
+                          {
+                            "fingerprint": "5d8c5515eb94740c04ec2b74de70fe5aceead457fb6b00387074c30c5b32f8a9",
+                            "equivalent": false,
+                            "reason": "The rejected proposal targets a different note (Re-ranking) and different content."
+                          }
+                        ],
+                        "quality": {
+                          "accuracy": "PASS",
+                          "clarity": "PASS",
+                          "identity_safety": "NOT APPLICABLE",
+                          "question_quality": "NOT APPLICABLE",
+                          "rules_compliance": "PASS"
+                        }
+                      }
+                    ],
+                    "change_checks": [
+                      {
+                        "edit_index": 0,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The semicolon is replaced with 'while', which satisfies no-semicolons and keeps both decision conditions."
+                      },
+                      {
+                        "edit_index": 1,
+                        "verdict": "WORTHWHILE",
+                        "reason": "The sentence is split in two, which satisfies no-semicolons and keeps every blocking criterion."
+                      }
+                    ]
+                  },
+                  "decisions": [],
+                  "review_evidence": null,
+                  "source_hashes": {
+                    "Vault/Home/DevOps/DevOps.md": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3"
+                  },
+                  "prepared_source_version": 1,
+                  "prepared_at": "2026-12-09T11:56:41.840751Z",
+                  "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+                  "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+                  "calls_reserved": 12,
+                  "elapsed_seconds": 761.0600412000002,
+                  "accepted_at": "2026-12-09T11:57:38.716395Z",
+                  "phase": "accepted"
+                }
+              ],
+              "topic_id": "devops-e491b463",
+              "generation": 1,
+              "base_note_hashes": {
+                "Vault/Home/DevOps/CI CD tools.md": "b52d5e7030602cde7afc2d99568ba6dfcc89513e48daa8f82a24ef23ebf180b8",
+                "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md": "d03ef206d42a6fbca1e388623fbc6797e08dea2608a54b40995db9a6f3c39fc5",
+                "Vault/Home/DevOps/DevOps.md": "c99365bdc36e77e9bdd2108760fc0178147d2a248ca1b3700b357d4c3f7c6ac3",
+                "Vault/Home/DevOps/Docker.md": "18fcb3190fc74104a8237209a7160479c2f8f72a9cff74d8ff8f5f8a30cf3e7d",
+                "Vault/Home/DevOps/Infrastructure as Code.md": "e2baf6d73c03c0ff41aad4026e73ff9c56abc5bedb4b57891e794827fc330b8c",
+                "Vault/Home/DevOps/Kubernetes.md": "6d38ea46e0810b9c573dd56b0c39ca6ebe53e2f087ae0099bf1b2fd836047db3",
+                "Vault/Home/DevOps/Observability.md": "13974625509174ffd1cf201278683a1b57ce8470a46517582af5a9c8b50bd7fd",
+                "Vault/Home/DevOps/Version Control Systems/Branching Stratagies.md": "090917306b7fd818894efe3fe365b4d4a9110ecc81c0b9f18b46d3944d71a849",
+                "Vault/Home/DevOps/Version Control Systems/Version Control Systems.md": "3f4bf42ccfd5a66f8138eb647548bcda26185e2138b5b205a032490d36a90903"
+              }
+            },
+            "export_required": true,
+            "automatic_export": true,
+            "prepared_source_version": 1,
+            "prepared_at": "2026-12-09T11:56:41.840751Z"
+          }
+        }
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T11:57:38.717155Z",
+    "checkpoint_at": "2026-12-09T11:57:44.537401Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
