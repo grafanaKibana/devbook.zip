@@ -33355,16 +33355,16 @@
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 196.37401789999998,
+    "elapsed_seconds": 219.04319779999997,
     "calls_reserved": 4,
-    "responses_received": 3,
+    "responses_received": 4,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T11:48:14.030261Z",
+    "checkpoint_at": "2026-12-09T11:48:36.699441Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -87554,6 +87554,137 @@
       "feedback": [],
       "decisions": []
     },
-    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    "previous_evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "review_evidence": {
+      "raw_review": {
+        "verdict": "CLEAN",
+        "notes": [
+          {
+            "path": "Vault/Home/DevOps/CI CD tools.md",
+            "verdict": "CLEAN",
+            "summary": "The note is accurate and coherent. The two clause-joining semicolons that remained in the prose and in the Qard gates row are now joined with conjunctions. Meaning and the Qard ID are unchanged, and no other semicolons or long dashes remain.",
+            "page_type": "Concept: DevOps note with optional Questions and References and one protected Qard ID. The note-polish and qard-polish general rules apply.",
+            "current_text_evidence": [
+              {
+                "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+                "line_start": 21,
+                "reason": "This gives the mechanism and its condition for promoting one immutable artifact. It is accurate and worth preserving."
+              },
+              {
+                "quote": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+                "line_start": 67,
+                "reason": "The former semicolon is now a conjunction, so the note prose complies with no-semicolons while the field explanation is unchanged."
+              },
+              {
+                "quote": "They show that an artifact is ready to release, while the approval adds the decision to release it.",
+                "line_start": 83,
+                "reason": "The Qard table cell now complies with the qard-polish no-semicolons rule. It keeps the delivery versus deployment contrast and sits under the preserved qard-id."
+              },
+              {
+                "quote": "Build checks describe the artifact. Deployment checks describe that artifact in a particular environment.",
+                "line_start": 38,
+                "reason": "The stage and gate explanation is ordered logically, keeps the distinction between artifact checks and environment checks, and needs no rewrite."
+              }
+            ],
+            "target_resolution": "RESOLVED",
+            "split_suggestion": "No split: the artifact flow, stages and gates, workflow reading and platform policy placement form one coherent CI/CD concept.",
+            "findings": [],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "identity_safety": "PASS",
+              "question_quality": "PASS",
+              "rules_compliance": "PASS"
+            }
+          }
+        ],
+        "overall_reason": "Both semicolons the prior review flagged are fixed, and the whole-note audit found no remaining defects. The Qard ID and its single focused comparison task are intact.",
+        "change_checks": [
+          {
+            "edit_index": 0,
+            "verdict": "WORTHWHILE",
+            "reason": "It replaces a real clause-joining semicolon in note prose with a conjunction. The meaning is unchanged and the no-semicolons rule is satisfied."
+          },
+          {
+            "edit_index": 1,
+            "verdict": "WORTHWHILE",
+            "reason": "It replaces the semicolon in the Qard gates row with a conjunction. The qard-id, the question and the rest of the answer are unchanged, so identity is preserved."
+          }
+        ]
+      },
+      "bindings": [
+        {
+          "path": "Vault/Home/DevOps/CI CD tools.md",
+          "citation_index": 3,
+          "reported_line_start": 38,
+          "resolved_line_start": 39
+        }
+      ],
+      "source_hashes": {
+        "Vault/Home/DevOps/CI CD tools.md": "d82324510aff126eb170cf0cf7799bcd1dd87a208f53b2bc2a496abefbed44c0"
+      },
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    },
+    "completed_review": {
+      "verdict": "CLEAN",
+      "notes": [
+        {
+          "path": "Vault/Home/DevOps/CI CD tools.md",
+          "verdict": "CLEAN",
+          "summary": "The note is accurate and coherent. The two clause-joining semicolons that remained in the prose and in the Qard gates row are now joined with conjunctions. Meaning and the Qard ID are unchanged, and no other semicolons or long dashes remain.",
+          "page_type": "Concept: DevOps note with optional Questions and References and one protected Qard ID. The note-polish and qard-polish general rules apply.",
+          "current_text_evidence": [
+            {
+              "quote": "Rebuilding after approval can produce different bytes, so the evidence chain holds only if the rebuilt artifact is verified to match the approved digest.",
+              "line_start": 21,
+              "reason": "This gives the mechanism and its condition for promoting one immutable artifact. It is accurate and worth preserving."
+            },
+            {
+              "quote": "`uses` invokes reusable action code, and the placeholder represents a current reviewed immutable ref.",
+              "line_start": 67,
+              "reason": "The former semicolon is now a conjunction, so the note prose complies with no-semicolons while the field explanation is unchanged."
+            },
+            {
+              "quote": "They show that an artifact is ready to release, while the approval adds the decision to release it.",
+              "line_start": 83,
+              "reason": "The Qard table cell now complies with the qard-polish no-semicolons rule. It keeps the delivery versus deployment contrast and sits under the preserved qard-id."
+            },
+            {
+              "quote": "Build checks describe the artifact. Deployment checks describe that artifact in a particular environment.",
+              "line_start": 39,
+              "reason": "The stage and gate explanation is ordered logically, keeps the distinction between artifact checks and environment checks, and needs no rewrite."
+            }
+          ],
+          "target_resolution": "RESOLVED",
+          "split_suggestion": "No split: the artifact flow, stages and gates, workflow reading and platform policy placement form one coherent CI/CD concept.",
+          "findings": [],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "identity_safety": "PASS",
+            "question_quality": "PASS",
+            "rules_compliance": "PASS"
+          }
+        }
+      ],
+      "overall_reason": "Both semicolons the prior review flagged are fixed, and the whole-note audit found no remaining defects. The Qard ID and its single focused comparison task are intact.",
+      "change_checks": [
+        {
+          "edit_index": 0,
+          "verdict": "WORTHWHILE",
+          "reason": "It replaces a real clause-joining semicolon in note prose with a conjunction. The meaning is unchanged and the no-semicolons rule is satisfied."
+        },
+        {
+          "edit_index": 1,
+          "verdict": "WORTHWHILE",
+          "reason": "It replaces the semicolon in the Qard gates row with a conjunction. The qard-id, the question and the rest of the answer are unchanged, so identity is preserved."
+        }
+      ]
+    }
   }
 }
