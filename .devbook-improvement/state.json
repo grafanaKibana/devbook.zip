@@ -33355,10 +33355,10 @@
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
     "status": "active",
-    "phase": "author_completed",
+    "phase": "review_reserved",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 704.1845253,
-    "calls_reserved": 11,
+    "elapsed_seconds": 710.0680913000001,
+    "calls_reserved": 12,
     "responses_received": 11,
     "attempted_paths": [
       "Vault/Home/DevOps/CI CD tools.md",
@@ -36126,7 +36126,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T11:56:41.840770Z",
+    "checkpoint_at": "2026-12-09T11:56:47.724336Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -36151,7 +36151,7 @@
       "pr": null
     },
     "base_sha": "4c7b4ded96e564c7283661b040a01f37aea9b316",
-    "reservation_deadline": "2026-12-09T12:11:27.104814Z",
+    "reservation_deadline": "2026-12-09T12:11:47.365751Z",
     "last_request": {
       "topic": "devops-e491b463",
       "generation": 1,
