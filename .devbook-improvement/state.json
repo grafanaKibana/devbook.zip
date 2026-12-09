@@ -33355,11 +33355,11 @@
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
     "status": "active",
-    "phase": "review_reserved",
+    "phase": "review_completed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 331.13844389999997,
+    "elapsed_seconds": 353.20807709999997,
     "calls_reserved": 6,
-    "responses_received": 5,
+    "responses_received": 6,
     "attempted_paths": [
       "Vault/Home/DevOps/CI CD tools.md"
     ],
@@ -34736,7 +34736,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T11:50:28.794702Z",
+    "checkpoint_at": "2026-12-09T11:50:50.864319Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -89441,6 +89441,155 @@
       "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md": ""
     },
     "prepared_source_version": 1,
-    "prepared_at": "2026-12-09T11:50:22.152719Z"
+    "prepared_at": "2026-12-09T11:50:22.152719Z",
+    "review_evidence": {
+      "raw_review": {
+        "verdict": "CHANGES REQUIRED",
+        "overall_reason": "The note is technically accurate, but the keep disposition's claim that no semicolons join clauses is wrong. The first Qard answer and two YAML comments still contain them, which breaks the no-semicolons rule. The target is therefore unresolved.",
+        "notes": [
+          {
+            "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+            "verdict": "CHANGES REQUIRED",
+            "summary": "The note is accurate and well ordered, with sound cards. However, it still contains semicolons joining clauses in the first Qard answer table and in the YAML comments, which the author keep disposition said were absent. That violates the no-semicolons rule in both the Qard and note stores.",
+            "page_type": "FolderNote: the Datacore folder map is protected, and the optional Questions and References sections are present and valid.",
+            "current_text_evidence": [
+              {
+                "quote": "Grows batch by batch; old and new versions usually serve side by side during the rollout.",
+                "line_start": 93,
+                "reason": "A semicolon joins two clauses in Qard answer prose. This violates the Qard rule no-semicolons, and the disposition claimed no such semicolons exist."
+              },
+              {
+                "quote": "# Full replacement; downtime is expected.",
+                "line_start": 52,
+                "reason": "A semicolon joins clauses in an authored code comment. The note rule no-semicolons applies to authored prose."
+              },
+              {
+                "quote": "# Batch replacement; values control overlap and minimum available capacity.",
+                "line_start": 58,
+                "reason": "The same clause-joining semicolon appears in a second YAML comment."
+              },
+              {
+                "quote": "Neither field guarantees successful requests; readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.",
+                "line_start": 67,
+                "reason": "A semicolon joins two independent clauses in note prose."
+              },
+              {
+                "quote": "Neither strategy removes data compatibility requirements.",
+                "line_start": 77,
+                "reason": "This passage is accurate. It states the data-compatibility caveat correctly, so it needs no change."
+              }
+            ],
+            "target_resolution": "UNRESOLVED",
+            "split_suggestion": "No split: replacement, exposure and the strategy comparison form one coherent topic, and the note is not too long to hold together.",
+            "findings": [
+              {
+                "severity": "Medium",
+                "dimension": "Rules compliance (no-semicolons)",
+                "location": "First Qard answer, Rolling row (line 93); YAML comments (lines 52 and 58); line 67 prose",
+                "evidence": "The text uses semicolons to join clauses, for example 'Grows batch by batch; old and new versions usually serve side by side...' and 'Neither field guarantees successful requests; readiness, ...'.",
+                "effect": "This departs from the stored no-semicolons rules for both Qard and note prose. The author's keep rationale incorrectly said none were found, so the audit target remains unresolved.",
+                "fix": "Replace each clause-joining semicolon with a conjunction such as 'while' or 'because', or split it into two sentences. For example: 'Grows batch by batch, and old and new versions usually serve side by side during the rollout.'"
+              }
+            ],
+            "source_checks": [],
+            "rejection_equivalence": [],
+            "quality": {
+              "accuracy": "PASS",
+              "clarity": "PASS",
+              "question_quality": "PASS",
+              "identity_safety": "PASS",
+              "rules_compliance": "FAIL"
+            }
+          }
+        ],
+        "change_checks": []
+      },
+      "bindings": [
+        {
+          "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+          "citation_index": 0,
+          "reported_line_start": 93,
+          "resolved_line_start": 92
+        },
+        {
+          "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+          "citation_index": 3,
+          "reported_line_start": 67,
+          "resolved_line_start": 66
+        },
+        {
+          "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+          "citation_index": 4,
+          "reported_line_start": 77,
+          "resolved_line_start": 76
+        }
+      ],
+      "source_hashes": {
+        "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md": "d03ef206d42a6fbca1e388623fbc6797e08dea2608a54b40995db9a6f3c39fc5"
+      },
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e"
+    },
+    "completed_review": {
+      "verdict": "CHANGES REQUIRED",
+      "overall_reason": "The note is technically accurate, but the keep disposition's claim that no semicolons join clauses is wrong. The first Qard answer and two YAML comments still contain them, which breaks the no-semicolons rule. The target is therefore unresolved.",
+      "notes": [
+        {
+          "path": "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
+          "verdict": "CHANGES REQUIRED",
+          "summary": "The note is accurate and well ordered, with sound cards. However, it still contains semicolons joining clauses in the first Qard answer table and in the YAML comments, which the author keep disposition said were absent. That violates the no-semicolons rule in both the Qard and note stores.",
+          "page_type": "FolderNote: the Datacore folder map is protected, and the optional Questions and References sections are present and valid.",
+          "current_text_evidence": [
+            {
+              "quote": "Grows batch by batch; old and new versions usually serve side by side during the rollout.",
+              "line_start": 92,
+              "reason": "A semicolon joins two clauses in Qard answer prose. This violates the Qard rule no-semicolons, and the disposition claimed no such semicolons exist."
+            },
+            {
+              "quote": "# Full replacement; downtime is expected.",
+              "line_start": 52,
+              "reason": "A semicolon joins clauses in an authored code comment. The note rule no-semicolons applies to authored prose."
+            },
+            {
+              "quote": "# Batch replacement; values control overlap and minimum available capacity.",
+              "line_start": 58,
+              "reason": "The same clause-joining semicolon appears in a second YAML comment."
+            },
+            {
+              "quote": "Neither field guarantees successful requests; readiness, graceful shutdown, remaining capacity, and version compatibility still decide that.",
+              "line_start": 66,
+              "reason": "A semicolon joins two independent clauses in note prose."
+            },
+            {
+              "quote": "Neither strategy removes data compatibility requirements.",
+              "line_start": 76,
+              "reason": "This passage is accurate. It states the data-compatibility caveat correctly, so it needs no change."
+            }
+          ],
+          "target_resolution": "UNRESOLVED",
+          "split_suggestion": "No split: replacement, exposure and the strategy comparison form one coherent topic, and the note is not too long to hold together.",
+          "findings": [
+            {
+              "severity": "Medium",
+              "dimension": "Rules compliance (no-semicolons)",
+              "location": "First Qard answer, Rolling row (line 93); YAML comments (lines 52 and 58); line 67 prose",
+              "evidence": "The text uses semicolons to join clauses, for example 'Grows batch by batch; old and new versions usually serve side by side...' and 'Neither field guarantees successful requests; readiness, ...'.",
+              "effect": "This departs from the stored no-semicolons rules for both Qard and note prose. The author's keep rationale incorrectly said none were found, so the audit target remains unresolved.",
+              "fix": "Replace each clause-joining semicolon with a conjunction such as 'while' or 'because', or split it into two sentences. For example: 'Grows batch by batch, and old and new versions usually serve side by side during the rollout.'"
+            }
+          ],
+          "source_checks": [],
+          "rejection_equivalence": [],
+          "quality": {
+            "accuracy": "PASS",
+            "clarity": "PASS",
+            "question_quality": "PASS",
+            "identity_safety": "PASS",
+            "rules_compliance": "FAIL"
+          }
+        }
+      ],
+      "change_checks": []
+    }
   }
 }
