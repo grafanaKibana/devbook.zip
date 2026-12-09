@@ -33355,11 +33355,11 @@
     "version": 1,
     "id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
     "status": "active",
-    "phase": "author_reserved",
+    "phase": "author_completed",
     "started_at": "2026-12-09T11:44:57.656763Z",
-    "elapsed_seconds": 994.8140220000003,
+    "elapsed_seconds": 1008.1886791000003,
     "calls_reserved": 15,
-    "responses_received": 14,
+    "responses_received": 15,
     "attempted_paths": [
       "Vault/Home/DevOps/CI CD tools.md",
       "Vault/Home/DevOps/Deployment Strategies/Deployment Strategies.md",
@@ -39043,7 +39043,7 @@
       }
     ],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-09T12:01:32.470270Z",
+    "checkpoint_at": "2026-12-09T12:01:45.844926Z",
     "topic": "DevOps",
     "topic_id": "devops-e491b463",
     "current_batch": {
@@ -94322,5 +94322,71 @@
       "review_repair_key": "0be46ff50a74904a9b8a7f4ccc159ef5862318486e1d898344e5003a22ca0809",
       "author_repair_pending": true
     }
+  },
+  "pending_author_proposal": {
+    "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
+    "topic_id": "devops-e491b463",
+    "batch": {
+      "topic": "DevOps",
+      "topic_id": "devops-e491b463",
+      "notes": [
+        {
+          "path": "Vault/Home/DevOps/Infrastructure as Code.md",
+          "content": "---\ntopic: [DevOps]\nsubtopic: []\nlevel: [\"3\"]\npriority: High\nstatus: In Progress\npublish: true\ncreated: \"2026-06-20T19:32:24.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.509Z\"\n---\n\nInfrastructure as Code (IaC) records intended infrastructure in version-controlled definitions. A tool compares that desired state with observed resources, proposes create, update, replace, or delete operations, then applies the approved change. The definition makes intent reviewable; provider behavior, credentials, quotas, existing data, and regional capacity still affect the result.\n\n# Desired State and the Plan/Apply Loop\n\nDeclarative IaC describes the end state. The tool computes the path from the current state. Imperative automation specifies the steps itself. Both can be repeatable, but declarative tools make the proposed difference an explicit artifact for review.\n\nThis Terraform fragment is for field recognition, not production use:\n\n```hcl\nresource \"aws_s3_bucket\" \"assets\" {\n  bucket = \"myapp-assets-prod\"\n\n  tags = {\n    Environment = \"prod\"\n  }\n}\n```\n\n`resource` declares both a provider type and a local address. `bucket` affects the remote object's identity. `tags` are managed fields, so an out-of-band change may appear as drift and be reverted on the next apply. A plan can reveal replacement or deletion, but it does not make those actions safe automatically.\n\nThe common loop is:\n\n```text\nconfiguration + inputs + observed resources -> plan -> review -> apply -> new observed state\n```\n\nWhen approval must bind to exact operations, apply the saved reviewed plan rather than recomputing it after the gate.\n\n# State and Drift\n\nTerraform-style tools keep **state** that maps configuration addresses to remote objects and records attributes needed to calculate future changes. State is operational data, not source code. It may contain sensitive values and belongs in a protected remote backend with access control, encryption, versioning, and locking.\n\nProvider-native systems such as ARM or CloudFormation keep equivalent deployment state on the provider side rather than in an operator-managed state file.\n\n**Drift** is a difference between declared and observed infrastructure. Refresh and plan can expose drift only for fields the provider reads and manages. Apply can reconcile those fields. Ignored attributes, provider defaults, and external systems remain outside that guarantee. Emergency console changes should be reflected in code before the next reconciliation undoes them or leaves the repository misleading.\n\n# One Authoritative Controller\n\nInfrastructure tools overlap. Terraform can bootstrap machine configuration; Kubernetes controllers can provision cloud resources; configuration-management tools can create infrastructure. The critical question is which controller owns each resource or field. Two reconcilers managing the same value can repeatedly overwrite each other.\n\nSplit ownership by lifecycle and failure impact. Networks, shared data services, application deployments, and runtime configuration often change at different rates and need different permissions. The split should reduce the scope of a destructive plan, not create modules merely for structure.\n\n# Engineering Boundaries\n\n- Review replacements and deletes, not only textual diffs.\n- Promote provider and module versions deliberately; changed defaults can change a plan.\n- Keep state and secrets out of Git.\n- Authenticate CI with short-lived workload identity where the platform supports it.\n- Treat data backup and recovery as separate from resource recreation. Recreating a database resource does not restore its data.\n\n# References\n\n- [Terraform documentation](https://developer.hashicorp.com/terraform/intro)\n- [OpenGitOps principles](https://opengitops.dev/)\n",
+          "hash": "e2baf6d73c03c0ff41aad4026e73ff9c56abc5bedb4b57891e794827fc330b8c",
+          "topic": "DevOps",
+          "violations": [],
+          "needs_fixing_ids": [],
+          "repair_input_hash": "",
+          "selection_reason": "changed"
+        }
+      ],
+      "feedback": [],
+      "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+      "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+      "review_process": "focused-whole-note-v1",
+      "pr": null
+    },
+    "proposal": {
+      "version": 1,
+      "edits": [
+        {
+          "path": "Vault/Home/DevOps/Infrastructure as Code.md",
+          "expected_hash": "e2baf6d73c03c0ff41aad4026e73ff9c56abc5bedb4b57891e794827fc330b8c",
+          "before": "Infrastructure tools overlap. Terraform can bootstrap machine configuration; Kubernetes controllers can provision cloud resources; configuration-management tools can create infrastructure.",
+          "after": "Infrastructure tools overlap. Terraform can bootstrap machine configuration, Kubernetes controllers can provision cloud resources, and configuration-management tools can create infrastructure.",
+          "reason": "Replaces the semicolon-joined clauses with a conjunction list, as the note-prose rules require, without changing the meaning.",
+          "kind": "note",
+          "learning_target": "same",
+          "essential_meanings": [
+            "Infrastructure tools overlap in what they can manage",
+            "Terraform, Kubernetes controllers and configuration-management tools can each create or configure infrastructure"
+          ],
+          "sources": [],
+          "feedback_keys": [],
+          "problem": "The ownership paragraph joins three independent clauses with semicolons, which the stored note-polish rule forbids.",
+          "reader_benefit": "The overlap of tools reads as one smooth list, consistent with the rest of the note's prose."
+        }
+      ],
+      "dispositions": [
+        {
+          "path": "Vault/Home/DevOps/Infrastructure as Code.md",
+          "outcome": "changed",
+          "reason": "Audited the whole note: the plan/apply loop, state and drift, single-controller ownership and engineering boundaries are technically sound, and the HCL fragment is correctly explained (bucket name drives identity, tags are managed fields). The only defect found was a semicolon-joined sentence in the controller-ownership section, now fixed. There are no cards and no known violations, and the two references are appropriate."
+        }
+      ],
+      "feedback": []
+    },
+    "source_hashes": {
+      "Vault/Home/DevOps/Infrastructure as Code.md": "e2baf6d73c03c0ff41aad4026e73ff9c56abc5bedb4b57891e794827fc330b8c"
+    },
+    "feedback_keys": [],
+    "rules_hash": "b77d188163308f7cf2c3d548bd53669ea384f098aeb5e07971ef164b361e59c0",
+    "evaluation_hash": "6bd9590532969da6878add98321495dea296f20bb82edd2b539b05ea9b10733e",
+    "repair_inputs": {
+      "Vault/Home/DevOps/Infrastructure as Code.md": ""
+    },
+    "prepared_source_version": 1,
+    "prepared_at": "2026-12-09T12:01:45.844915Z"
   }
 }
