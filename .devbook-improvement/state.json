@@ -35084,17 +35084,19 @@
   "focused_workload": {
     "version": 1,
     "id": "1f191691618e4528a6aaed6cb50a2804",
-    "status": "active",
-    "phase": "selecting",
+    "status": "sealed",
+    "phase": "sealed",
     "started_at": "2026-12-10T23:10:45.723756Z",
-    "elapsed_seconds": 59.4069734,
+    "elapsed_seconds": 66.2946971,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-10T23:11:45.130264Z"
+    "checkpoint_at": "2026-12-10T23:11:52.017984Z",
+    "stop_reason": "topic_exhausted",
+    "sealed_at": "2026-12-10T23:11:52.018142Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
