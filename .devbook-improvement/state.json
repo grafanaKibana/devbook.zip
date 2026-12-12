@@ -35087,14 +35087,14 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-12T09:49:56.922666Z",
-    "elapsed_seconds": 6.4517296,
+    "elapsed_seconds": 12.027278200000001,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-12T09:50:03.373903Z"
+    "checkpoint_at": "2026-12-12T09:50:08.949451Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
