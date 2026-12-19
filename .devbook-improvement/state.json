@@ -35087,14 +35087,14 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-19T12:36:11.339665Z",
-    "elapsed_seconds": 6.067851,
+    "elapsed_seconds": 12.117423200000001,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-19T12:36:17.406971Z"
+    "checkpoint_at": "2026-12-19T12:36:23.456544Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
@@ -52348,8 +52348,8 @@
           "generation": 1,
           "prepared_source_version": 1
         },
-        "export_attempts": 1,
-        "export_last_dispatch_at": "2026-12-19T05:32:46Z",
+        "export_attempts": 2,
+        "export_last_dispatch_at": "2026-12-19T12:36:23Z",
         "reason": "Same-workflow native artifact render queued",
         "export_artifact_hash": "9fcca2aa04c491f5f75b6b31dc7c0a2fb89860fa9b91af1a88bd4322dee27ea4",
         "export_source_sha": "f58ec1fbcbd52c101e1f6161772e0db8a6e26553",
