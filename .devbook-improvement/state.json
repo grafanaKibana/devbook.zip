@@ -35083,20 +35083,18 @@
   },
   "focused_workload": {
     "version": 1,
-    "id": "297f3caeccd74f8abc1c47cca9f9cedb",
-    "status": "sealed",
-    "phase": "sealed",
-    "started_at": "2026-12-19T12:36:11.339665Z",
-    "elapsed_seconds": 17.9061423,
+    "id": "00da9d47a44c4314a9dfcf1f2402377d",
+    "status": "active",
+    "phase": "selecting",
+    "started_at": "2026-12-19T21:33:26.841148Z",
+    "elapsed_seconds": 0.0010137,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-19T12:36:29.245263Z",
-    "stop_reason": "awaiting_export",
-    "sealed_at": "2026-12-19T12:36:29.245283Z"
+    "checkpoint_at": "2026-12-19T21:33:26.841820Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
@@ -53461,6 +53459,23 @@
       "checkpoint_at": "2026-12-19T05:32:51.250574Z",
       "stop_reason": "awaiting_export",
       "sealed_at": "2026-12-19T05:32:51.250593Z"
+    },
+    "297f3caeccd74f8abc1c47cca9f9cedb": {
+      "version": 1,
+      "id": "297f3caeccd74f8abc1c47cca9f9cedb",
+      "status": "sealed",
+      "phase": "sealed",
+      "started_at": "2026-12-19T12:36:11.339665Z",
+      "elapsed_seconds": 17.9061423,
+      "calls_reserved": 0,
+      "responses_received": 0,
+      "attempted_paths": [],
+      "accepted_records": [],
+      "outcomes": [],
+      "feedback_pr": 0,
+      "checkpoint_at": "2026-12-19T12:36:29.245263Z",
+      "stop_reason": "awaiting_export",
+      "sealed_at": "2026-12-19T12:36:29.245283Z"
     }
   },
   "feedback_workloads": {
