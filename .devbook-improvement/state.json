@@ -35087,14 +35087,14 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-21T15:52:19.958675Z",
-    "elapsed_seconds": 5.2836459,
+    "elapsed_seconds": 10.1257059,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-21T15:52:25.241746Z"
+    "checkpoint_at": "2026-12-21T15:52:30.083805Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
@@ -52548,7 +52548,8 @@
             "expired_at": "2026-12-20T05:22:56Z"
           }
         ],
-        "export_error": "Artifact expired or was removed; rebuild the same reviewed source without changing its PR head."
+        "export_error": "Automatic export reached three bounded attempts. Inspect the failed run before explicitly resuming this operation.",
+        "export_paused": true
       },
       "workload_id": "cbfea7eea16a462b81b5ad62c1854b85",
       "receipt_hash": "8fd71c37c1c58dbcedad52b7ca11079041bc8b99d454802c1bfccbfa8ed6c5cb",
@@ -52715,8 +52716,8 @@
           "generation": 1,
           "prepared_source_version": 1
         },
-        "export_attempts": 0,
-        "export_last_dispatch_at": null,
+        "export_attempts": 1,
+        "export_last_dispatch_at": "2026-12-21T15:52:30Z",
         "reason": "Same-workflow native artifact render queued",
         "export_artifact_hash": "5ed9804543b31597ed2b5a6a13ebfc0b190623b1579961953b63d90bb018d246",
         "export_source_sha": "8d424c1380bfcc95f5b6bd3f911d38b00ee643e5",
