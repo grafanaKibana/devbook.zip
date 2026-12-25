@@ -294,6 +294,35 @@ public sealed class SiteArtifactTests
     }
 
     [Fact]
+    public void RetainedCheckoutDoesNotReplaceTheFailureThatLeftItsSettings()
+    {
+        // Arrange
+        string? directory = null;
+        var cause = new SyncException("Isolated Obsidian did not shut down.");
+        Action export = () =>
+        {
+            using var owned = new OwnedExportCheckout("devbook-retained-export-");
+            directory = owned.Directory;
+            Directory.CreateDirectory(Path.Combine(owned.Root, ".desktop-export-test/settings"));
+            throw cause;
+        };
+
+        try
+        {
+            // Act
+            Exception? reported = Record.Exception(export);
+
+            // Assert
+            reported.Should().BeSameAs(cause);
+            Directory.Exists(Path.Combine(directory!, "repo/.desktop-export-test/settings")).Should().BeTrue();
+        }
+        finally
+        {
+            if (directory is not null && Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
     public async Task PublicExportRendersAnOwnedCloneWithoutBorrowingLiveSettings()
     {
         using var fixture = new ArtifactFixture();

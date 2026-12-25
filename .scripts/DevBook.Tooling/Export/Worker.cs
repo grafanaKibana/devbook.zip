@@ -342,7 +342,7 @@ public static partial class Worker
     }
 }
 
-internal sealed class OwnedExportCheckout : IDisposable
+public sealed class OwnedExportCheckout : IDisposable
 {
     public OwnedExportCheckout(string prefix)
     {
@@ -361,7 +361,9 @@ internal sealed class OwnedExportCheckout : IDisposable
                 .Select(path => Path.Combine(path, "settings")).Where(System.IO.Directory.Exists).ToArray() : [];
         if (backups.Length != 0)
         {
-            throw new RuntimeFailure($"Desktop export checkout retained for recovery at {Directory}; original settings: {backups[0]}");
+            // Throwing here would replace the failure that left the settings behind.
+            Console.Error.WriteLine($"Desktop export checkout retained for recovery at {Directory}; original settings: {backups[0]}");
+            return;
         }
         System.IO.Directory.Delete(Directory, true);
     }
