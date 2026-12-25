@@ -298,6 +298,7 @@ public static class Desktop
             var session = new DesktopSession(appBundle, profile, Path.Combine(root, "Vault"), context.Deadline);
             Directory.Move(settings, backup);
             JsonObject receipt;
+            Exception? exportFailure = null;
             try
             {
                 PrepareSettings(backup, settings, root);
@@ -313,6 +314,11 @@ public static class Desktop
                     throw new InvalidDataException("Source changed during desktop export.");
                 }
             }
+            catch (Exception error)
+            {
+                exportFailure = error;
+                throw;
+            }
             finally
             {
                 try
@@ -321,9 +327,9 @@ public static class Desktop
                     await session.CloseAsync();
                     Syncer.Mark("obsidian-close", mark);
                 }
-                catch (Exception error) when (error is IOException or InvalidOperationException or TimeoutException or OperationCanceledException)
+                catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException or TimeoutException or OperationCanceledException)
                 {
-                    throw new InvalidDataException($"{error.Message}; original settings retained at {backup}; isolated profile retained at {profile}", error);
+                    throw ShutdownFailure(error, exportFailure, backup, profile);
                 }
                 if (Directory.Exists(settings))
                 {
@@ -362,6 +368,13 @@ public static class Desktop
             }
         }
     }
+
+    /// <summary>Reports why shutdown failed, any earlier export failure it would otherwise hide, and what was retained.</summary>
+    public static SyncException ShutdownFailure(Exception shutdown, Exception? export, string settings, string profile) =>
+        new($"Isolated Obsidian did not shut down: {shutdown.Message}"
+            + (export is null ? "" : $" The export had already failed: {export.Message}")
+            + $" Original settings retained at {settings}; isolated profile retained at {profile}",
+            export is null ? shutdown : new AggregateException(shutdown, export));
 }
 
 internal sealed class DesktopSession
@@ -373,7 +386,8 @@ internal sealed class DesktopSession
     private readonly string cli;
     private readonly string version;
     private readonly DateTimeOffset deadline;
-    private int? pid;
+    private readonly DesktopProcess process;
+    private DesktopProcess.Owner? owner;
     private bool launched;
 
     public DesktopSession(string appBundle, string profile, string vault, DateTimeOffset deadline)
@@ -398,81 +412,11 @@ internal sealed class DesktopSession
         {
             throw new InvalidDataException("Obsidian bundle lacks the desktop or CLI executable.");
         }
+        process = new DesktopProcess(profile, gui, Path.GetFileName(vault));
     }
 
     private TimeSpan Remaining => deadline > DateTimeOffset.UtcNow ? deadline - DateTimeOffset.UtcNow
         : throw new SyncException("Desktop export deadline reached.");
-
-    private async Task<int> IdentityAsync(CancellationToken cancellationToken = default)
-    {
-        string? target = new FileInfo(Path.Combine(profile, "SingletonLock")).LinkTarget;
-        Match match = Regex.Match(target ?? "", @"-(\d+)$");
-        if (!match.Success || !int.TryParse(match.Groups[1].Value, out int value) || value <= 1)
-        {
-            throw new IOException("Invalid disposable Obsidian process lock.");
-        }
-        ProcessResult result = await new SystemProcessRunner().RunAsync(new ProcessRequest("/bin/ps",
-            ["-ww", "-p", value.ToString(CultureInfo.InvariantCulture), "-o", "command="], profile,
-            Desktop.ControlledEnvironment(profile), Timeout: TimeSpan.FromSeconds(5), ClearEnvironment: true), cancellationToken);
-        result.EnsureSuccess("Inspect disposable Obsidian process");
-        string[] arguments = SplitArguments(result.Stdout.Trim());
-        if (arguments.Length == 0 || Desktop.RealPath(arguments[0]) != Desktop.RealPath(gui)
-            || !arguments.Contains("--user-data-dir=" + profile, StringComparer.Ordinal)
-            || !arguments.Contains("vault=" + Path.GetFileName(vault), StringComparer.Ordinal))
-        {
-            throw new InvalidDataException("Obsidian process does not own the disposable profile and vault.");
-        }
-        return value;
-    }
-
-    private static string[] SplitArguments(string command)
-    {
-        var values = new List<string>();
-        var current = new StringBuilder();
-        char quote = '\0';
-        bool escaped = false;
-        foreach (char character in command)
-        {
-            if (escaped)
-            {
-                current.Append(character);
-                escaped = false;
-            }
-            else if (character == '\\' && quote != '\'')
-            {
-                escaped = true;
-            }
-            else if (character == quote)
-            {
-                quote = '\0';
-            }
-            else if (quote == '\0' && character is '\'' or '"')
-            {
-                quote = character;
-            }
-            else if (quote == '\0' && char.IsWhiteSpace(character))
-            {
-                if (current.Length != 0)
-                {
-                    values.Add(current.ToString());
-                    current.Clear();
-                }
-            }
-            else
-            {
-                current.Append(character);
-            }
-        }
-        if (quote != '\0' || escaped)
-        {
-            throw new InvalidDataException("Malformed disposable process command line.");
-        }
-        if (current.Length != 0)
-        {
-            values.Add(current.ToString());
-        }
-        return values.ToArray();
-    }
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
@@ -506,7 +450,7 @@ internal sealed class DesktopSession
             _ = Remaining;
             try
             {
-                pid = await IdentityAsync(cancellationToken);
+                owner = await process.IdentifyAsync(cancellationToken);
                 if (File.Exists(Path.Combine(profile, ".obsidian-cli.sock")))
                 {
                     await VerifyVaultAsync(cancellationToken);
@@ -531,7 +475,7 @@ internal sealed class DesktopSession
 
     public async Task<string> CommandAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken)
     {
-        if (pid is null || await IdentityAsync(cancellationToken) != pid)
+        if (owner is null || await process.IdentifyAsync(cancellationToken) != owner)
         {
             throw new InvalidDataException("Disposable Obsidian process identity changed.");
         }
@@ -649,55 +593,16 @@ internal sealed class DesktopSession
         }
     }
 
-    private static bool Alive(int value)
-    {
-        try
-        {
-            return !Process.GetProcessById(value).HasExited;
-        }
-        catch (ArgumentException)
-        {
-            return false;
-        }
-    }
-
     public async Task CloseAsync()
     {
-        using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(12));
-        if (pid is null)
+        if (owner is null)
         {
             if (!launched)
             {
                 return;
             }
-            pid = await IdentityAsync(cleanup.Token);
+            owner = await process.IdentifyAsync();
         }
-        if (!Alive(pid.Value))
-        {
-            return;
-        }
-        if (await IdentityAsync(cleanup.Token) != pid)
-        {
-            throw new InvalidDataException("Refusing to stop an unowned Obsidian process.");
-        }
-        foreach (string signal in new[] { "-TERM", "-KILL" })
-        {
-            if (await IdentityAsync(cleanup.Token) != pid)
-            {
-                throw new InvalidDataException("Refusing to stop an unowned Obsidian process.");
-            }
-            (await new SystemProcessRunner().RunAsync(new ProcessRequest("/bin/kill", [signal, pid.Value.ToString(CultureInfo.InvariantCulture)],
-                profile, Desktop.ControlledEnvironment(profile), Timeout: TimeSpan.FromSeconds(2), ClearEnvironment: true), cleanup.Token)).EnsureSuccess("Stop owned Obsidian");
-            DateTimeOffset until = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(5);
-            while (DateTimeOffset.UtcNow < until && !cleanup.IsCancellationRequested)
-            {
-                if (!Alive(pid.Value))
-                {
-                    return;
-                }
-                await Task.Delay(100, cleanup.Token);
-            }
-        }
-        throw new InvalidDataException("Owned Obsidian process did not stop before cleanup.");
+        await process.StopAsync(owner);
     }
 }
