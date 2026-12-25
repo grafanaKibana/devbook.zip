@@ -103,7 +103,9 @@ python3 "${SKILL_DIR}/scripts/watch.py" "<URL-or-local-path>" --question "<the u
 
 `--engine auto|gemini|local` overrides the saved `WATCH_ENGINE` for one run; `auto` uses Gemini whenever `GEMINI_API_KEY` resolves (environment → `~/.config/watch/.env` → cwd `.env`).
 
-**No silent fallback.** If a Gemini run fails (`## Unavailable evidence` with a `Gemini <category>:` line), tell the user what failed and offer to rerun with `--engine local`. Do not switch engines without asking: the user may not want a long download, or may have chosen Gemini deliberately. Likewise use `--engine local` when the user says the video is private or must not leave the machine.
+**No silent fallback.** If a Gemini run fails (`## Unavailable evidence` with a `Gemini <category>:` line), tell the user what failed and offer to rerun with `--engine local`. Do not switch engines without asking: the user may not want a long download, or may have chosen Gemini deliberately.
+
+**Private videos.** When the user says the video is private or must not leave the machine, pass `--engine local` together with `--whisper whisperx` if `setup.py --json` reports `whisperx_ready`, otherwise `--no-whisper`. `--engine local` alone only avoids Google: a saved Groq or OpenAI backend, or `auto` with either key present, would still upload the audio of a video without captions.
 
 | Option | Behavior |
 |---|---|
