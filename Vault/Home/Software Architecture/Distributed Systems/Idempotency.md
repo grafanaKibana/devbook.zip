@@ -5,8 +5,10 @@ level: ["2"]
 priority: High
 status: In Progress
 publish: true
+qard-deck: "Software Architecture"
+qard-topic: "Distributed Systems/Idempotency"
 created: "2026-03-06T22:43:56.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:28:37.387Z"
 ---
 
@@ -139,6 +141,28 @@ Idempotent does not mean read-only. `DELETE` has an idempotent intended effect a
 | Conditional updates with optimistic concurrency | Prevents stale duplicate writes from overwriting fresh state | Requires version columns and explicit conflict handling in callers | State transitions where repeated updates must enforce expected version |
 
 Start with database uniqueness for core entities. Add idempotency keys where callers retry externally visible operations, especially `POST` and third-party effects. Use optimistic concurrency when a transition must also prove it was based on the expected version.
+
+# Questions
+
+> [!qard]- How does an idempotency key make a retried write safe?
+> An idempotency key makes a retried write safe because it lets the server recognize the retry and return the original result instead of applying the write again. The key is needed for a write such as creating an order, because after a timeout the client cannot tell whether the write failed or succeeded and only the response was lost, so repeating the write could create a second order.
+>
+> For the order, the key works in four steps:
+>
+> 1. The client generates one key for the order and sends the same key on every retry.
+> 2. The server saves the key and a hash of the request before doing the work. A unique constraint on the key lets only one of two simultaneous requests continue.
+> 3. The server saves the order and the response in one database transaction, so neither can exist without the other.
+> 4. When the key arrives again, the server returns the saved response, or reports that the first attempt is still running.
+>
+> Three cases need their own rule:
+>
+> - **Same key with different data:** the server rejects the request, because it is a new operation using an old key.
+> - **Late retry:** keys are kept for longer than clients may retry, because a retry after deletion would look like a new order.
+> - **Crash after step 2:** the unfinished key needs an expiry or a recovery check, because otherwise every retry would be told that the first attempt is still running.
+>
+> The database transaction cannot cover a call to another system, such as a payment provider. The server therefore passes the same key to the provider, and checks an unclear outcome with the provider before deciding the result.
+>
+> [Stripe: Idempotent requests](https://docs.stripe.com/api/idempotent_requests)
 
 # References
 

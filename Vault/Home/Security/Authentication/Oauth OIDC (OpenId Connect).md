@@ -5,8 +5,10 @@ level: ["3"]
 priority: High
 status: In Progress
 publish: true
+qard-deck: "Security"
+qard-topic: "Authentication/Oauth OIDC (OpenId Connect)"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.500Z"
 ---
 
@@ -121,6 +123,35 @@ Prefer a managed workload identity or asymmetric client authentication over a lo
 | Trust configuration | Issuer discovery, client registration, redirect URIs, signing keys | IdP/SP metadata, entity IDs, endpoints, signing/encryption certificates |
 | Main implementation risk | OAuth/OIDC role or token confusion | XML signature/namespace handling and metadata drift |
 | Choose it when | Building a new application or mobile-capable federation | A required enterprise IdP or SaaS integration exposes only SAML |
+
+# Questions
+
+> [!qard]- What is the difference between OAuth 2.0 and OpenID Connect?
+> OAuth 2.0 lets an application call an API with limited permissions, while OpenID Connect tells an application who has signed in. The first is authorization and the second is authentication. OpenID Connect is built on top of OAuth 2.0, so it reuses the same flows and adds an ID token to the result.
+>
+> A scheduling app that reads a user's calendar shows OAuth 2.0. The app asks for a permission scope such as `calendar.read` and receives an access token, which it sends to the calendar API. The app never sees the user's password.
+>
+> "Sign in with Google" on a website shows OpenID Connect. The website asks for the `openid` scope and receives an ID token, which is a signed JWT that identifies the user. The website reads this token itself and checks its signature, issuer, audience and expiration time.
+>
+> A common mistake is to accept an access token as proof of login. An access token is meant for an API and may have been issued to a different application, so a token from one application could sign someone in to another. The ID token prevents this because its audience names the application it was issued for.
+>
+> Sources: [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)
+
+> [!qard]- How does the authorization code flow with PKCE work?
+> In the authorization code flow, the browser brings back only a short-lived code, and the application exchanges that code for tokens in a separate request. PKCE (Proof Key for Code Exchange) ties the code to the sign-in attempt that requested it, so a stolen code is useless without a secret that only the original client holds.
+>
+> 1. The client creates a random secret, the `code_verifier`, and keeps it.
+> 2. The client redirects the browser to the authorization server with a hash of that secret, the `code_challenge`, and a random `state` value.
+> 3. The user signs in and approves access there, so the client never sees the password.
+> 4. The authorization server redirects the browser back with a one-time code and the same `state`. The client rejects the response if `state` does not match.
+> 5. The client sends the code and the `code_verifier` directly to the token endpoint.
+> 6. The authorization server hashes the verifier and returns tokens only if the result matches the challenge from step 2.
+>
+> An attacker who steals the code, for example through another app on the same phone, cannot exchange it, because the redirects exposed only the hash and the verifier cannot be recovered from it. Injecting the stolen code into the attacker's own session with the application also fails, because that session has a different verifier.
+>
+> Mobile and single-page apps depend on PKCE because they cannot keep a client secret, and it is recommended for server-side applications too. PKCE does not protect tokens after they are issued, and the authorization server must still accept only registered redirect addresses.
+>
+> Sources: [RFC 7636: Proof Key for Code Exchange](https://www.rfc-editor.org/rfc/rfc7636) · [RFC 9700: OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)
 
 # References
 

@@ -5,8 +5,10 @@ level: ["2"]
 priority: High
 status: In Progress
 publish: true
+qard-deck: "Software Architecture"
+qard-topic: "Distributed Systems/Load Balancing"
 created: "2026-02-28T16:25:46.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.379Z"
 ---
 
@@ -88,6 +90,25 @@ The balancing tier needs its own availability story. Managed services usually re
 | A recovered backend fails again | Full traffic arrives before caches, connections, or model clients are warm | Require sustained recovery and ramp traffic up gradually |
 | TLS creates an accidental plaintext hop | Termination location and trust boundary were left implicit | Document certificate custody and choose termination, re-encryption, or passthrough deliberately |
 | Graceful shutdown still drops work | The backend is killed before it drains existing connections | Remove it from eligibility, wait for propagation, drain, then terminate |
+
+# Questions
+
+> [!qard]- How is a load-balancing algorithm chosen?
+> A load-balancing algorithm is chosen by checking how much the servers and the requests differ, and whether requests for the same key should reach the same server. Round robin is a good start when servers and requests are roughly equal and any server can handle any request, while each of the other algorithms fits one case where that is not true.
+>
+> | Situation | Algorithm | Main risk |
+> |---|---|---|
+> | Servers and requests are roughly equal | Round robin | A slow server still gets an equal share |
+> | Servers have different, stable capacity | Weighted round robin | Fixed weights become wrong when capacity changes |
+> | Some requests take much longer than others | Least connections | Misleading when one connection carries many requests, as in HTTP/2 |
+> | Server speed changes over time | Least response time | Traffic can rush to whichever server was fast a moment ago |
+> | The same key should reach the same server, for example to reuse its cache | Consistent hashing | A very popular key overloads one server |
+>
+> LLM inference is a common case where round robin falls short. The cost of a request depends on its token count, so an equal number of requests can leave one server with far more work than another. Sending each request to the server with the fewest requests in progress is a better start, and tail latency and server load under real traffic show whether it works.
+>
+> The algorithm should choose only among healthy servers, so health checks come first. No algorithm helps once every server is full, because the extra work has nowhere to go, so the system then has to limit or reject requests.
+>
+> [NGINX: HTTP load balancing](https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/)
 
 # References
 

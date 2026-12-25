@@ -6,8 +6,10 @@ priority: High
 status: In Progress
 
 publish: true
+qard-deck: "Security"
+qard-topic: "JWT Bearer"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.504Z"
 ---
 
@@ -104,6 +106,25 @@ With an authority configured, the handler obtains OpenID Connect metadata, follo
 A locally validated JWT fits when resource servers need independent validation, the claim set may remain stale for the token lifetime, and every server can enforce the same token profile.
 
 An opaque reference fits when central session control or immediate invalidation matters enough to require an online record. Neither representation removes resource authorization.
+
+# Questions
+
+> [!qard]- How can a JWT be revoked before it expires?
+> A JWT can be revoked early only if the API checks something besides the token itself, such as a stored list of revoked token IDs. An API usually verifies the signature and expiration time locally without asking the issuer, so a token keeps working until it expires, even after the user logs out or loses a role.
+>
+> Many systems avoid the extra check by keeping access tokens short-lived. The access token lasts a few minutes, and the client uses a refresh token to get the next one. Once the refresh token is revoked, access ends when the current access token expires.
+>
+> When even a few minutes is too long, the API has to look up current state on each request:
+>
+> - **Denylist:** the IDs of revoked tokens (the `jti` claim) are stored until those tokens expire, which cuts off one token at a time.
+> - **Token version:** the token carries a version number that must match the one stored for the user or session, so changing the stored number ends all of those tokens at once.
+> - **Opaque token:** the JWT is replaced by a reference, and the API asks the authorization server whether it is still active.
+>
+> Each lookup adds latency and a dependency on another service, which local validation avoided, so it is often used only for sensitive operations.
+>
+> Withdrawing the signing key is an emergency option, because it rejects every user's tokens signed with that key once the APIs refresh their cached keys. Ordinary key rotation does not have this effect, because the old key stays trusted until the tokens it signed have expired.
+>
+> Sources: [RFC 7009: OAuth 2.0 Token Revocation](https://www.rfc-editor.org/rfc/rfc7009) · [RFC 7519: JSON Web Token](https://www.rfc-editor.org/rfc/rfc7519)
 
 # References
 

@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Agents/Evaluation/Tool-Call Evaluation"
 flashcard_uid: "1d83d54c"
 created: "2026-06-12T18:50:14.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:28:37.404Z"
 ---
 
@@ -102,16 +102,18 @@ The riskiest call may be perfectly valid: real tool, valid schema, wrong account
 
 <!-- qard-id: 23f9e773-456c-4f3f-b85a-96dcd927918e -->
 > [!qard]- Why should tool selection and argument accuracy be measured separately?
-> Because they score different decisions that fail for different reasons. Tool selection asks whether the agent called the right tool for the current step, including recognizing when no call is needed. Argument accuracy asks whether a correctly chosen tool received the right values.
+> Tool selection and argument accuracy should be measured separately because they are different decisions that fail for different reasons, and one combined score hides which of them is weak. Selection asks whether the agent chose the right tool, or correctly made no call. Argument accuracy asks whether the right tool received the right values.
 >
-> A combined score hides which decision failed. For example, 95% selection accuracy and 70% argument accuracy average to 82.5%, and that single number no longer shows that arguments are the weak point. Separate scores point an investigation in a direction:
+> For example, 95% selection accuracy and 70% argument accuracy average to 82.5%. That single number does not show that the arguments are the problem, while the two separate scores show it immediately.
 >
-> - **Selection failures** often suggest unclear tool descriptions or a routing problem.
-> - **Argument failures** often suggest weak grounding in the conversation or a loosely constrained schema. A call can name the right tool in schema-valid form and still send order `4851` when the conversation identifies order `4815`.
-> 
-> These patterns are leads to investigate, not proof of the root cause.
+> Each score also suggests where to look first:
 >
-> How argument accuracy is scored also depends on the field. Exact matching fits identifiers, enums and booleans with one defined value. Free-text fields need normalization or a semantic check, which is valid only where the tool contract accepts equivalent wording.
+> - **Wrong tool:** the tool descriptions may be unclear, or two tools may look too similar.
+> - **Wrong values:** the agent may not be taking the values from the conversation, or the schema may accept too much. For example, a refund call can have the right tool and valid JSON but contain order `4851` when the customer asked about order `4815`.
+>
+> These are starting points for an investigation, not proof of the cause.
+>
+> The two scores also need different checks. Selection can be scored by comparing the tool name with the expected one, or by a judge when several tools could be right. For arguments, an ID or a fixed option must match exactly, while free text needs normalization or a comparison by meaning, if the tool accepts different wording.
 >
 > [Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/blogs/8_berkeley_function_calling_leaderboard.html)
 

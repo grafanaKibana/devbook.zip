@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Agents/Evaluation/Trajectory Evaluation"
 flashcard_uid: "4a7a9900"
 created: "2026-06-12T18:50:14.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:28:37.404Z"
 ---
 
@@ -92,23 +92,21 @@ Visible task success can make a judge rationalize a messy path. Reliable path sc
 # Questions
 
 <!-- qard-id: 520c7686-9751-4f5d-b51e-53db694c08ed -->
-> [!qard]- When is reference matching a better way to score an agent's trajectory than an LLM judge?
-> Reference matching is the better scorer when the acceptable tool-call paths are few enough to write down and the rule for comparing them is clear. It is then cheap, deterministic and repeatable. An LLM judge fits better when many different paths can be correct, because it scores the trace against a rubric instead of a list of paths. The cost is an extra model call and less deterministic scores.
+> [!qard]- When is reference matching better than an LLM judge for scoring an agent's trajectory?
+> Reference matching is better when the correct tool-call paths are few enough to write down. It compares the agent's calls with a known-good path by a fixed rule, so it is cheap and always gives the same trace the same score. An LLM judge is better when many paths can be correct, because it scores the trace against a rubric, but it needs an extra model call and its scores can vary.
 >
-> | Aspect | Reference matching | LLM judge over the trace |
+> The matching mode sets how much the agent may differ from the reference:
+>
+> | Mode | Passes when | Fits |
 > |---|---|---|
-> | What it needs | One or more known-good tool-call paths and a comparison mode. | A rubric describing good behavior, such as plan quality, tool choice, wasted work and recovery. |
-> | Alternative valid paths | Accepted only if listed or tolerated by the mode; an unanticipated correct path fails. | Can be accepted without being listed, because the rubric describes qualities rather than one path. |
-> | Cost and repeatability | No model call; the same trace always gets the same score. | A model call per scored trajectory; scores for the same trace can vary between runs. |
+> | Strict | The calls and their order are the same. | A task with one valid procedure |
+> | Unordered | The calls are the same in any order. | Independent reads |
+> | Subset | The agent makes no call outside the reference. | Checking that a read-only task never used a write tool |
+> | Superset | All reference calls are present, and extra calls are allowed. | Confirming that required steps happened |
 >
-> The comparison mode sets how much variation counts as acceptable:
+> Matching has two blind spots. It rejects a correct path that is neither listed nor allowed by the mode, and superset mode accepts a wasteful path as long as the required calls are there.
 >
-> - **Strict:** same calls in the same order; fits a task with one valid procedure.
-> - **Unordered:** same calls in any order; fits independent reads.
-> - **Subset:** every agent call must appear in the reference, so unlisted tools fail. This can forbid writes in a read-only task.
-> - **Superset:** every reference call must appear in the trace, and extra calls are allowed. This enforces required steps, but a wasteful trace that contains them still passes.
-> 
-> Several valid paths do not automatically require a judge. A richer set of references, or a hybrid rule such as a subset gate plus a judge for path quality, may be enough.
+> The two methods can be combined. For a refund agent, matching can confirm that the order was looked up and the refund was issued, while a judge scores whether the agent took unnecessary steps.
 >
 > [Trajectory evaluation (LangSmith)](https://docs.langchain.com/langsmith/trajectory-evals)
 

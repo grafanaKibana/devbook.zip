@@ -5,8 +5,10 @@ level: ["3"]
 priority: High
 status: In Progress
 publish: true
+qard-deck: "Networks"
+qard-topic: "Protocols/REST"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.362Z"
 ---
 
@@ -260,6 +262,104 @@ Treat the visual as a technique inventory. Deep offset pagination can become slo
 | [[gRPC]] | Controlled service meshes with typed streaming | Schema/toolchain coupling and browser bridge needs |
 
 No style removes governance. It changes where the cost is paid.
+
+# Questions
+
+> [!qard]- What is the difference between POST, PUT and PATCH?
+> `POST` asks the server to process the sent data, most often to create a resource. `PUT` creates or replaces the resource at a URL the client already knows, using the complete version sent. `PATCH` changes only the described parts of a resource. Repeating a `PUT` leaves the same state, while `POST` and `PATCH` do not promise that.
+>
+> ```text
+> # Create a user. The server chooses the URL, such as /users/42.
+> POST /users       {"name": "Ann", "email": "ann@example.com"}
+>
+> # Replace user 42. A field that is left out is not kept from the old version.
+> PUT /users/42     {"name": "Ann", "email": "new@example.com"}
+>
+> # Change only the email of user 42.
+> PATCH /users/42   {"email": "new@example.com"}
+> ```
+>
+> A request is idempotent when repeating it leaves the same state as sending it once:
+>
+> - **`POST` is not idempotent.** Sending it twice can create two users.
+> - **`PUT` is idempotent.** The second request writes the same complete version again.
+> - **`PATCH` is not guaranteed to be.** Setting an email can be repeated safely, but adding 10 points to a balance cannot.
+>
+> This matters when a request times out and the client does not know whether it succeeded. A `PUT` can be sent again, while a blind retry of `POST` can duplicate the work unless the API supports idempotency keys.
+>
+> [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) · [RFC 5789: PATCH Method for HTTP](https://www.rfc-editor.org/rfc/rfc5789)
+
+> [!qard]- How does `If-Match` prevent one client from overwriting another client's change?
+> `If-Match` prevents the overwrite because it lets the server apply an update only if the resource is still at the version the client last read. If another client has changed the resource since then, the server rejects the update with `412 Precondition Failed`.
+>
+> 1. The client reads user 42 and receives the version in the `ETag` header, such as `"v7"`.
+> 2. The client sends its `PUT` or `PATCH` with `If-Match: "v7"`.
+> 3. The server checks the version and applies the update in one atomic step, so no other change can slip in between. The user then gets a new version, and any other update that still carries `"v7"` is rejected.
+>
+> A `412` does not always mean that another client made the change. If the first attempt succeeded but its response was lost, a retry can also get `412`, because the first attempt already changed the version. The client should therefore read the current version before deciding what to do.
+>
+> [RFC 9110: If-Match](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match)
+
+> [!qard]- What is the difference between offset and cursor pagination?
+> Offset pagination tells the database how many rows to skip, while cursor pagination asks for the rows that come after the last one already received. Skipping is simple but gets slower on deep pages and shifts when data changes. A cursor avoids both problems but cannot jump to an arbitrary page.
+>
+> ```sql
+> -- Offset: read and discard 1,000 rows, then return 50
+> SELECT * FROM orders ORDER BY created_at DESC, id DESC LIMIT 50 OFFSET 1000;
+>
+> -- Cursor: continue after the last row of the previous page
+> SELECT * FROM orders
+> WHERE (created_at, id) < (:last_created_at, :last_id)
+> ORDER BY created_at DESC, id DESC LIMIT 50;
+> ```
+>
+> | Aspect | Offset | Cursor |
+> |---|---|---|
+> | Deep pages | Slower, because the skipped rows usually still have to be read. | Stay fast when an index matches the sort order, because the database goes straight to the position. |
+> | Row added at the top between requests | The last item of page 1 moves to page 2 and appears twice. | The next page still starts after the last row received. |
+> | Earlier row deleted between requests | The first item of page 2 moves to page 1 and is missed. | The next page still starts after the last row received. |
+> | Navigation | Can jump directly to page 20. | Moves only to the next or previous page. |
+> | Good fit | Small, fairly stable lists such as admin tables. | Large or frequently changing lists such as feeds. |
+>
+> The cursor needs a sort order with no ties, which is why the example adds the unique `id` to the timestamp. Without it, rows that share a timestamp at the page boundary could be skipped or repeated. A cursor marks a position and not a snapshot, so a row whose sort value changes during paging can still be missed or seen twice.
+>
+> [Slack Engineering: Evolving API pagination](https://slack.engineering/evolving-api-pagination-at-slack/)
+
+> [!qard]- What does it mean for a REST API to be stateless, and why does it matter?
+> A REST API is stateless when every request carries all the information the server needs to handle it, so the server does not have to remember earlier requests from that client. This matters because any server instance can then handle any request. Instances can be added or removed without moving sessions, and another instance can take over when one fails.
+>
+> Stateless does not mean that the system stores nothing. Orders and users still live in a database, and the rule covers only the state of the conversation, such as which page a client is reading.
+>
+> For example, a request for the next page sends the access token and the cursor, so any instance can answer it. If one server kept "user 7 is on page 3" in its own memory instead, the next request would fail or misbehave when it reached another server.
+>
+> Gateways and monitoring tools benefit too, because they can understand a request without seeing the ones before it. The cost is that the same information is sent with every request, and the server has less control over state that the client keeps.
+>
+> [Fielding: Representational State Transfer](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm)
+
+> [!qard]- How can an API change without breaking its clients?
+> An API can change safely by only adding optional things to the current version. A change that would break clients goes into a new version, which runs beside the old one until clients have moved.
+>
+> | Change | Effect on existing clients |
+> |---|---|
+> | Add an endpoint | Safe, because nobody calls it yet. |
+> | Add an optional request field | Safe if leaving the field out keeps the old behavior. |
+> | Add a response field | Safe if clients ignore fields they do not know. |
+> | Remove a field | Breaks clients that use the field. |
+> | Rename a field | Breaks clients that use the old name. |
+> | Change the type of a field | Breaks clients that expect the old type. |
+> | Make an optional field required | Breaks clients that do not send the field. |
+> | Change the meaning of a field | Breaks clients silently, for example when `price` starts to include tax. |
+>
+> A breaking change is released in steps:
+>
+> 1. Publish the new version, such as `/v2/orders`, and keep `/v1/orders` working.
+> 2. Announce that the old version is deprecated, with a removal date and a migration guide. The `Deprecation` and `Sunset` response headers can carry these dates.
+> 3. Measure who still calls the old version and help those clients move.
+> 4. Remove the old version after the announced date.
+>
+> Every extra version has to be maintained, so a new one is worth creating only for a real breaking change. A rename, for example, can start by returning both the old and the new field.
+>
+> [Google AIP-180: Backwards compatibility](https://google.aip.dev/180) · [Google AIP-185: API versioning](https://google.aip.dev/185) · [RFC 9745: Deprecation header](https://www.rfc-editor.org/rfc/rfc9745.html) · [RFC 8594: Sunset header](https://www.rfc-editor.org/rfc/rfc8594.html)
 
 # References
 

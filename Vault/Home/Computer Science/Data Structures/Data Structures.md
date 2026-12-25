@@ -6,8 +6,10 @@ publish: true
 level: ["4"]
 priority: High
 status: New
+qard-deck: "Computer Science"
+qard-topic: "Data Structures/Data Structures"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.344Z"
 ---
 
@@ -41,6 +43,31 @@ The visual is an example inventory, not a selector. The table above is authorita
 const { FolderStructureMap } = await dc.require("Assets/components/devbook-folder-map.jsx");
 return FolderStructureMap;
 ```
+
+# Questions
+
+> [!qard]- How should a data structure be chosen for a problem?
+> A data structure should be chosen by the operation that takes most of the program's work, which is often the most frequent one. Every structure makes some operations fast at the expense of others, so the right one is fast at that main operation and slow only at things the program rarely does.
+>
+> For example, a program that constantly finds sessions by ID needs a hash map, because a list would have to be scanned on every lookup. The hash map keeps no sorted order, but this program never needs one.
+>
+> | Main operation | Typical structure | What it gives up |
+> |---|---|---|
+> | Read by position | Array | Cheap inserts in the middle, because later elements must shift. |
+> | Look up a value by key | Hash map | Sorted order. |
+> | Check whether an item is present | Hash set | Sorted order. |
+> | Process items in arrival order | Queue | Fast search by value. |
+> | Repeatedly take the smallest item | Heap | Full sorted order. |
+> | Read a range in sorted order | Balanced tree | Average O(1) lookup, because each lookup takes O(log n). |
+> | Follow relationships between items | Graph as adjacency lists | A direct check whether two items are connected, because a neighbor list must be scanned. |
+>
+> Three details can change the choice:
+>
+> - **Small data:** scanning a small array can be faster than hashing, because its elements sit next to each other in memory.
+> - **Rare updates:** a sorted array also serves ranges well when data rarely changes, while a balanced tree handles frequent inserts better.
+> - **Two frequent operations:** structures can be combined. An LRU cache uses a hash map to find an entry and a doubly linked list to keep the order of use.
+>
+> [Microsoft: Collections and data structures](https://learn.microsoft.com/en-us/dotnet/standard/collections/) · [[Home/Computer Science/Data Structures/Data Structures#Choose by Workload and Access Pattern|Choose by workload and access pattern]]
 
 # References
 

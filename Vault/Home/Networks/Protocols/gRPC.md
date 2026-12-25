@@ -6,8 +6,10 @@ priority: High
 status: In Progress
 
 publish: true
+qard-deck: "Networks"
+qard-topic: "Protocols/gRPC"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.363Z"
 ---
 
@@ -210,6 +212,25 @@ Browser requirements belong in the contract decision. A service can expose suppo
 | HTTP caching | Unary calls use POST and do not gain normal HTTP response caching by default | Cache semantics are available when the API uses them correctly |
 
 gRPC is a strong fit for controlled service estates that benefit from generated contracts or streaming. REST-style HTTP APIs remain easier to expose to arbitrary clients and intermediaries. A gateway can serve both boundaries, but it also creates two observable protocols whose errors, timeouts, and compatibility rules need deliberate mapping.
+
+# Questions
+
+> [!qard]- When is gRPC a better choice than REST?
+> gRPC is a better choice for calls between internal services when the same organization controls both sides and needs frequent small calls, streaming or a strict shared contract. REST is the better choice for public APIs and browsers, because almost any HTTP client can call it without special tools.
+>
+> | Aspect | gRPC | REST with JSON |
+> |---|---|---|
+> | Contract | A shared `.proto` file is required, and client and server code is generated from it in many languages. | A formal description such as OpenAPI is optional. |
+> | Messages | Compact binary data, which needs the schema to be read. | Text that is larger but easy to read and debug. |
+> | Streaming | Client, server or both can stream within one call. | Mostly one request and one response, so streaming needs an addition such as Server-Sent Events. |
+> | Browsers | Need gRPC-Web or a gateway that translates the calls. | Work directly. |
+> | HTTP caching | Not available by default, because calls are sent as `POST`. | Available for `GET` responses. |
+>
+> For example, an order service that asks an inventory service for stock thousands of times per second fits gRPC. An API that partner companies integrate with fits REST. One system can use both, with REST at the edge and gRPC between internal services.
+>
+> The smaller messages matter only when communication is a large part of the total time. If a request spends most of its time in a database query, switching to gRPC changes little.
+>
+> [Microsoft: Compare gRPC services with HTTP APIs](https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison) · [gRPC: Core concepts](https://grpc.io/docs/what-is-grpc/core-concepts/)
 
 # References
 

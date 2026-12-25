@@ -6,8 +6,10 @@ priority: High
 status: In Progress
 
 publish: true
+qard-deck: "DevOps"
+qard-topic: "Docker"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.509Z"
 ---
 
@@ -82,6 +84,24 @@ volumes:
 - **Artifact identity** — tags can move. A digest identifies the exact image that passed verification.
 
 Docker Compose is suitable when a single-host lifecycle is enough. Kubernetes adds multi-node scheduling and reconciliation when the workload requires them; it does not replace the image or application runtime contract.
+
+# Questions
+
+> [!qard]- What is the difference between a container and a virtual machine?
+> A virtual machine runs a full operating system with its own kernel, while a container is an isolated process that shares the kernel of its host. A container is therefore smaller and starts faster, and a virtual machine is more strongly isolated.
+>
+> | Aspect | Container | Virtual machine |
+> |---|---|---|
+> | Contains | The application and its libraries | The application, its libraries and an operating system |
+> | Isolated by | The host kernel, which limits what the process can see and use | A hypervisor, which provides virtual hardware |
+> | Startup | Often about a second | Slower, because an operating system boots |
+> | Operating system | Must match the host kernel, so a Linux container needs a Linux kernel | Can differ from the host |
+>
+> Sharing the kernel lets one host run many containers, because each one does not need memory and disk for a full operating system. The same sharing is the main risk, because a flaw in the host kernel can expose every container on that host. An attacker inside a virtual machine would also have to break out through the hypervisor.
+>
+> Containers therefore fit services that are trusted to share one kernel, and virtual machines fit untrusted workloads or software that needs a different operating system. The two are often combined. Cloud servers that run containers are commonly virtual machines, and Docker Desktop on macOS and Windows commonly runs Linux containers inside a Linux virtual machine.
+>
+> [Docker: What is a container?](https://docs.docker.com/learn/content/what-is-a-container/)
 
 # References
 

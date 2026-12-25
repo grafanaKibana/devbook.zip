@@ -5,8 +5,10 @@ level: ["3"]
 priority: Medium
 status: In Progress
 publish: true
+qard-deck: "AI & ML"
+qard-topic: "Machine Learning/Evaluation/Classification Evaluation"
 created: "2026-02-16T22:45:34.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.493Z"
 ---
 
@@ -103,6 +105,38 @@ Macro averaging exposes weak minority-class performance. Micro averaging emphasi
 **Optimizing one metric without a constraint.** A spam filter can raise precision by flagging only obvious cases, leaving most spam untouched. Pushing recall alone blocks legitimate mail. The deployable objective includes both the benefit and the limit, such as maximizing recall while keeping the false-positive rate below 1%.
 
 **Class imbalance distorts accuracy.** Always predicting "not fraud" yields 99.9% accuracy when fraud prevalence is 0.1%, with zero useful detections. Precision, recall, PR-AUC, balanced accuracy, and per-class results reveal different parts of that failure.
+
+# Questions
+
+> [!qard]- What is the difference between precision and recall?
+> Precision is the share of flagged items that are really positive, while recall is the share of all real positives that were flagged. In fraud detection, precision tells how often a fraud flag is right, and recall tells how much of the real fraud was caught. False alarms lower precision, and misses lower recall.
+>
+> Suppose a model flags 40 payments as fraud. Of these, 32 really are fraud (true positives, TP) and 8 are legitimate (false positives, FP). The model also misses 10 fraudulent payments (false negatives, FN).
+>
+> ```text
+> precision = TP / (TP + FP) = 32 / (32 + 8)  = 0.80
+> recall    = TP / (TP + FN) = 32 / (32 + 10) ≈ 0.76
+> ```
+>
+> The two are reported together because each can look good while the model is poor. Flagging only the single most obvious case can give perfect precision with very low recall, and flagging everything gives perfect recall with low precision.
+>
+> Both are more informative than accuracy when positives are rare. If 0.1% of payments are fraudulent, a model that never flags anything is 99.9% accurate and has zero recall.
+>
+> Source: [Google: Accuracy, recall, precision, and related metrics](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)
+
+> [!qard]- How is the balance between precision and recall chosen?
+> The balance is chosen by comparing the cost of a false alarm with the cost of a miss, and then setting the classifier's decision threshold to match. Recall gets priority when a miss is worse, and precision gets priority when a false alarm is worse.
+>
+> - **Recall first:** a safety filter for dangerous content should miss very little, even if people have to review some harmless posts.
+> - **Precision first:** a system that blocks accounts automatically should rarely be wrong, because each false alarm locks out a real customer.
+>
+> The threshold is the score above which an item is flagged. Lowering it flags more items, which usually raises recall and lowers precision. Raising it usually does the opposite.
+>
+> In practice, the more important metric gets a minimum value, and the threshold is the one that gives the best result for the other metric on validation data. For example, a fraud model may have to keep recall at 0.95 or higher with the best precision possible. If people review the flagged items, their capacity also limits how many false alarms are acceptable. Different models are compared at the same minimum, because otherwise one model can look better on a metric only because its threshold is different.
+>
+> F1 combines both metrics into one number but treats them as equally important, so it is a poor guide when one kind of mistake costs much more than the other.
+>
+> Source: [Google: Accuracy, recall, precision, and related metrics](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)
 
 # References
 

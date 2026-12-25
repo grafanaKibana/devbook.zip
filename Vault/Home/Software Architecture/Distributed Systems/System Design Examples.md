@@ -5,8 +5,10 @@ level: ["4"]
 priority: High
 status: In Progress
 publish: true
+qard-deck: "Software Architecture"
+qard-topic: "Distributed Systems/System Design Examples"
 created: "2026-07-18T11:06:07.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-18T08:28:19.601Z"
 ---
 
@@ -151,6 +153,22 @@ Every network hop, serialization boundary, lock, and cache miss spends latency a
 ![[Software Architecture/Software Architecture-System Design Examples-18120000-4.jpg|theme-aware]]
 
 One physical host concentrates the availability and recovery risk. The durable artifacts are the input journal, replicated checkpoints or snapshots, and the execution log. Deterministic replay proves that a fixed journal, engine version, and configuration can reconstruct state. It does not prove operational recovery. Failover drills and recovery-under-load tests provide that evidence, backed by disciplined clocks and enough spare capacity. Blocking reporting or database writes stay off the matching loop, and acknowledgement never runs ahead of the durability guarantee the venue publishes.
+
+# Questions
+
+> [!qard]- How should a system design problem be approached?
+> A system design problem should be approached by settling the requirements first, then the data, then the components, and finally the bottlenecks and failures. Components wait because a queue, cache or replica is only a way to meet a requirement, so there is no good reason to pick one before the requirement is known.
+>
+> A chat service shows the steps:
+>
+> 1. **Requirements:** agree on the main use cases, what is out of scope and what must never go wrong. In a chat, messages must stay in order within a conversation, and an accepted message must not be lost.
+> 2. **Scale:** agree on latency and availability targets, then estimate request rates, data size and the read-to-write ratio, because these numbers show which parts need to scale.
+> 3. **Data:** choose the main entities, the store that holds the truth and the partition key. Messages can be partitioned by conversation, because order matters only inside one. Online status can stay out of that store, because it can be rebuilt after a failure.
+> 4. **Main path:** define the API and draw the fewest components that take one message from sender to recipient.
+> 5. **Deep dive:** examine the hardest part, such as one very busy conversation or delivery to several devices.
+> 6. **Failures:** explain what happens when a component stops, a request is retried or load spikes, and how monitoring would show it.
+>
+> Each choice should come with its reason and its cost, because most steps have more than one workable answer.
 
 # References
 

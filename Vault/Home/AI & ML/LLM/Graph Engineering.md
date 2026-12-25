@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Graph Engineering"
 flashcard_uid: "ef968013"
 created: "2026-08-24T16:37:16.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-08-24T16:11:29.262Z"
 ---
 
@@ -129,6 +129,23 @@ Production traces need node identity, edge decisions, state and workflow version
 > When the side effect is itself a database write, atomic deduplication also works. A unique constraint on the operation's key makes a replayed insert fail instead of creating a second record. A separate check-then-write does not work, because the process can stop after the effect but before recording that it happened. Checkpointing provides resumable state, not exactly-once side effects.
 >
 > Sources: [Microsoft Agent Framework: Checkpoints](https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints) · [Amazon Builders' Library: Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+
+> [!qard]- How does an agent graph pause for human approval and resume safely?
+> An agent graph pauses by saving its state and stopping before the risky action, then resumes from that saved state when a valid decision arrives. The runtime has to enforce the pause, because a model can ignore an instruction such as "ask before sending".
+>
+> For an agent that sends an email:
+>
+> 1. **Prepare:** a node writes the exact text and recipient to approve.
+> 2. **Pause:** the runtime saves a checkpoint in durable storage and records the pending request. No model call or process has to stay open, so the wait can last for days.
+> 3. **Decide:** the application shows the email to a person, who approves or rejects it.
+> 4. **Validate:** the application checks that this person may approve, that the request is still open and that the decision matches the saved email.
+> 5. **Resume:** the runtime loads the checkpoint and follows the approved or rejected path.
+>
+> Resuming can repeat work. In LangGraph, for example, the paused node starts again from its beginning, so an email sent earlier in that node would be sent twice. Sending therefore belongs after the approval, preferably in its own node, with an idempotency key in case that node is retried.
+>
+> A long wait adds two risks. The data may have changed, so the action checks current data before it runs. The graph may also have changed, and a renamed node or state field can make the old checkpoint impossible to resume.
+>
+> Sources: [LangGraph: Interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts) · [Microsoft Agent Framework: Human-in-the-loop](https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop)
 
 # References
 

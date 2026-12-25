@@ -10,7 +10,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Agents/Agents"
 flashcard_uid: "ef9c99bb"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-28T20:47:13.855Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:28:37.403Z"
 ---
 
@@ -87,17 +87,20 @@ Memory systems usually repeat three operations: `record → recall → consolida
 # Questions
 
 <!-- qard-id: ea50cefb-21a2-42d5-8eed-b2ddc02f1151 -->
-> [!qard]- When does a workflow fit better than an autonomous agent?
-> A workflow fits better when the steps and branches can be defined in advance. Code then controls the path, and the model handles individual steps inside it. An autonomous agent is justified only when the next action must depend on intermediate results that cannot be anticipated, and that flexibility is worth its extra cost and risk.
+> [!qard]- When is a workflow a better choice than an agent?
+> A workflow is a better choice when the steps and branches can be defined in advance. Code then controls which paths are possible, and the model does the work inside each step or picks one of the prepared branches. An agent is worth its extra cost and risk only when the next step depends on results that nobody can predict.
 >
-> | Aspect | Workflow | Autonomous agent |
+> Processing an invoice is a typical workflow, because every invoice goes through the same steps: extract the fields, check the totals and send unclear cases to a person. Nothing is gained by letting a model choose that order.
+>
+> | Aspect | Workflow | Agent |
 > |---|---|---|
-> | Who chooses the next step | Application code follows predefined paths. The model works inside individual steps or picks one of several predefined branches. | The model decides its next action and tool use from the results so far. |
-> | Predictability | The possible paths are known before the run, so each one can be tested and reproduced. | The path emerges at runtime, so two runs of the same task can take different routes. |
-> | Cost and latency | Easier to predict, because the possible calls follow from the defined paths. | Depend on how many model and tool calls the agent decides to make. |
-> | Failure exposure | Failures occur at known steps, where code can add checks before the next step runs. | An early mistake can become the premise for later steps and compound. |
+> | Next step | Code follows a defined path. | The model decides from the results so far. |
+> | Testing | Each path can be tested before release. | Two runs of the same task can take different routes. |
+> | Cost | Easier to predict, because the possible calls are known. | Depends on how many calls the agent makes. |
+> | Latency | Easier to estimate from the calls on each path. | Grows with each call the agent has to wait for. |
+> | Errors | Code can check the result of each known step. | An early mistake can affect every later step. |
 >
-> The usual default is the simplest design that meets the need: a single well-prompted call first, a workflow when one call is not enough, and an agent only when no fixed path can express the task.
+> The usual approach is to start with the simplest design that works. That means one well-written prompt first, then a workflow if one call is not enough, and an agent only when no fixed path can handle the task.
 >
 > [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)
 
@@ -108,21 +111,51 @@ Memory systems usually repeat three operations: `record → recall → consolida
 > [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) · [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)
 
 <!-- qard-id: f6a67188-4d13-48df-b393-da35198dd063 -->
-> [!qard]- Which controls contain error propagation during an autonomous agent run?
-> Several design controls contain the risk that an earlier mistake becomes the premise for later actions:
+> [!qard]- How can errors be kept from spreading during an agent run?
+> Errors are kept from spreading by checking each important result before the agent builds on it, and by stopping the run when it is no longer making progress. This is needed because every step uses earlier results, so one wrong result can mislead all the steps after it.
 >
-> - **Step, cost or time limits** set for the task end a run that keeps acting without converging, so drift has a bounded cost.
-> - **Checks against expected outcomes**, such as tests or validation of tool results, can catch bad progress before more steps depend on it.
-> - **Recovery or escalation paths** define what happens when the run cannot proceed safely, such as stopping with a report or asking a human for input.
-> - **Traces** of decisions, tool calls and results show where the run diverged, which makes the failure diagnosable.
+> - **Checks:** code or tests verify a result before the next step uses it. For example, a support agent's refund goes through only after code confirms that the order belongs to the customer.
+> - **Limits:** a maximum number of steps, a time limit or a budget ends a run that keeps going without finishing, so a mistake has a limited cost.
+> - **A safe way out:** when a check fails or the agent is stuck, it stops with a report or asks a person instead of guessing.
+> - **Traces:** a record of decisions, tool calls and results shows where the run first went wrong. A trace does not stop the error, but it makes the cause possible to find and fix.
 >
-> These controls reduce risk; they do not guarantee that the agent recovers or reaches a correct result.
+> The checks and limits are enforced by the application, because the model could ignore the same rules written in a prompt. They lower the risk, but they do not guarantee a correct result.
 >
 > [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) · [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)
 
 <!-- qard-id: c989c5db-9cf9-4d2e-ae61-774921321d33 -->
-> [!qard]- What makes a task a good fit for an autonomous agent?
-> An agent is useful when the path cannot be fully specified in advance and intermediate results must influence the next action. The outcome still needs criteria that can eventually determine success or failure; delayed feedback can work when execution has a timeout, checkpoints, and a recovery plan. If success stays vague, the system cannot tell whether another action helped. [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)
+> [!qard]- When is a task a good fit for an autonomous agent?
+> A task is a good fit for an autonomous agent when the steps cannot be listed in advance, each result helps decide the next step, and success can still be checked.
+>
+> Fixing a bug in a codebase with good tests meets all three conditions:
+>
+> - **The path is unknown:** nobody can say beforehand which files must be read or how many attempts the fix will take.
+> - **Results guide the next step:** an error message or a failing test tells the agent where to look next.
+> - **Success can be checked:** the tests show whether the fix works, so the agent knows when to continue and when to stop.
+>
+> The last condition is the easiest to overlook. A goal such as "make the code better" gives the agent no way to tell progress from pointless changes, so it may stop too early or keep going without improving anything.
+>
+> A good fit also needs mistakes to be affordable, because the agent will sometimes take a wrong turn. It should work where actions can be undone, such as a separate branch, and have a limit on steps or cost. If the feedback arrives late, the run also needs a timeout and saved progress so that it can recover.
+>
+> [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)
+
+> [!qard]- What is the difference between short-term and long-term agent memory?
+> Short-term memory holds what the agent needs in the current conversation or task, while long-term memory holds selected information that later conversations can use. The model itself does not remember earlier calls, so both kinds work only when the application puts the right content into the model's context.
+>
+> | Aspect | Short-term memory | Long-term memory |
+> |---|---|---|
+> | Content | Messages, tool results and progress of the current task. | Chosen facts, preferences and lessons from past tasks. |
+> | Scope | One conversation. | Many conversations, usually of one user or project. |
+> | How the model gets it | It is part of the context in each call. | The application searches the store, or the model requests a search through a tool, and only the relevant entries are added. |
+> | Main problem | It outgrows the context window, so older parts are trimmed or summarized. | Entries become wrong or outdated, so they have to be updated and deleted. |
+>
+> For example, a travel assistant is told "make it one day later". Short-term memory tells the assistant which flight is meant. Long-term memory tells it, weeks later, that the user prefers aisle seats.
+>
+> The difference is the scope and not the storage. A conversation can also be saved in a database and resumed the next day, and it is still short-term memory.
+>
+> Long-term memory needs rules for what is worth saving, because storing everything makes the useful entries harder to find. Each entry also belongs to a user or team, and the application checks that before loading the entry, so that one user's data does not reach another.
+>
+> [LangChain: Memory overview](https://docs.langchain.com/oss/python/concepts/memory) · [Claude: Memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool)
 
 # References
 

@@ -9,7 +9,7 @@ qard-deck: "Software Architecture"
 qard-topic: "Distributed Systems/Distributed Transactions"
 flashcard_uid: "c508afc9"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.369Z"
 ---
 
@@ -140,6 +140,24 @@ The workflow state and each step outcome must be persisted. A saga framework suc
 > The atomicity covers only the local store, whose transaction must include both records. No single transaction spans the database and the broker. In Azure Cosmos DB, for example, the two writes go into one transactional batch, which must target a single logical partition.
 >
 > [Microsoft: Transactional Outbox pattern with Azure Cosmos DB](https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-out-box-cosmos)
+
+> [!qard]- What is the Saga pattern?
+> The Saga pattern keeps data consistent across several services without one shared transaction. It splits an operation into local transactions, each committed by one service. If a later step fails, the saga runs compensating actions that undo the effect of the earlier steps.
+>
+> It is needed because each service usually has its own database, so no single transaction can cover all of them. For example, placing an order can work like this:
+>
+> 1. The order service creates the order with the status `PENDING`.
+> 2. The payment service charges the customer.
+> 3. The inventory service reserves the stock.
+> 4. The order service marks the order as `CONFIRMED`.
+>
+> If the stock has run out, the saga refunds the payment and then cancels the order.
+>
+> - **Compensation is not a rollback.** The charge was already committed, so the refund is a new action that the customer can see. The refund can also fail, so it has to be safe to retry. A step that cannot be undone, such as sending an email, should come as late as possible.
+> - **There is no isolation.** Other requests can see the data between steps, for example an order that is cancelled a moment later. The `PENDING` status tells them that the order is not final yet.
+> - **Coordination works in two ways.** In orchestration, one coordinator tells each service what to do next, while in choreography the services react to each other's events.
+>
+> [Microsoft: Saga design pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) · [[Home/Software Architecture/Distributed Systems/Distributed Transactions#Saga Pattern|Distributed Transactions: Saga pattern]]
 
 # References
 

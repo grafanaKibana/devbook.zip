@@ -6,8 +6,10 @@ priority: High
 status: In Progress
 
 publish: true
+qard-deck: "Software Architecture"
+qard-topic: "Patterns/Resilience Patterns/Circuit Breaker"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.457Z"
 ---
 
@@ -206,6 +208,29 @@ Synchronized instances can all probe when their break durations expire. Low prob
 | Conservative thresholds (opens slowly) | Fewer false positives | Slower protection during outage | Occasional noise is acceptable but hard failures are rare |
 | Per-instance breakers only | Simple implementation | No fleet-wide coordination | Small deployments and low concurrency |
 | Add centralized protection layers | Better global control | More operational complexity | High-scale multi-instance services |
+
+# Questions
+
+> [!qard]- How does the Circuit Breaker pattern work?
+> A circuit breaker watches calls to a dependency and, once too many have failed, rejects new calls immediately for a set time, then lets a few trial calls through to check whether the dependency has recovered. Rejecting calls protects the caller, because its threads and connections are not stuck waiting for calls that will probably time out, and it gives the dependency less traffic while it recovers.
+>
+> ```mermaid
+> flowchart LR
+>   C["Closed<br/>calls pass through"] -->|failure rate too high| O["Open<br/>calls fail immediately"]
+>   O -->|wait time ends| H["Half-open<br/>a few trial calls pass"]
+>   H -->|trial succeeds| C
+>   H -->|trial fails| O
+> ```
+>
+> The failure rate is measured over a minimum number of recent calls, so one or two failures do not open the breaker. While the breaker is open, the caller can return a fallback, such as a cached value or a clear error.
+>
+> Only failures that show an unhealthy dependency should count, such as timeouts and server errors. A validation error describes a bad request, so counting it could block a healthy service.
+>
+> Retries handle a brief fault by trying again, while a circuit breaker handles a lasting fault by stopping the attempts. A retry policy should therefore not retry a call that the open breaker rejected.
+>
+> Each process usually keeps its own breaker state, so one instance can stop calling while the others continue. Protecting the dependency from all instances together also needs a shared limit.
+>
+> [Microsoft: Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)
 
 # References
 

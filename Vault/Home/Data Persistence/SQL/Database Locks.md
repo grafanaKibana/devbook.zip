@@ -5,8 +5,10 @@ level: ["4"]
 priority: Medium
 status: New
 publish: true
+qard-deck: "Data Persistence"
+qard-topic: "SQL/Database Locks"
 created: "2026-07-15T09:25:25.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-15T09:08:04.269Z"
 ---
 
@@ -127,6 +129,34 @@ COMMIT;
 **Blocking** is the normal consequence of locking: transaction B requests a lock incompatible with one A already holds, so B waits. It is not necessarily temporary or self-resolving. An abandoned session or open transaction can retain the lock indefinitely until the client commits or rolls back, a lock or statement timeout or cancellation fires, the connection is terminated, or an operator intervenes. Monitor blocker age and transaction age, not only waiter count.
 
 A **deadlock** is the pathological case: a **cycle** in the wait-for graph — A holds a lock B needs while B holds a lock A needs — so neither can ever proceed and no amount of waiting resolves it. The engine detects the cycle and chooses a victim. SQL Server raises error 1205 and rolls back the victim transaction. PostgreSQL reports `deadlock detected`, aborts the transaction, and rejects later statements until the application rolls it back. Retry the whole transaction, not only the failed statement. The linked [[Home/Programming/NET/CSharp/Concurrency and Parallelism/Deadlocks|Deadlocks]] note covers detection, victim selection, consistent access ordering, and retrying the whole transaction.
+
+# Questions
+
+> [!qard]- What is the difference between optimistic and pessimistic locking?
+> Pessimistic locking locks the data before working on it, so a competing writer has to wait. Optimistic locking holds no lock during the work and checks when saving whether someone else changed the data, so a conflicting write is rejected instead of delayed. Both can prevent a lost update, where one writer silently overwrites another writer's change.
+>
+> Suppose two requests want to change the same order:
+>
+> ```sql
+> -- Pessimistic: a second request waits at its SELECT until this transaction ends
+> BEGIN;
+> SELECT quantity FROM orders WHERE id = 42 FOR UPDATE;
+> UPDATE orders SET quantity = 6 WHERE id = 42;
+> COMMIT;
+>
+> -- Optimistic: both requests read version 17, but only the first update matches it
+> UPDATE orders
+> SET quantity = 6, version = version + 1
+> WHERE id = 42 AND version = 17;
+> ```
+>
+> The second optimistic update changes zero rows, which tells the application that a conflict happened. The application then has to reload the order and work out the change again, or report the conflict. Blindly resending the old value would overwrite the other request's change.
+>
+> Pessimistic locking fits when conflicts are frequent or the work is expensive to redo. The transaction must stay short, because a lock held for long blocks other writers and makes deadlocks more likely.
+>
+> Optimistic locking fits when conflicts are rare and the work is cheap to redo, because frequent conflicts waste work on retries. It also fits a person who edits a form for several minutes, since a lock cannot reasonably be held that long. The database still takes a brief lock while it runs the update, so "optimistic" does not mean a database without locks.
+>
+> [PostgreSQL: Explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html)
 
 # References
 

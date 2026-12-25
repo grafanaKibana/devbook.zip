@@ -6,8 +6,10 @@ priority: High
 status: In Progress
 
 publish: true
+qard-deck: "Data Persistence"
+qard-topic: "Caching"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.349Z"
 ---
 
@@ -297,3 +299,65 @@ Absent-key traffic follows `request → cache miss → origin not found`. Valida
 
 ![[Data Persistence/Data Persistence-Caching-18120000-4.png|theme-aware]]
 
+# Questions
+
+> [!qard]- How does the cache-aside pattern work?
+> In cache-aside, the application itself moves data between the cache and the database. It fills the cache when a read misses, and it removes the cached copy when the data changes.
+>
+> **Reading a value:**
+>
+> 1. Look up the key in the cache and return the value if it is there.
+> 2. On a miss, load the value from the database.
+> 3. Store it in the cache with an expiration time and return it.
+>
+> **Changing a value:**
+>
+> 1. Write the change to the database.
+> 2. Delete the cached key, so the next read loads the new value.
+>
+> The database is written first because, if the key were deleted first, another request could reload the old value before the database changed and leave it in the cache. A small risk remains even in the right order, because a request that read the old value before the write can store it just after the delete. The expiration time eventually removes such a value.
+>
+> Cache-aside keeps only data that was actually requested, and the application can still read from the database when the cache is down, provided the database can handle the extra load. The cost is a slower first read for each key and a period in which cached data can be stale.
+>
+> [Microsoft: Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside)
+
+> [!qard]- How can cached data be kept fresh?
+> Cached data is kept fresh in two ways that are often combined. An expiration time (TTL) limits how old an entry can become, and invalidation stops the use of an old entry shortly after its source changes, instead of waiting for it to expire.
+>
+> A TTL alone is enough when data changes rarely or may be slightly old, because it needs no coordination. Its length follows from how old the value may be, so a profile picture can be cached for hours while a price may tolerate only seconds.
+>
+> When a change must be visible sooner, there are three common ways to invalidate:
+>
+> - **On write:** the code that updates the database also deletes or replaces the cached entry. All writes have to go through that code, because a change made elsewhere would be missed.
+> - **By event:** each change is published as an event, and every cache that holds the value removes its copy. This fits data held by several services or in-memory caches.
+> - **By versioned key:** the version is part of the key, such as `product:42:v7`, so new data gets a new key and the old entry simply expires. Readers need a way to learn the current version.
+>
+> A TTL is still useful with invalidation, because a delete or an event can be lost and the entry would otherwise stay wrong indefinitely. Even with invalidation, a stale value can be returned for a short time after a change. When that is never acceptable, such as a balance check before a payment, the read should go to the source instead of the cache.
+>
+> [Microsoft: Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside)
+
+> [!qard]- What is a cache stampede?
+> A cache stampede happens when many requests miss the same cached value at about the same time and all go to the database to rebuild it. The cache normally hides that traffic, so the database suddenly receives many copies of the same expensive query and can slow down or fail.
+>
+> For example, a home page query takes 2 seconds and the page is requested 500 times per second. When the cached result expires, about 1,000 requests can start the same query before the first one finishes and refills the cache. The extra load makes the query slower, which lets even more requests pile up.
+>
+> A similar overload occurs when many different entries expire together, for example because they were cached at the same moment with the same expiration time, or when a cache restarts empty. A cache stampede is also called a thundering herd.
+>
+> [AWS Builders' Library: Caching challenges and strategies](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/)
+
+> [!qard]- How can a cache stampede be prevented?
+> A cache stampede is prevented by letting only one request rebuild an expired value and by making sure that many values do not expire at the same moment.
+>
+> **When one popular value expires:**
+>
+> - **Request coalescing:** the first request that misses loads the value, and the others wait for its result. Inside one process this still allows one load per application instance, so a single load across all instances needs something shared, such as a short-lived lock in the cache.
+> - **Serving stale data while refreshing:** after a soft expiration time, requests still get the old value while one background task loads the new one. A later hard expiration time limits how old the value can become.
+> - **Refreshing ahead of time:** a value known to be popular is reloaded before it expires.
+>
+> **When many values are missing at once:**
+>
+> - **Random variation in expiration (jitter):** a small random amount added to each TTL spreads out entries that were cached together.
+> - **Gradual warm-up:** an empty cache is filled before it takes full traffic.
+> - **A limit on concurrent database loads:** this protects the database when the whole cache is unavailable and the other methods cannot help.
+>
+> [AWS Builders' Library: Caching challenges and strategies](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/) · [RFC 5861: stale-while-revalidate](https://www.rfc-editor.org/rfc/rfc5861)

@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Model Selection and Routing"
 flashcard_uid: "776eda2e"
 created: "2026-06-11T07:39:53.000Z"
-modified: "2026-11-28T20:47:13.855Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:28:37.410Z"
 ---
 
@@ -135,6 +135,44 @@ Versions should be pinned where the provider allows it. A model change behind an
 > The combined policy is judged on end-to-end task success, cost per successful task and tail latency, not on classifier accuracy alone. Managed routers such as Microsoft Foundry Model Router package per-request model selection as a product feature, and they still need the same evaluation on the target workload.
 >
 > Sources: [FrugalGPT (Chen et al.)](https://arxiv.org/abs/2305.05176) · [Microsoft Foundry Model Router](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/model-router?view=foundry) · [OpenAI evals](https://developers.openai.com/api/docs/guides/evals)
+
+> [!qard]- What should an application do when its LLM provider is unavailable?
+> The application should stop waiting quickly, switch to a fallback model that was tested in advance and, if that is not possible, offer a simpler version of the feature. Users then get a slightly worse result or a clear message instead of a request that hangs.
+>
+> The protections apply in this order:
+>
+> 1. **Timeout and a few retries:** a short failure, such as an overloaded server, often disappears on a second attempt. Retries wait longer each time, with a small random delay, and stop at an overall deadline.
+> 2. **Circuit breaker:** when most calls keep failing, the application stops calling the provider for a while, so users do not wait for a timeout on every request.
+> 3. **Fallback model:** requests go to the same model on another platform or to a different model from another provider.
+> 4. **Degraded mode:** if no model is available, the feature does less. A support assistant can show ordinary search results or pass the question to a person.
+>
+> Work that nobody is waiting for, such as nightly summaries, can stay in a queue and run after the provider recovers.
+>
+> A different fallback model has to be evaluated before an outage, because the same prompt can produce different quality, output format or tool calls on another model. The fallback therefore runs through the same test set as the main model and gets its own version of the prompt if needed. Its context window, rate limits and data protection terms also have to fit.
+>
+> The fallback path should be exercised regularly, because a path that is never used often turns out to be broken when it is needed.
+>
+> Sources: [Claude: API errors and retries](https://platform.claude.com/docs/en/api/errors) · [Microsoft: Design to support foundation model life cycles](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/manage-foundation-models-lifecycle) · [Google SRE: Addressing cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) · [[Home/Software Architecture/Patterns/Resilience Patterns/Circuit Breaker|Circuit Breaker]]
+
+> [!qard]- How can the cost and latency of an LLM application be reduced?
+> Cost and latency are reduced by using a smaller model where it is good enough, sending and generating fewer tokens, reusing repeated work and running independent calls in parallel. The first step is to measure tokens, cost and time for each step, because the slow part may be a search or a tool and not the model.
+>
+> | Technique | Cost | Latency |
+> |---|---|---|
+> | Smaller model for easy requests | Lower price per token. | Usually faster. |
+> | Shorter output | Large effect, because output tokens usually cost more than input tokens. | Large effect, because the answer is generated token by token. |
+> | Shorter context | Fewer input tokens. | Smaller effect, noticeable mainly with long prompts. |
+> | Prompt caching | A repeated beginning of the prompt costs less. | The first token arrives sooner. |
+> | Response caching | No model call on a hit. | Almost immediate on a hit. |
+> | Parallel calls | Unchanged. | Independent calls take as long as the slowest one, not their sum. |
+>
+> Batch processing is often discounted, but the results come later, so it fits only background work. Streaming does not shorten the total time, but it lets the user start reading sooner.
+>
+> For example, a support assistant can send simple questions to a small model and difficult ones to a stronger model. It can also include the three most relevant passages instead of ten whole documents.
+>
+> A smaller model, a shorter context or a shorter output can lower quality, so these changes are checked on the same evaluation set before release. A cached response can also be outdated or wrong for a new question. The useful measure is the cost per successfully completed task, because a cheap model that needs several attempts can cost more in the end.
+>
+> Sources: [OpenAI: Latency optimization](https://developers.openai.com/api/docs/guides/latency-optimization) · [OpenAI: Cost optimization](https://developers.openai.com/api/docs/guides/cost-optimization) · [Claude: Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
 
 # References
 
