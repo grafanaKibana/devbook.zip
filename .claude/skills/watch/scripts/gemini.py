@@ -137,20 +137,25 @@ def upload_file(path: Path, key: str, *, poll_seconds: float = 2.0, max_wait: fl
                                     'X-Goog-Upload-Command': 'upload, finalize'}, timeout=3600.0)
     try:
         info = json.loads(body)['file']
+        name = info['name']
+    except (ValueError, KeyError, TypeError):
+        raise _fail('upload', 'unreadable Files API response', key) from None
+    try:
         waited = 0.0
         while info.get('state') == 'PROCESSING':
             if waited >= max_wait:
-                delete_file(info['name'], key)
                 raise _fail('upload', f'still processing after {int(max_wait)}s', key)
             sleep(poll_seconds)
             waited += poll_seconds
-            info = json.loads(_call('GET', f"{API}/v1beta/{info['name']}", key)[2])
+            info = json.loads(_call('GET', f'{API}/v1beta/{name}', key)[2])
         if info.get('state') != 'ACTIVE':
-            delete_file(info['name'], key)
             raise _fail('upload', f"file state {info.get('state')}", key)
-        return {'name': info['name'], 'uri': info['uri'], 'mime_type': info.get('mimeType') or mime}
-    except (ValueError, KeyError, TypeError):
-        raise _fail('upload', 'unreadable Files API response', key) from None
+        return {'name': name, 'uri': info['uri'], 'mime_type': info.get('mimeType') or mime}
+    except BaseException as exc:  # The caller never learns the name, so no failure may leave the video behind.
+        delete_file(name, key)
+        if isinstance(exc, (ValueError, KeyError, TypeError, AttributeError)):
+            raise _fail('upload', 'unreadable Files API response', key) from None
+        raise
 
 
 def delete_file(name: str, key: str) -> str | None:
