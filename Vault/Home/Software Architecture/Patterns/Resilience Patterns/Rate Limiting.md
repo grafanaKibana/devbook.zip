@@ -5,8 +5,10 @@ priority: High
 publish: true
 level: ["3"]
 status: In Progress
+qard-deck: "Software Architecture"
+qard-topic: "Patterns/Resilience Patterns/Rate Limiting"
 created: "2026-02-28T16:25:46.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.457Z"
 ---
 
@@ -203,6 +205,29 @@ Window calculations become inconsistent when hosts disagree on the current time.
 ## 4) Missing Response Metadata
 
 A bare `429` gives a client no safe retry time, so blind retries can add more load. Include `Retry-After` and useful quota metadata such as `X-RateLimit-Remaining`, `X-RateLimit-Limit`, and `X-RateLimit-Reset`.
+
+# Questions
+
+> [!qard]- How do token bucket and window-based rate limiting differ?
+> A token bucket lets a quiet client save up tokens and spend them in a short burst, while a window-based limiter only counts the requests in a period, so unused requests are not saved for later. Both keep the long-term rate limited.
+>
+> In a token bucket, each request takes a token, and tokens refill at a steady rate up to a maximum. A request that finds no token is rejected or has to wait. With a refill of 10 per second and a maximum of 50, an idle client can send 50 requests at once and then continues at 10 per second. The maximum has to be small enough for the services behind the limiter to absorb the burst.
+>
+> Window-based limiters differ in how they count:
+>
+> | Window | What is counted | Weakness |
+> |---|---|---|
+> | Fixed window | Requests since the last reset | Up to twice the limit can pass around a reset |
+> | Sliding window log | The timestamp of every recent request | The count is exact but uses more memory |
+> | Sliding window counter | A weighted sum of the current and previous counters | The count is an estimate |
+>
+> For example, with a fixed window of 100 requests per minute, a client can send 100 just before the reset and 100 just after it, so 200 pass within seconds.
+>
+> A token bucket fits public APIs where short bursts are normal, and work of uneven cost, because an expensive request can take several tokens. A fixed window is enough for simple internal quotas, while a sliding window fits when the limit must hold over any period of that length.
+>
+> With several server instances, every one of these algorithms needs shared state and atomic updates. Otherwise each instance enforces its own limit, and the real limit grows with the number of instances.
+>
+> [Stripe: Scaling your API with rate limiters](https://stripe.com/blog/rate-limiters)
 
 # References
 

@@ -5,8 +5,10 @@ publish: true
 status: In Progress
 level: ["2"]
 priority: Medium
+qard-deck: "AI & ML"
+qard-topic: "LLM/Harness Engineering/Tooling/Skills"
 created: "2026-08-16T07:07:41.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-08-20T20:41:15.495Z"
 ---
 
@@ -73,6 +75,19 @@ A personal skill that prefers `var` can collide with a repository rule requiring
 |---|---|---|---|
 | Scope | Project-specific skills | User-global skills | Put shared procedures with the repository. Keep personal shortcuts global only when they cannot override team policy. |
 | Detail level | Detailed procedure | Short guidance | Use a procedure when order and verification matter. A small fact usually belongs in project instructions instead. |
+
+# Questions
+
+> [!qard]- How does a skill differ from a tool for an AI agent?
+> A skill tells an agent how to do a task, while a tool lets the agent do something. A skill is a set of written instructions that is added to the model's context. A tool is an operation that the runtime executes when the model requests it.
+>
+> For example, a release skill can say to run the tests, update the changelog and then create a tag, and the agent carries out each step with its tools. If no tool can create a tag, the skill alone cannot add that ability. A skill can include a script, but the agent still needs a tool that is allowed to run it.
+>
+> The model also learns about them differently. A tool gives the model a name, a description and an input schema, so the model knows how to call it. A skill is usually a `SKILL.md` file, and the model normally sees only its name and description until the skill is needed. The full instructions are loaded then, so long procedures do not fill the context of every request.
+>
+> A skill is guidance, so the model can skip or misread a step. A rule that must always hold, such as requiring approval before deployment, belongs in tool permissions or application code.
+>
+> Source: [Claude Code: Extend Claude with skills](https://code.claude.com/docs/en/skills)
 
 # References
 

@@ -10,7 +10,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Harness Engineering/Tooling/Tool Design"
 flashcard_uid: "4f5034d3"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-08-20T20:41:15.496Z"
 ---
 
@@ -201,6 +201,23 @@ Several mechanisms contribute:
 > Narrower tools usually simplify each call's arguments but enlarge the set the model chooses from. The net effect depends on the real task mix and the whole exposed catalog, so it is measured rather than assumed. Tracking tool-selection accuracy and argument correctness separately on representative tasks shows which failure a change actually reduces.
 >
 > Source: [Writing effective tools for AI agents (Anthropic)](https://www.anthropic.com/engineering/writing-tools-for-agents)
+
+> [!qard]- How does tool calling work in an LLM application?
+> In tool calling, the model only proposes a call, and the application decides whether to run it. The model returns the name of a tool and its arguments. The application checks them, runs the tool and sends the result back, so that the model can continue.
+>
+> For example, a customer asks a support assistant where order 42 is:
+>
+> 1. The application sends the question to the model together with the available tools. Each tool has a name, a description and a schema for its arguments.
+> 2. The model cannot know the order status, so it returns a request such as `get_order_status(order_id: 42)` instead of an answer.
+> 3. The application validates the arguments, checks that this customer may see order 42 and runs the function.
+> 4. The application adds the result to the conversation and calls the model again.
+> 5. The model answers the customer or asks for another tool, in which case the steps repeat up to a set limit.
+>
+> The checks in step 3 have to be in code, because the arguments are untrusted input. The model can make a mistake, or malicious text in the conversation can trick it. A schema can guarantee the form of the arguments, but not that order 42 is the right order. Risky actions, such as a refund, can also wait for a person's approval.
+>
+> If a tool fails, the application returns the error as the result, which lets the model correct the call or explain the problem. Some providers also offer built-in tools, such as web search, that run on the provider's servers instead of in the application.
+>
+> Sources: [Claude: How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) · [OpenAI: Function calling](https://developers.openai.com/api/docs/guides/function-calling)
 
 # References
 

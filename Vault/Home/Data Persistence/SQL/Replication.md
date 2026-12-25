@@ -5,8 +5,10 @@ level: ["4"]
 priority: High
 status: In Progress
 publish: true
+qard-deck: "Data Persistence"
+qard-topic: "SQL/Replication"
 created: "2026-02-28T20:52:28.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.354Z"
 ---
 
@@ -143,6 +145,34 @@ The measured bottleneck and consistency contract determine the mechanism. Follow
 **Replication slot accumulation (PostgreSQL)**: a follower goes offline while its replication slot remains. PostgreSQL retains WAL needed from the slot's confirmed position and can exhaust primary storage. Mitigation: monitor inactive slots in `pg_replication_slots`, set `max_slot_wal_keep_size` so an abandoned slot cannot retain WAL without limit, and remove slots whose consumers have exceeded the recovery policy. Exceeding that limit can invalidate the slot, so the consumer may need to be rebuilt.
 
 **Last-write-wins data loss**: in multi-leader or leaderless setups using LWW, concurrent writes to the same key silently discard one of them. No error is returned to the client. Mitigation: use CRDTs for data shapes that support them, or implement application-level conflict detection (version vectors, conditional writes) for critical data like account balances or inventory counts.
+
+# Questions
+
+> [!qard]- What is the difference between synchronous and asynchronous replication?
+> With synchronous replication, the primary tells the client that a write is committed only after one or more replicas have confirmed it. With asynchronous replication, the primary confirms the write without waiting for any replica. Synchronous writes are therefore slower but better protected if the primary fails, while asynchronous writes are faster but the latest ones can be lost.
+>
+> **Synchronous** replication suits data such as payments, where losing a confirmed write is unacceptable. The write survives as long as failover goes to a replica that has it. Every write includes a round trip to a replica, so that replica should be close by. Writes can also stall when the replica is slow or down, which is why systems often wait for any one of several replicas instead of a fixed one.
+>
+> **Asynchronous** replication suits distant regions, read replicas such as a copy used for reports, and data that can tolerate a small loss. Writes continue when a replica is slow or down, and that replica just falls further behind. If the primary fails, confirmed writes that reached no surviving replica are lost.
+>
+> A common compromise keeps one nearby replica synchronous for safe failover and the rest asynchronous.
+>
+> Even synchronous replication does not guarantee that a replica returns the latest data, because the replica can confirm that it stored a write before queries on that replica can see it.
+>
+> [PostgreSQL: Log-shipping standby servers](https://www.postgresql.org/docs/current/warm-standby.html)
+
+> [!qard]- What problems does replication lag cause for reads?
+> Replication lag makes reads from a replica return stale data, because the replica has not yet applied the latest changes from the primary. The query succeeds without an error, so users just see confusing results:
+>
+> - **A user's own change disappears.** Someone saves a profile, the page reloads from a lagging replica and the old profile appears.
+> - **Data moves back in time.** A new comment appears and then vanishes, because the first request read from an up-to-date replica and the next one from a slower replica.
+> - **Related changes appear in the wrong order.** A reply becomes visible before the message it answers, for example because the two writes went through partitions with different lag.
+>
+> The first two problems have the same solution. The application remembers the position of the newest change the user has written or seen, and reads only from the primary or from a replica that has reached that position. If a request waits for a replica to catch up, the wait needs a time limit and a fallback, because otherwise stuck requests pile up. The third problem is avoided by sending related writes through one ordered stream, so that a reader never sees the reply without the message.
+>
+> Reads that tolerate slightly old data, such as reports or product lists, can use any healthy replica. Lag still needs monitoring, so that a replica that falls too far behind stops receiving reads.
+>
+> [PostgreSQL: Log-shipping standby servers](https://www.postgresql.org/docs/current/warm-standby.html)
 
 # References
 

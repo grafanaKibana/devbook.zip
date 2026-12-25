@@ -8,6 +8,23 @@
             "statusMessage": "Tracking note review requirements...",
             "type": "command",
             "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/suggest-review.mjs\""
+          },
+          {
+            "statusMessage": "Scoring prose with Zero Slop...",
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.claude/hooks/zero-slop.py\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "statusMessage": "Scoring issue or PR text with Zero Slop...",
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.claude/hooks/zero-slop.py\""
           }
         ]
       }

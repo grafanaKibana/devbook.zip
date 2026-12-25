@@ -6,8 +6,10 @@ priority: High
 status: In Progress
 
 publish: true
+qard-deck: "Software Architecture"
+qard-topic: "Distributed Systems/CAP theorem"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.368Z"
 ---
 
@@ -120,6 +122,50 @@ An architecture labeled entirely `CP` or `AP` hides operation-level decisions. A
 ## Pitfall 3: Ignoring Reconciliation Design in AP Paths
 
 An AP write path without a conflict strategy merely postpones the failure. Duplicate orders or lost preference updates surface later, after both writes were acknowledged. Define the merge rule, [[Home/Software Architecture/Distributed Systems/Idempotency|idempotency keys]], version metadata, and repair telemetry before accepting partitioned writes.
+
+# Questions
+
+> [!qard]- What choice does the CAP theorem force during a network partition?
+> During a network partition, the CAP theorem forces a replicated system to give up either consistency or availability. Consistency means that a read returns the latest successful write, and availability means that every request to a working node gets a non-error response. The system cannot keep both, because replicas that cannot exchange messages cannot know whether the other side has accepted a newer write.
+>
+> Suppose two groups of replicas lose contact while one item is left in stock, and a customer orders it on each side:
+>
+> - **Consistency first (CP):** a replica that cannot reach a quorum or the leader rejects the order or waits. The item is not sold twice, but that customer is not served, and waiting for the network to recover also counts as unavailable.
+> - **Availability first (AP):** both sides accept the order, so the item is sold twice. The system then needs a rule for resolving the conflict after the network recovers.
+>
+> The choice can differ per operation. Reserving stock usually needs CP, while product recommendations can use AP because a stale list does little harm.
+>
+> The summary "pick two of three" is misleading because partitions happen whether or not the design allows for them. Replicated data therefore has to tolerate partitions, and the only real choice is between consistency and availability while one lasts.
+>
+> [Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services](https://doi.org/10.1145/564585.564601)
+
+> [!qard]- What does PACELC add to the CAP theorem?
+> PACELC adds the trade-off between latency and consistency that a replicated system faces when the network is healthy. CAP covers only the choice during a partition, but keeping replicas in agreement takes time even when they can all communicate.
+>
+> The name spells out both cases: if there is a **P**artition, choose **A**vailability or **C**onsistency, **E**lse choose **L**atency or **C**onsistency.
+>
+> - **Choosing consistency:** a write waits for other replicas to confirm it, and a read may have to contact the leader or a quorum. Across regions, that adds network round trips to each request.
+> - **Choosing latency:** the nearest replica answers and changes are copied in the background, so a read can miss a recent write.
+>
+> The second choice often matters more in daily use, because it affects every request while partitions are rare. Like the first, it can differ per operation. A user who has just edited their profile should see the change, while a list of recommendations can be a few minutes old.
+>
+> [Consistency Tradeoffs in Modern Distributed Database System Design](https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf)
+
+> [!qard]- What is eventual consistency?
+> Eventual consistency means that copies of the same data may differ for a while after a write, but if no new writes arrive, all copies end up with the same latest value. Systems accept this delay because a write does not have to wait for every copy, which keeps the system fast and lets it work while some copies are unreachable.
+>
+> For example, a user changes a profile photo. Someone reading from another region may still see the old photo for a moment, until the change reaches that copy.
+>
+> The guarantee is weaker than it sounds:
+>
+> - **No fixed deadline:** the delay is usually short, but it grows with load, network problems and failures.
+> - **No current value in the meantime:** a read can return old data without any error, and two reads in a row can even go from the new value back to the old one.
+>
+> Eventual consistency is acceptable when a stale read does little harm, as with like counts, recommendations or search results. It is not enough for a decision that depends on the current value, such as selling the last item in stock, so that check needs a strongly consistent operation.
+>
+> A common middle ground is **read-your-writes**: users always see their own changes, while other users may see them later. One way to provide it is to send a user's reads to the primary copy, or to a replica that already has that user's latest write.
+>
+> [Werner Vogels: Eventually Consistent](https://www.allthingsdistributed.com/2008/12/eventually_consistent.html) · [[Home/Data Persistence/SQL/Replication|Replication]]
 
 # References
 

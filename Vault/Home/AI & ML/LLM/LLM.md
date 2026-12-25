@@ -10,7 +10,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/LLM"
 flashcard_uid: "1eb55a0b"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-28T20:47:13.855Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:28:37.410Z"
 ---
 
@@ -200,6 +200,33 @@ The DeepSeek-V3 report describes routed experts, shared experts, and an auxiliar
 > MoE routing happens inside one model and is separate from application-level routing between different models.
 >
 > Source: [Switch Transformers](https://jmlr.org/papers/v23/21-0998.html)
+
+> [!qard]- What does attention do in a transformer?
+> Attention lets each token collect information from the other tokens that are relevant to it, so the meaning of a token depends on its context. In "The trophy was too big for the suitcase, so it stayed on the shelf", attention is how the representation of "it" can take in information from "trophy".
+>
+> 1. Each token gets three vectors: a **query** for what it is looking for, a **key** for what it can be matched on, and a **value** for the information it passes on.
+> 2. The query of "it" is compared with the key of every token it may see, which gives one relevance score per token.
+> 3. The scores are scaled and passed through softmax, so they become weights that add up to 1. Here "trophy" can get a large weight and "the" a small one.
+> 4. The new representation of "it" is the sum of the values, each multiplied by its weight.
+>
+> Several attention heads do this in parallel, so different heads can learn different relationships. In a GPT-style model, a causal mask hides later tokens, because the model must learn to predict the next token without seeing it. Attention alone does not know word order, so position information is added separately.
+>
+> Compared with older recurrent networks, attention links distant tokens directly and processes all input positions in parallel. The cost is that standard attention compares every token with every token it may see, so the work grows with the square of the input length, which is one reason long contexts are expensive.
+>
+> Source: [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+
+> [!qard]- What are tokens, and why do they affect an LLM's cost and behavior?
+> Tokens are the pieces of text an LLM reads and writes, such as a common word, a part of a rarer word or a punctuation mark. They affect cost because usage is normally billed and limited by token count, and they affect behavior because the model sees tokens instead of letters or words.
+>
+> A tokenizer splits the text and gives the model one number per token from a fixed vocabulary. For example, "annoyingly" may become "annoying" and "ly". Splitting rare words into known pieces keeps the vocabulary small and still lets the model handle words it has never seen.
+>
+> For cost, input and output tokens drive the price, the generation time and how much of the context window is used. The same meaning can take many more tokens in some languages than in English, so it costs more and fills the window sooner.
+>
+> For behavior, tokens hide spelling. A model asked how many times "r" appears in "strawberry" can miscount, because it receives a few tokens instead of ten letters. Long numbers and unusual identifiers can also be split in awkward places, which makes copying or calculating with them less reliable.
+>
+> Tokenizers differ between model families, so a token budget should be measured with the target model's tokenizer on real text instead of estimated from a word count.
+>
+> Sources: [Hugging Face: Tokenization algorithms](https://huggingface.co/docs/transformers/tokenizer_summary) · [Do All Languages Cost the Same?](https://arxiv.org/abs/2305.13707)
 
 # References
 

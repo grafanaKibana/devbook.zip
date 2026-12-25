@@ -5,8 +5,10 @@ level: ["3"]
 priority: Medium
 status: In Progress
 publish: true
+qard-deck: "AI & ML"
+qard-topic: "LLM/Evaluation/Golden Test Set and Regression Runs"
 created: "2026-02-16T21:15:26.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.475Z"
 ---
 
@@ -92,6 +94,23 @@ Retain hard pass/fail checks where the contract is exact. For semantic dimension
 | LLM-as-judge | Large semantic sample | Medium. Rubric and judge need calibration | Model-call runtime | Human reading is the bottleneck and measured judge agreement is sufficient |
 
 Use the golden set to compare normal behavior across changes. Run targeted suites on the boundaries they protect. A calibrated judge can scale semantic scoring, while human review remains the reference for ambiguous or high-cost decisions.
+
+# Questions
+
+> [!qard]- How is a golden test set used to approve a prompt or model change?
+> A golden test set is a versioned set of realistic requests with reviewed expectations. The current version and the new version both run on it, and the change is approved only if the new version meets rules agreed in advance. This is needed because a prompt edit that fixes one answer can quietly break others.
+>
+> 1. **Collect cases:** include common questions, hard cases, requests that should be refused and past incidents.
+> 2. **Run both versions:** use the same setup and change only one thing, so a difference can be linked to the change.
+> 3. **Score:** use exact checks for clear rules, such as a required citation, and a rubric or a calibrated LLM judge for quality.
+> 4. **Compare case by case:** an unchanged average can hide a group of cases that became worse.
+> 5. **Decide:** block the release if a hard rule fails, such as leaking private data, or if quality drops by more than the agreed margin.
+>
+> LLM output varies between runs, so borderline cases are repeated to see whether a small difference is real or only noise.
+>
+> Tuning prompts against the same cases can raise the score without improving real behavior, so a separate holdout set is kept for release decisions. New production failures are reviewed and then added to the golden set, so two scores are comparable only when both runs used the same version of the set.
+>
+> Source: [OpenAI: Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
 
 # References
 

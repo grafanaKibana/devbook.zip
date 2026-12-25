@@ -1,5 +1,33 @@
 {
   "$schema": "https://github.com/dyoshikawa/rulesync/releases/latest/download/config-schema.json",
   "targets": ["claudecode", "codexcli"],
-  "features": ["subagents", "skills", "hooks"]
+  "features": [
+    "subagents",
+    "skills",
+    "hooks"
+  ],
+  "sources": [
+    {
+      "source": "kepano/obsidian-skills",
+      "skills": [
+        "defuddle",
+        "json-canvas",
+        "obsidian-bases",
+        "obsidian-cli",
+        "obsidian-markdown",
+        "knap"
+      ],
+      "path": "plugins/obsidian/skills"
+    },
+    {
+      "source": "bradautomates/claude-video",
+      "skills": ["watch"],
+      "path": "skills"
+    },
+    {
+      "source": "manavmishra/ZeroSlop",
+      "skills": ["zero-slop"],
+      "path": "skills"
+    }
+  ]
 }

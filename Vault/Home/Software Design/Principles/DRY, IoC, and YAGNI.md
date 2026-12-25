@@ -6,8 +6,10 @@ level: ["4"]
 priority: High
 status: In Progress
 publish: true
+qard-deck: "Software Design"
+qard-topic: "Principles/DRY, IoC, and YAGNI"
 created: "2026-08-10T10:51:19.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-08-10T08:06:35.019Z"
 ---
 
@@ -76,6 +78,33 @@ YAGNI applies to speculative features, not engineering practices that protect cu
 | YAGNI defers flexibility. Irreversible choices need foresight | Defer cheap internal extension points. Design public, persistent, wire, and security contracts against known change costs. |
 
 A practical sequence starts with the current requirement. Identify the knowledge that must remain consistent, then decide who owns construction and control flow. YAGNI removes hypothetical work, DRY removes competing authorities, and IoC places the remaining runtime coordination at an explicit boundary.
+
+# Questions
+
+<!-- qard-id: 3aa3de63-2283-4ec6-b660-1efb6e83b3b0 -->
+> [!qard]- When does applying DRY do more harm than good?
+> Applying DRY ("Don't Repeat Yourself") does more harm than good when the repeated code only looks the same but represents different rules. DRY is about keeping each rule in one place, so merging unrelated rules ties together code that needs to change for different reasons.
+>
+> For example, user names and product names may both reject blank values today. If they share one validator and product names later need different rules, the validator gets a flag and an extra branch. More differences add more flags, until a change for one caller can break the other, while two small separate validators would have stayed easy to change.
+>
+> A useful test is whether all copies must change together for the same reason. A tax calculation used in checkout and invoicing passes this test and belongs in one place, because updating only one copy would produce inconsistent totals. When the answer is unclear, keeping the duplication for a while is usually cheaper than undoing a wrong abstraction.
+>
+> A wrong abstraction can be undone by copying its code back into each caller and deleting what that caller does not use. Only the rules that really match are then extracted again.
+>
+> [Sandi Metz: The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction) · [[Home/Software Design/Principles/DRY, IoC, and YAGNI#DRY|DRY]]
+
+<!-- qard-id: 96c43eda-2d6b-46b9-b884-51252ab4d8c9 -->
+> [!qard]- How is YAGNI balanced against designing for change?
+> YAGNI ("You Aren't Gonna Need It") is balanced against designing for change by asking how expensive a decision would be to change later. Features and flexibility that are cheap to add later should wait until they are needed, while decisions that are hard to reverse deserve careful design early.
+>
+> - **Cheap to change later:** if only one report format is required, a direct implementation is enough. When a second format arrives, its real differences are known, so the shared interface does not have to be guessed.
+> - **Expensive to change later:** public APIs, database schemas, message formats and security boundaries need early thought, because other systems or stored data come to depend on them.
+>
+> Waiting pays off because unused flexibility has to be understood, tested and maintained even if the guess was right, and it has to be reworked if the guess was wrong.
+>
+> YAGNI is not a reason to skip tests, refactoring, validation or security controls, because they serve current needs. Tests and refactoring also keep later changes cheap, which is what makes waiting safe.
+>
+> [Martin Fowler: Yagni](https://martinfowler.com/bliki/Yagni.html) · [[Home/Software Design/Principles/DRY, IoC, and YAGNI#YAGNI|YAGNI]] · [[Home/Software Design/Principles/DRY, IoC, and YAGNI#How the principles interact|How the principles interact]]
 
 # References
 

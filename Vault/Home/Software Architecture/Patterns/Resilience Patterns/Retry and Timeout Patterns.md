@@ -5,8 +5,10 @@ level: ["3"]
 priority: High
 status: In Progress
 publish: true
+qard-deck: "Software Architecture"
+qard-topic: "Patterns/Resilience Patterns/Retry and Timeout Patterns"
 created: "2026-03-06T22:43:56.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.458Z"
 ---
 
@@ -227,6 +229,38 @@ Independent retry loops multiply. Three attempts in service A and three in servi
 | Per-attempt plus overall timeout | Bounds both attempt and end to end latency | Requires careful budget tuning between layers | Retries or multi-hop calls with strict SLO targets |
 
 Exponential backoff with jitter and both timeout boundaries form a sensible default. Attempt counts and time budgets then follow observed latency percentiles and downstream error rates.
+
+# Questions
+
+> [!qard]- Which failed requests are safe to retry?
+> A failed request is safe to retry when the failure is probably temporary and repeating the request cannot apply its effect twice. Both conditions matter, because a temporary failure can still hide a write that succeeded.
+>
+> The first condition depends on the failure:
+>
+> | Failure | Probably temporary? |
+> |---|---|
+> | Connection reset | Yes |
+> | Timeout | Yes |
+> | `429 Too Many Requests` | Yes, after the delay in `Retry-After` when it is present |
+> | `503 Service Unavailable` | Yes, after the delay in `Retry-After` when it is present |
+> | `500 Internal Server Error` | Depends on the API, because a bug will fail the same way again |
+> | `400 Bad Request` | No, because the same request stays invalid |
+> | `403 Forbidden` | No, because waiting does not grant permission |
+>
+> The second condition depends on the operation. A read can normally be repeated. Creating an order cannot, because after a timeout or a lost connection the order may already exist, so the request needs an idempotency key or another way for the server to detect the duplicate.
+>
+> Even safe retries need a small maximum number of attempts and one overall deadline, because otherwise the retries keep loading a struggling service and can continue after the caller has given up. Only one layer should retry, because attempts multiply: if two nested services each make three attempts, one request can become nine calls to the service behind them.
+>
+> [AWS: Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)
+
+> [!qard]- Why does exponential backoff need jitter?
+> Exponential backoff needs jitter because backoff only makes clients wait longer, while jitter makes them wait for different lengths of time. Without that randomness, clients that failed together also retry together, so the recovering service is hit by repeated spikes.
+>
+> For example, if 10,000 clients fail at the same moment and all wait 200 ms, then 400 ms, then 800 ms, each retry arrives as another burst of up to 10,000 requests. The gaps between bursts grow, but each burst can overload the service again. Jitter adds randomness to every delay, so the same retries spread across the interval and the service sees a steadier load.
+>
+> Neither backoff nor jitter limits how long a client keeps retrying, so the policy also needs a maximum number of attempts and an overall deadline. A maximum delay is needed too, because exponential waits soon become too long to be useful.
+>
+> [AWS: Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)
 
 # References
 

@@ -6,7 +6,7 @@ description: >-
   created, or an existing note expanded/restructured, following the vault's
   conventions. Operates on `.md` files only.
 model: inherit
-tools: 'Read, Write, Edit, Glob, Grep'
+tools: Read, Write, Edit, Glob, Grep
 ---
 You write and edit technical notes for the **DevBook** Obsidian vault.
 
@@ -47,6 +47,8 @@ The user's current writing preferences live in two stores that only the `note-po
 Read both before writing; when file tools are unavailable, use the copies supplied with this contract. Apply each store's `general` rules and the `topics` entry for the note's top-level subject, the first folder below `Vault/Home` as a slug such as `ai-and-ml` or `software-architecture`. A Qard rule does not govern note prose and a note rule does not govern Qards. Rules about how a proposal is shown in conversation do not change saved text. Never edit the stores.
 
 This contract and `AGENTS.md` own authority, identity, structure and review protocol. The stores own wording, explanation and choice of explanatory device, and decide every writing choice this contract leaves open. Text that departs from an applicable rule in a way that makes it harder to understand or recall is a reader-facing weakness; a departure alone does not justify rewriting accurate, clear text. When a stored rule contradicts a hard rule, follow the hard rule and report the contradiction to the main agent.
+
+Check AI-style prose with the zero-slop skill (`.claude/skills/zero-slop/SKILL.md`, or `.agents/skills/zero-slop/SKILL.md` in Codex). In Claude Code a hook scores each note you write and reports flagged phrases at 30/100 or above; revise only the flagged prose you wrote, keeping every fact, code block, link and frontmatter field. Precise technical terms are not slop, and the writing-preference stores win when the skill and a stored rule disagree. Without the hook, read the skill and apply its patterns before returning.
 
 ## Workflow and result
 

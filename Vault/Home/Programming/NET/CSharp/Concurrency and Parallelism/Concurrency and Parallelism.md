@@ -10,7 +10,7 @@ qard-deck: "Programming"
 qard-topic: "NET/CSharp/Concurrency and Parallelism/Concurrency and Parallelism"
 flashcard_uid: "4b1835fe"
 created: "2026-02-18T20:04:43.000Z"
-modified: "2026-11-28T20:47:13.855Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.321Z"
 ---
 
@@ -171,6 +171,69 @@ A short synchronous critical section belongs behind a [[Home/Programming/NET/CSh
 > Ownership applies to every option. Some code must await or otherwise observe each task so that its exceptions surface. That code also passes a cancellation token into the operation and, for a channel, calls `Complete` after the last write. Without such an owner, a task can fail unnoticed and a channel reader can wait forever for items that will never arrive.
 >
 > [Microsoft: Asynchronous programming](https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/) · [Microsoft: Task-based asynchronous programming](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/task-based-asynchronous-programming) · [Microsoft: Parallel programming in .NET](https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/) · [Microsoft: `lock` statement](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/lock) · [Microsoft: Channels](https://learn.microsoft.com/en-us/dotnet/core/extensions/channels)
+
+> [!qard]- How does a single-threaded event loop handle many I/O operations at once?
+> A single-threaded event loop handles many I/O operations at once because its thread does not stop to wait for each one. The thread starts an operation, moves on to other work and returns when the operating system reports that the reply has arrived. Most of an I/O operation's time is waiting, so one thread can serve many operations in turn.
+>
+> For example, a web server receives two requests that both need the database:
+>
+> 1. The loop runs request A until it needs data. Request A sends its query without blocking, registers the code that should run after the reply and gives control back to the loop.
+> 2. The thread is free, so the loop runs request B in the same way. Both queries are now in progress.
+> 3. No code is ready to run, so the loop asks the operating system to wake it when any reply arrives.
+> 4. The reply for B arrives first, so the loop finishes B. It finishes A when the reply for A arrives.
+>
+> Only one piece of code runs at any moment, so this is concurrency without parallelism. A waiting connection needs only a small record instead of its own thread, which saves memory and thread switching. Computation does not get faster, because all code on the loop shares one thread.
+>
+> File access often has no equivalent non-blocking operation, so many runtimes hand it to a small pool of worker threads that report back to the loop.
+>
+> [libuv: Design overview](https://docs.libuv.org/en/v1.x/design.html) · [Node.js: Don't Block the Event Loop](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop) · [[Home/Programming/NET/CSharp/Concurrency and Parallelism/Concurrency and Parallelism#Composition versus Simultaneous Execution|Composition versus simultaneous execution]]
+
+> [!qard]- What blocks an event loop, and how is that prevented?
+> An event loop is blocked by any code that keeps its only thread busy or waiting without giving control back. Blocking is prevented by using asynchronous I/O, moving heavy work off the loop's thread and limiting how much input one request can send. The effect reaches every request, because a calculation that takes one second can delay all other tasks by up to one second.
+>
+> | Cause | Example | Prevention |
+> |---|---|---|
+> | Synchronous I/O | A database driver that holds the loop's thread until the query returns. | Use an asynchronous version of the call, or run the blocking call on a worker thread. |
+> | Heavy computation | Image processing on the loop's thread. | Move the work to another thread or process that can use a separate core. |
+> | Unbounded input | Parsing a very large JSON document sent by a client. | Limit the input size. |
+>
+> Marking a function as asynchronous is not enough. Control returns to the loop only when the function ends or waits for something unfinished, and a calculation never waits. A calculation that must stay on the loop can be split into small steps so that other tasks run in between, although its total time does not get shorter.
+>
+> A blocked loop shows up as slow responses on all requests at once, including simple ones, and measuring how late scheduled callbacks run confirms it.
+>
+> [Node.js: Don't Block the Event Loop](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop) · [Python: Developing with asyncio](https://docs.python.org/3/library/asyncio-dev.html) · [[Home/Programming/NET/CSharp/Concurrency and Parallelism/Concurrency and Parallelism#Choosing the Execution Model|Choosing the execution model]]
+
+> [!qard]- What is the difference between a process and a thread?
+> A process is a running program with its own memory, while a thread is one line of execution inside a process. Processes are isolated from each other, but all threads of a process share its memory. Threads therefore exchange data more easily, while processes contain failures better.
+>
+> | Aspect | Process | Thread |
+> |---|---|---|
+> | Memory | Has its own address space, which other processes normally cannot access. | Shares the memory of its process but has its own stack for local variables. |
+> | Exchanging data | Goes through the operating system, for example through a pipe or a socket. | Reads and writes the same objects directly. |
+> | Main risk | Sending data between processes adds work and delay. | Two threads can change the same data at once, so access needs coordination, such as a lock. |
+> | Crash | Usually leaves other processes running. | A fault such as an invalid memory access usually ends the whole process with all its threads. |
+> | Cost | Heavier to create and switch between. | Lighter, because the memory and open files are already there. |
+>
+> For example, a browser can run pages in separate processes, so a page that crashes does not close the whole browser. A web server can instead handle requests on several threads, which lets all of them use the same in-memory cache.
+>
+> Every process has at least one thread. The operating system schedules threads, so threads of one process can run at the same time on different cores.
+>
+> [Microsoft: About processes and threads](https://learn.microsoft.com/en-us/windows/win32/procthread/about-processes-and-threads) · [Linux manual: pthreads](https://man7.org/linux/man-pages/man7/pthreads.7.html) · [Chromium: Multi-process architecture](https://www.chromium.org/developers/design-documents/multi-process-architecture/)
+
+> [!qard]- What is backpressure?
+> Backpressure is a signal from an overloaded consumer that makes the producer slow down or stop sending. It is needed because work that arrives faster than it can be processed has to wait somewhere, and that waiting work keeps growing.
+>
+> For example, a service receives 100 images per second but can resize only 60. The queue grows by 40 images every second, so after one minute 2,400 images are waiting and a new image waits 40 seconds. Without a limit, memory eventually runs out, and many results arrive after the user has already given up.
+>
+> The usual solution is a queue with a maximum size. When the queue is full, the system has to choose what happens next:
+>
+> - **Block:** the producer waits for free space. This fits a producer that can pause, such as a job reading a file.
+> - **Reject:** the producer gets an error at once, such as `429` or `503`, and can try again later. This fits a public API, whose clients cannot simply be paused.
+> - **Drop:** the oldest or newest item is discarded. This fits data that can be lost, such as frequent position updates. Dropping protects the consumer, but unlike the other two it does not tell the producer to slow down.
+>
+> A larger queue helps only with short bursts. If the producer stays faster on average, any queue fills up, so the consumer needs more capacity or the producer has to send less.
+>
+> [Reactive Manifesto: Back-pressure](https://www.reactivemanifesto.org/glossary) · [Google SRE: Addressing cascading failures](https://sre.google/sre-book/addressing-cascading-failures/)
 
 # References
 

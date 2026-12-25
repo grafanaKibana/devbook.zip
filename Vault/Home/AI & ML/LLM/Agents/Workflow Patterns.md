@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Agents/Workflow Patterns"
 flashcard_uid: "27b2b0a4"
 created: "2026-07-13T19:23:03.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-13T19:05:02.499Z"
 ---
 
@@ -91,34 +91,38 @@ This pattern fits work where feedback improves the output and the evaluator can 
 # Questions
 
 <!-- qard-id: 6d82467a-87cc-4efd-b831-9eeab32bdbc5 -->
-> [!qard]- How do prompt chaining, routing, parallelization, orchestrator-workers, and evaluator-optimizer differ in who controls the next step?
-> They differ in how much of the control flow code fixes in advance. In prompt chaining, routing and parallelization, application code defines every possible path, and a model at most picks one predefined branch. In orchestrator-workers, a model decides the subtasks at runtime. In evaluator-optimizer, a model's evaluation decides whether the loop repeats, within a cap set in code.
+> [!qard]- How do the five LLM workflow patterns differ?
+> The five patterns differ in who decides what happens next. In prompt chaining and parallelization, code decides everything in advance. In routing, a classifier picks one of the prepared branches. In orchestrator-workers, a model plans the subtasks, and in evaluator-optimizer, a model decides whether to repeat the work.
 >
-> | Pattern | Who decides the next step | What code fixes in advance |
+> | Pattern | How the next step is chosen | Example |
 > |---|---|---|
-> | Prompt chaining | Code. Each step always follows the previous one, and programmatic gates can stop a bad intermediate result. | The whole sequence of steps. |
-> | Routing | A classifier, often an LLM, reads the input and picks one branch. | The set of branches and how each one is handled. |
-> | Parallelization | Code. It starts the calls together and aggregates them, either splitting independent sections or voting over repeated runs. | The subtasks and how their results are combined. |
-> | Orchestrator-workers | The orchestrator model decides how to split the task, what to delegate and how to synthesize the results. | Only the outer frame; worker count and assignments appear at runtime. |
-> | Evaluator-optimizer | An evaluator model decides whether a draft passes explicit criteria or returns to the generator with feedback. | The acceptance criteria and an iteration cap that ends the loop. |
+> | Prompt chaining | Code runs the steps in a fixed order and can stop after a failed check. | Write an outline, check it, then write the document. |
+> | Routing | A classifier, often an LLM, picks one prepared branch. | Send a refund request to the refund process. |
+> | Parallelization | Code starts a fixed set of calls together. | Review code for security and performance at the same time. |
+> | Orchestrator-workers | A model splits the task differently for each input, then combines the results. | Work out which files a feature affects and assign the changes. |
+> | Evaluator-optimizer | A separate model call accepts the draft or returns it with feedback. | Translate a text, review it and revise it. |
 >
-> Each additional model-owned decision tends to make cost less predictable and failures harder to reproduce, so the simplest pattern that fits is usually the easiest to test.
+> Parallelization can also run the same task several times and combine the answers by voting. Evaluator-optimizer needs clear acceptance criteria and a maximum number of rounds, because otherwise the loop may never end.
+>
+> The more a model decides, the harder it is to predict the cost and reproduce a failure. The simplest pattern that fits the task is therefore usually the best choice.
 >
 > [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)
 
 <!-- qard-id: c1c8ac97-e367-45a7-9727-9a1da6e9a126 -->
-> [!qard]- Why is the orchestrator-workers pattern harder to operate than ordinary parallelization, even though both fan out work to several calls?
-> Orchestrator-workers is harder to operate because a model, not code, decides the structure of the fan-out. In ordinary parallelization, code defines the subtasks and the aggregation in advance. In orchestrator-workers, a model chooses the subtasks for each input at runtime and also synthesizes the results, so the set of calls is not known before the run.
+> [!qard]- Why is orchestrator-workers harder to operate than parallelization?
+> Orchestrator-workers is harder to operate because a model decides how to split the work and how to combine the results during each run, while in parallelization code defines both in advance. The plan therefore cannot be reviewed or tested before the run starts.
 >
-> - **Ordinary parallelization:** application code starts a predefined set of independent calls, such as one per code-review concern, and aggregates their outputs programmatically. The split and aggregation rules can be read, reviewed and tested before any run.
-> - **Orchestrator-workers:** an orchestrator model reads the input, decides how to split it and what to delegate, then synthesizes the workers' results. The worker count and assignments exist only at runtime.
-> 
-> Fixed rules make the structure inspectable, but they do not make outcomes repeatable. In both patterns, the workers are model calls whose outputs can differ between runs, and how well a split suits the task depends on the input. Orchestrator-workers adds model-chosen structure on top of that variability:
+> For example, a parallel code review always starts the same three calls: security, performance and style. An orchestrator that is asked to add a feature may create two workers for one request and six for another.
 >
-> - **Work and cost vary:** the number of workers, and therefore the calls and tokens spent, can change between inputs and even between runs on the same input.
-> - **The split itself can fail per run:** any fan-out can miss part of the task, duplicate work or combine results poorly. With a fixed fan-out, the split and aggregation rules can be checked before deployment. With orchestrator-workers, a flawed decomposition or synthesis exists only in a particular run's decisions. It cannot be reviewed in advance and can appear for some inputs or runs but not others. It is therefore harder to reproduce and to catch with a few fixed test cases.
-> 
-> These are risks, not guaranteed outcomes. A trace of each run's decomposition and synthesis shows where a particular run went wrong.
+> This causes three practical problems:
+>
+> - **Cost is harder to predict**, because the number of workers and calls changes from run to run.
+> - **Testing covers less**, because the model can miss a subtask or give two workers the same one, and this may happen only for some inputs.
+> - **Failures are harder to explain**, because the cause can be the split, one worker or the way the results were combined. The trace has to record all three.
+>
+> Parallelization is not fully predictable either, because its workers are also model calls and their answers can vary. Its structure stays the same, however, so there is less to investigate.
+>
+> The extra difficulty is worth accepting when the subtasks depend on the input and cannot be listed in advance.
 >
 > [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)
 

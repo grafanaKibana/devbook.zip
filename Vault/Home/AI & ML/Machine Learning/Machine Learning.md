@@ -6,8 +6,10 @@ publish: true
 status: In Progress
 priority: Medium
 level: ["3"]
+qard-deck: "AI & ML"
+qard-topic: "Machine Learning/Machine Learning"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:28:37.418Z"
 ---
 
@@ -73,6 +75,22 @@ An inference endpoint is a production service with an SLO. Its latency budget in
 
 ### Monitoring and Retraining
 Monitoring has two clocks. Service health appears immediately through latency, errors, and saturation. Model quality may arrive days later when labels become available. Track input quality and [[Data Drift]] while waiting, but do not confuse drift with proof that predictions became worse. Retraining should follow a measurable trigger and pass the same evaluation gate as the original model.
+
+# Questions
+
+> [!qard]- What is overfitting, and how is it detected?
+> Overfitting means that a model has learned its training data too closely, including noise and accidental patterns, so it performs worse on new data. It is detected by comparing results on the training data with results on data the model did not train on.
+>
+> The usual sign is a gap. For example, 99% accuracy in training and 80% in validation suggests that the model memorized examples instead of learning the general pattern. During training, the same problem appears when training loss keeps falling while validation loss starts to rise. If both results are poor, the problem is usually underfitting, which means that the model has not learned the pattern well enough.
+>
+> Two mistakes can hide overfitting:
+>
+> - **Similar records on both sides of the split.** Records from the same user, session or time period can be nearly identical, so a model that memorized some of them also scores well on the others. Such records should stay on one side.
+> - **Repeated tuning on the same validation data.** Settings start to fit that data too, so a final test set stays unused until the end. The same happens in LLM applications when a prompt is adjusted again and again for one set of test cases, and the score rises on those cases but not on real requests.
+>
+> Common remedies are more representative data, a simpler model, regularization and stopping training when validation results stop improving.
+>
+> Source: [Google: Overfitting](https://developers.google.com/machine-learning/crash-course/overfitting/overfitting)
 
 # References
 

@@ -5,8 +5,10 @@ level: ["2"]
 priority: High
 status: New
 publish: true
+qard-deck: "AI & ML"
+qard-topic: "LLM/LLM Caching"
 created: "2026-09-29T12:13:16.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-09-21T08:42:39.653Z"
 ---
 
@@ -142,6 +144,37 @@ The layers need separate measurements:
 - **Whole request:** billed cost, time to first token or complete cached answer, total completion time, and answer quality, measured across representative traffic.
 
 Provider prompt-cache usage covers only requests that reach the provider. A successful response cache changes that traffic mix, so its gains cannot be inferred from provider hit percentages alone. Likewise, a higher prompt-cache hit rate does not justify longer irrelevant prompts or writes that are never reused.
+
+# Questions
+
+> [!qard]- How does prompt caching work, and what breaks it?
+> Prompt caching stores the work a model has done on the beginning of a prompt and reuses it when a later request starts with exactly the same content. Any change in that beginning breaks reuse from the change onward, because the model's internal state for each token depends on all the tokens before it.
+>
+> A model has to process the whole input before it generates an answer. On a cache hit, the provider loads the stored state (the attention keys and values) for the matching beginning and processes only the rest. The first output token arrives sooner and the cached input costs less, but the answer is still newly generated and its output tokens are paid for as usual.
+>
+> The prompt is therefore ordered by how often each part changes: stable instructions and tools first, shared documents next, and the user's question last. A timestamp or request ID at the top would make every request start differently, so nothing after it could be reused. Reordering the tool definitions, or editing or summarizing earlier messages instead of adding new ones at the end, breaks reuse from that point in the same way.
+>
+> Even an identical beginning is not reused when the request goes to a different model, the prefix is shorter than the provider's minimum or the cache entry has expired.
+>
+> Some providers charge extra to write to the cache, so caching a prefix that is never reused can cost more. The cached-token count in the usage data shows whether reuse actually happens.
+>
+> Sources: [Anthropic: Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [OpenAI: Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+
+> [!qard]- When is semantic caching of LLM responses risky?
+> Semantic caching is risky when questions that look alike can need different answers, especially if a wrong answer is expensive. The cache compares embeddings and returns a stored answer when a new question is close enough to an old one, but closeness shows only that the questions are similar. The model is not called on a hit, so nothing corrects a wrong match.
+>
+> The correct answer can differ because of:
+>
+> - **A small detail in the question:** "What is the largest lake in Africa?" and "What is the second largest lake in Africa?" are very close but have different answers. Dates, numbers, names and negations cause the same problem.
+> - **The user:** a shared entry can show one customer's data to another.
+> - **The conversation:** "What about next year?" means something different in each conversation.
+> - **Time:** a stored answer can be returned after the facts have changed.
+>
+> Similarity alone cannot detect the last three, so tenant, permissions, conversation context and data version have to match before similarity is considered. For small details in the wording, the similarity threshold is tuned on real questions, including pairs that look alike but need different answers. No threshold removes every wrong hit, so their rate is tracked beside the hit rate.
+>
+> Semantic caching fits public, stable questions that people phrase in many ways, such as a product FAQ. When a wrong hit is unacceptable, as with medical, legal or payment questions, exact matching or no response cache is safer.
+>
+> Source: [RedisVL: Semantic cache](https://redis.io/docs/latest/develop/ai/redisvl/concepts/extensions/)
 
 # References
 

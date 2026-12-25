@@ -5,8 +5,10 @@ publish: true
 level: ["4"]
 priority: High
 status: In Progress
+qard-deck: "Data Persistence"
+qard-topic: "SQL/Indexes"
 created: "2026-02-10T16:03:55.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.352Z"
 ---
 
@@ -141,6 +143,79 @@ Low cardinality alone does not disqualify an index. A filtered index on a rare s
 - A narrow index may require base-row lookups. A wide covering index reduces lookups but increases leaf size, cache pressure, and write cost.
 - Statistics and physical condition affect plan choice. A rebuild can appear to fix a query because it refreshed statistics, so the cause needs evidence before maintenance becomes scheduled work.
 - Specialized structures narrow the supported operator set. The advantage is worthwhile only when the workload repeatedly uses that operator.
+
+# Questions
+
+> [!qard]- How does a database index speed up a query?
+> An index speeds up a query because the database can search a sorted structure for the matching entries instead of reading every row in the table. Without a usable index, finding one customer's orders means scanning the whole table, and that scan gets slower as the table grows.
+>
+> Most databases use some form of B-tree by default. It keeps the indexed values in sorted order and is searched from the top down:
+>
+> 1. The root page shows which child page covers the wanted value.
+> 2. The search follows one pointer per level until it reaches a leaf page. Each page holds many keys, so even a table with millions of rows needs only a few levels.
+> 3. The leaf entry leads to the matching row. If the leaf already contains every column the query needs, the index covers the query and the separate row lookup can usually be skipped.
+>
+> Because the entries are sorted, the same index also helps with range conditions such as "orders since January", and it can return rows in the requested order without a separate sort.
+>
+> [PostgreSQL: Introduction to indexes](https://www.postgresql.org/docs/current/indexes-intro.html)
+
+> [!qard]- What are the downsides of adding a database index?
+> The downsides of adding an index are slower writes and more storage and memory use, because an index is a separate structure that the database must update together with the table.
+>
+> - **Slower writes:** an insert, a delete or an update of an indexed column has to change the index as well as the row. With five ordinary secondary indexes, every insert maintains five extra structures.
+> - **Storage and memory:** the index takes disk space, and its pages compete with table data for the database's memory cache.
+>
+> Both costs grow with every column in the index. Extra columns can let the index answer a query without reading the table row, but they make it larger, and changes to those columns must update it too.
+>
+> An index is worth keeping when the reads it speeds up matter more than these costs. An index that no important query uses is usually only a cost. The same is true of a non-unique index on `(customer_id)` when another one on `(customer_id, status)` already exists, because the second can serve the same searches. Comparing the query plan, read time and write time before and after the change shows whether the index pays for itself.
+>
+> [PostgreSQL: Introduction to indexes](https://www.postgresql.org/docs/current/indexes-intro.html)
+
+> [!qard]- Why does column order matter in a composite index?
+> Column order matters because a composite index is sorted by its first column, then by the second column within each value of the first, and so on. The database can usually narrow the search efficiently only when the query restricts the leading columns. A phone book works the same way: it is sorted by last name and then first name, so it helps little when only the first name is known.
+>
+> A B-tree index on `(customer_id, status, created_at)` keeps its entries in this order:
+>
+> ```text
+> customer_id | status | created_at
+> 7           | open   | 2026-01-05
+> 7           | open   | 2026-02-10
+> 7           | paid   | 2026-01-02
+> 8           | open   | 2026-01-20
+> 8           | paid   | 2026-03-01
+> ```
+>
+> | Filter | How well the index helps |
+> |---|---|
+> | Customer | Well. All entries for one customer sit together. |
+> | Customer, status and date range | Best. The matches form one block that is already sorted by date. |
+> | Customer and date range | Partly. Dates start over within each status, so the date may not narrow the search further. |
+> | Status only | Usually poorly. Open orders are scattered across all customers. |
+>
+> Some databases can still serve the last case by skipping from customer to customer, which pays off only when there are few distinct customers.
+>
+> Columns compared with equality usually come before the first range column, because columns after a range no longer reliably narrow the search. "Put the most selective column first" is not a dependable rule. The order should follow the filters and sorting that the important queries share.
+>
+> [PostgreSQL: Multicolumn indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html)
+
+> [!qard]- Why might a database not use an available index?
+> A database skips an available index for one of two reasons: the index does not match how the query is written, or the optimizer estimates that another plan is cheaper.
+>
+> **The index does not match the condition:**
+>
+> - **A function wraps the column.** `YEAR(created_at) = 2026` cannot search an index on `created_at`, because the index stores dates rather than years. Writing the condition as a date range, from 1 January 2026 up to 1 January 2027, makes the index usable. An index on the expression itself also works where the database supports it.
+> - **The leading column is missing.** An index on `(customer_id, status)` gives little help to a query that filters only by `status`.
+> - **A text search starts with a wildcard.** `LIKE '%son'` gives no known prefix to look up in a sorted index.
+>
+> **Another plan looks cheaper:**
+>
+> - **Many rows match.** Looking up a large share of the table row by row through an index can cost more than reading the table once from start to end.
+> - **The table is small.** Reading its few pages directly is already cheap.
+> - **Statistics are out of date.** The optimizer then misjudges how many rows match and can choose the wrong plan.
+>
+> The execution plan shows which case applies. If its estimated row counts are far from the actual ones, refreshing statistics is the first step. If the estimates are accurate, the full scan may simply be the faster choice.
+>
+> [PostgreSQL: Examining index usage](https://www.postgresql.org/docs/current/indexes-examine.html) · [PostgreSQL: Indexes on expressions](https://www.postgresql.org/docs/current/indexes-expressional.html)
 
 # References
 

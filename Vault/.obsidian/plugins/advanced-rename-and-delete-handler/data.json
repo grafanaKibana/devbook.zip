@@ -17,7 +17,9 @@
   "shouldRenameAttachmentFolder": true,
   "shouldRescueSharedAttachments": false,
   "shouldShowLinkUpdateNotice": true,
+  "shouldUpdateBasesReferences": false,
   "shouldUpdateFileNameAliases": true,
+  "shouldUpdateFrontmatterPaths": false,
   "shouldUpdateHtmlLinks": false,
   "shouldWarnAboutPathsInSettings": false,
   "treatAsAttachmentExtensions": [

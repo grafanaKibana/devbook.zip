@@ -5,8 +5,10 @@ level: ["4"]
 priority: High
 status: In Progress
 publish: true
+qard-deck: "Software Design"
+qard-topic: "Principles/SOLID"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.467Z"
 ---
 
@@ -432,6 +434,90 @@ SOLID pays for itself at observed change seams: repeated edits, unstable depende
 - **No switches anywhere.** OCP targets recurring extension pressure. A local, stable switch can express a closed set clearly.
 - **Inheritance for reuse.** Shared implementation does not establish behavioral substitutability. Composition often exposes the real contract more honestly.
 - **Tiny interfaces by default.** ISP starts from client needs. Splitting a contract without a client boundary only increases navigation and wiring.
+
+# Questions
+
+<!-- qard-id: b055cc3c-336f-4b23-8d92-15e0cc56686f -->
+> [!qard]- What is the Single Responsibility Principle?
+> The Single Responsibility Principle says that a module should have only one reason to change. In practice, this means that requests to change the module should come from one group of people, such as the finance team or the marketing team, and not from several groups with unrelated needs.
+>
+> For example, an order class that saves orders, builds the confirmation email and generates the invoice serves several groups at once. An email change requested by marketing can then break the invoice that finance relies on, and testing the invoice means setting up a database and a mail client. Splitting the class lets each part change and be tested alone, while a coordinating service still controls the order of the steps and what happens when one of them fails.
+>
+> The principle does not limit a class to one method. Behavior that always changes together should stay together, because splitting it scatters one idea across many small classes.
+>
+> [Robert C. Martin: The Single Responsibility Principle](https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html) · [[Home/Software Design/Principles/SOLID#S — Single Responsibility Principle|SOLID: Single Responsibility Principle]]
+
+<!-- qard-id: bc1cad1a-3008-4443-be2f-84d6ca477f40 -->
+> [!qard]- What is the Open/Closed Principle?
+> The Open/Closed Principle says that a module should be open for extension and closed for modification, which means that an expected kind of new behavior can be added as new code without editing code that already works.
+>
+> For example, a shipping calculator with one branch per carrier has to be edited and retested for all carriers whenever one is added. If each carrier implements the same "calculate cost" interface, the calculator depends only on that interface, so a new carrier is a new implementation. The place that registers the available carriers may still change, but the calculation flow does not.
+>
+> A module can be closed only against the kind of change it was designed for, so no design is closed against everything. The abstraction is worth adding when new variants keep arriving. For a small and stable set of cases, a simple conditional is clearer than an extension point that nobody uses.
+>
+> [Robert C. Martin: The Open Closed Principle](https://blog.cleancoder.com/uncle-bob/2014/05/12/TheOpenClosedPrinciple.html) · [[Home/Software Design/Principles/SOLID#O — Open/Closed Principle|SOLID: Open/Closed Principle]]
+
+<!-- qard-id: 4201952f-bce5-463a-99f8-5356d644dac0 -->
+> [!qard]- What is the Liskov Substitution Principle?
+> The Liskov Substitution Principle says that code written for a base type must keep working correctly when it receives any subtype. Matching method signatures are not enough, because callers also rely on how the methods behave.
+>
+> A subtype violates the principle when it does one of these things:
+>
+> - **Requires more from callers:** the base account accepts any positive deposit, but the subtype rejects deposits below 100.
+> - **Delivers less than promised:** the base `save` stores data permanently, but the subtype writes only to a cache, so the data can be lost.
+> - **Breaks a rule that always holds:** the base account never has a negative balance, but the subtype allows one.
+> - **Fails unexpectedly:** the base account promises that money can be withdrawn, but a fixed-term account always throws an error.
+>
+> A common sign of a violation is a caller that checks the concrete type before making a call. The usual fix is for the base type to promise only what every subtype can do. For example, if only accounts that support withdrawals implement a withdrawable interface, a transfer service can never receive an account that refuses every withdrawal.
+>
+> [Robert C. Martin: Solid Relevance](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html) · [[Home/Software Design/Principles/SOLID#L — Liskov Substitution Principle|SOLID: Liskov Substitution Principle]] · [[Home/Software Design/Paradigms/OOP#Subtyping and Polymorphism|OOP: Subtyping and polymorphism]]
+
+<!-- qard-id: 9087855d-43c2-4858-8941-61698b3fbc3e -->
+> [!qard]- What is the Interface Segregation Principle?
+> The Interface Segregation Principle says that a client should not be forced to depend on operations it does not use. An interface should therefore contain what one kind of client needs, instead of everything one class can do.
+>
+> For example, suppose one order interface covers refunds, notifications and invoices. A reminder job that only sends notifications still depends on the whole interface, so a change to the refund operation can force the job to be rebuilt and retested. A class that only delivers notifications also has to implement refunds and invoices, usually with stubs that throw an error. Separate interfaces for refunds, notifications and invoices solve both problems, and one class can still implement several of them when it really has several roles.
+>
+> Smaller is not always better, though. If all clients use the same operations together, splitting them only adds more types to navigate and wire together.
+>
+> [Robert C. Martin: Solid Relevance](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html) · [[Home/Software Design/Principles/SOLID#I — Interface Segregation Principle|SOLID: Interface Segregation Principle]]
+
+<!-- qard-id: 5ceb3536-e09b-4c5c-8b1f-cf1fdaa66aa3 -->
+> [!qard]- What is the Dependency Inversion Principle?
+> The Dependency Inversion Principle says that high-level business logic should not depend directly on low-level details, such as a particular database. Both should depend on an abstraction, usually an interface, that describes what the business logic needs.
+>
+> For example, if user registration calls a database library directly, replacing the database means editing the registration code, and testing its rules requires a real database. Instead, registration can define a user store interface with operations such as "find by email" and "save", and the database code implements that interface. The database can then be replaced, or a test can use an in-memory store, without changing the registration rules.
+>
+> The direction of the code dependency is what gets inverted. Before, registration depended on the database code. Now registration depends only on its own interface, and the database code depends on that interface because it implements it. At runtime, registration still calls the database through that interface.
+>
+> An interface is not worth adding around every class. It pays off between business logic and details that are likely to change or make testing hard, while a simple and stable helper can be used directly.
+>
+> [Martin Fowler's site: DIP in the Wild](https://martinfowler.com/articles/dipInTheWild.html) · [[Home/Software Design/Principles/SOLID#D — Dependency Inversion Principle|SOLID: Dependency Inversion Principle]]
+
+<!-- qard-id: 9c826ad5-7f43-44d5-ac59-d71ea7188e67 -->
+> [!qard]- What is the difference between dependency inversion and dependency injection?
+> Dependency inversion is a design principle that says business logic should depend on an interface it defines, not on infrastructure details. Dependency injection is a technique in which an object receives its collaborators from outside instead of creating them. Inversion decides which way the code dependencies point, while injection decides how an object gets the collaborators it uses.
+>
+> In an order system, inversion means that order processing defines a payment gateway interface and the provider's client implements it, so changing the provider does not change the business logic. Injection means that the payment client is passed into the order processor's constructor, so a test can pass in a fake client instead.
+>
+> Each can exist without the other. If the constructor asks for one provider's concrete client, that is injection, but the business logic still depends on that provider. If the business logic uses its own interface but looks up the implementation through a service locator, that is inversion without injection. The two are often used together because injection is a convenient way to supply the implementation behind the interface.
+>
+> [Martin Fowler's site: DIP in the Wild](https://martinfowler.com/articles/dipInTheWild.html) · [[Home/Software Design/Principles/SOLID#D — Dependency Inversion Principle|SOLID: Dependency Inversion Principle]] · [[Home/Software Architecture/Patterns/Dependency Injection|Dependency Injection]]
+
+<!-- qard-id: 4fb02c90-3b3e-4041-937b-7f35dd3a00d8 -->
+> [!qard]- What is the difference between coupling and cohesion?
+> Coupling is how much one module depends on other modules, while cohesion is how closely the things inside one module belong together. A good design has low coupling and high cohesion, because then most changes stay inside one module.
+>
+> Suppose an online shop has an order module and a payment module:
+>
+> - **High coupling:** the order module reads the payment module's database tables directly, so changing a table breaks orders. If the order module only calls an operation such as "charge this order", the payment module can change its tables freely.
+> - **High cohesion:** the payment module contains charges and refunds, which belong to one purpose and change for the same reasons. A "utilities" module that mixes tax rules, emails and date formatting has low cohesion, because unrelated changes keep meeting in the same place.
+>
+> Low cohesion often leads to high coupling. When the payment rules are scattered across several modules, each of those modules is less cohesive, and one new rule means changing all of them at once.
+>
+> Coupling cannot be zero, because modules have to work together. The aim is to depend on a small and stable interface instead of another module's internal details. Splitting everything into tiny modules does not help either, because closely related code then has to communicate across module boundaries.
+>
+> [Microsoft: Use domain analysis to model microservices](https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis) · [[Home/Software Architecture/Patterns/Design Patterns/GRASP#The Nine Principles|GRASP: Low Coupling and High Cohesion]]
 
 # References
 

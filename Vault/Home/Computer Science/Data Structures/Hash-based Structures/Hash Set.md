@@ -6,7 +6,7 @@ priority: Medium
 status: In Progress
 publish: true
 created: "2026-02-18T19:18:52.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-01T11:54:34.182Z"
 published: "2026-07-10T14:39:34.300Z"
 ---
 
@@ -265,6 +265,7 @@ Pre-sizing the set to the expected count avoids the intermediate resizes.
 > seen.UnionWith(processedIds);
 > batch.ExceptWith(seen); // batch now holds only unprocessed ids
 > ```
+>
 > `HashSet<T>` stores keys only. Passing an explicit `capacity` pre-sizes the bucket array to avoid intermediate rehashes.
 
 # References

@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Generation"
 flashcard_uid: "b145e45f"
 created: "2026-02-27T18:09:30.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:28:37.409Z"
 ---
 
@@ -152,6 +152,20 @@ Mitigation: semantic content is validated in addition to schema compliance. Crit
 > Citation validity and claim support are therefore separate checks. Support is checked after generation by splitting the answer into claims and testing each claim against its cited passage, through human review or an automated verifier matched to the risk. Natural Language Inference classifiers and fact-checking models such as MiniCheck are automated options. They also make errors, so their decisions need validation against labeled examples.
 >
 > Sources: [Anthropic: Citations](https://platform.claude.com/docs/en/build-with-claude/citations) · [Tang et al.: MiniCheck](https://aclanthology.org/2024.emnlp-main.499/)
+
+> [!qard]- How is structured output enforced, and what does it not guarantee?
+> Structured output is enforced during generation by constrained decoding. At each step, the provider blocks every token that would break the supplied JSON schema, so the model can only choose tokens that keep the output valid. This guarantees the shape of a completed response, but it does not guarantee that the values are correct.
+>
+> For example, an invoice extractor can be forced to return a numeric `total`, but the schema cannot tell whether that number came from the right line of the invoice. Four problems still need handling:
+>
+> - **Wrong values:** a value can match the schema and still be wrong, so application code checks business rules and compares important values with the source.
+> - **Missing information:** a required field makes the model put something there even when the source has no answer, so the schema should allow an empty value such as `null`.
+> - **Refusals:** the model can decline for safety reasons, and the refusal does not have to follow the schema.
+> - **Incomplete output:** a response cut off by the token limit can be invalid JSON, so the finish status is checked before parsing.
+>
+> JSON mode is weaker, because it aims for valid JSON without enforcing particular fields. Asking for JSON in the prompt is weaker still, because nothing blocks an invalid token.
+>
+> Source: [OpenAI: Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 
 # References
 

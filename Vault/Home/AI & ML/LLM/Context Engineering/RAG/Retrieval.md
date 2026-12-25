@@ -9,7 +9,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Context Engineering/RAG/Retrieval"
 flashcard_uid: "6dc71082"
 created: "2026-02-27T12:56:16.000Z"
-modified: "2026-11-28T20:47:13.855Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.490Z"
 ---
 
@@ -173,6 +173,25 @@ Hybrid retrieval with RRF and a conservative top-k, often 5–20, is a reasonabl
 > Hybrid is therefore justified by measurement rather than assumed. Keyword-only, vector-only and hybrid retrieval are compared on representative queries, using the retrieval or end-to-end metric that matches the product goal. When hybrid loses, the fusion can be weighted toward the stronger path, or the extra path can be dropped.
 >
 > [Hybrid search overview (Azure AI Search)](https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview)
+
+> [!qard]- How should document permissions be enforced in a RAG system?
+> Document permissions should be enforced during retrieval, so that the search returns only passages the current user is allowed to read. A rule in the prompt is not enough, because the model can ignore it or be tricked, and any text already in the context can appear in the answer.
+>
+> 1. **Indexing:** each chunk is stored with the permissions of its document, such as the tenant and the groups that may read it.
+> 2. **Request:** the application takes the user's identity and groups from the verified login, never from the question or from the model's output.
+> 3. **Search:** the application adds these values as a mandatory filter to every search.
+> 4. **Generation:** only the permitted chunks are placed in the prompt.
+>
+> For example, when an employee asks about a manager's salary, the HR document is filtered out. The model never sees the document, so it cannot reveal the salary.
+>
+> Removing forbidden chunks after the search is also safe if it happens before the model sees them, but it can leave too few useful results.
+>
+> Two places can still leak data:
+>
+> - **Outdated permissions:** the index holds a copy of the permissions, so a user who has lost access can still find a document until the copy is updated. Permission changes therefore have to be synchronized quickly, and very sensitive documents can be checked in the source system before use.
+> - **Caches:** a stored answer can reach a user who may not see its sources. The cache key therefore includes the tenant and permissions, and access is checked again when an entry is reused.
+>
+> [Azure AI Search: Document-level access control](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview) · [Microsoft: Design a secure multitenant RAG inferencing solution](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag) · [[Home/AI & ML/LLM/Context Engineering/RAG/RAG Caching|RAG Caching]]
 
 # References
 

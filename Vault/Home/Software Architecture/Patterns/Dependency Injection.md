@@ -9,7 +9,7 @@ qard-deck: "Software Architecture"
 qard-topic: "Patterns/Dependency Injection"
 flashcard_uid: "a63c0ae6"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.427Z"
 ---
 
@@ -247,6 +247,7 @@ The container cannot construct a graph in which `A` requires `B` and `B` require
 
 # Questions
 
+<!-- qard-id: 054c3b3d-950b-41f2-998e-d94e7620506a -->
 > [!qard]- What is dependency injection?
 > Dependency injection (DI) means a class receives the objects it depends on from outside, usually through its constructor, instead of creating them itself. It is a form of Inversion of Control: the class declares what it needs, and the application decides which implementations to supply.
 >
@@ -258,6 +259,7 @@ The container cannot construct a graph in which `A` requires `B` and `B` require
 >
 > [.NET dependency injection overview](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/overview)
 
+<!-- qard-id: 50e43a76-cb2e-4bbc-b069-9844c2e3fc1c -->
 > [!qard]- What coupling does dependency injection remove from a class?
 > A class that constructs `new SmtpEmailSender()` knows both which implementation to use and how to build it. Changing the sender requires editing the class, and a unit test cannot supply a fake.
 >
@@ -277,6 +279,7 @@ The container cannot construct a graph in which `A` requires `B` and `B` require
 >
 > [.NET: service lifetimes](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-lifetimes) · [.NET DI guidelines: thread safety](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/guidelines#thread-safety)
 
+<!-- qard-id: d5116671-6bed-4278-9be2-9ad9f2be9b0f -->
 > [!qard]- How should a .NET service lifetime be chosen?
 > The service's state, sharing requirements, and cleanup determine its lifetime.
 >
@@ -302,6 +305,7 @@ The container cannot construct a graph in which `A` requires `B` and `B` require
 >
 > [.NET: use scoped services within a BackgroundService](https://learn.microsoft.com/en-us/dotnet/core/extensions/scoped-service) · [.NET DI guidelines](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/guidelines) · [.NET service lifetimes](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-lifetimes) · [.NET dependency injection overview](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/overview)
 
+<!-- qard-id: 439bfeeb-86d9-4fc8-80e5-aa4d9547b2ea -->
 > [!qard]- How can a singleton safely use a scoped service?
 > The singleton depends on `IServiceScopeFactory` instead of capturing the scoped service. For each unit of work, it creates a scope, resolves the scoped service from that scope, uses it and disposes the scope. A worker that processes independent items creates a new scope per item rather than one scope for its whole lifetime.
 >
@@ -313,6 +317,7 @@ The container cannot construct a graph in which `A` requires `B` and `B` require
 >
 > [.NET: use scoped services within a BackgroundService](https://learn.microsoft.com/en-us/dotnet/core/extensions/scoped-service) · [.NET DI guidelines](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/guidelines) · [.NET service lifetimes](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-lifetimes) · [.NET dependency injection overview](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/overview)
 
+<!-- qard-id: db549601-9d45-4507-8f1d-3b368e8c920a -->
 > [!qard]- Why is Service Locator considered an anti-pattern in business code?
 > Service Locator hides a class's dependencies. Instead of declaring them in its constructor, the class asks a container such as `IServiceProvider` for them at runtime with `GetService<T>()` or `GetRequiredService<T>()`. In business code, this causes three problems:
 >

@@ -10,7 +10,7 @@ qard-deck: "AI & ML"
 qard-topic: "LLM/Harness Engineering/Model Context Protocol"
 flashcard_uid: "5e1d5abd"
 created: "2026-02-10T01:40:47.000Z"
-modified: "2026-11-16T16:48:56.427Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.471Z"
 ---
 
@@ -129,6 +129,34 @@ MCP earns its overhead when several clients need the same integration or when ca
 > Tool names, descriptions and results are text placed in the model's context. They can influence what the model requests, but they enforce nothing, so permission checks belong in server code.
 >
 > Sources: [MCP specification 2026-07-28: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) · [MCP specification 2026-07-28: Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
+
+> [!qard]- What is the difference between tools, resources and prompts in MCP?
+> In MCP, the main difference is who decides to use each one. The model requests tools to perform actions, the host application selects resources to supply data as context, and the user picks prompts to start a task from a ready-made template.
+>
+> In a GitHub server, for example, creating an issue is a tool, the contents of a file are a resource, and a "review this pull request" command is a prompt.
+>
+> Who decides matters most for tools, because a tool can change data and the model may request the wrong one. The host should therefore be able to ask the user before running a tool, and the server still checks permissions and arguments.
+>
+> The same data can be offered in two ways. A fixed document that the application attaches fits a resource, while a search whose query the model must write fits a tool.
+>
+> Source: [MCP specification 2026-07-28: Server features](https://modelcontextprotocol.io/specification/2026-07-28/server)
+
+> [!qard]- How do the stdio and Streamable HTTP transports differ in MCP?
+> The transports differ in where the server runs and who can reach it. With stdio, the client starts the server as a local child process and is its only user. With Streamable HTTP, the server runs independently behind a URL and can serve many clients.
+>
+> | Aspect | stdio | Streamable HTTP |
+> |---|---|---|
+> | Request | One line of JSON on standard input | One HTTP POST to a single endpoint |
+> | Reply | One line of JSON on standard output | A JSON body, or a stream of events for that request |
+> | Typical use | Local files and command-line tools | Remote or shared services |
+>
+> The MCP messages mean the same on both transports, so a server's tools do not change when its transport does.
+>
+> The security concerns do change. A stdio server has no network listener, but its process can have the local user's permissions. An HTTP server needs encryption and authentication, and it checks the `Origin` header so that a malicious website cannot reach a local server through the browser.
+>
+> Each transport also has a practical catch. A stdio server must write logs to standard error, because extra text on standard output corrupts the message stream. With HTTP, a load balancer can send each request to any server instance only if the application does not keep its own state in one instance's memory. MCP itself adds no such state since the 2026-07-28 revision, because each request carries everything the protocol needs. Older revisions used a handshake and could keep a session, so support for older clients needs to be checked.
+>
+> Sources: [MCP specification 2026-07-28: stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio) · [MCP specification 2026-07-28: Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)
 
 # References
 

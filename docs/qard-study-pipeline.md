@@ -201,4 +201,4 @@ The current Programming plan uses a provisional coverage date because native Qar
 
 Typed answers, voice answers and AI connections retain their existing settings. Review history, due dates, card content, identities and note statuses are not changed by this configuration. A saved session keeps its existing selected order/mode; new defaults apply to new builders.
 
-For recovery, initial setup evidence is in the ignored `.omx/specs/qard-daily-pipeline-20261030/` directory. The approved fresh-start backup and verification are in `.omx/specs/qard-today-restart-20261030/`; a native pre-reset progress backup is also available in Qard's backup manager. Do not restore an old full plugin file after later study unless rolling back that later progress is intended. Revert individual preferences in Qard settings instead.
+For recovery, a native pre-reset progress backup is available in Qard's backup manager. Do not restore an old full plugin file after later study unless rolling back that later progress is intended. Revert individual preferences in Qard settings instead.

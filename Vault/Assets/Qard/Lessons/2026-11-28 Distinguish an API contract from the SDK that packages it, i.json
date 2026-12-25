@@ -1,0 +1,307 @@
+{
+  "sourceSnapshots": [
+    {
+      "path": "Home/Programming/Programming.md",
+      "text": "---\nicon: terminal\norder: 10\ncolor: \"#f43f5e\"\ntopic: [Programming]\nsubtopic: []\ntags: [FolderNote]\npublish: true\nstatus: New\nlevel: [\"4\"]\npriority: High\ncreated: 2026-02-10T01:40:47.000Z\nmodified: \"2026-11-16T17:10:31.241Z\"\npublished: 2026-07-08T13:28:37.340Z\nsummary: \"Software craft focused on the .NET stack: C#, runtime, web APIs, and concurrency.\"\n---\n\nProgramming turns an operational problem into software whose behavior can be explained, tested, and changed. The code is only one part of that result. Contracts, failure handling, runtime cost, and the path from a source change to production all shape whether the system remains useful.\n\nThis section is centered on .NET backend work while retaining the surrounding web platform. Its notes connect C# semantics and runtime behavior to API design, browser execution, internationalization, and portable WebAssembly modules. The recurring judgment is where a responsibility belongs and which cost becomes visible when that boundary is wrong.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# API Contracts and SDK Tooling\n\nAn API is a contract between software components. For a service API, a client SDK packages the wire contract into language-specific types, authentication, serialization, helpers, documentation, examples, and sometimes build or diagnostic tools. Calling an HTTP API directly exposes the transport and wire schema. Calling it through an SDK buys ergonomics and consistency while adding package lifecycle, generated-code, and abstraction costs.\n\n## The Same Call Two Ways\n\nFor `GET /v1/widgets/{id}`, a manual .NET client owns every HTTP detail:\n\n```csharp\nusing var request = new HttpRequestMessage(HttpMethod.Get, $\"v1/widgets/{id}\");\nrequest.Headers.Authorization = new AuthenticationHeaderValue(\"Bearer\", token);\n\nusing HttpResponseMessage response = await httpClient.SendAsync(request, ct);\nresponse.EnsureSuccessStatusCode();\n\nWidget widget = (await response.Content.ReadFromJsonAsync<Widget>(ct))!;\n```\n\n```csharp\nWidget widget = await widgets.GetAsync(id, cancellationToken: ct);\n```\n\nThe short call did not remove HTTP. The SDK still chooses a base URL, sends credentials, serializes parameters, maps non-success responses, and deserializes the representation. Good SDKs leave escape hatches for response headers, cancellation, raw errors, custom transports, and new server fields.\n\n![[Programming/Programming-Programming-18120000.png|theme-aware]]\n\nThe visual shows a common HTTP API and client-toolkit relationship, not a definition. APIs are not limited to HTTP, and an SDK may wrap several APIs, local libraries, emulators, generators, and tools. The contract remains the authority. The SDK is one packaged consumer surface.\n\n## Costs and Versioning\n\n| Concern | Direct API call | SDK |\n| --- | --- | --- |\n| Transport exposure | Method, URI, headers, status, and wire schema stay visible | Abstraction is easier to use but can hide useful protocol details |\n| Language coupling | Any client that speaks the contract can call it | Each supported language needs design, generation, release, and support |\n| Compatibility | Client chooses when to adopt contract changes | Package releases must track additive and breaking API changes |\n| Retries | Caller chooses policy per operation | Central policy is consistent but unsafe if it retries non-replayable operations blindly |\n| Errors | Wire-level errors are explicit | Typed errors help, but lossy mappings make diagnosis harder |\n| Maintenance | Repeated auth, serialization, pagination, and error code | Generated surface drift, package security, docs, examples, and deprecations |\n\nVersion the API contract and SDK package separately. An additive server field may need no API version but still justify an SDK release with a new property. A package major version does not make a breaking wire change safe for old clients. Generated SDKs reduce mechanical work only when the OpenAPI description is accurate and generation is reproducible. Handwritten layers still earn their keep for idiomatic workflows, pagination, long-running operations, and better errors.\n\nPut retries at the layer that understands replay safety. A generated client can retry a timed-out `GET`. It must not silently replay a charge-creation `POST` unless the API defines an idempotency contract. Retry counts, backoff, `Retry-After`, cancellation, and final failure remain observable to callers.\n\n# References\n\n- [OpenAPI Specification](https://spec.openapis.org/oas/latest.html)"
+    },
+    {
+      "path": "Home/Programming/NET/CSharp/CSharp.md",
+      "text": "---\ntopic: [Programming]\nsubtopic: [NET]\ntags: [FolderNote]\npublish: true\nstatus: New\nlevel: [\"4\"]\npriority: High\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.320Z\"\n---\n\nC# is a statically typed language for .NET with object-oriented, functional, and low-level features in one type system. Its practical strength is not the number of paradigms. It is the ability to express a high-level domain model while keeping allocation, copying, asynchronous suspension, and interop costs visible when they matter.\n\nCompile-time analysis covers definite assignment, generic constraints, pattern compatibility, and nullable-reference warnings. Those checks reduce entire classes of mistakes, but they do not prove runtime nullability, thread safety, or domain correctness. `async` and `await` are language transformations over awaitable operations. They do not send work to the thread pool by definition.\n\nThis folder separates language fundamentals from concurrency and parallelism. The first group explains types, methods, generics, errors, and reflection. The second follows work across tasks, threads, synchronization, cancellation, and shared-state boundaries.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# References\n\n- [C# documentation](https://learn.microsoft.com/en-us/dotnet/csharp/)\n- [C# language specification](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/introduction)\n- [C# in Depth](https://csharpindepth.com/)"
+    },
+    {
+      "path": "Home/Programming/NET/CSharp/Fundamentals/Fundamentals.md",
+      "text": "---\ntopic: [Programming]\nsubtopic: [NET]\ntags: [FolderNote]\npublish: true\nlevel: [\"4\"]\npriority: High\nstatus: New\ncreated: \"2026-02-10T01:40:47.000Z\"\nmodified: \"2026-11-16T16:48:56.427Z\"\npublished: \"2026-07-08T13:14:17.324Z\"\n---\n\nC# fundamentals are the mechanics that keep showing up after the syntax has become familiar. Types determine what is copied or shared. Method signatures control how data crosses an API boundary. Generics move assumptions into compile-time constraints, while exceptions define how failures travel through a call stack.\n\nA `foreach` loop still acquires and disposes an enumerator. A reference-type argument still passes the reference value by value unless `ref` is present. Reflection can inspect code that the compiler cannot see, which also means the compiler cannot protect that access. These runtime mechanics decide whether familiar syntax stays predictable at the edges.\n\n```datacorejsx\nconst { FolderStructureMap } = await dc.require(\"Assets/components/devbook-folder-map.jsx\");\nreturn FolderStructureMap;\n```\n\n# References\n\n- [C# programming guide](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/)"
+    }
+  ],
+  "version": 1,
+  "createdAt": 1795906298633,
+  "topic": "Distinguish an API contract from the SDK that packages it, including where versioning and retries belong, and state what C# compile-time checks leave to runtime behaviour",
+  "notes": [
+    "Home/Programming/Programming.md",
+    "Home/Programming/NET/CSharp/CSharp.md",
+    "Home/Programming/NET/CSharp/Fundamentals/Fundamentals.md"
+  ],
+  "mastery": "Assets/Qard/Courses/Programming Mastery.md",
+  "course": "Programming",
+  "objective": "programming-foundations",
+  "steps": [
+    {
+      "title": "Contract versus SDK",
+      "explain": "Suppose you call a widget service through its .NET SDK and need to know whether a field is part of the API. If you treat the SDK as the API, you will answer from the wrong source.\n\nIn plain words, an API is an agreement. It says which requests the server accepts and what it promises to send back. That agreement is the **API contract**, and it is the authority. A client **SDK** is a package that wraps the contract for one language. It is one consumer of the contract, written for convenience.\n\nTake `GET /v1/widgets/{id}`. With the SDK you write one line:\n\n```csharp\nWidget widget = await widgets.GetAsync(id, cancellationToken: ct);\n```\n\nHTTP still happens. The SDK does each move for you:\n\n| Move | What the SDK does | Result |\n| --- | --- | --- |\n| 1 | Picks the base URL and builds `v1/widgets/{id}` | A `GET` request |\n| 2 | Adds the bearer token | Request carries credentials |\n| 3 | Sends it and checks the status code | A failure status becomes a typed error |\n| 4 | Reads the JSON body | A `Widget` object |\n\nA direct call does the same four moves in your own code with `HttpClient`. It takes more code, but the method, headers, status and raw body stay visible. The SDK gives shorter, consistent code. In exchange, it can hide protocol details, and its types show only what that package version was built to show.\n\nNow the decision. The contract lists a `color` field for this response. The SDK's `Widget` type has no `Color` property. Is `color` part of the API? Yes. You decide from the contract, and the contract lists it. The missing property tells you only that this SDK package does not expose the field.\n\nThe rule: the contract defines what the API promises. An SDK is one packaged way to call it, so it never adds to the contract or removes from it. See [[Home/Programming/Programming#The Same Call Two Ways|The Same Call Two Ways]].",
+      "connect": "You already know that idempotency decides whether a retry is safe. To place versioning and retries correctly, you first need to know which layer is the contract and which is only a packaged client, because each later concern belongs on one side of that split.",
+      "checkFirst": false,
+      "check": {
+        "id": "k1",
+        "type": "short",
+        "goal": "apply",
+        "objective": "programming-foundations",
+        "prompt": "The widget API's published contract for `GET /v1/widgets/{id}` does not list a `nickname` field. The installed .NET SDK's `Widget` type has a `Nickname` property. A teammate concludes that `nickname` is part of the API.\n\nIs the teammate right, and why?",
+        "marks": 2,
+        "rubric": [
+          {
+            "point": "Verdict: no, `nickname` is not part of the API's promised response.",
+            "marks": 1
+          },
+          {
+            "point": "Reason: the contract is the authority and does not list it; the SDK is only one consumer and cannot add to the contract.",
+            "marks": 1
+          }
+        ],
+        "model": "No. The contract is the authority and does not list `nickname`. The SDK is only one packaged consumer, so its property cannot make the field part of the API.",
+        "source": {
+          "path": "Home/Programming/Programming.md",
+          "heading": "The Same Call Two Ways"
+        }
+      },
+      "misconceptions": [
+        {
+          "signs": "Agrees with the teammate: the field is part of the API because the SDK type has it.",
+          "reteach": "That treats the SDK as the API. You decide what the API promises from the contract, and this contract does not list `nickname`. The SDK's `Nickname` property is only something this package exposes. It does not add the field to the agreement."
+        },
+        {
+          "signs": "Copies the earlier case: says the SDK and contract disagree, so the field must exist on the API side.",
+          "reteach": "In the earlier case the contract listed `color`, so the answer was yes. Here the contract does not list `nickname`, so the answer flips to no. In both cases you answer from the contract, never from the SDK's types."
+        },
+        {
+          "signs": "Says no, but only because SDKs hide HTTP or are just wrappers, without naming the contract as the authority.",
+          "reteach": "Hiding HTTP explains why you cannot see the wire from SDK code. It does not settle what the API promises. That comes from the contract being the authority. This contract does not list `nickname`, and an SDK cannot add to the contract."
+        }
+      ],
+      "figure": ""
+    },
+    {
+      "title": "Where versioning belongs",
+      "explain": "Two version numbers can apply to one service call. The API contract has a version, such as `/v1/` in the URL. The SDK package has its own version, such as `2.3.0` on NuGet. If you treat them as one number, you will bump the wrong one. That either forces upgrades nobody needs or ships a breaking change that old clients cannot survive.\n\nIn plain words: the contract version tells clients whether the **wire** has changed in a way they must react to. The package version tells developers whether the **library** they build against has changed. Each one moves only when its own layer changes.\n\nOne case. The server starts returning a new `status` field on an order response. In this example, every existing client, direct or SDK-based, is known to tolerate extra fields in a response.\n\n1. **Wire change.** The field is added. Nothing is removed or renamed.\n2. **Old clients.** They tolerate the extra field, so their calls still work.\n3. **API version.** It stays `v1`. No client has to react, so a new contract version would add nothing.\n4. **SDK.** Version `2.3.0` has no `Status` property, so its typed model gives no access to the field.\n5. **Package version.** The package follows semantic versioning. The team ships `2.4.0` with the new property. That is a minor bump because adding a property leaves the existing public API and its behaviour unchanged.\n\nResult: the package moved and the contract did not.\n\nThe rule: version the contract and the package separately. For the API version, ask \"must existing wire clients react?\" For the package version, ask \"did the library's public surface change, and does it break existing users?\" The reverse also holds. A major package version does not make a breaking wire change safe, because old clients still call the old wire. See [[Home/Programming/Programming#Costs and Versioning|Costs and Versioning]].",
+      "connect": "The contract is the authority and the SDK is one packaged consumer of it, so each carries its own version and moves for its own reasons.",
+      "checkFirst": false,
+      "check": {
+        "id": "k2",
+        "type": "mcq",
+        "goal": "apply",
+        "objective": "programming-foundations",
+        "marks": 1,
+        "prompt": "An orders API is at `v1`, and its C# SDK is at `2.4.0`. The team now wants to **rename** the response field `status` to `state` and stop returning `status`. Some clients call the API directly. Others use SDK `2.4.0` and will not upgrade soon.\n\nWhich release plan is correct?",
+        "options": [
+          "Ship SDK `3.0.0` with a `State` property and keep the API at `v1`, since the major package version tells every client the change is breaking.",
+          "Add API `v2` with `state` while `v1` keeps serving `status`, and ship an SDK release that targets `v2` for developers who choose to move.",
+          "Ship SDK `2.5.0` with the property renamed and keep the API at `v1`, since the change touches only one field in the response.",
+          "Keep the API at `v1` and SDK `2.4.0` unchanged, since clients tolerate fields they do not know and so a rename breaks nothing."
+        ],
+        "answer": 1,
+        "rubric": [
+          {
+            "point": "Chooses the plan that adds a new API version for the breaking wire change, keeps v1 for old clients, and ships a separate SDK release (option B).",
+            "marks": 1
+          }
+        ],
+        "model": "Option B. Removing `status` is a breaking wire change. Old direct callers and SDK `2.4.0` users still read `status`, so the contract needs a new version (`v2`) while `v1` keeps serving them. The SDK release is a separate decision.",
+        "source": {
+          "path": "Home/Programming/Programming.md",
+          "heading": "Costs and Versioning"
+        }
+      },
+      "misconceptions": [
+        {
+          "signs": "Picks the SDK `3.0.0` option: believes a major package bump makes the breaking change safe.",
+          "reteach": "A package version only reaches developers who install that package. Direct callers and apps still on SDK `2.4.0` keep calling `v1` and expect `status`. If `v1` stops returning it, they break, whatever the newest SDK says. A breaking **wire** change needs a new **contract** version, such as `v2`, while `v1` keeps its old shape."
+        },
+        {
+          "signs": "Picks the SDK `2.5.0` option: treats the rename like the additive field and changes only the package.",
+          "reteach": "The additive case worked because nothing old was taken away. A rename removes `status`, so every existing client that reads it now gets nothing. Ask \"must existing wire clients react?\" Here they must, so the API version has to change. A minor package bump is also wrong, because renaming a public property breaks code built against `2.4.0`."
+        },
+        {
+          "signs": "Picks the \"change nothing\" option: applies \"clients tolerate unknown fields\" to a removal.",
+          "reteach": "Tolerating unknown fields protects clients only when a field is **added**. Here `state` is new and would be tolerated, but `status` disappears. Old clients look for `status` and do not find it. So the wire change breaks them, and the contract needs a new version."
+        }
+      ],
+      "figure": ""
+    },
+    {
+      "title": "Where retries belong",
+      "explain": "A request can time out after the server has already done the work. The client cannot tell \"never arrived\" from \"done, but the reply was lost\". A retry sends the request again. A retry is safe only when doing the operation twice has the same intended effect on the server as doing it once. That property is idempotency, which you already know.\n\nSuppose an SDK retries every timed-out call. Trace a charge-creating call:\n\n1. The SDK sends `POST /v1/charges`.\n2. The server creates the charge, but the response is lost. The client times out.\n3. The retry policy sends the same `POST` again.\n4. The server creates a second charge. The customer is billed twice.\n\nNow run the same steps with `GET /v1/widgets/{id}`. The repeat still costs the server work. The reply may differ if the widget changed in between. But a read is not meant to change anything, so the retry adds no unintended effect.\n\nThe policy was the same both times. Only the operation differed. So retry policy belongs to a layer that knows which operations are replay-safe, and the API contract is what says so. For this charge-creating `POST`, replay safety needs an **idempotency contract**. The client sends a unique key with the request. The server treats any repeat carrying that key as the same request and returns the first result instead of charging again.\n\nThe rule: put retries at the layer that understands replay safety. An SDK may retry a timed-out `GET`. It must not quietly replay this charge-creating `POST` unless the contract gives it an idempotency key to send. Any retries it makes must stay visible to the caller: how many happened, a way to cancel them, and the final failure. See [[Home/Programming/Programming#Costs and Versioning|Costs and Versioning]].",
+      "connect": "You saw that the contract and the SDK version separately. Retries also sit on a specific side of that split: the contract decides which operations can be replayed, and the SDK's retry policy has to follow that decision.",
+      "checkFirst": false,
+      "check": {
+        "id": "k3",
+        "type": "short",
+        "prompt": "A payments API defines an idempotency contract for `POST /v1/charges`. The client sends an `Idempotency-Key` header, and the server returns the original result for any repeat that carries the same key. The SDK creates one key per charge and sends that same key on every attempt. A `POST /v1/charges` times out. Is it safe for the SDK to retry it automatically, and why?",
+        "marks": 2,
+        "rubric": [
+          {
+            "point": "Verdict: yes, an automatic retry of this timed-out charge is safe.",
+            "marks": 1
+          },
+          {
+            "point": "Reason: the server deduplicates attempts with the same key, so a repeat returns the first result instead of creating a second charge.",
+            "marks": 1
+          }
+        ],
+        "model": "Yes, it is safe. Every attempt carries the same idempotency key, so the server treats a retry as the same request and returns the original result instead of creating a new charge.",
+        "source": {
+          "path": "Home/Programming/Programming.md",
+          "heading": "Costs and Versioning"
+        },
+        "objective": "programming-foundations",
+        "goal": "apply"
+      },
+      "misconceptions": [
+        {
+          "signs": "Says no because it is a `POST`, or because charge-creating calls are never safe to retry.",
+          "reteach": "The danger was never the `POST` method itself. It was the server possibly doing the work twice. Here every attempt carries the same key, so the server recognises a repeat and returns the first result without creating another charge. That makes this `POST` safe to retry."
+        },
+        {
+          "signs": "Says yes because timeouts can always be retried, or because the SDK has a retry policy, without mentioning the key or the server's deduplication.",
+          "reteach": "A timeout alone never makes a retry safe. The first attempt may already have succeeded, so without the idempotency contract this same retry could create a second charge. The retry is safe here only because the server deduplicates attempts that carry the same key, so the reason has to name that guarantee."
+        },
+        {
+          "signs": "Says yes, but has the SDK create a fresh key for each attempt, or does not see that the key must be the same on every attempt.",
+          "reteach": "The server can only spot a repeat by its key. If each attempt carried a new key, the server would see different requests, and a retry after a successful first attempt could create a second charge. The case says the SDK sends the same key on every attempt, and that is what makes the retry safe."
+        }
+      ],
+      "figure": ""
+    },
+    null,
+    null
+  ],
+  "state": [
+    {
+      "asks": []
+    },
+    {
+      "asks": []
+    },
+    {
+      "asks": []
+    },
+    {
+      "asks": []
+    },
+    {
+      "asks": []
+    }
+  ],
+  "current": 0,
+  "probe": {
+    "questions": [
+      {
+        "id": "p1",
+        "type": "cloze",
+        "goal": "recall",
+        "prompt": "An HTTP request whose effect on the server is the same whether it is sent once or several times is called {{term}}. This property tells a client whether it can safely resend the request after a timeout.",
+        "marks": 1,
+        "blanks": [
+          {
+            "id": "term"
+          }
+        ],
+        "rubric": [
+          {
+            "point": "Names idempotency (idempotent request/operation)",
+            "marks": 1
+          }
+        ],
+        "model": "An HTTP request whose effect on the server is the same whether it is sent once or several times is called **idempotent**.",
+        "source": {
+          "path": "Home/Programming/Programming.md",
+          "heading": "Costs and Versioning"
+        }
+      },
+      {
+        "id": "p2",
+        "type": "mcq",
+        "goal": "recognise",
+        "prompt": "A C# project has nullable reference types enabled. Which of these problems can the compiler **not** rule out before the program runs?",
+        "marks": 1,
+        "options": [
+          "Reading a local variable before any value has been assigned to it",
+          "Passing a `string` to a generic method constrained with `where T : struct`",
+          "A `null` value arriving at runtime in a property declared as non-nullable `string`",
+          "Calling a method that does not exist on the variable's declared type"
+        ],
+        "answer": 2,
+        "rubric": [
+          {
+            "point": "Chooses the runtime null in a non-nullable property: nullable annotations only produce warnings and do not prove runtime nullability",
+            "marks": 1
+          }
+        ],
+        "model": "**A `null` value arriving at runtime in a non-nullable `string` property.** Nullable reference types only produce compile-time warnings. Deserialization, reflection or unannotated code can still put `null` there at runtime.",
+        "source": {
+          "path": "Home/Programming/NET/CSharp/CSharp.md"
+        }
+      }
+    ],
+    "answers": {
+      "p1": {
+        "blanks": {
+          "term": "idempotency"
+        },
+        "confidence": "sure"
+      },
+      "p2": {
+        "unknown": false,
+        "choice": 1,
+        "confidence": "guess"
+      }
+    },
+    "note": "Probes whether the student knows idempotency and the static-versus-runtime checking split that the lesson builds on.",
+    "submitted": true,
+    "marks": {
+      "p2": {
+        "score": 0,
+        "awarded": [
+          false
+        ],
+        "annotations": [],
+        "mistake": "misconception",
+        "feedback": "The answer is “A `null` value arriving at runtime in a property declared as non-nullable `string`”."
+      },
+      "p1": {
+        "awarded": [
+          true
+        ],
+        "annotations": [
+          {
+            "quote": "idempotency",
+            "kind": "correct",
+            "note": "You named the property that makes a resend safe after a timeout. The sentence wants the adjective \"idempotent\", but the meaning is the same."
+          }
+        ],
+        "mistake": "none",
+        "feedback": "Correct: idempotency, the property that makes a retry safe, is what the blank asked for.",
+        "score": 1
+      }
+    },
+    "findings": "You know idempotency governs safe retries. Your wrong pick on the C# question, made as a guess, is an isolated gap."
+  },
+  "map": {
+    "title": "API contracts, SDKs, and compile-time limits",
+    "objective": "programming-foundations",
+    "plan": "You already link idempotency to safe retries, so we start with the contract-versus-SDK split and build on it. Then we place versioning and retries on the right side of that split. Last, we turn to C# and what its compile-time checks cannot guarantee at runtime.",
+    "mermaid": "graph TD\nA[\"Idempotency makes retries safe\"] --> B[\"API contract vs SDK package\"]\nB --> C[\"Versioning: contract and SDK separately\"]\nB --> D[\"Retries: where replay safety is known\"]\nC --> F[\"Compile-time checks vs runtime behaviour\"]\nD --> F\nF --> G[\"Apply both to one scenario\"]",
+    "steps": [
+      {
+        "title": "Contract versus SDK",
+        "why": "You should explain that the API contract is the authority and the SDK is one packaged consumer of it, and that the SDK still does HTTP work underneath; this needs only your knowledge of HTTP calls and introduces the trade-offs of direct calls versus an SDK."
+      },
+      {
+        "title": "Where versioning belongs",
+        "why": "You should show that contract version and package version move independently, for example an additive field that needs an SDK release but no API version change; this builds on the contract/SDK split and leaves retries for the next step."
+      },
+      {
+        "title": "Where retries belong",
+        "why": "You should place retry policy at the layer that knows replay safety, using your idempotency knowledge to separate a GET from a charge-creating POST; this introduces the idempotency contract and observable retry behaviour."
+      },
+      {
+        "title": "What C# compile-time checks leave to runtime",
+        "why": "You should separate what the compiler proves (definite assignment, generic constraints, missing members) from what it only warns about or cannot see (runtime null in a non-nullable property, thread safety), which addresses the gap your guess exposed."
+      },
+      {
+        "title": "Apply to one scenario",
+        "why": "You should decide, in a single SDK-plus-C#-client case, which layer owns versioning and retries and which failures only appear at runtime, which exercises the whole objective."
+      }
+    ]
+  },
+  "stepsFor": "[\"API contracts, SDKs, and compile-time limits\",\"You already link idempotency to safe retries, so we start with the contract-versus-SDK split and build on it. Then we place versioning and retries on the right side of that split. Last, we turn to C# and what its compile-time checks cannot guarantee at runtime.\",[[\"Contract versus SDK\",\"You should explain that the API contract is the authority and the SDK is one packaged consumer of it, and that the SDK still does HTTP work underneath; this needs only your knowledge of HTTP calls and introduces the trade-offs of direct calls versus an SDK.\"],[\"Where versioning belongs\",\"You should show that contract version and package version move independently, for example an additive field that needs an SDK release but no API version change; this builds on the contract/SDK split and leaves retries for the next step.\"],[\"Where retries belong\",\"You should place retry policy at the layer that knows replay safety, using your idempotency knowledge to separate a GET from a charge-creating POST; this introduces the idempotency contract and observable retry behaviour.\"],[\"What C# compile-time checks leave to runtime\",\"You should separate what the compiler proves (definite assignment, generic constraints, missing members) from what it only warns about or cannot see (runtime null in a non-nullable property, thread safety), which addresses the gap your guess exposed.\"],[\"Apply to one scenario\",\"You should decide, in a single SDK-plus-C#-client case, which layer owns versioning and retries and which failures only appear at runtime, which exercises the whole objective.\"]]]",
+  "accepted": true
+}

@@ -5,8 +5,10 @@ level: ["4"]
 priority: Medium
 status: In Progress
 publish: true
+qard-deck: "Computer Science"
+qard-topic: "Data Structures/Hash-based Structures/HashMap"
 created: "2026-02-20T23:50:18.000Z"
-modified: "2026-11-29T18:25:01.714Z"
+modified: "2026-12-25T17:52:19.918Z"
 published: "2026-07-08T13:14:17.345Z"
 ---
 
@@ -270,7 +272,7 @@ Every failure mode traces back to the bucket-and-hash mechanism.
 >   K1["hash(1001) % 4 = 1"] --> B1
 >   K2["hash(1005) % 4 = 1"] --> B1
 >   B1 --> E1[1001 → Ann] --> E2[1005 → Cid]
->   B3 --> E3[1002 → Bob]
+>   B2 --> E3[1002 → Bob]
 > ```
 
 > [!EXAMPLE]- C# usage
@@ -287,6 +289,34 @@ Every failure mode traces back to the bucket-and-hash mechanism.
 > }
 > ```
 > `Dictionary<TKey, TValue>` is the default map in modern .NET. Concurrent writes are unsupported and may throw or corrupt its state. Synchronize access or use `ConcurrentDictionary`. `FrozenDictionary` optimizes build-once/read-many hot paths, while `SortedDictionary` keeps keys ordered. Passing an initial `capacity` pre-sizes the array and skips the grow-and-rehash cycles.
+
+# Questions
+
+> [!qard]- How does a hash map achieve average O(1) lookup?
+> A hash map achieves average O(1) lookup by calculating where a key should be stored instead of searching for it. The hash function turns the key into a number, and that number selects one bucket in an array, so only the few entries in that bucket have to be checked.
+>
+> 1. The map computes the hash of the key and reduces it to an array index, for example with `hash(key) % capacity`.
+> 2. It goes directly to that bucket, which takes the same time in a small map and in a large one.
+> 3. Different keys can land in the same bucket, so the map compares the stored keys for equality to find the right entry. Collisions are commonly handled by keeping a list per bucket (chaining) or by trying other slots in the array (open addressing).
+>
+> Lookup is O(1) only on average, because it depends on each bucket keeping just a few entries. The hash function therefore has to spread keys evenly, and the map has to grow when it becomes too full. If all keys land in one bucket, lookup becomes an O(n) scan.
+>
+> Growing has its own cost, because the insert that triggers it moves every entry into a larger array and takes O(n). The array grows by a multiple of its size, so such inserts are rare and the average cost per insert stays O(1), which is called amortized O(1).
+>
+> [Oracle: Java `HashMap`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html) · [[Home/Computer Science/Data Structures/Hash-based Structures/HashMap#Representation and invariants|HashMap: Representation and invariants]]
+
+> [!qard]- What makes hash map performance degrade?
+> Hash map performance degrades when many keys end up in the same bucket, because the map then has to check those entries one by one. In the worst case all keys collide and a lookup becomes an O(n) scan.
+>
+> - **Weak hash function:** a hash that ignores most of the key gives many keys the same value. Hashing customers only by country, for example, puts everyone from one country in the same bucket.
+> - **Deliberate collisions:** if attackers can predict the hash function, they can send many keys that collide and use up the server's CPU. A hash with a secret random seed makes such keys hard to prepare.
+> - **Too many entries for the capacity:** as the load factor, meaning entries divided by capacity, rises, collisions become more frequent. Maps therefore resize when the load factor passes a limit.
+>
+> Two other costs do not come from collisions. In most implementations, a resize moves every entry during a single insert, which causes a latency spike that can be avoided by setting the capacity in advance. Hashing and comparing long keys also takes time proportional to their length on every operation.
+>
+> Some implementations limit the worst case. Java's `HashMap`, for example, turns a large bucket into a balanced tree.
+>
+> [Crosby and Wallach: Denial of Service via Algorithmic Complexity Attacks](https://www.usenix.org/legacy/event/sec03/tech/full_papers/crosby/crosby_html/) · [OpenJDK: JEP 180](https://openjdk.org/jeps/180) · [[Home/Computer Science/Data Structures/Hash-based Structures/HashMap#Where the representation breaks|HashMap: Where the representation breaks]]
 
 # References
 
