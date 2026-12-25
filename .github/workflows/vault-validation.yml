@@ -109,8 +109,15 @@ jobs:
           npx quartz plugin install
           git diff --exit-code -- quartz.lock.json
 
-      - name: Test publishing transformer
-        run: npm --prefix Web run test -- custom/transformers/publishing.test.ts
+      - name: Test Web customizations
+        working-directory: Web
+        run: |
+          mkdir -p "$RUNNER_TEMP/coverage"
+          node --import tsx --test --experimental-test-coverage \
+            --test-coverage-include='custom/**' --test-coverage-exclude='**/*.test.*' \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination="$RUNNER_TEMP/coverage/web.lcov" \
+            'custom/**/*.test.ts' 'custom/**/*.test.mjs'
 
       - uses: actions/setup-dotnet@v5
         with:
@@ -119,23 +126,21 @@ jobs:
       - name: Check generated agent configs match .rulesync
         run: npx --yes rulesync@latest generate --check
 
-      - name: Test note review hooks
-        run: node --test .codex/hooks/tests/note-review-hooks.test.mjs
-
-      - name: Test Learn source coverage and progress preservation
-        run: node --test .scripts/tests/qard-learn-sync*.test.cjs
-
-      - name: Test changelog generation and pre-commit integration
-        run: node --test .scripts/tests/changelog.test.cjs
-
-      - name: Test artifact transport, deployment and workflow boundaries
-        run: node --test .scripts/tests/site-*.test.mjs
+      - name: Test repository scripts, hooks and workflow boundaries
+        run: |
+          mkdir -p "$RUNNER_TEMP/coverage"
+          node --test --experimental-test-coverage \
+            --test-coverage-exclude='.scripts/tests/**' --test-coverage-exclude='.codex/hooks/tests/**' \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination="$RUNNER_TEMP/coverage/scripts.lcov" \
+            '.codex/hooks/tests/*.test.mjs' '.scripts/tests/*.test.cjs' '.scripts/tests/*.test.mjs'
 
       - name: Test native tooling core
         working-directory: .scripts
         run: |
           test "$(dotnet --version)" = 10.0.100
-          dotnet test DevBook.Tooling.slnx --configuration Release
+          dotnet test DevBook.Tooling.slnx --configuration Release \
+            --collect:"XPlat Code Coverage" --results-directory "$RUNNER_TEMP/coverage/tooling"
 
       - name: Validate full vault
         working-directory: .scripts
@@ -145,6 +150,10 @@ jobs:
 
       - name: Check Learn source coverage
         run: node .scripts/qard-learn-sync/check.cjs
+
+      - name: Report line coverage
+        if: ${{ !cancelled() }}
+        run: node .scripts/coverage-summary.mjs "$RUNNER_TEMP/coverage" >> "$GITHUB_STEP_SUMMARY"
 
   demo:
     needs: validate
@@ -216,8 +225,37 @@ jobs:
       source-sha: ${{ github.sha }}
       build-site: false
 
+  plugins:
+    if: >-
+      (github.ref == 'refs/heads/stage' || github.ref == 'refs/heads/main') && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ">=22.22 <23"
+      - name: Prepare Quartz plugins while the native export runs
+        run: |
+          set -euo pipefail
+          npm ci --prefix Web
+          node Web/scripts/site-plugins.mjs
+          tar -czf "$RUNNER_TEMP/quartz-plugins.tgz" -C Web .quartz/plugins
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: devbook-quartz-plugins-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/quartz-plugins.tgz
+          if-no-files-found: error
+          retention-days: 14
+
   package:
-    needs: [native, validate]
+    needs: [native, validate, plugins]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
@@ -286,6 +324,15 @@ jobs:
           vercel pull "${pull_args[@]}"
       - name: Remove pulled secrets before repository or plugin build
         run: node .scripts/site-pipeline.mjs clean-env --target "$TARGET"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.plugins.outputs.artifact-id }}
+          path: ${{ runner.temp }}/plugins
+          digest-mismatch: error
+      - name: Use the Quartz plugins prepared for this commit
+        run: |
+          mkdir -p Web/.quartz
+          tar -xzf "$RUNNER_TEMP/plugins/quartz-plugins.tgz" -C Web
       - name: Build the accepted source for its deployment target
         run: |
           set -euo pipefail

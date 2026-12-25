@@ -43,6 +43,15 @@ jobs:
         run: npm ci --prefix Web
       - name: Verify source-only ownership
         run: node .scripts/site-pipeline.mjs source-only
+      - name: Prepare Quartz plugins alongside the export
+        if: inputs.build-site
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/plugins"
+          git archive HEAD Web | tar -x -C "$RUNNER_TEMP/plugins"
+          ln -s "$GITHUB_WORKSPACE/Web/node_modules" "$RUNNER_TEMP/plugins/Web/node_modules"
+          (set +e; nice -n 10 node "$RUNNER_TEMP/plugins/Web/scripts/site-plugins.mjs"; echo $? > "$RUNNER_TEMP/plugins.status.tmp"; mv "$RUNNER_TEMP/plugins.status.tmp" "$RUNNER_TEMP/plugins.status") > "$RUNNER_TEMP/plugins.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/plugins.pid"
       - uses: ./.github/actions/obsidian
         id: obsidian
       - name: Export the actual candidate through native Obsidian
@@ -58,6 +67,15 @@ jobs:
             --timeout-seconds 1200
           dotnet run --project DevBook.Tooling -- site verify --repo-root .. \
             --expected-head "$SOURCE_SHA" --bundle "$OUTPUT/bundle.json" --extract
+      - name: Use the prepared Quartz plugins
+        if: inputs.build-site
+        run: |
+          set -euo pipefail
+          while [ ! -f "$RUNNER_TEMP/plugins.status" ] && kill -0 "$(cat "$RUNNER_TEMP/plugins.pid")" 2>/dev/null; do sleep 2; done
+          cat "$RUNNER_TEMP/plugins.log"
+          test "$(cat "$RUNNER_TEMP/plugins.status" 2>/dev/null)" = 0
+          mkdir -p Web/.quartz
+          mv "$RUNNER_TEMP/plugins/Web/.quartz/plugins" Web/.quartz/plugins
       - name: Build and validate Quartz
         if: inputs.build-site
         run: npm run build --prefix Web

@@ -38,7 +38,7 @@ merges are disabled so commits survive both hops.
 
 Manual dispatch defaults to validation only. Explicit `mode=deploy` deploys only
 protected `stage` or `main` through the same prerequisites and never releases.
-The [Web runbook](../Web/README.md#deploy) owns deployment trust and verification.
+[Workflow](../WORKFLOW.md#delivery) owns deployment trust and verification.
 
 ## Convention — commit (and PR) titles
 

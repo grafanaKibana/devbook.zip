@@ -239,36 +239,21 @@ import { ClickableImages } from "./clickable-images"
   const title = (node: Element) => node.children[1] as Element
   const content = (node: Element) => node.children[2] as Element
 
-  test("folded callouts get a collapsed button title and an inert body", () => {
-    const folded = callout("callout question is-collapsible is-collapsed")
+  test("folded callouts get a collapsed button title and an inert body across types and carriers", () => {
+    for (const [type, tag] of [
+      ["question", "div"],
+      ["qard", "div"],
+      ["question", "blockquote"],
+    ] as const) {
+      const folded = callout(`callout ${type} is-collapsible is-collapsed`, true, tag)
 
-    transform(folded)
+      transform(folded)
 
-    assert.equal(title(folded).properties.role, "button")
-    assert.equal(title(folded).properties.tabIndex, 0)
-    assert.equal(title(folded).properties.ariaExpanded, "false")
-    assert.equal(content(folded).properties.inert, true)
-  })
-
-  test("folded native Qard callouts retain keyboard and ARIA disclosure semantics", () => {
-    const folded = callout("callout qard is-collapsible is-collapsed")
-
-    transform(folded)
-
-    assert.equal(title(folded).properties.role, "button")
-    assert.equal(title(folded).properties.tabIndex, 0)
-    assert.equal(title(folded).properties.ariaExpanded, "false")
-    assert.equal(content(folded).properties.inert, true)
-  })
-
-  test("blockquote callouts get the same disclosure semantics", () => {
-    const folded = callout("callout question is-collapsible is-collapsed", true, "blockquote")
-
-    transform(folded)
-
-    assert.equal(title(folded).properties.role, "button")
-    assert.equal(title(folded).properties.ariaExpanded, "false")
-    assert.equal(content(folded).properties.inert, true)
+      assert.equal(title(folded).properties.role, "button", `${type} ${tag}`)
+      assert.equal(title(folded).properties.tabIndex, 0, `${type} ${tag}`)
+      assert.equal(title(folded).properties.ariaExpanded, "false", `${type} ${tag}`)
+      assert.equal(content(folded).properties.inert, true, `${type} ${tag}`)
+    }
   })
 
   test("open foldable callouts report expanded and keep their body interactive", () => {

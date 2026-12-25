@@ -40,7 +40,7 @@ bash .scripts/setup.sh
 
 This installs locked Web dependencies, enables the checkout's Git hooks, and configures Quartz Syncer's local destination with Preserve enabled. Setup does not export, stage, commit, or deploy. Git identity and GitHub authentication remain manual, and Datacore must finish indexing before committing notes.
 
-The workflow is tested on macOS; Linux is unverified, and native Windows and mobile export are unsupported. The [local development guide](Web/README.md#local-development) covers the bundled Syncer build, prerequisites, and recovery.
+The workflow is tested on macOS; Linux is unverified, and native Windows and mobile export are unsupported. The [website quick start](Web/README.md#quick-start) covers prerequisites, preview and troubleshooting.
 
 ### Run the RAG playground
 
@@ -103,7 +103,7 @@ A vault commit waits for Syncer export; a pushed change then follows the website
 
 ## Guides
 
-- [Website and publishing](Web/README.md) — export, local preview, dashboards, and deployment.
+- [Website and publishing](Web/README.md) — setup, local preview, publishing notes, customization, and dashboards.
 - [RAG playground](Platform/DevBook/README.md) — prerequisites, API endpoints, ingestion, and execution.
 - [Retrieval evaluation](Platform/DevBook/DevBook.Evaluations/README.md) — datasets, methodology, and reports.
-- [Project workflow](WORKFLOW.md) — issues, pull requests, review, and releases.
+- [Project workflow](WORKFLOW.md) — issues, pull requests, CI checks, deployment, rollback, and releases.

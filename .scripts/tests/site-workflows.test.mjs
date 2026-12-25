@@ -204,7 +204,15 @@ test("unified delivery admits only protected pushes and explicit deploy dispatch
   assert.equal(ci.on.workflow_dispatch.inputs.mode.default, "validate")
   assert.deepEqual(Object.keys(workflow("site-check").on), ["workflow_call"])
   assert.equal(ci.jobs.native.needs, undefined)
-  assert.deepEqual(ci.jobs.package.needs, ["native", "validate"])
+  assert.deepEqual(ci.jobs.package.needs, ["native", "validate", "plugins"])
+  assert.equal(ci.jobs.plugins.if, ci.jobs.native.if)
+  assert.equal(ci.jobs.plugins.permissions, undefined)
+  const steps = ci.jobs.package.steps
+  const clean = steps.findIndex((step) => step.run?.includes("site-pipeline.mjs clean-env"))
+  const restore = steps.findIndex((step) => step.run?.includes("quartz-plugins.tgz"))
+  const build = steps.findIndex((step) => step.run?.includes("vercel build"))
+  assert.ok(clean < restore && restore < build)
+  assert.equal(JSON.stringify(steps).includes("actions/cache@"), false)
   assert.equal(ci.jobs.package.if, undefined)
   assert.equal(ci.jobs.deploy.if, undefined)
   assert.deepEqual(ci.jobs.deploy.needs, ["native", "package"])
@@ -257,12 +265,12 @@ test("pure software coverage has one CI owner while candidate source validation 
   assert.equal(improvement.on.pull_request, undefined)
   const commands = ci.jobs.validate.steps.map((step) => step.run ?? "").join("\n")
   assert.equal((commands.match(/dotnet test DevBook.Tooling.slnx/g) ?? []).length, 1)
-  assert.match(commands, /custom\/transformers\/publishing.test.ts/)
+  assert.match(commands, /'custom\/\*\*\/\*\.test\.ts'/)
   assert.match(commands, /ValidateVault\.cs -- --all/)
   assert.match(commands, /qard-learn-sync\/check\.cjs/)
   assert.doesNotMatch(read(".githooks/pre-commit"), /ValidateVault\.cs|qard-learn-sync\/check\.cjs/)
   const install = ci.jobs.validate.steps.findIndex((step) => step.run?.includes("npx quartz plugin install"))
-  const publishing = ci.jobs.validate.steps.findIndex((step) => step.run?.includes("publishing.test.ts"))
+  const publishing = ci.jobs.validate.steps.findIndex((step) => step.run?.includes("custom/**/*.test.ts"))
   assert.ok(install >= 0 && install < publishing)
   assert.match(ci.jobs.validate.steps[install].run, /git diff --exit-code -- quartz.lock.json/)
   assert.doesNotMatch(ci.jobs.validate.steps[install].run, /--latest/)
@@ -316,5 +324,35 @@ test("moved PR demo and fixture keep exact path relevance and fail closed on dif
     assert.equal(fs.existsSync(output), false)
   } finally {
     fs.rmSync(temp, { recursive: true, force: true })
+  }
+})
+
+test("PR plugin preparation alongside the export fails fast with its log instead of hanging", () => {
+  const steps = workflow("site-check").jobs["site-check"].steps
+  const prepare = steps.find((step) => step.run?.includes("site-plugins.mjs"))
+  const use = steps.find((step) => step.run?.includes("kill -0"))
+  const exportIndex = steps.findIndex((step) => step.run?.includes("site export"))
+  const build = steps.findIndex((step) => step.run?.includes("npm run build"))
+  assert.ok(steps.indexOf(prepare) < exportIndex && exportIndex < steps.indexOf(use) && steps.indexOf(use) < build)
+  for (const [code, expected] of [[3, 1], [0, 0]]) {
+    const temp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "devbook-plugin-steps-"))
+    try {
+      const workspace = path.join(temp, "workspace")
+      const runner = path.join(temp, "runner")
+      const bin = path.join(temp, "bin")
+      for (const directory of [path.join(workspace, "Web"), runner, bin]) fs.mkdirSync(directory, { recursive: true })
+      fs.writeFileSync(path.join(workspace, "Web/package.json"), "{}")
+      for (const args of [["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-qm", "web"]])
+        assert.equal(spawnSync("git", args, { cwd: workspace }).status, 0)
+      fs.writeFileSync(path.join(bin, "node"), `#!/bin/sh\necho prepared-log\nmkdir -p "$RUNNER_TEMP/plugins/Web/.quartz/plugins"\nexit ${code}\n`, { mode: 0o755 })
+      const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, RUNNER_TEMP: runner, GITHUB_WORKSPACE: workspace }
+      assert.equal(spawnSync("bash", ["-c", prepare.run], { cwd: workspace, env }).status, 0)
+      const result = spawnSync("bash", ["-c", use.run], { cwd: workspace, env, encoding: "utf8", timeout: 20_000 })
+      assert.equal(result.status, expected, `node exit ${code}: ${result.stderr}`)
+      assert.match(result.stdout, /prepared-log/)
+      assert.equal(fs.existsSync(path.join(workspace, "Web/.quartz/plugins")), expected === 0)
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true })
+    }
   }
 })

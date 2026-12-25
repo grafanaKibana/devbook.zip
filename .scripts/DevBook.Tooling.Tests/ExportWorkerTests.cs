@@ -10,26 +10,6 @@ namespace DevBook.Tooling.Tests;
 
 public sealed class ExportWorkerTests
 {
-    [Fact]
-    public async Task ArtifactCompletionNeverChangesTheReviewedSourceRef()
-    {
-        // Arrange
-        var fixture = new WorkerFixture();
-        fixture.Api.ChecksReady = true;
-        var store = new MemoryStateStore(fixture.State);
-
-        // Act
-        JsonObject result = await Worker.PublishBundleAsync(fixture.Api, fixture.Config, fixture.Bundle, fixture.Request, store, provenance: fixture.Provenance);
-
-        // Assert
-        result.Str("status").Should().Be("exported");
-        fixture.Api.Head.Should().Be(FakeExportApi.SourceHead);
-        fixture.Api.RefWrites.Should().Be(0);
-        fixture.Api.CommitWrites.Should().Be(0);
-        fixture.Api.BlobWrites.Should().Be(0);
-        fixture.Api.TreeRequests.Should().BeEmpty();
-    }
-
     [Theory]
     [InlineData("expired")]
     [InlineData("digest")]
@@ -95,6 +75,8 @@ public sealed class ExportWorkerTests
         fixture.Api.Head.Should().Be(FakeExportApi.SourceHead);
         fixture.Api.RefWrites.Should().Be(0);
         fixture.Api.CommitWrites.Should().Be(0);
+        fixture.Api.BlobWrites.Should().Be(0);
+        fixture.Api.TreeRequests.Should().BeEmpty();
         fixture.Api.Comments.Should().ContainSingle();
         fixture.Api.Pr.Bool("draft").Should().BeFalse();
     }

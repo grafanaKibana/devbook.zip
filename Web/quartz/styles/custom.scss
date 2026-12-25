@@ -944,9 +944,12 @@ pre:hover > button.clipboard-button {
   display: block;
 }
 
-// A folder's guide line runs through the centre of its chevron.
+// A folder's guide line runs through the centre of its chevron, and each level
+// indents by the chevron plus its gap so a child's first glyph sits under the
+// parent's icon: 15px chevron + 5px gap, less the line's offset and 1px border.
 .explorer .explorer-content .folder-outer > ul {
   margin-left: calc(0.35rem + 7px);
+  padding-left: calc(20px - 0.35rem - 7px - 1px);
 }
 
 // The row owns the state. Labels, topic glyphs and ToC markers consume it.
@@ -976,6 +979,11 @@ pre:hover > button.clipboard-button {
 
 .explorer .explorer-content a.nav-file-title:is(.active, .is-active),
 .explorer .explorer-content .folder-container:has(.folder-button[aria-current="page"]),
+// A folded folder stands in for the current page it hides.
+.explorer
+  .explorer-content
+  li:has(> .folder-outer:not(.open) :is(a.nav-file-title.active, .folder-button[aria-current="page"]))
+  > .folder-container,
 :root[data-page-scrolled] .toc ul.toc-content > li > a.in-view,
 .backlinks > ul > li > a.internal[aria-current="page"] {
   --nav-row-ink: var(--nav-list-active);
