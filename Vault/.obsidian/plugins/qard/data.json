@@ -932,24 +932,24 @@
     },
     "25714b3e-c167-44ee-b9ad-aa5e3144b4dd": {
       "cardId": "25714b3e-c167-44ee-b9ad-aa5e3144b4dd",
-      "lastReviewed": 1795906376724,
-      "due": 1795907276724,
-      "interval": 0.010416666666666666,
+      "lastReviewed": 1797712400353,
+      "due": 1797713000353,
+      "interval": 0.006944444444444444,
       "ease": 2.5,
-      "reviewCount": 4,
-      "lapses": 2,
-      "lastRating": 2,
+      "reviewCount": 5,
+      "lapses": 3,
+      "lastRating": 1,
       "fsrs": {
-        "due": 1795907276724,
-        "stability": 3.41299125,
-        "difficulty": 8.92805778,
-        "elapsed_days": 5,
+        "due": 1797713000353,
+        "stability": 0.95003523,
+        "difficulty": 9.63288825,
+        "elapsed_days": 21,
         "scheduled_days": 0,
-        "reps": 4,
+        "reps": 5,
         "lapses": 1,
         "learning_steps": 0,
         "state": 3,
-        "last_review": 1795906376724,
+        "last_review": 1797712400353,
         "version": 1,
         "source": "reviews"
       },
@@ -1067,24 +1067,24 @@
     },
     "ddd8a30b-97ea-4f04-8025-704d1c3481ab": {
       "cardId": "ddd8a30b-97ea-4f04-8025-704d1c3481ab",
-      "lastReviewed": 1795906525757,
-      "due": 1795906585757,
-      "interval": 0.0006944444444444445,
+      "lastReviewed": 1797712529680,
+      "due": 1797798929680,
+      "interval": 1,
       "ease": 2.5,
-      "reviewCount": 6,
-      "lapses": 3,
-      "lastRating": 1,
+      "reviewCount": 8,
+      "lapses": 4,
+      "lastRating": 4,
       "fsrs": {
-        "due": 1795906585757,
-        "stability": 0.23264412,
-        "difficulty": 9.8523924,
-        "elapsed_days": 5,
-        "scheduled_days": 0,
-        "reps": 6,
+        "due": 1797798929680,
+        "stability": 0.33791748,
+        "difficulty": 9.90079081,
+        "elapsed_days": 0,
+        "scheduled_days": 1,
+        "reps": 8,
         "lapses": 0,
         "learning_steps": 0,
-        "state": 1,
-        "last_review": 1795906525757,
+        "state": 2,
+        "last_review": 1797712529680,
         "version": 1,
         "source": "reviews"
       },
@@ -1262,72 +1262,72 @@
     },
     "bb5874a0-b6ba-4318-ab29-25a6079c807a": {
       "cardId": "bb5874a0-b6ba-4318-ab29-25a6079c807a",
-      "lastReviewed": 1795467228640,
-      "due": 1795467828640,
-      "interval": 0.006944444444444444,
+      "lastReviewed": 1797712025804,
+      "due": 1798748825804,
+      "interval": 12,
       "ease": 2.5,
-      "reviewCount": 2,
+      "reviewCount": 3,
       "lapses": 1,
-      "lastRating": 1,
+      "lastRating": 3,
       "fsrs": {
-        "due": 1795467828640,
-        "stability": 1.36871808,
-        "difficulty": 7.02698957,
-        "elapsed_days": 7,
-        "scheduled_days": 0,
-        "reps": 2,
+        "due": 1798748825804,
+        "stability": 12.79354599,
+        "difficulty": 7.01519095,
+        "elapsed_days": 26,
+        "scheduled_days": 12,
+        "reps": 3,
         "lapses": 1,
         "learning_steps": 0,
-        "state": 3,
-        "last_review": 1795467228640,
+        "state": 2,
+        "last_review": 1797712025804,
         "version": 1,
         "source": "reviews"
       }
     },
     "891d3fd3-1b89-4b8c-a92d-679c7e978ad5": {
       "cardId": "891d3fd3-1b89-4b8c-a92d-679c7e978ad5",
-      "lastReviewed": 1795362883269,
-      "due": 1795535683269,
-      "interval": 2,
+      "lastReviewed": 1797712099343,
+      "due": 1797712699343,
+      "interval": 0.006944444444444444,
       "ease": 2.5,
-      "reviewCount": 2,
-      "lapses": 0,
-      "lastRating": 3,
+      "reviewCount": 3,
+      "lapses": 1,
+      "lastRating": 1,
       "fsrs": {
-        "due": 1795535683269,
-        "stability": 2.3065,
-        "difficulty": 2.11121424,
-        "elapsed_days": 0,
-        "scheduled_days": 2,
-        "reps": 2,
-        "lapses": 0,
+        "due": 1797712699343,
+        "stability": 0.89058914,
+        "difficulty": 7.39223814,
+        "elapsed_days": 27,
+        "scheduled_days": 0,
+        "reps": 3,
+        "lapses": 1,
         "learning_steps": 0,
-        "state": 2,
-        "last_review": 1795362883269,
+        "state": 3,
+        "last_review": 1797712099343,
         "version": 1,
         "source": "reviews"
       }
     },
     "637042dc-8641-4fbe-9f1a-25620b16a717": {
       "cardId": "637042dc-8641-4fbe-9f1a-25620b16a717",
-      "lastReviewed": 1795906318395,
-      "due": 1795906378395,
-      "interval": 0.0006944444444444445,
+      "lastReviewed": 1797712162552,
+      "due": 1798230562552,
+      "interval": 6,
       "ease": 2.5,
-      "reviewCount": 2,
+      "reviewCount": 3,
       "lapses": 1,
-      "lastRating": 1,
+      "lastRating": 4,
       "fsrs": {
-        "due": 1795906378395,
-        "stability": 0.47980117,
-        "difficulty": 8.37863212,
-        "elapsed_days": 6,
-        "scheduled_days": 0,
-        "reps": 2,
+        "due": 1798230562552,
+        "stability": 7.77721898,
+        "difficulty": 7.8220749,
+        "elapsed_days": 21,
+        "scheduled_days": 6,
+        "reps": 3,
         "lapses": 0,
         "learning_steps": 0,
-        "state": 1,
-        "last_review": 1795906318395,
+        "state": 2,
+        "last_review": 1797712162552,
         "version": 1,
         "source": "reviews"
       },
@@ -1457,6 +1457,573 @@
       "flagsAt": 1795905823076,
       "paused": true,
       "needsFixing": true
+    },
+    "ea50cefb-21a2-42d5-8eed-b2ddc02f1151": {
+      "cardId": "ea50cefb-21a2-42d5-8eed-b2ddc02f1151",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "flagsAt": 1798031007589,
+      "repairSince": 1798031007328
+    },
+    "33550e71-28d8-4ee2-b8c5-28bc5fc1d793": {
+      "cardId": "33550e71-28d8-4ee2-b8c5-28bc5fc1d793",
+      "lastReviewed": 1797712705430,
+      "due": 1797712765430,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 1,
+      "lapses": 1,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1797712765430,
+        "stability": 0.212,
+        "difficulty": 6.4133,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1797712705430,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "f6a67188-4d13-48df-b393-da35198dd063": {
+      "cardId": "f6a67188-4d13-48df-b393-da35198dd063",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "flagsAt": 1798031007589,
+      "repairSince": 1798031007398
+    },
+    "c989c5db-9cf9-4d2e-ae61-774921321d33": {
+      "cardId": "c989c5db-9cf9-4d2e-ae61-774921321d33",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "flagsAt": 1798031007589,
+      "repairSince": 1798031007413
+    },
+    "0d0c25bd-07f5-4f8d-a204-f23e5016b1ad": {
+      "cardId": "0d0c25bd-07f5-4f8d-a204-f23e5016b1ad",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "flagsAt": 1797712854812,
+      "paused": true,
+      "needsFixing": true
+    },
+    "23f9e773-456c-4f3f-b85a-96dcd927918e": {
+      "cardId": "23f9e773-456c-4f3f-b85a-96dcd927918e",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "flagsAt": 1798031007589,
+      "repairSince": 1798031007561
+    },
+    "520c7686-9751-4f5d-b51e-53db694c08ed": {
+      "cardId": "520c7686-9751-4f5d-b51e-53db694c08ed",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "flagsAt": 1798031007589,
+      "repairSince": 1798031007522
+    },
+    "6d82467a-87cc-4efd-b831-9eeab32bdbc5": {
+      "cardId": "6d82467a-87cc-4efd-b831-9eeab32bdbc5",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "flagsAt": 1798031007589,
+      "repairSince": 1798031007431
+    },
+    "c1c8ac97-e367-45a7-9727-9a1da6e9a126": {
+      "cardId": "c1c8ac97-e367-45a7-9727-9a1da6e9a126",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "flagsAt": 1798031007589,
+      "repairSince": 1798031007491
+    },
+    "ed47de12-495f-495b-8cbb-662c952b3224": {
+      "cardId": "ed47de12-495f-495b-8cbb-662c952b3224",
+      "interval": 0,
+      "ease": 2.5,
+      "reviewCount": 0,
+      "lapses": 0,
+      "flagsAt": 1797713019851,
+      "paused": true,
+      "needsFixing": true
+    },
+    "054c3b3d-950b-41f2-998e-d94e7620506a": {
+      "cardId": "054c3b3d-950b-41f2-998e-d94e7620506a",
+      "lastReviewed": 1798214536824,
+      "due": 1798214596824,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798214596824,
+        "stability": 0.10088579,
+        "difficulty": 8.80630447,
+        "elapsed_days": 1,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798214536824,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "50e43a76-cb2e-4bbc-b069-9844c2e3fc1c": {
+      "cardId": "50e43a76-cb2e-4bbc-b069-9844c2e3fc1c",
+      "lastReviewed": 1798214540064,
+      "due": 1798214600064,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798214600064,
+        "stability": 0.10088579,
+        "difficulty": 8.80630447,
+        "elapsed_days": 1,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798214540064,
+        "version": 1,
+        "source": "reviews"
+      },
+      "flagsAt": 1798128148302,
+      "needsFixing": true
+    },
+    "ddb3e38c-cabb-4743-ac37-f7414aa541dd": {
+      "cardId": "ddb3e38c-cabb-4743-ac37-f7414aa541dd",
+      "lastReviewed": 1798128210016,
+      "due": 1798819410016,
+      "interval": 8,
+      "ease": 2.5,
+      "reviewCount": 1,
+      "lapses": 0,
+      "lastRating": 4,
+      "fsrs": {
+        "due": 1798819410016,
+        "stability": 8.2956,
+        "difficulty": 1,
+        "elapsed_days": 0,
+        "scheduled_days": 8,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": 1798128210016,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "d5116671-6bed-4278-9be2-9ad9f2be9b0f": {
+      "cardId": "d5116671-6bed-4278-9be2-9ad9f2be9b0f",
+      "lastReviewed": 1798214540936,
+      "due": 1798214600936,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798214600936,
+        "stability": 0.10088579,
+        "difficulty": 8.80630447,
+        "elapsed_days": 1,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798214540936,
+        "version": 1,
+        "source": "reviews"
+      },
+      "flagsAt": 1798128234053,
+      "needsFixing": true
+    },
+    "023bd48a-3a64-4c74-a852-7f2cc4f897af": {
+      "cardId": "023bd48a-3a64-4c74-a852-7f2cc4f897af",
+      "lastReviewed": 1798214541733,
+      "due": 1798214601733,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798214601733,
+        "stability": 0.10088579,
+        "difficulty": 8.80630447,
+        "elapsed_days": 1,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798214541733,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "439bfeeb-86d9-4fc8-80e5-aa4d9547b2ea": {
+      "cardId": "439bfeeb-86d9-4fc8-80e5-aa4d9547b2ea",
+      "lastReviewed": 1798214542405,
+      "due": 1798214602405,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798214602405,
+        "stability": 0.10088579,
+        "difficulty": 8.80630447,
+        "elapsed_days": 1,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798214542405,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "804d6760-8677-4f1c-8fd1-9f13e4c7a886": {
+      "cardId": "804d6760-8677-4f1c-8fd1-9f13e4c7a886",
+      "lastReviewed": 1798213452607,
+      "due": 1798213512607,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798213512607,
+        "stability": 0.08335672,
+        "difficulty": 8.80630447,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798213452607,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "16c58797-23d6-435a-8945-ae4f08ab8742": {
+      "cardId": "16c58797-23d6-435a-8945-ae4f08ab8742",
+      "lastReviewed": 1798213505640,
+      "due": 1798213565640,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798213565640,
+        "stability": 0.08335672,
+        "difficulty": 8.80630447,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798213505640,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "e6d59432-3447-43b0-91ac-2295bc0d3034": {
+      "cardId": "e6d59432-3447-43b0-91ac-2295bc0d3034",
+      "lastReviewed": 1798213568938,
+      "due": 1798213928938,
+      "interval": 0.004166666666666667,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 1,
+      "lastRating": 2,
+      "fsrs": {
+        "due": 1798213928938,
+        "stability": 0.212,
+        "difficulty": 7.60420977,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798213568938,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "f592b45f-c8e0-48e3-8907-bb009376dea4": {
+      "cardId": "f592b45f-c8e0-48e3-8907-bb009376dea4",
+      "lastReviewed": 1798214542951,
+      "due": 1798214602951,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798214602951,
+        "stability": 0.08335672,
+        "difficulty": 8.80630447,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798214542951,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "3aa3de63-2283-4ec6-b660-1efb6e83b3b0": {
+      "cardId": "3aa3de63-2283-4ec6-b660-1efb6e83b3b0",
+      "lastReviewed": 1798214543529,
+      "due": 1798214603529,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798214603529,
+        "stability": 0.08335672,
+        "difficulty": 8.80630447,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798214543529,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "96c43eda-2d6b-46b9-b884-51252ab4d8c9": {
+      "cardId": "96c43eda-2d6b-46b9-b884-51252ab4d8c9",
+      "lastReviewed": 1798214544319,
+      "due": 1798214604319,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798214604319,
+        "stability": 0.08335672,
+        "difficulty": 8.80630447,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798214544319,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "b055cc3c-336f-4b23-8d92-15e0cc56686f": {
+      "cardId": "b055cc3c-336f-4b23-8d92-15e0cc56686f",
+      "lastReviewed": 1798214544882,
+      "due": 1798214604882,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798214604882,
+        "stability": 0.08335672,
+        "difficulty": 8.80630447,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798214544882,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "bc1cad1a-3008-4443-be2f-84d6ca477f40": {
+      "cardId": "bc1cad1a-3008-4443-be2f-84d6ca477f40",
+      "lastReviewed": 1798214545367,
+      "due": 1798214605367,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 2,
+      "lapses": 2,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798214605367,
+        "stability": 0.08335672,
+        "difficulty": 8.80630447,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798214545367,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "4201952f-bce5-463a-99f8-5356d644dac0": {
+      "cardId": "4201952f-bce5-463a-99f8-5356d644dac0",
+      "lastReviewed": 1798211624194,
+      "due": 1798211684194,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 1,
+      "lapses": 1,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798211684194,
+        "stability": 0.212,
+        "difficulty": 6.4133,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798211624194,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "9087855d-43c2-4858-8941-61698b3fbc3e": {
+      "cardId": "9087855d-43c2-4858-8941-61698b3fbc3e",
+      "lastReviewed": 1798211641356,
+      "due": 1798211701356,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 1,
+      "lapses": 1,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798211701356,
+        "stability": 0.212,
+        "difficulty": 6.4133,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798211641356,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "5ceb3536-e09b-4c5c-8b1f-cf1fdaa66aa3": {
+      "cardId": "5ceb3536-e09b-4c5c-8b1f-cf1fdaa66aa3",
+      "lastReviewed": 1798211681434,
+      "due": 1798211741434,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 1,
+      "lapses": 1,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798211741434,
+        "stability": 0.212,
+        "difficulty": 6.4133,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798211681434,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "9c826ad5-7f43-44d5-ac59-d71ea7188e67": {
+      "cardId": "9c826ad5-7f43-44d5-ac59-d71ea7188e67",
+      "lastReviewed": 1798211710605,
+      "due": 1798211770605,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 1,
+      "lapses": 1,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798211770605,
+        "stability": 0.212,
+        "difficulty": 6.4133,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798211710605,
+        "version": 1,
+        "source": "reviews"
+      }
+    },
+    "4fb02c90-3b3e-4041-937b-7f35dd3a00d8": {
+      "cardId": "4fb02c90-3b3e-4041-937b-7f35dd3a00d8",
+      "lastReviewed": 1798211768968,
+      "due": 1798211828968,
+      "interval": 0.0006944444444444445,
+      "ease": 2.5,
+      "reviewCount": 1,
+      "lapses": 1,
+      "lastRating": 1,
+      "fsrs": {
+        "due": 1798211828968,
+        "stability": 0.212,
+        "difficulty": 6.4133,
+        "elapsed_days": 0,
+        "scheduled_days": 0,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 1,
+        "last_review": 1798211768968,
+        "version": 1,
+        "source": "reviews"
+      }
     }
   },
   "history": [
@@ -3129,6 +3696,396 @@
       "scheduler": "fsrs",
       "desiredRetention": 0.9,
       "deck": "AI & ML"
+    },
+    {
+      "introduced": false,
+      "cardId": "bb5874a0-b6ba-4318-ab29-25a6079c807a",
+      "at": 1797712025804,
+      "rating": 3,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "AI & ML"
+    },
+    {
+      "introduced": false,
+      "cardId": "891d3fd3-1b89-4b8c-a92d-679c7e978ad5",
+      "at": 1797712099343,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "AI & ML"
+    },
+    {
+      "introduced": false,
+      "cardId": "637042dc-8641-4fbe-9f1a-25620b16a717",
+      "at": 1797712162552,
+      "rating": 4,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "AI & ML"
+    },
+    {
+      "introduced": false,
+      "cardId": "ddd8a30b-97ea-4f04-8025-704d1c3481ab",
+      "at": 1797712319100,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "AI & ML"
+    },
+    {
+      "introduced": false,
+      "cardId": "25714b3e-c167-44ee-b9ad-aa5e3144b4dd",
+      "at": 1797712400353,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "AI & ML"
+    },
+    {
+      "introduced": false,
+      "cardId": "ddd8a30b-97ea-4f04-8025-704d1c3481ab",
+      "at": 1797712529680,
+      "rating": 4,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "AI & ML"
+    },
+    {
+      "introduced": true,
+      "cardId": "33550e71-28d8-4ee2-b8c5-28bc5fc1d793",
+      "at": 1797712705430,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "AI & ML"
+    },
+    {
+      "introduced": true,
+      "cardId": "054c3b3d-950b-41f2-998e-d94e7620506a",
+      "at": 1798128115706,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": true,
+      "cardId": "50e43a76-cb2e-4bbc-b069-9844c2e3fc1c",
+      "at": 1798128158136,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": true,
+      "cardId": "ddb3e38c-cabb-4743-ac37-f7414aa541dd",
+      "at": 1798128210016,
+      "rating": 4,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": true,
+      "cardId": "d5116671-6bed-4278-9be2-9ad9f2be9b0f",
+      "at": 1798128236188,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": true,
+      "cardId": "023bd48a-3a64-4c74-a852-7f2cc4f897af",
+      "at": 1798128273987,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": true,
+      "cardId": "439bfeeb-86d9-4fc8-80e5-aa4d9547b2ea",
+      "at": 1798128366171,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": true,
+      "cardId": "804d6760-8677-4f1c-8fd1-9f13e4c7a886",
+      "at": 1798205903149,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "16c58797-23d6-435a-8945-ae4f08ab8742",
+      "at": 1798205972246,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "e6d59432-3447-43b0-91ac-2295bc0d3034",
+      "at": 1798211366953,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "f592b45f-c8e0-48e3-8907-bb009376dea4",
+      "at": 1798211413498,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "3aa3de63-2283-4ec6-b660-1efb6e83b3b0",
+      "at": 1798211447879,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "96c43eda-2d6b-46b9-b884-51252ab4d8c9",
+      "at": 1798211486165,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "b055cc3c-336f-4b23-8d92-15e0cc56686f",
+      "at": 1798211554748,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "bc1cad1a-3008-4443-be2f-84d6ca477f40",
+      "at": 1798211590208,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "4201952f-bce5-463a-99f8-5356d644dac0",
+      "at": 1798211624194,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "9087855d-43c2-4858-8941-61698b3fbc3e",
+      "at": 1798211641356,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "5ceb3536-e09b-4c5c-8b1f-cf1fdaa66aa3",
+      "at": 1798211681434,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "9c826ad5-7f43-44d5-ac59-d71ea7188e67",
+      "at": 1798211710605,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": true,
+      "cardId": "4fb02c90-3b3e-4041-937b-7f35dd3a00d8",
+      "at": 1798211768968,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": false,
+      "cardId": "804d6760-8677-4f1c-8fd1-9f13e4c7a886",
+      "at": 1798213452607,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": false,
+      "cardId": "16c58797-23d6-435a-8945-ae4f08ab8742",
+      "at": 1798213505640,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": false,
+      "cardId": "e6d59432-3447-43b0-91ac-2295bc0d3034",
+      "at": 1798213568938,
+      "rating": 2,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": false,
+      "cardId": "054c3b3d-950b-41f2-998e-d94e7620506a",
+      "at": 1798214536824,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": false,
+      "cardId": "50e43a76-cb2e-4bbc-b069-9844c2e3fc1c",
+      "at": 1798214540064,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": false,
+      "cardId": "d5116671-6bed-4278-9be2-9ad9f2be9b0f",
+      "at": 1798214540936,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": false,
+      "cardId": "023bd48a-3a64-4c74-a852-7f2cc4f897af",
+      "at": 1798214541733,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": false,
+      "cardId": "439bfeeb-86d9-4fc8-80e5-aa4d9547b2ea",
+      "at": 1798214542405,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Architecture"
+    },
+    {
+      "introduced": false,
+      "cardId": "f592b45f-c8e0-48e3-8907-bb009376dea4",
+      "at": 1798214542951,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": false,
+      "cardId": "3aa3de63-2283-4ec6-b660-1efb6e83b3b0",
+      "at": 1798214543529,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": false,
+      "cardId": "96c43eda-2d6b-46b9-b884-51252ab4d8c9",
+      "at": 1798214544319,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": false,
+      "cardId": "b055cc3c-336f-4b23-8d92-15e0cc56686f",
+      "at": 1798214544882,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
+    },
+    {
+      "introduced": false,
+      "cardId": "bc1cad1a-3008-4443-be2f-84d6ca477f40",
+      "at": 1798214545367,
+      "rating": 1,
+      "scheduled": true,
+      "scheduler": "fsrs",
+      "desiredRetention": 0.9,
+      "deck": "Software Design"
     }
   ],
   "links": {
@@ -3327,6 +4284,7 @@
       13739
     ],
     "probe|claude-code|sonnet": [
+      140485,
       99057,
       35651,
       76397,
@@ -3334,10 +4292,10 @@
       49568,
       68890,
       28259,
-      27947,
-      43738
+      27947
     ],
     "map|claude-code|sonnet": [
+      20076,
       16461,
       18842,
       14376,
@@ -3345,8 +4303,7 @@
       17907,
       18053,
       15988,
-      20750,
-      18183
+      20750
     ],
     "steps|claude-code|opus": [
       292302,
@@ -5027,6 +5984,34 @@
       "cards|AI & ML": 45.1,
       "planning|Programming": 17.9,
       "lessons|Programming": 307.5
+    },
+    "2026-12-19": {
+      "browsing|": 25.1,
+      "planning|": 9.3,
+      "cards|AI & ML": 930.5,
+      "cards|": 7.3,
+      "browsing|AI & ML": 2
+    },
+    "2026-12-20": {
+      "browsing|": 1
+    },
+    "2026-12-23": {
+      "browsing|": 55.5,
+      "planning|": 2.3
+    },
+    "2026-12-24": {
+      "browsing|": 61,
+      "planning|": 4.7,
+      "cards|Software Architecture": 292,
+      "cards|Software Design": 39
+    },
+    "2026-12-25": {
+      "browsing|": 361.9,
+      "cards|Software Design": 653,
+      "cards|": 8.3,
+      "tests|": 1.3,
+      "planning|": 43.7,
+      "cards|Software Architecture": 16.8
     }
   },
   "statistics": {
@@ -5149,6 +6134,24 @@
         5,
         1,
         2,
+        0
+      ],
+      "2026-12-19": [
+        4,
+        0,
+        1,
+        2
+      ],
+      "2026-12-24": [
+        5,
+        0,
+        0,
+        1
+      ],
+      "2026-12-25": [
+        25,
+        1,
+        0,
         0
       ]
     },
@@ -5406,7 +6409,7 @@
         1
       ],
       "25714b3e-c167-44ee-b9ad-aa5e3144b4dd": [
-        2,
+        3,
         1,
         0,
         1
@@ -5436,10 +6439,10 @@
         0
       ],
       "ddd8a30b-97ea-4f04-8025-704d1c3481ab": [
-        3,
+        4,
         2,
         1,
-        0
+        1
       ],
       "fd0bb1da-7714-4709-b6a3-752467733b71": [
         1,
@@ -5462,11 +6465,11 @@
       "bb5874a0-b6ba-4318-ab29-25a6079c807a": [
         1,
         0,
-        0,
+        1,
         1
       ],
       "891d3fd3-1b89-4b8c-a92d-679c7e978ad5": [
-        0,
+        1,
         0,
         2,
         0
@@ -5475,7 +6478,7 @@
         1,
         1,
         0,
-        0
+        1
       ],
       "47c1a77e-18c3-47f2-beec-be36bdb47219": [
         0,
@@ -5494,218 +6497,472 @@
         0,
         1,
         0
+      ],
+      "33550e71-28d8-4ee2-b8c5-28bc5fc1d793": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "054c3b3d-950b-41f2-998e-d94e7620506a": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "50e43a76-cb2e-4bbc-b069-9844c2e3fc1c": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "ddb3e38c-cabb-4743-ac37-f7414aa541dd": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "d5116671-6bed-4278-9be2-9ad9f2be9b0f": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "023bd48a-3a64-4c74-a852-7f2cc4f897af": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "439bfeeb-86d9-4fc8-80e5-aa4d9547b2ea": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "804d6760-8677-4f1c-8fd1-9f13e4c7a886": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "16c58797-23d6-435a-8945-ae4f08ab8742": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "e6d59432-3447-43b0-91ac-2295bc0d3034": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "f592b45f-c8e0-48e3-8907-bb009376dea4": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "3aa3de63-2283-4ec6-b660-1efb6e83b3b0": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "96c43eda-2d6b-46b9-b884-51252ab4d8c9": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "b055cc3c-336f-4b23-8d92-15e0cc56686f": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "bc1cad1a-3008-4443-be2f-84d6ca477f40": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "4201952f-bce5-463a-99f8-5356d644dac0": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "9087855d-43c2-4858-8941-61698b3fbc3e": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "5ceb3536-e09b-4c5c-8b1f-cf1fdaa66aa3": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "9c826ad5-7f43-44d5-ac59-d71ea7188e67": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "4fb02c90-3b3e-4041-937b-7f35dd3a00d8": [
+        1,
+        0,
+        0,
+        0
       ]
     },
     "partialHistory": false
   },
-  "sessions": [],
-  "exams": [
+  "sessions": [
     {
-      "id": "027e0d94-42e5-4fc5-8e71-9de4c580643e",
-      "name": "Programming",
-      "date": "2027-01-08",
-      "selection": {
-        "decks": [
-          "Programming"
-        ],
-        "topics": [],
-        "cards": []
-      },
-      "weekdays": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
+      "id": "a8900b48-9c15-4a29-8767-61637e567eeb",
+      "title": "Software Design",
+      "cardIds": [
+        "804d6760-8677-4f1c-8fd1-9f13e4c7a886",
+        "16c58797-23d6-435a-8945-ae4f08ab8742",
+        "e6d59432-3447-43b0-91ac-2295bc0d3034",
+        "f592b45f-c8e0-48e3-8907-bb009376dea4",
+        "3aa3de63-2283-4ec6-b660-1efb6e83b3b0",
+        "96c43eda-2d6b-46b9-b884-51252ab4d8c9",
+        "b055cc3c-336f-4b23-8d92-15e0cc56686f",
+        "bc1cad1a-3008-4443-be2f-84d6ca477f40",
+        "4201952f-bce5-463a-99f8-5356d644dac0",
+        "9087855d-43c2-4858-8941-61698b3fbc3e"
       ],
-      "dailyLimit": 25,
-      "createdAt": 1793354830574
+      "position": 3,
+      "style": "normal",
+      "results": [
+        {
+          "cardId": "804d6760-8677-4f1c-8fd1-9f13e4c7a886",
+          "rating": 1
+        },
+        {
+          "cardId": "16c58797-23d6-435a-8945-ae4f08ab8742",
+          "rating": 1
+        },
+        {
+          "cardId": "e6d59432-3447-43b0-91ac-2295bc0d3034",
+          "rating": 2
+        }
+      ],
+      "createdAt": 1798213413534,
+      "updatedAt": 1798213568938,
+      "remainingIds": [
+        "5ceb3536-e09b-4c5c-8b1f-cf1fdaa66aa3",
+        "9c826ad5-7f43-44d5-ac59-d71ea7188e67",
+        "4fb02c90-3b3e-4041-937b-7f35dd3a00d8"
+      ],
+      "mode": "due",
+      "repeatLearning": true,
+      "learning": [
+        {
+          "cardId": "804d6760-8677-4f1c-8fd1-9f13e4c7a886",
+          "due": 1798213512607
+        },
+        {
+          "cardId": "16c58797-23d6-435a-8945-ae4f08ab8742",
+          "due": 1798213565640
+        }
+      ]
     },
     {
-      "id": "9506c4b9-2a5c-4bd4-aa40-1deb7cc19516",
-      "name": "Computer Science",
-      "date": "2027-01-15",
-      "selection": {
-        "decks": [
-          "Computer Science"
-        ],
-        "topics": [],
-        "cards": []
-      },
-      "weekdays": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
+      "id": "a3aadcf6-c519-47e8-9cca-42fc6c329f98",
+      "title": "Software Design, Software Architecture",
+      "cardIds": [
+        "4201952f-bce5-463a-99f8-5356d644dac0",
+        "9087855d-43c2-4858-8941-61698b3fbc3e",
+        "5ceb3536-e09b-4c5c-8b1f-cf1fdaa66aa3",
+        "9c826ad5-7f43-44d5-ac59-d71ea7188e67",
+        "4fb02c90-3b3e-4041-937b-7f35dd3a00d8",
+        "804d6760-8677-4f1c-8fd1-9f13e4c7a886",
+        "16c58797-23d6-435a-8945-ae4f08ab8742",
+        "e6d59432-3447-43b0-91ac-2295bc0d3034",
+        "054c3b3d-950b-41f2-998e-d94e7620506a",
+        "50e43a76-cb2e-4bbc-b069-9844c2e3fc1c"
       ],
-      "dailyLimit": 25,
-      "createdAt": 1793367595422
-    },
+      "position": 0,
+      "style": "normal",
+      "results": [],
+      "createdAt": 1798214742597,
+      "updatedAt": 1798214742597,
+      "remainingIds": [
+        "d5116671-6bed-4278-9be2-9ad9f2be9b0f",
+        "023bd48a-3a64-4c74-a852-7f2cc4f897af",
+        "439bfeeb-86d9-4fc8-80e5-aa4d9547b2ea",
+        "f592b45f-c8e0-48e3-8907-bb009376dea4",
+        "3aa3de63-2283-4ec6-b660-1efb6e83b3b0",
+        "96c43eda-2d6b-46b9-b884-51252ab4d8c9",
+        "b055cc3c-336f-4b23-8d92-15e0cc56686f",
+        "bc1cad1a-3008-4443-be2f-84d6ca477f40",
+        "db549601-9d45-4507-8f1d-3b368e8c920a"
+      ],
+      "extraNew": true,
+      "mode": "all",
+      "preparation": {
+        "id": "cc5ae445-2407-488c-ab56-826f706578df",
+        "group": "8bf4ef35-9880-450c-970b-4ed65a158e9c"
+      },
+      "repeatLearning": true,
+      "learning": []
+    }
+  ],
+  "exams": [],
+  "preparations": [
     {
-      "id": "8919c8b5-046f-4335-a096-bae3c084277d",
-      "name": "Software Design",
-      "date": "2027-01-22",
-      "selection": {
-        "decks": [
-          "Software Design"
-        ],
-        "topics": [],
-        "cards": []
-      },
-      "weekdays": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
+      "id": "cc5ae445-2407-488c-ab56-826f706578df",
+      "name": "Betsson interview",
+      "target": 80,
+      "groups": [
+        {
+          "id": "8bf4ef35-9880-450c-970b-4ed65a158e9c",
+          "name": "Day 1 - Design principles",
+          "selection": {
+            "decks": [],
+            "topics": [
+              "[\"Software Architecture\",\"Patterns/Dependency Injection\"]",
+              "[\"Software Design\",\"Paradigms/OOP\"]",
+              "[\"Software Design\",\"Principles/DRY, IoC, and YAGNI\"]",
+              "[\"Software Design\",\"Principles/SOLID\"]"
+            ],
+            "cards": []
+          }
+        },
+        {
+          "id": "c400f7b1-8d2c-494a-a42d-93ff211931a2",
+          "name": "Day 2 - Design patterns",
+          "selection": {
+            "decks": [],
+            "topics": [
+              "[\"Software Architecture\",\"Patterns/Design Patterns/Behavioral/Observer\"]",
+              "[\"Software Architecture\",\"Patterns/Design Patterns/Behavioral/State\"]",
+              "[\"Software Architecture\",\"Patterns/Design Patterns/Creational/Creational\"]",
+              "[\"Software Architecture\",\"Patterns/Design Patterns/Creational/Factory Method\"]",
+              "[\"Software Architecture\",\"Patterns/Design Patterns/Design Patterns\"]",
+              "[\"Software Architecture\",\"Patterns/Design Patterns/Structural/Adapter\"]",
+              "[\"Software Architecture\",\"Patterns/Design Patterns/Structural/Decorator\"]",
+              "[\"Software Architecture\",\"Patterns/Design Patterns/Structural/Facade\"]"
+            ],
+            "cards": [
+              "3ccef885-1fa9-4646-9ab0-8a9a97b1da4e",
+              "687474e2-5f50-417a-9c13-360e0261a9f1",
+              "7ef0df00-358b-46be-9bed-4de8aff6ce01",
+              "f3cf0276-c3d0-4869-9dad-bf432e5629a0"
+            ]
+          }
+        },
+        {
+          "id": "392e670a-a784-4a6e-b288-26f5d5df226b",
+          "name": "Day 3 - Async and concurrency",
+          "selection": {
+            "decks": [],
+            "topics": [
+              "[\"Programming\",\"NET/CSharp/Concurrency and Parallelism/Concurrency and Parallelism\"]",
+              "[\"Programming\",\"NET/CSharp/Concurrency and Parallelism/Semaphore\"]"
+            ],
+            "cards": [
+              "0023c4de-1043-44fd-b78e-b35b362d462e",
+              "1cd27d60-d7eb-47c8-9be5-3d6e78be5028",
+              "21176d6e-4394-438b-b511-e3f91affc308",
+              "2161425f-ff24-4459-87b1-7af2105c18e9",
+              "43db5943-c33e-4a19-9cb1-dbbdacc1e6ec",
+              "55bddd1a-2bfc-482a-a86b-0be86ea885a5",
+              "5eab3f2c-b214-40c6-88e8-067ae43706e4",
+              "626e6a72-41a8-43aa-9bb1-1f03ffd5ff36",
+              "7b5a8ba8-744f-4fed-8933-2da5cc00ca45",
+              "81d6a837-0458-4edc-8224-015d9abd06d9",
+              "ea5e2167-2696-4823-be5c-605359a6f69b",
+              "edf13b89-d008-4f64-854a-624e7253a01c",
+              "f3889ce8-c8c4-492a-b4a0-d4b3be95ed90",
+              "fd0bb1da-7714-4709-b6a3-752467733b71",
+              "fedf92a4-d6ae-45c5-a26f-25debb161739"
+            ]
+          }
+        },
+        {
+          "id": "0c3b84e8-aa69-474e-a018-236ff27f7370",
+          "name": "Day 4 - Data structures and databases",
+          "selection": {
+            "decks": [],
+            "topics": [
+              "[\"Computer Science\",\"Big O Notation\"]",
+              "[\"Computer Science\",\"Data Structures/Data Structures\"]",
+              "[\"Computer Science\",\"Data Structures/Hash-based Structures/HashMap\"]",
+              "[\"Data Persistence\",\"ACID\"]",
+              "[\"Data Persistence\",\"Data Persistence\"]",
+              "[\"Data Persistence\",\"SQL/Database Locks\"]",
+              "[\"Data Persistence\",\"SQL/Indexes\"]"
+            ],
+            "cards": [
+              "490485e5-5ecc-4738-8ff1-c06c00b82234",
+              "5e9681ff-5093-4fb4-b6ff-b76f1501d587",
+              "95a9a94f-63f2-474d-bcfc-7d95fad9fe76",
+              "af5ebbc3-c37b-4578-8c38-555874d827a4"
+            ]
+          }
+        },
+        {
+          "id": "a727200a-0bfa-4599-8c0e-8b7af835c938",
+          "name": "Day 5 - APIs, security, testing",
+          "selection": {
+            "decks": [],
+            "topics": [
+              "[\"Networks\",\"Protocols/HTTP\"]",
+              "[\"Networks\",\"Protocols/REST\"]",
+              "[\"Networks\",\"Protocols/WebSockets\"]",
+              "[\"Security\",\"Authentication/Oauth OIDC (OpenId Connect)\"]",
+              "[\"Security\",\"Authentication/Resource-based Auth\"]",
+              "[\"Security\",\"JWT Bearer\"]",
+              "[\"Security\",\"OWASP\"]",
+              "[\"Security\",\"Security\"]",
+              "[\"Software Design\",\"Testing/Testing Pyramid\"]",
+              "[\"Software Design\",\"Testing/Unit Testing\"]",
+              "[\"Networks\",\"Protocols/gRPC\"]"
+            ],
+            "cards": [
+              "bd632caa-baae-4d34-a5e2-349468993f29"
+            ]
+          }
+        },
+        {
+          "id": "6c56f0ec-3cd5-455f-824c-09e39846130b",
+          "name": "Day 6 - Architecture, messaging, delivery",
+          "selection": {
+            "decks": [],
+            "topics": [
+              "[\"DevOps\",\"CI CD tools\"]",
+              "[\"DevOps\",\"Docker\"]",
+              "[\"DevOps\",\"Kubernetes\"]",
+              "[\"Software Architecture\",\"Application Architecture/Clean Architecture\"]",
+              "[\"Software Architecture\",\"Application Architecture/Layered Architecture\"]",
+              "[\"Software Architecture\",\"Distributed Systems/Distributed Transactions\"]",
+              "[\"Software Architecture\",\"Distributed Systems/Message Queues/Message Queues\"]",
+              "[\"Software Architecture\",\"Patterns/Architectural Patterns/CQRS\"]",
+              "[\"Software Architecture\",\"Patterns/Architectural Patterns/Domain-Driven Design\"]",
+              "[\"Software Architecture\",\"Software Architecture\"]",
+              "[\"Software Architecture\",\"System Architecture/Event-Driven Architecture\"]"
+            ],
+            "cards": [
+              "2f039fe1-5942-48b0-8416-ab06d23915ef",
+              "72594425-1e47-4c8e-b495-fbb737e03c9c",
+              "77e3a78b-e6d8-4560-9399-33f66b9fc20b",
+              "ff5bb659-796b-4880-846e-a20a2b0fd672"
+            ]
+          }
+        },
+        {
+          "id": "b0be90da-512b-4289-980c-febfa6afacc0",
+          "name": "Day 7 - System design",
+          "selection": {
+            "decks": [],
+            "topics": [
+              "[\"Data Persistence\",\"Caching\"]",
+              "[\"Data Persistence\",\"SQL/Replication\"]",
+              "[\"Data Persistence\",\"SQL/Sharding\"]",
+              "[\"Software Architecture\",\"Distributed Systems/CAP theorem\"]",
+              "[\"Software Architecture\",\"Distributed Systems/Idempotency\"]",
+              "[\"Software Architecture\",\"Distributed Systems/Load Balancing\"]",
+              "[\"Software Architecture\",\"Distributed Systems/Scalability Patterns/Horizontal Scaling\"]",
+              "[\"Software Architecture\",\"Distributed Systems/System Design Examples\"]",
+              "[\"Software Architecture\",\"Patterns/Resilience Patterns/Circuit Breaker\"]",
+              "[\"Software Architecture\",\"Patterns/Resilience Patterns/Rate Limiting\"]",
+              "[\"Software Architecture\",\"Patterns/Resilience Patterns/Retry and Timeout Patterns\"]"
+            ],
+            "cards": []
+          }
+        },
+        {
+          "id": "3a60536c-57ef-4326-843b-dc48072cc8af",
+          "name": "Day 8 - LLM foundations, cost, safety",
+          "selection": {
+            "decks": [],
+            "topics": [
+              "[\"AI & ML\",\"LLM/Generation\"]",
+              "[\"AI & ML\",\"LLM/LLM Caching\"]",
+              "[\"AI & ML\",\"LLM/LLM\"]",
+              "[\"AI & ML\",\"LLM/Model Selection and Routing\"]",
+              "[\"AI & ML\",\"Machine Learning/Data Drift\"]",
+              "[\"AI & ML\",\"Machine Learning/Machine Learning\"]"
+            ],
+            "cards": [
+              "129f9b01-5c78-4beb-9e21-82a22126e453",
+              "23b87ee7-f681-4341-8622-6917a8ebc293",
+              "336a1262-928b-4c00-b76e-776537d39606",
+              "72a29801-08d8-4f28-a17b-c5049c397cfc",
+              "8e316cf0-1e09-43c4-9612-3f8972f851fc",
+              "c88469f4-babd-4f11-9181-de7a49f1a0f7",
+              "cb740609-858e-46b9-9751-26d9d8cc7a5c",
+              "ddd8a30b-97ea-4f04-8025-704d1c3481ab",
+              "e41e3af4-2925-4cbe-859c-d58567d74dfb",
+              "ff914459-5a6f-41c3-8fba-6c3b04bc35ec"
+            ]
+          }
+        },
+        {
+          "id": "fdd19ce7-a872-4ad3-ab58-ef378a98a0cc",
+          "name": "Day 9 - RAG and evaluation",
+          "selection": {
+            "decks": [],
+            "topics": [
+              "[\"AI & ML\",\"LLM/Agents/Evaluation/Tool-Call Evaluation\"]",
+              "[\"AI & ML\",\"LLM/Agents/Evaluation/Trajectory Evaluation\"]",
+              "[\"AI & ML\",\"LLM/Context Engineering/RAG/Monitoring\"]",
+              "[\"AI & ML\",\"LLM/Context Engineering/RAG/RAG Patterns\"]",
+              "[\"AI & ML\",\"LLM/Context Engineering/RAG/Retrieval\"]",
+              "[\"AI & ML\",\"LLM/Context Engineering/RAG/Vector Databases\"]",
+              "[\"AI & ML\",\"LLM/Evaluation/Building an Evaluation Set\"]",
+              "[\"AI & ML\",\"LLM/Evaluation/Golden Test Set and Regression Runs\"]",
+              "[\"AI & ML\",\"LLM/Evaluation/LLM-as-a-Judge\"]",
+              "[\"AI & ML\",\"Machine Learning/Evaluation/Classification Evaluation\"]"
+            ],
+            "cards": [
+              "03a585b9-616f-472a-a294-ac7bac300cb4",
+              "13f048ca-dbcc-49b1-8bbe-b502736ffee0",
+              "62a9172b-1f78-4656-8b17-50f8365f997d",
+              "63c5e250-74a4-4dec-8e14-ffd1ae425738",
+              "68b4fc0a-ef08-471b-92c9-7e9ef9055056",
+              "7b3e9f62-a913-44d8-b183-b9d19895395f",
+              "a9862456-20bc-420f-8364-9d882986a11c",
+              "bb5874a0-b6ba-4318-ab29-25a6079c807a",
+              "c36510c0-5057-48db-a84b-d57d570c2cea",
+              "c695b8a3-c8f4-456f-a139-ec259b4e3e12",
+              "c928ef87-48db-45fe-bb10-49634acaf792"
+            ]
+          }
+        },
+        {
+          "id": "5e70d2f0-76c5-47a1-b497-1c01362399a1",
+          "name": "Day 10 - Agents and MCP",
+          "selection": {
+            "decks": [],
+            "topics": [
+              "[\"AI & ML\",\"LLM/Agents/Agents\"]",
+              "[\"AI & ML\",\"LLM/Agents/Workflow Patterns\"]",
+              "[\"AI & ML\",\"LLM/Evaluation/Deterministic Checks\"]",
+              "[\"AI & ML\",\"LLM/Graph Engineering\"]",
+              "[\"AI & ML\",\"LLM/Harness Engineering/Model Context Protocol\"]",
+              "[\"AI & ML\",\"LLM/Harness Engineering/Tooling/Skills\"]",
+              "[\"AI & ML\",\"LLM/Harness Engineering/Tooling/Tool Design\"]",
+              "[\"AI & ML\",\"LLM/Loop Engineering/Agent Loop\"]",
+              "[\"AI & ML\",\"LLM/Safety/Guardrails\"]"
+            ],
+            "cards": [
+              "49fa9838-bbc8-4135-8c54-9ed2145a0b61",
+              "638a8ef2-9d81-4a06-a5d4-43fd0f3c5d3e"
+            ]
+          }
+        }
       ],
-      "dailyLimit": 25,
-      "createdAt": 1793367595422
-    },
-    {
-      "id": "414b777e-4a7e-42e0-a258-30896d420b12",
-      "name": "Networks",
-      "date": "2027-01-29",
-      "selection": {
-        "decks": [
-          "Networks"
-        ],
-        "topics": [],
-        "cards": []
-      },
-      "weekdays": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "dailyLimit": 25,
-      "createdAt": 1793367595422
-    },
-    {
-      "id": "44090d79-db6d-4b34-a45d-091f3f2bb625",
-      "name": "Data Persistence",
-      "date": "2027-02-12",
-      "selection": {
-        "decks": [
-          "Data Persistence"
-        ],
-        "topics": [],
-        "cards": []
-      },
-      "weekdays": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "dailyLimit": 25,
-      "createdAt": 1793367595422
-    },
-    {
-      "id": "bd89f527-62dc-42a2-9e45-31a1f59b918c",
-      "name": "Security",
-      "date": "2027-02-26",
-      "selection": {
-        "decks": [
-          "Security"
-        ],
-        "topics": [],
-        "cards": []
-      },
-      "weekdays": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "dailyLimit": 25,
-      "createdAt": 1793367595422
-    },
-    {
-      "id": "e6f1cdb7-6980-46c7-a6b4-32f46cc79ec2",
-      "name": "Software Architecture",
-      "date": "2027-03-26",
-      "selection": {
-        "decks": [
-          "Software Architecture"
-        ],
-        "topics": [],
-        "cards": []
-      },
-      "weekdays": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "dailyLimit": 25,
-      "createdAt": 1793367595422
-    },
-    {
-      "id": "bb88b860-00a0-41a8-8db8-9dbadb576d57",
-      "name": "DevOps",
-      "date": "2027-04-09",
-      "selection": {
-        "decks": [
-          "DevOps"
-        ],
-        "topics": [],
-        "cards": []
-      },
-      "weekdays": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "dailyLimit": 25,
-      "createdAt": 1793367595422
-    },
-    {
-      "id": "c062e5a7-aba2-4875-ae6e-4eb7a440844c",
-      "name": "AI & ML",
-      "date": "2027-05-07",
-      "selection": {
-        "decks": [
-          "AI & ML"
-        ],
-        "topics": [],
-        "cards": []
-      },
-      "weekdays": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "dailyLimit": 25,
-      "createdAt": 1793367595422
+      "createdAt": 1798030011733,
+      "date": "2027-01-03",
+      "updatedAt": 1798215665985
     }
   ],
   "removed": [
@@ -5797,7 +7054,31 @@
     "session:abdf9021-bdfa-441b-8237-d39a73dddb34",
     "session:2f3f1eaf-b4bd-4872-b284-11f32e9244cb",
     "session:ffb82491-3215-49cd-9575-28f612b4d8f9",
-    "session:c0a0f68b-6f6b-4f47-8d8b-284a7db5274c"
+    "session:c0a0f68b-6f6b-4f47-8d8b-284a7db5274c",
+    "session:07bcda53-063a-4dee-8ab4-636a0f7179eb",
+    "session:c4dbc39c-2157-44d8-b232-90861f24420a",
+    "exam:027e0d94-42e5-4fc5-8e71-9de4c580643e",
+    "exam:9506c4b9-2a5c-4bd4-aa40-1deb7cc19516",
+    "exam:8919c8b5-046f-4335-a096-bae3c084277d",
+    "exam:414b777e-4a7e-42e0-a258-30896d420b12",
+    "exam:44090d79-db6d-4b34-a45d-091f3f2bb625",
+    "exam:bd89f527-62dc-42a2-9e45-31a1f59b918c",
+    "exam:e6f1cdb7-6980-46c7-a6b4-32f46cc79ec2",
+    "exam:bb88b860-00a0-41a8-8db8-9dbadb576d57",
+    "exam:c062e5a7-aba2-4875-ae6e-4eb7a440844c",
+    "session:31383999-45b4-4ce6-a961-56b32e361aa4",
+    "session:5aaf3771-da80-4751-8700-9f62fa8d7ad4",
+    "exam:09c61a21-9683-4c19-861d-73330f17ff1c",
+    "exam:aaf109c8-f8b8-4b9d-ae7e-980463678df8",
+    "exam:3264ebe1-be33-4d27-bca0-4b8bb4508f20",
+    "exam:96a380a1-b9f8-44a6-93b9-bf4dad10b143",
+    "exam:0fedeba7-9b8c-49ef-843e-250cabd2c711",
+    "exam:e07dae73-4655-41b7-af59-c01e93360bd2",
+    "exam:643cff77-e4a6-4580-a31e-3a205d5f3cb2",
+    "exam:fd686495-1141-426e-bbc6-77ffcede724e",
+    "exam:e3662692-c059-4993-a89f-90dc61d40d7b",
+    "exam:dfefd420-2c51-495e-8570-ca8bd9d93366",
+    "exam:ab65b2d6-8b0e-465d-822d-bef03ef419b6"
   ],
   "settingsAt": 1795560952335,
   "totals": {
@@ -6184,6 +7465,34 @@
           "cards|AI & ML": 45.1,
           "planning|Programming": 17.9,
           "lessons|Programming": 307.5
+        },
+        "2026-12-19": {
+          "browsing|": 25.1,
+          "planning|": 9.3,
+          "cards|AI & ML": 930.5,
+          "cards|": 7.3,
+          "browsing|AI & ML": 2
+        },
+        "2026-12-20": {
+          "browsing|": 1
+        },
+        "2026-12-23": {
+          "browsing|": 55.5,
+          "planning|": 2.3
+        },
+        "2026-12-24": {
+          "browsing|": 61,
+          "planning|": 4.7,
+          "cards|Software Architecture": 292,
+          "cards|Software Design": 39
+        },
+        "2026-12-25": {
+          "browsing|": 361.9,
+          "cards|Software Design": 653,
+          "cards|": 8.3,
+          "tests|": 1.3,
+          "planning|": 43.7,
+          "cards|Software Architecture": 16.8
         }
       },
       "usage": {
