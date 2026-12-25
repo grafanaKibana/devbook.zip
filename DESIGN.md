@@ -23,7 +23,6 @@ This is the repository-wide design contract. Keep it limited to verified cross-v
 
 - **Committed product evidence:** `AGENTS.md`, `README.md`, `Web/README.md`, `docs/assets/`, `Vault/`, `Web/quartz.config.yaml`, `Web/quartz.ts`, `Web/custom/`, and `Web/quartz/styles/custom.scss`.
 - **Generated projections:** `Web/content/`, `Web/public/`, `Web/custom/steptrace/generated/`, and `Vault/.obsidian/plugins/steptrace/`.
-- **Ephemeral review evidence:** `.omx/artifacts/visual-ralph/`. It may support a review, but it is not a durable source of truth.
 
 ### Authority and host parity
 
@@ -240,7 +239,7 @@ Their main jobs are to find a topic, understand its scope, inspect the mechanism
 - **Target:** WCAG 2.2 AA for new or changed UI. This is a direction, not a claim that the whole repository is audited.
 - On Quartz, full-card links, disclosures, tabs, transport controls, scrubbers, and native option controls must be keyboard reachable.
 - Quartz foldable callouts are disclosure buttons: Enter and Space toggle them, `aria-expanded` reports the state, and a folded body is inert.
-- This migration preserves stock Obsidian's accepted Question/Qard baseline: click/touch and FAQ presentation match, but callout titles are not keyboard-focusable, Enter and Space do not toggle them, `aria-expanded` is absent, and collapsed bodies are not inert. This is documented scope rather than a passing accessibility check; the [accepted decision](.omx/execution/qard/accepted-native-accessibility-baseline.md) and [native assertions](.omx/execution/qard/visual/obsidian-assertions.json) hold the evidence.
+- Stock Obsidian's Question/Qard baseline is accepted: click/touch and FAQ presentation match, but callout titles are not keyboard-focusable, Enter and Space do not toggle them, `aria-expanded` is absent, and collapsed bodies are not inert. This is documented scope rather than a passing accessibility check.
 - Explorer toggles report `aria-expanded` for the state actually shown, and a collapsed list, closed drawer, or closed folder leaves the tab order and the accessibility tree. Escape closes an open drawer and returns focus to its toggle.
 - Every Quartz page opens with a skip link as its first tab stop, and the content column is the `main` landmark.
 - Every focusable control shows the `2px` accent `:focus-visible` ring; a component may restyle it but never leave the browser default or remove it. Topic-coloured cards and chips keep the accent ring, not their topic hue. Where a clipping or scrolling container would cut an outset ring, draw it inset, or ring the clipping container itself, as a foldable callout does from its focused title. The site default ring sits in the `quartz-base` cascade layer with component `.css` at minimal specificity, so a component's own ring rule refines it; a layered component that clears the outline must restore an indicator from unlayered `custom.scss`. Plugin stylesheets such as Tabsdown's and the code-block buttons' load unlayered after `custom.scss`, so overriding them takes extra specificity.
@@ -308,7 +307,7 @@ Run the smallest applicable gate first.
 
 Complexity runtime QA is task-scoped: when visual behavior changes, inspect representative version 1 and version 2 schemas in both hosts at relevant widths and themes. Unit tests cover generic schema, model, accessibility, rendering, and transformer invariants; they do not encode named notes or screenshot matrices.
 
-Committed screenshots are durable evidence. `.omx/artifacts/` are run artifacts and must not be the only proof of a lasting contract.
+Committed screenshots are durable evidence. Run artifacts must not be the only proof of a lasting contract.
 
 ## Open questions
 
