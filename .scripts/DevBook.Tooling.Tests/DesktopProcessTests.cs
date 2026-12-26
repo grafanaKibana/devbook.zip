@@ -57,12 +57,118 @@ public sealed class DesktopProcessTests
     }
 
     [Fact]
+    public async Task ExitingProcessIsWaitedForWithoutASignal()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian { ChecksUntilQuit = 4 };
+        DesktopProcess process = obsidian.Process();
+        DesktopProcess.Owner owner = await process.IdentifyAsync();
+        obsidian.BeginExit();
+
+        // Act
+        await process.StopAsync(owner);
+
+        // Assert
+        obsidian.Signals.Should().BeEmpty();
+        obsidian.Running.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ProcessStuckExitingDoesNotReportSignalsThatWereNeverSent()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian();
+        DesktopProcess process = obsidian.Process();
+        DesktopProcess.Owner owner = await process.IdentifyAsync();
+        obsidian.BeginExit();
+
+        // Act
+        Func<Task> stop = () => process.StopAsync(owner);
+
+        // Assert
+        string message = (await stop.Should().ThrowAsync<InvalidOperationException>()).Which.Message;
+        message.Should().Contain("while already exiting").And.NotContainAny("TERM", "KILL");
+        obsidian.Signals.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task TimedOutSignalStillWaitsForTheExit()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian { ChecksUntilQuit = 4, SignalTimesOut = true };
+        DesktopProcess process = obsidian.Process();
+        DesktopProcess.Owner owner = await process.IdentifyAsync();
+
+        // Act
+        await process.StopAsync(owner);
+
+        // Assert
+        obsidian.Signals.Should().Equal("-TERM");
+        obsidian.Running.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task TimedOutStatusCheckDoesNotFailIdentification()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian { TimedOutChecks = 2 };
+
+        // Act
+        DesktopProcess.Owner owner = await obsidian.Process().IdentifyAsync();
+
+        // Assert
+        owner.Pid.Should().Be(FakeObsidian.Pid);
+    }
+
+    [Fact]
+    public async Task AppPathMayContainSpaces()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian("Obsidian 2.app/Obsidian");
+
+        // Act
+        DesktopProcess.Owner owner = await obsidian.Process().IdentifyAsync();
+
+        // Assert
+        owner.Pid.Should().Be(FakeObsidian.Pid);
+    }
+
+    [Fact]
+    public async Task MissingProfileLockIsNamedAsTheReason()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian();
+        obsidian.Unlock();
+
+        // Act
+        Func<Task> find = () => obsidian.Process().FindAsync();
+
+        // Assert
+        (await find.Should().ThrowAsync<IOException>()).WithMessage("*no Obsidian process lock*");
+    }
+
+    [Fact]
+    public async Task ExitedProcessNamedByTheLockLeavesNothingToStop()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian { ChecksUntilQuit = 1 };
+        obsidian.BeginExit();
+
+        // Act
+        DesktopProcess.Owner? owner = await obsidian.Process().FindAsync();
+
+        // Assert
+        owner.Should().BeNull();
+    }
+
+    [Fact]
     public async Task TimedOutStatusCheckDoesNotAbandonTheShutdown()
     {
         // Arrange
-        using var obsidian = new FakeObsidian { DiesOnKill = true, TimedOutChecksAfterTerm = 2 };
+        using var obsidian = new FakeObsidian { DiesOnKill = true };
         DesktopProcess process = obsidian.Process();
         DesktopProcess.Owner owner = await process.IdentifyAsync();
+        obsidian.TimedOutChecks = 2;
 
         // Act
         await process.StopAsync(owner);
@@ -155,19 +261,32 @@ public sealed class DesktopProcessTests
     }
 
     [Fact]
-    public void ShutdownFailureKeepsEveryCauseAndRecoveryLocation()
+    public void CleanupFailureKeepsEveryCauseAndRecoveryLocation()
     {
         // Arrange
-        var shutdown = new InvalidOperationException("still running after KILL.");
+        var cause = new InvalidOperationException("still running after KILL.");
         var export = new SyncException("Quartz export deadline reached. " + new string('x', 3000));
 
         // Act
-        SyncException failure = Desktop.ShutdownFailure(shutdown, export, "/retained/settings", "/retained/profile");
+        SyncException failure = Desktop.CleanupFailure("Isolated Obsidian did not shut down", cause, export, "/retained/settings", "/retained/profile");
 
         // Assert
-        failure.Message.Should().ContainAll(shutdown.Message, export.Message);
+        failure.Message.Should().ContainAll(cause.Message, export.Message);
         Syncer.SafeText(failure.Message, 1000).Should()
-            .ContainAll(shutdown.Message, "/retained/settings", "/retained/profile", "Quartz export deadline reached.");
+            .ContainAll("Isolated Obsidian did not shut down", cause.Message, "/retained/settings", "/retained/profile", "Quartz export deadline reached.");
+    }
+
+    [Fact]
+    public void DisposableDirectoryThatCannotBeRemovedDoesNotFailTheExport()
+    {
+        // Arrange
+        string missing = Path.Combine(Path.GetTempPath(), "devbook-missing-" + Guid.NewGuid().ToString("N"));
+
+        // Act
+        Action remove = () => Desktop.RemoveDisposable(missing);
+
+        // Assert
+        remove.Should().NotThrow();
     }
 
     /// <summary>Answers ps and kill for one simulated Obsidian process that owns a disposable profile.</summary>
@@ -177,12 +296,12 @@ public sealed class DesktopProcessTests
         private const string Vault = "Vault";
         private readonly string profile = Directory.CreateTempSubdirectory("devbook-desktop-process-").FullName;
         private readonly string gui;
-        private int checksAfterTerm;
-        private int timedOutChecks;
+        private int checksAfterExitBegan;
+        private bool exiting;
 
-        public FakeObsidian()
+        public FakeObsidian(string executable = "Obsidian")
         {
-            gui = Path.Combine(profile, "Obsidian");
+            gui = Path.Combine(profile, executable);
             ProfileArgument = profile;
             Lock(Pid);
         }
@@ -191,7 +310,8 @@ public sealed class DesktopProcessTests
         public bool RemovesLockOnTerm { get; init; }
         public bool DiesOnKill { get; init; }
         public bool ExitsBeforeSignal { get; init; }
-        public int TimedOutChecksAfterTerm { get; init; }
+        public bool SignalTimesOut { get; init; }
+        public int TimedOutChecks { get; set; }
         public string? StatusError { get; set; }
         public IReadOnlyDictionary<string, string>? StatusEnvironment { get; private set; }
         public string State { get; init; } = "S";
@@ -206,9 +326,13 @@ public sealed class DesktopProcessTests
 
         public void Lock(int pid)
         {
-            File.Delete(LockPath);
+            Unlock();
             File.CreateSymbolicLink(LockPath, "test-host-" + pid);
         }
+
+        public void Unlock() => File.Delete(LockPath);
+
+        public void BeginExit() => exiting = true;
 
         public Task<ProcessResult> RunAsync(ProcessRequest request, CancellationToken cancellationToken = default) =>
             Task.FromResult(request.FileName == "/bin/kill" ? Signal(request.Arguments[0]) : Status(request));
@@ -221,8 +345,9 @@ public sealed class DesktopProcessTests
                 return new(1, [], Encoding.UTF8.GetBytes("No such process"));
             }
             Signals.Add(signal);
-            if (RemovesLockOnTerm) File.Delete(LockPath);
+            if (RemovesLockOnTerm) Unlock();
             if (signal == "-KILL" && DiesOnKill) Running = false;
+            if (SignalTimesOut) throw new TimeoutException("kill exceeded its execution deadline.");
             return new(0, [], []);
         }
 
@@ -230,15 +355,15 @@ public sealed class DesktopProcessTests
         {
             StatusEnvironment = request.Environment;
             if (StatusError is not null) return new(1, [], Encoding.UTF8.GetBytes(StatusError));
-            if (Signals.Count != 0 && timedOutChecks < TimedOutChecksAfterTerm)
+            if (TimedOutChecks > 0)
             {
-                timedOutChecks++;
+                TimedOutChecks--;
                 throw new TimeoutException("ps exceeded its execution deadline.");
             }
-            if (Signals.Count != 0 && ++checksAfterTerm >= ChecksUntilQuit) Running = false;
-            return Running
-                ? new(0, Encoding.UTF8.GetBytes($"{State}    {Started} {gui} --user-data-dir={ProfileArgument} vault={Vault} --disable-gpu\n"), [])
-                : new(1, [], []);
+            if ((exiting || Signals.Count != 0) && ++checksAfterExitBegan >= ChecksUntilQuit) Running = false;
+            string process = exiting ? $"?E   {Started} (Obsidian)"
+                : $"{State}    {Started} {gui} --user-data-dir={ProfileArgument} vault={Vault} --disable-gpu";
+            return Running ? new(0, Encoding.UTF8.GetBytes(process + "\n"), []) : new(1, [], []);
         }
 
         public void Dispose() => Directory.Delete(profile, true);

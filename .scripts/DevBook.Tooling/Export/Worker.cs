@@ -278,7 +278,7 @@ public static partial class Worker
             Console.WriteLine(result.ToJsonString());
             return result.Str("status") is "checks_failed" or "export_failed" ? 1 : 0;
         }
-        catch (Exception error) when (error is RuntimeFailure or IOException or InvalidOperationException or JsonException or FormatException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
+        catch (Exception error) when (error is IOException or InvalidDataException or TimeoutException or InvalidOperationException or JsonException or FormatException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
         {
             Console.Error.WriteLine(new JsonObject { ["status"] = "error", ["message"] = Syncer.SafeText(error.Message, 1000) }.ToJsonString());
             return 1;

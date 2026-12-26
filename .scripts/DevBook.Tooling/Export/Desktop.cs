@@ -327,15 +327,22 @@ public static class Desktop
                     await session.CloseAsync();
                     Syncer.Mark("obsidian-close", mark);
                 }
-                catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException or TimeoutException or OperationCanceledException)
+                catch (Exception error)
                 {
-                    throw ShutdownFailure(error, exportFailure, backup, profile);
+                    throw CleanupFailure("Isolated Obsidian did not shut down", error, exportFailure, backup, profile);
                 }
-                if (Directory.Exists(settings))
+                try
                 {
-                    Directory.Delete(settings, true);
+                    if (Directory.Exists(settings))
+                    {
+                        Directory.Delete(settings, true);
+                    }
+                    Directory.Move(backup, settings);
                 }
-                Directory.Move(backup, settings);
+                catch (Exception error)
+                {
+                    throw CleanupFailure("Original Obsidian settings were not restored", error, exportFailure, backup, profile);
+                }
             }
             if (!Syncer.SameSnapshot(sourceHashes, SourceHashes(root)))
             {
@@ -363,19 +370,32 @@ public static class Desktop
         {
             if (!Directory.Exists(backup))
             {
-                Directory.Delete(profile, true);
-                Directory.Delete(temporary, true);
+                RemoveDisposable(profile);
+                RemoveDisposable(temporary);
             }
         }
     }
 
-    /// <summary>Reports why shutdown failed, what was retained, and any earlier export failure it would otherwise hide.
+    /// <summary>Reports why cleanup failed, what was retained, and any earlier export failure it would otherwise hide.
     /// The export failure comes last because callers truncate long messages and the recovery paths must survive that.</summary>
-    public static SyncException ShutdownFailure(Exception shutdown, Exception? export, string settings, string profile) =>
-        new($"Isolated Obsidian did not shut down: {shutdown.Message}"
+    public static SyncException CleanupFailure(string problem, Exception cause, Exception? export, string settings, string profile) =>
+        new($"{problem}: {cause.Message}"
             + $" Original settings retained at {settings}; isolated profile retained at {profile}."
             + (export is null ? "" : $" The export had already failed: {export.Message}"),
-            export is null ? shutdown : new AggregateException(shutdown, export));
+            export is null ? cause : new AggregateException(cause, export));
+
+    /// <summary>Deletes a disposable directory. A leftover is only noted, so it never replaces the result of the export.</summary>
+    public static void RemoveDisposable(string directory)
+    {
+        try
+        {
+            Directory.Delete(directory, true);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"Disposable export directory was not fully removed at {directory}: {error.Message}");
+        }
+    }
 }
 
 internal sealed class DesktopSession
@@ -596,14 +616,14 @@ internal sealed class DesktopSession
 
     public async Task CloseAsync()
     {
-        if (owner is null)
+        if (!launched)
         {
-            if (!launched)
-            {
-                return;
-            }
-            owner = await process.IdentifyAsync();
+            return;
         }
-        await process.StopAsync(owner);
+        owner ??= await process.FindAsync();
+        if (owner is not null)
+        {
+            await process.StopAsync(owner);
+        }
     }
 }

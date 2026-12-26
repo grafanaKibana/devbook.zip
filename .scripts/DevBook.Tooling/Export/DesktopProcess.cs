@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
 using DevBook.Tooling.Infrastructure;
 
@@ -25,11 +24,18 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
         public bool Exiting => State.Contains('E') || Command.StartsWith('(');
     }
 
-    public async Task<Owner> IdentifyAsync(CancellationToken cancellationToken = default)
+    public async Task<Owner> IdentifyAsync(CancellationToken cancellationToken = default) =>
+        await FindAsync(cancellationToken) ?? throw new InvalidOperationException("The Obsidian process named by the disposable lock is not running.");
+
+    /// <summary>Returns null when the process named by the profile lock has already exited.</summary>
+    public async Task<Owner?> FindAsync(CancellationToken cancellationToken = default)
     {
-        int pid = LockedPid() ?? throw new IOException("Invalid disposable Obsidian process lock.");
-        Observation process = await ObserveAsync(pid, cancellationToken)
-            ?? throw new InvalidOperationException($"Obsidian process {pid} named by the disposable lock is not running.");
+        int pid = LockedPid() ?? throw new IOException("The disposable profile has no Obsidian process lock, so the launched app cannot be identified.");
+        Observation? process = await ObserveAsync(pid, cancellationToken);
+        if (process is null)
+        {
+            return null;
+        }
         if (!Owns(process))
         {
             throw new InvalidDataException("Obsidian process does not own the disposable profile and vault.");
@@ -40,13 +46,15 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
     /// <summary>Asks the owned process to quit, then kills it. Each signal has its own time limit.</summary>
     public async Task StopAsync(Owner owner)
     {
-        foreach ((string signal, TimeSpan limit) in new[] { ("-TERM", quitLimit), ("-KILL", killLimit) })
+        var waits = new List<string>();
+        foreach ((string signal, TimeSpan limit) in new[] { ("TERM", quitLimit), ("KILL", killLimit) })
         {
             Observation? process = await CurrentAsync(owner);
             if (process is null)
             {
                 return;
             }
+            string reason = "while already exiting";
             if (!process.Exiting)
             {
                 // Obsidian removes its profile lock before it exits, so a missing lock is expected here.
@@ -54,12 +62,9 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
                 {
                     throw new InvalidDataException($"Refusing to stop an unowned Obsidian process {owner.Pid}.");
                 }
-                ProcessResult sent = await RunAsync("/bin/kill", [signal, Text(owner.Pid)]);
-                if (sent.ExitCode != 0 && await CurrentAsync(owner) is not null)
-                {
-                    throw new InvalidOperationException($"Sending {signal[1..]} to Obsidian process {owner.Pid} failed: {Syncer.SafeText(sent.Stderr, 200)}");
-                }
+                reason = await SignalAsync(owner, signal) ? "after " + signal : $"after sending {signal} timed out";
             }
+            waits.Add($"{limit.TotalSeconds:0.#}s {reason}");
             if (await ExitsWithinAsync(owner, limit))
             {
                 return;
@@ -68,8 +73,26 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
         Observation? last = await CurrentAsync(owner);
         if (last is not null)
         {
-            throw new InvalidOperationException($"Obsidian process {owner.Pid} was still running {quitLimit.TotalSeconds:0.#}s after TERM and "
-                + $"{killLimit.TotalSeconds:0.#}s after KILL (state {last.State}, profile lock {(LockedPid() is null ? "removed" : "present")}).");
+            throw new InvalidOperationException($"Obsidian process {owner.Pid} was still running {string.Join(" and ", waits)} "
+                + $"(state {last.State}, profile lock {(LockedPid() is null ? "removed" : "present")}).");
+        }
+    }
+
+    /// <summary>Returns false when the command timed out, because the signal may still have been delivered.</summary>
+    private async Task<bool> SignalAsync(Owner owner, string signal)
+    {
+        try
+        {
+            ProcessResult sent = await RunAsync("/bin/kill", ["-" + signal, Text(owner.Pid)]);
+            if (sent.ExitCode != 0 && await CurrentAsync(owner) is not null)
+            {
+                throw new InvalidOperationException($"Sending {signal} to Obsidian process {owner.Pid} failed: {Syncer.SafeText(sent.Stderr, 200)}");
+            }
+            return true;
+        }
+        catch (TimeoutException)
+        {
+            return false;
         }
     }
 
@@ -89,23 +112,13 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
 
     private async Task<Observation?> CurrentAsync(Owner owner)
     {
-        for (int attempt = 1; ; attempt++)
-        {
-            try
-            {
-                Observation? process = await ObserveAsync(owner.Pid);
-                return process?.Started == owner.Started ? process : null;
-            }
-            catch (TimeoutException) when (attempt < StatusAttempts)
-            {
-                // A loaded machine can delay one check; that says nothing about the owned process.
-            }
-        }
+        Observation? process = await ObserveAsync(owner.Pid);
+        return process?.Started == owner.Started ? process : null;
     }
 
     private async Task<Observation?> ObserveAsync(int pid, CancellationToken cancellationToken = default)
     {
-        ProcessResult result = await RunAsync("/bin/ps", ["-ww", "-p", Text(pid), "-o", "stat=", "-o", "lstart=", "-o", "command="], cancellationToken);
+        ProcessResult result = await StatusAsync(pid, cancellationToken);
         string line = result.Stdout.Trim();
         // ps exits 1 both for a missing process and for its own failures, but only a failure writes an error.
         if (result.ExitCode == 1 && line.Length == 0 && result.Error.Length == 0)
@@ -122,6 +135,21 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
             throw new InvalidDataException("Unreadable disposable Obsidian process status: " + Syncer.SafeText(line, 200));
         }
         return match.Groups[1].Value.StartsWith('Z') ? null : new(match.Groups[1].Value, match.Groups[2].Value, match.Groups[3].Value);
+    }
+
+    private async Task<ProcessResult> StatusAsync(int pid, CancellationToken cancellationToken)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await RunAsync("/bin/ps", ["-ww", "-p", Text(pid), "-o", "stat=", "-o", "lstart=", "-o", "command="], cancellationToken);
+            }
+            catch (TimeoutException) when (attempt < StatusAttempts)
+            {
+                // A loaded machine can delay one check; that says nothing about the inspected process.
+            }
+        }
     }
 
     private Task<ProcessResult> RunAsync(string executable, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
@@ -147,60 +175,11 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
 
     private bool Owns(Observation process)
     {
-        string[] arguments = SplitArguments(process.Command);
-        return arguments.Length != 0 && Desktop.RealPath(arguments[0]) == Desktop.RealPath(gui)
-            && arguments.Contains("--user-data-dir=" + profile, StringComparer.Ordinal)
-            && arguments.Contains("vault=" + vaultName, StringComparer.Ordinal);
+        // ps joins the arguments with spaces and never quotes them, so an app path may itself contain spaces.
+        int end = process.Command.IndexOf(" --user-data-dir=", StringComparison.Ordinal);
+        return end > 0 && Desktop.RealPath(process.Command[..end]) == Desktop.RealPath(gui)
+            && (process.Command[end..] + " ").StartsWith($" --user-data-dir={profile} vault={vaultName} ", StringComparison.Ordinal);
     }
 
     private static string Text(int value) => value.ToString(CultureInfo.InvariantCulture);
-
-    private static string[] SplitArguments(string command)
-    {
-        var values = new List<string>();
-        var current = new StringBuilder();
-        char quote = '\0';
-        bool escaped = false;
-        foreach (char character in command)
-        {
-            if (escaped)
-            {
-                current.Append(character);
-                escaped = false;
-            }
-            else if (character == '\\' && quote != '\'')
-            {
-                escaped = true;
-            }
-            else if (character == quote)
-            {
-                quote = '\0';
-            }
-            else if (quote == '\0' && character is '\'' or '"')
-            {
-                quote = character;
-            }
-            else if (quote == '\0' && char.IsWhiteSpace(character))
-            {
-                if (current.Length != 0)
-                {
-                    values.Add(current.ToString());
-                    current.Clear();
-                }
-            }
-            else
-            {
-                current.Append(character);
-            }
-        }
-        if (quote != '\0' || escaped)
-        {
-            throw new InvalidDataException("Malformed disposable process command line.");
-        }
-        if (current.Length != 0)
-        {
-            values.Add(current.ToString());
-        }
-        return values.ToArray();
-    }
 }

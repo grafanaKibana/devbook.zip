@@ -293,6 +293,24 @@ public sealed class SiteArtifactTests
         rendered.Should().BeFalse();
     }
 
+    [Theory]
+    [InlineData(typeof(InvalidDataException))]
+    [InlineData(typeof(TimeoutException))]
+    public async Task PublicExportReportsANativeFailureInsteadOfCrashing(Type failure)
+    {
+        // Arrange
+        using var fixture = new ArtifactFixture();
+        string output = fixture.Root + "-artifact";
+
+        // Act
+        int result = await SiteCommand.RunAsync(["export", "--repo-root", fixture.Root, "--expected-head", fixture.Head,
+            "--app-bundle", "unused-test-app", "--output", output], (_, _, _) => throw (Exception)Activator.CreateInstance(failure)!);
+
+        // Assert
+        result.Should().Be(1);
+        Directory.Exists(output).Should().BeFalse();
+    }
+
     [Fact]
     public void RetainedCheckoutDoesNotReplaceTheFailureThatLeftItsSettings()
     {
