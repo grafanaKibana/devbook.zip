@@ -369,11 +369,12 @@ public static class Desktop
         }
     }
 
-    /// <summary>Reports why shutdown failed, any earlier export failure it would otherwise hide, and what was retained.</summary>
+    /// <summary>Reports why shutdown failed, what was retained, and any earlier export failure it would otherwise hide.
+    /// The export failure comes last because callers truncate long messages and the recovery paths must survive that.</summary>
     public static SyncException ShutdownFailure(Exception shutdown, Exception? export, string settings, string profile) =>
         new($"Isolated Obsidian did not shut down: {shutdown.Message}"
-            + (export is null ? "" : $" The export had already failed: {export.Message}")
-            + $" Original settings retained at {settings}; isolated profile retained at {profile}",
+            + $" Original settings retained at {settings}; isolated profile retained at {profile}."
+            + (export is null ? "" : $" The export had already failed: {export.Message}"),
             export is null ? shutdown : new AggregateException(shutdown, export));
 }
 

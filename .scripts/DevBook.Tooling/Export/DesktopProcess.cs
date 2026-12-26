@@ -9,6 +9,7 @@ namespace DevBook.Tooling.Export;
 public sealed class DesktopProcess(string profile, string gui, string vaultName, IProcessRunner? runner = null,
     TimeSpan? quitLimit = null, TimeSpan? killLimit = null)
 {
+    private const int StatusAttempts = 3;
     private static readonly TimeSpan CommandLimit = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(100);
     private readonly IProcessRunner runner = runner ?? new SystemProcessRunner();
@@ -88,19 +89,33 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
 
     private async Task<Observation?> CurrentAsync(Owner owner)
     {
-        Observation? process = await ObserveAsync(owner.Pid);
-        return process?.Started == owner.Started ? process : null;
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                Observation? process = await ObserveAsync(owner.Pid);
+                return process?.Started == owner.Started ? process : null;
+            }
+            catch (TimeoutException) when (attempt < StatusAttempts)
+            {
+                // A loaded machine can delay one check; that says nothing about the owned process.
+            }
+        }
     }
 
     private async Task<Observation?> ObserveAsync(int pid, CancellationToken cancellationToken = default)
     {
         ProcessResult result = await RunAsync("/bin/ps", ["-ww", "-p", Text(pid), "-o", "stat=", "-o", "lstart=", "-o", "command="], cancellationToken);
         string line = result.Stdout.Trim();
-        if (result.ExitCode == 1 && line.Length == 0)
+        // ps exits 1 both for a missing process and for its own failures, but only a failure writes an error.
+        if (result.ExitCode == 1 && line.Length == 0 && result.Error.Length == 0)
         {
             return null;
         }
-        result.EnsureSuccess("Inspect disposable Obsidian process");
+        if (result.ExitCode != 0)
+        {
+            throw new InvalidOperationException($"Inspecting Obsidian process {pid} failed: {Syncer.SafeText(result.Stderr, 200)}");
+        }
         Match match = Regex.Match(line, @"^(\S+)\s+(\S+\s+\S+\s+\d+\s+[\d:]+\s+\d{4})\s+(.+)$", RegexOptions.CultureInvariant | RegexOptions.Singleline);
         if (!match.Success)
         {
@@ -112,7 +127,9 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
     private Task<ProcessResult> RunAsync(string executable, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
     {
         Dictionary<string, string> environment = Desktop.ControlledEnvironment(profile);
+        // Start times are compared as text, so neither the locale nor a time zone change may alter them.
         environment["LC_TIME"] = "C";
+        environment["TZ"] = "UTC";
         return runner.RunAsync(new ProcessRequest(executable, arguments, profile, environment, Timeout: CommandLimit, ClearEnvironment: true), cancellationToken);
     }
 

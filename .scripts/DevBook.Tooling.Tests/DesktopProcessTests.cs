@@ -56,6 +56,52 @@ public sealed class DesktopProcessTests
             .WithMessage($"*{FakeObsidian.Pid}*after TERM*after KILL*state U*lock removed*");
     }
 
+    [Fact]
+    public async Task TimedOutStatusCheckDoesNotAbandonTheShutdown()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian { DiesOnKill = true, TimedOutChecksAfterTerm = 2 };
+        DesktopProcess process = obsidian.Process();
+        DesktopProcess.Owner owner = await process.IdentifyAsync();
+
+        // Act
+        await process.StopAsync(owner);
+
+        // Assert
+        obsidian.Signals.Should().Equal("-TERM", "-KILL");
+        obsidian.Running.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task FailedStatusCheckIsNotTakenForAnExit()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian();
+        DesktopProcess process = obsidian.Process();
+        DesktopProcess.Owner owner = await process.IdentifyAsync();
+        obsidian.StatusError = "ps: cannot read the process table";
+
+        // Act
+        Func<Task> stop = () => process.StopAsync(owner);
+
+        // Assert
+        (await stop.Should().ThrowAsync<InvalidOperationException>()).WithMessage($"*{obsidian.StatusError}*");
+        obsidian.Signals.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task StartTimeIsReadInAFixedTimeZone()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian();
+
+        // Act
+        await obsidian.Process().IdentifyAsync();
+
+        // Assert
+        obsidian.StatusEnvironment.Should().Contain("TZ", "UTC").And.Contain("LC_TIME", "C");
+    }
+
     [Theory]
     [InlineData("another profile")]
     [InlineData("another process holds the lock")]
@@ -113,13 +159,15 @@ public sealed class DesktopProcessTests
     {
         // Arrange
         var shutdown = new InvalidOperationException("still running after KILL.");
-        var export = new SyncException("Quartz export deadline reached.");
+        var export = new SyncException("Quartz export deadline reached. " + new string('x', 3000));
 
         // Act
         SyncException failure = Desktop.ShutdownFailure(shutdown, export, "/retained/settings", "/retained/profile");
 
         // Assert
-        failure.Message.Should().ContainAll(shutdown.Message, export.Message, "/retained/settings", "/retained/profile");
+        failure.Message.Should().ContainAll(shutdown.Message, export.Message);
+        Syncer.SafeText(failure.Message, 1000).Should()
+            .ContainAll(shutdown.Message, "/retained/settings", "/retained/profile", "Quartz export deadline reached.");
     }
 
     /// <summary>Answers ps and kill for one simulated Obsidian process that owns a disposable profile.</summary>
@@ -130,6 +178,7 @@ public sealed class DesktopProcessTests
         private readonly string profile = Directory.CreateTempSubdirectory("devbook-desktop-process-").FullName;
         private readonly string gui;
         private int checksAfterTerm;
+        private int timedOutChecks;
 
         public FakeObsidian()
         {
@@ -142,6 +191,9 @@ public sealed class DesktopProcessTests
         public bool RemovesLockOnTerm { get; init; }
         public bool DiesOnKill { get; init; }
         public bool ExitsBeforeSignal { get; init; }
+        public int TimedOutChecksAfterTerm { get; init; }
+        public string? StatusError { get; set; }
+        public IReadOnlyDictionary<string, string>? StatusEnvironment { get; private set; }
         public string State { get; init; } = "S";
         public string Started { get; set; } = "Fri Dec 25 20:00:00 2026";
         public string ProfileArgument { get; set; }
@@ -159,7 +211,7 @@ public sealed class DesktopProcessTests
         }
 
         public Task<ProcessResult> RunAsync(ProcessRequest request, CancellationToken cancellationToken = default) =>
-            Task.FromResult(request.FileName == "/bin/kill" ? Signal(request.Arguments[0]) : Status());
+            Task.FromResult(request.FileName == "/bin/kill" ? Signal(request.Arguments[0]) : Status(request));
 
         private ProcessResult Signal(string signal)
         {
@@ -174,8 +226,15 @@ public sealed class DesktopProcessTests
             return new(0, [], []);
         }
 
-        private ProcessResult Status()
+        private ProcessResult Status(ProcessRequest request)
         {
+            StatusEnvironment = request.Environment;
+            if (StatusError is not null) return new(1, [], Encoding.UTF8.GetBytes(StatusError));
+            if (Signals.Count != 0 && timedOutChecks < TimedOutChecksAfterTerm)
+            {
+                timedOutChecks++;
+                throw new TimeoutException("ps exceeded its execution deadline.");
+            }
             if (Signals.Count != 0 && ++checksAfterTerm >= ChecksUntilQuit) Running = false;
             return Running
                 ? new(0, Encoding.UTF8.GetBytes($"{State}    {Started} {gui} --user-data-dir={ProfileArgument} vault={Vault} --disable-gpu\n"), [])
