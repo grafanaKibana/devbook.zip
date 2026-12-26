@@ -384,7 +384,7 @@ public static class Desktop
             + (export is null ? "" : $" The export had already failed: {export.Message}"),
             export is null ? cause : new AggregateException(cause, export));
 
-    /// <summary>Deletes a disposable directory. A leftover is only noted, so it never replaces the result of the export.</summary>
+    /// <summary>Deletes a disposable directory. A leftover is only noted, so it never replaces the result of the run.</summary>
     public static void RemoveDisposable(string directory)
     {
         try
@@ -393,7 +393,7 @@ public static class Desktop
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            Console.Error.WriteLine($"Disposable export directory was not fully removed at {directory}: {error.Message}");
+            Console.Error.WriteLine($"Disposable directory was not fully removed at {directory}: {error.Message}");
         }
     }
 }

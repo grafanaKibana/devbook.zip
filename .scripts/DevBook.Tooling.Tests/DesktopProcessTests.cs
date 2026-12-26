@@ -162,6 +162,38 @@ public sealed class DesktopProcessTests
     }
 
     [Fact]
+    public async Task ExitingProcessNamedByTheLockIsWaitedFor()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian { ChecksUntilQuit = 4 };
+        obsidian.BeginExit();
+        DesktopProcess process = obsidian.Process();
+
+        // Act
+        DesktopProcess.Owner? owner = await process.FindAsync();
+        await process.StopAsync(owner!);
+
+        // Assert
+        obsidian.Signals.Should().BeEmpty();
+        obsidian.Running.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task RefusedSignalReportsItsReason()
+    {
+        // Arrange
+        using var obsidian = new FakeObsidian { SignalError = "Operation not permitted" };
+        DesktopProcess process = obsidian.Process();
+        DesktopProcess.Owner owner = await process.IdentifyAsync();
+
+        // Act
+        Func<Task> stop = () => process.StopAsync(owner);
+
+        // Assert
+        (await stop.Should().ThrowAsync<InvalidOperationException>()).WithMessage($"Sending TERM*{obsidian.SignalError}*");
+    }
+
+    [Fact]
     public async Task TimedOutStatusCheckDoesNotAbandonTheShutdown()
     {
         // Arrange
@@ -311,6 +343,7 @@ public sealed class DesktopProcessTests
         public bool DiesOnKill { get; init; }
         public bool ExitsBeforeSignal { get; init; }
         public bool SignalTimesOut { get; init; }
+        public string? SignalError { get; init; }
         public int TimedOutChecks { get; set; }
         public string? StatusError { get; set; }
         public IReadOnlyDictionary<string, string>? StatusEnvironment { get; private set; }
@@ -344,6 +377,7 @@ public sealed class DesktopProcessTests
                 Running = false;
                 return new(1, [], Encoding.UTF8.GetBytes("No such process"));
             }
+            if (SignalError is not null) return new(1, [], Encoding.UTF8.GetBytes(SignalError));
             Signals.Add(signal);
             if (RemovesLockOnTerm) Unlock();
             if (signal == "-KILL" && DiesOnKill) Running = false;

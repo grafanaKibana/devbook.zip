@@ -200,13 +200,13 @@ public static class Preview
         finally
         {
             if (quartzTemporaryRoot is not null && Directory.Exists(quartzTemporaryRoot))
-                Directory.Delete(quartzTemporaryRoot, true);
+                Desktop.RemoveDisposable(quartzTemporaryRoot);
             if (!retained && Directory.Exists(preview))
             {
                 bool recovery = Directory.EnumerateDirectories(preview, ".desktop-export-*", SearchOption.TopDirectoryOnly)
                     .Any(path => Directory.Exists(Path.Combine(path, "settings")));
                 if (recovery) Console.Error.WriteLine("Preview retained for native settings recovery at " + preview);
-                else Directory.Delete(preview, true);
+                else Desktop.RemoveDisposable(preview);
             }
         }
 

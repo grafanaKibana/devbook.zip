@@ -36,7 +36,8 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
         {
             return null;
         }
-        if (!Owns(process))
+        // An exiting process no longer shows the arguments that prove ownership. It is only waited for, never signalled.
+        if (!process.Exiting && !Owns(process))
         {
             throw new InvalidDataException("Obsidian process does not own the disposable profile and vault.");
         }
@@ -81,19 +82,20 @@ public sealed class DesktopProcess(string profile, string gui, string vaultName,
     /// <summary>Returns false when the command timed out, because the signal may still have been delivered.</summary>
     private async Task<bool> SignalAsync(Owner owner, string signal)
     {
+        ProcessResult sent;
         try
         {
-            ProcessResult sent = await RunAsync("/bin/kill", ["-" + signal, Text(owner.Pid)]);
-            if (sent.ExitCode != 0 && await CurrentAsync(owner) is not null)
-            {
-                throw new InvalidOperationException($"Sending {signal} to Obsidian process {owner.Pid} failed: {Syncer.SafeText(sent.Stderr, 200)}");
-            }
-            return true;
+            sent = await RunAsync("/bin/kill", ["-" + signal, Text(owner.Pid)]);
         }
         catch (TimeoutException)
         {
             return false;
         }
+        if (sent.ExitCode != 0 && await CurrentAsync(owner) is not null)
+        {
+            throw new InvalidOperationException($"Sending {signal} to Obsidian process {owner.Pid} failed: {Syncer.SafeText(sent.Stderr, 200)}");
+        }
+        return true;
     }
 
     private async Task<bool> ExitsWithinAsync(Owner owner, TimeSpan limit)

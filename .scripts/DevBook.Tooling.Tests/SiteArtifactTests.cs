@@ -296,6 +296,8 @@ public sealed class SiteArtifactTests
     [Theory]
     [InlineData(typeof(InvalidDataException))]
     [InlineData(typeof(TimeoutException))]
+    [InlineData(typeof(UnauthorizedAccessException))]
+    [InlineData(typeof(PlatformNotSupportedException))]
     public async Task PublicExportReportsANativeFailureInsteadOfCrashing(Type failure)
     {
         // Arrange
