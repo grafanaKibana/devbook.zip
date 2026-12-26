@@ -293,6 +293,55 @@ public sealed class SiteArtifactTests
         rendered.Should().BeFalse();
     }
 
+    [Theory]
+    [InlineData(typeof(InvalidDataException))]
+    [InlineData(typeof(TimeoutException))]
+    [InlineData(typeof(UnauthorizedAccessException))]
+    [InlineData(typeof(PlatformNotSupportedException))]
+    public async Task PublicExportReportsANativeFailureInsteadOfCrashing(Type failure)
+    {
+        // Arrange
+        using var fixture = new ArtifactFixture();
+        string output = fixture.Root + "-artifact";
+
+        // Act
+        int result = await SiteCommand.RunAsync(["export", "--repo-root", fixture.Root, "--expected-head", fixture.Head,
+            "--app-bundle", "unused-test-app", "--output", output], (_, _, _) => throw (Exception)Activator.CreateInstance(failure)!);
+
+        // Assert
+        result.Should().Be(1);
+        Directory.Exists(output).Should().BeFalse();
+    }
+
+    [Fact]
+    public void RetainedCheckoutDoesNotReplaceTheFailureThatLeftItsSettings()
+    {
+        // Arrange
+        string? directory = null;
+        var cause = new SyncException("Isolated Obsidian did not shut down.");
+        Action export = () =>
+        {
+            using var owned = new OwnedExportCheckout("devbook-retained-export-");
+            directory = owned.Directory;
+            Directory.CreateDirectory(Path.Combine(owned.Root, ".desktop-export-test/settings"));
+            throw cause;
+        };
+
+        try
+        {
+            // Act
+            Exception? reported = Record.Exception(export);
+
+            // Assert
+            reported.Should().BeSameAs(cause);
+            Directory.Exists(Path.Combine(directory!, "repo/.desktop-export-test/settings")).Should().BeTrue();
+        }
+        finally
+        {
+            if (directory is not null && Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
     [Fact]
     public async Task PublicExportRendersAnOwnedCloneWithoutBorrowingLiveSettings()
     {

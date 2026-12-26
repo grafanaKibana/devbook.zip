@@ -278,7 +278,8 @@ public static partial class Worker
             Console.WriteLine(result.ToJsonString());
             return result.Str("status") is "checks_failed" or "export_failed" ? 1 : 0;
         }
-        catch (Exception error) when (error is RuntimeFailure or IOException or InvalidOperationException or JsonException or FormatException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or TimeoutException
+            or PlatformNotSupportedException or InvalidOperationException or JsonException or FormatException or ArgumentException or IndexOutOfRangeException or KeyNotFoundException)
         {
             Console.Error.WriteLine(new JsonObject { ["status"] = "error", ["message"] = Syncer.SafeText(error.Message, 1000) }.ToJsonString());
             return 1;
@@ -342,7 +343,7 @@ public static partial class Worker
     }
 }
 
-internal sealed class OwnedExportCheckout : IDisposable
+public sealed class OwnedExportCheckout : IDisposable
 {
     public OwnedExportCheckout(string prefix)
     {
@@ -361,8 +362,10 @@ internal sealed class OwnedExportCheckout : IDisposable
                 .Select(path => Path.Combine(path, "settings")).Where(System.IO.Directory.Exists).ToArray() : [];
         if (backups.Length != 0)
         {
-            throw new RuntimeFailure($"Desktop export checkout retained for recovery at {Directory}; original settings: {backups[0]}");
+            // Throwing here would replace the failure that left the settings behind.
+            Console.Error.WriteLine($"Desktop export checkout retained for recovery at {Directory}; original settings: {backups[0]}");
+            return;
         }
-        System.IO.Directory.Delete(Directory, true);
+        Desktop.RemoveDisposable(Directory);
     }
 }

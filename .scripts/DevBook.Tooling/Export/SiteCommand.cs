@@ -106,7 +106,8 @@ public static class SiteCommand
             else throw new UnsafeInput("Unknown site command.");
             return 0;
         }
-        catch (Exception error) when (error is IOException or InvalidOperationException or JsonException or ArgumentException or KeyNotFoundException or FormatException)
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or TimeoutException
+            or PlatformNotSupportedException or InvalidOperationException or JsonException or ArgumentException or KeyNotFoundException or FormatException)
         {
             Console.Error.WriteLine(Syncer.SafeText(error.Message, 1500));
             return 1;
