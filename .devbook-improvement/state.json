@@ -35087,14 +35087,14 @@
     "status": "active",
     "phase": "selecting",
     "started_at": "2026-12-26T06:17:50.215323Z",
-    "elapsed_seconds": 5.210029400000001,
+    "elapsed_seconds": 10.275242500000001,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2026-12-26T06:17:55.424923Z"
+    "checkpoint_at": "2026-12-26T06:18:00.490137Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
@@ -53072,7 +53072,8 @@
             "expired_at": "2026-12-24T06:28:14Z"
           }
         ],
-        "export_error": "Artifact expired or was removed; rebuild the same reviewed source without changing its PR head."
+        "export_error": "Automatic export reached three bounded attempts. Inspect the failed run before explicitly resuming this operation.",
+        "export_paused": true
       },
       "workload_id": "eb7a4866c98d4ba48dcd2dcdf87afd36",
       "receipt_hash": "87572cb87106003b5c14e8475ffece05c2278a8c68c0942ad43df49eaf408a0c",
