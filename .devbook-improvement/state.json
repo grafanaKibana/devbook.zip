@@ -35076,7 +35076,11 @@
   ],
   "retired_ids": {},
   "cooldown": null,
-  "lease": null,
+  "lease": {
+    "owner": "52603750647:1",
+    "acquired_at": "2026-12-29T20:13:47Z",
+    "expires_at": "2026-12-29T20:53:47Z"
+  },
   "focused_workload": {
     "version": 1,
     "id": "23825b9c105e4c619dc6ebf590806893",
