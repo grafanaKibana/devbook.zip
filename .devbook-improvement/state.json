@@ -35083,20 +35083,18 @@
   },
   "focused_workload": {
     "version": 1,
-    "id": "92ae6c5b8dc44eb3ab7bed29f71573c2",
-    "status": "sealed",
-    "phase": "sealed",
-    "started_at": "2027-01-01T07:19:37.605705Z",
-    "elapsed_seconds": 63.5589335,
+    "id": "d0fa9ecb46774579a1a7b569d94d2411",
+    "status": "active",
+    "phase": "selecting",
+    "started_at": "2027-01-01T20:07:11.653003Z",
+    "elapsed_seconds": 0.0009594,
     "calls_reserved": 0,
     "responses_received": 0,
     "attempted_paths": [],
     "accepted_records": [],
     "outcomes": [],
     "feedback_pr": 0,
-    "checkpoint_at": "2027-01-01T07:20:41.164139Z",
-    "stop_reason": "topic_exhausted",
-    "sealed_at": "2027-01-01T07:20:41.164157Z"
+    "checkpoint_at": "2027-01-01T20:07:11.653601Z"
   },
   "review_evidence": {
     "9335687f85b8087165e09bbfce406a76c1a43405bfd1f73311124c497c86d5c2": {
@@ -53255,23 +53253,6 @@
     "eb7a4866c98d4ba4": true
   },
   "workload_history": {
-    "dc898388e56d42829179162859b4a3b6": {
-      "version": 1,
-      "id": "dc898388e56d42829179162859b4a3b6",
-      "status": "sealed",
-      "phase": "sealed",
-      "started_at": "2026-12-23T14:07:26.315131Z",
-      "elapsed_seconds": 20.2656582,
-      "calls_reserved": 0,
-      "responses_received": 0,
-      "attempted_paths": [],
-      "accepted_records": [],
-      "outcomes": [],
-      "feedback_pr": 0,
-      "checkpoint_at": "2026-12-23T14:07:46.580297Z",
-      "stop_reason": "awaiting_export",
-      "sealed_at": "2026-12-23T14:07:46.580313Z"
-    },
     "604c54845d924658acb95b1eb5b910bf": {
       "version": 1,
       "id": "604c54845d924658acb95b1eb5b910bf",
@@ -53594,6 +53575,23 @@
       "checkpoint_at": "2026-12-31T20:05:09.160722Z",
       "stop_reason": "topic_exhausted",
       "sealed_at": "2026-12-31T20:05:09.160742Z"
+    },
+    "92ae6c5b8dc44eb3ab7bed29f71573c2": {
+      "version": 1,
+      "id": "92ae6c5b8dc44eb3ab7bed29f71573c2",
+      "status": "sealed",
+      "phase": "sealed",
+      "started_at": "2027-01-01T07:19:37.605705Z",
+      "elapsed_seconds": 63.5589335,
+      "calls_reserved": 0,
+      "responses_received": 0,
+      "attempted_paths": [],
+      "accepted_records": [],
+      "outcomes": [],
+      "feedback_pr": 0,
+      "checkpoint_at": "2027-01-01T07:20:41.164139Z",
+      "stop_reason": "topic_exhausted",
+      "sealed_at": "2027-01-01T07:20:41.164157Z"
     }
   },
   "feedback_workloads": {
